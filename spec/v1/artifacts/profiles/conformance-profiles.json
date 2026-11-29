@@ -2140,7 +2140,8 @@
           "chat_create": "event_derived_same_realm_active_primary_discussion_without_content_or_extra_tracks",
           "chat_update_paths": [
             "encrypted_metadata",
-            "topic"
+            "topic",
+            "chat_rank"
           ],
           "space_update_paths": [
             "rank",
@@ -2161,7 +2162,8 @@
           "forbidden_space_kind_reason": "direct_conversation_space_forbidden",
           "topic": "strand_topic_whole_set_or_unset_with_required_expected_state_digest",
           "topic_current": "strand_current_only_no_board_position_or_relation",
-          "topic_parent": "root_in_same_realm"
+          "topic_parent": "root_in_same_realm",
+          "chat_rank": "strand_chat_rank_whole_set_or_unset_with_required_expected_state_digest"
         },
         "personal_watch_contract": {
           "action": "ak.strand.watch.set",

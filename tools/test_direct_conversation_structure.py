@@ -24,7 +24,7 @@ class DirectConversationStructureTests(unittest.TestCase):
         baseline = load_json(Lint(), gate.CONTRACT)
         source = next(row for row in baseline["authority_source_registry"]["sources"]
                       if row["authority_source_id"] == "ak.authority.direct_conversation_participant.v1")
-        for key in ("scope", "main_archive", "bootstrap", "revocation", "topic", "chat_update_paths", "space_kinds"):
+        for key in ("scope", "main_archive", "bootstrap", "revocation", "topic", "chat_rank", "chat_update_paths", "space_kinds"):
             with self.subTest(key=key):
                 value = copy.deepcopy(baseline)
                 row = next(row for row in value["authority_source_registry"]["sources"]

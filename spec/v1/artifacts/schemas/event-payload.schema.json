@@ -10494,7 +10494,7 @@
         "patch": {
           "$ref": "#/$defs/patch",
           "propertyNames": {
-            "pattern": "^(?:(?:schema_refs|agent_participation|metadata|encrypted_metadata|content|encrypted_content)(?:\\.[a-z][a-z0-9_]{0,63})*|topic|tracks\\.synthesis\\.(?:content|encrypted_content))$"
+            "pattern": "^(?:(?:schema_refs|agent_participation|metadata|encrypted_metadata|content|encrypted_content)(?:\\.[a-z][a-z0-9_]{0,63})*|topic|chat_rank|tracks\\.synthesis\\.(?:content|encrypted_content))$"
           },
           "description": "Only the two exact Synthesis content paths may reach tracks; replacing tracks, a track entry or configuration is forbidden.",
           "properties": {
@@ -10545,6 +10545,54 @@
                   "additionalProperties": false
                 }
               ]
+            },
+            "chat_rank": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "$op",
+                    "value"
+                  ],
+                  "properties": {
+                    "$op": {
+                      "const": "set",
+                      "x-arkret-value-ownership": {
+                        "class": "owned_symbol",
+                        "authority": "event-payload.schema.json#/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/0/properties/$op",
+                        "owner": "event-payload.schema.json#/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/0/properties/$op",
+                        "values": [
+                          "set"
+                        ]
+                      }
+                    },
+                    "value": {
+                      "$ref": "./strand.schema.json#/properties/chat_rank"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "$op"
+                  ],
+                  "properties": {
+                    "$op": {
+                      "const": "unset",
+                      "x-arkret-value-ownership": {
+                        "class": "owned_symbol",
+                        "authority": "event-payload.schema.json#/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/1/properties/$op",
+                        "owner": "event-payload.schema.json#/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/1/properties/$op",
+                        "values": [
+                          "unset"
+                        ]
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
             }
           }
         },
@@ -10560,6 +10608,22 @@
               "patch": {
                 "required": [
                   "topic"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "expected_state_digest"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "patch": {
+                "required": [
+                  "chat_rank"
                 ]
               }
             }

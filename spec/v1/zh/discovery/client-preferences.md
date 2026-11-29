@@ -135,6 +135,8 @@ Actor-private View 使用 `ak.views.private.<view_id>`；加密 value MUST valid
 ```
 > **字段命名（normative）**：该数组承载的是 `ak:realm:` ID，canonical 字段名为 `recent_realms`。客户端 MUST 写入并读取 `recent_realms`；`recent_spaces` 不是 v1 字段名。
 
+**Realm 内容个人顺序（normative）。** 客户端 MAY 在该 key 的反向域名扩展字段内，按 Realm ID 分别保存 Boards 与 Chats 的 `{对象 ID: 稳定 rank string}` 映射。该顺序只属于完整 AccountId，由账号自己的 Account Station 通过既有加密 account-data、server-revision CAS 与增量同步保存；MUST NOT 作为 Realm 共享 Event 发送给治理 Station。客户端 MUST 在最新解密值上合并相对移动，保留其它 Realm、另一内容类别与其它客户端字段，不能用旧整值覆盖并发偏好。按个人 `(rank, 对象 ID)` 排列已覆盖项，其余有权读取的项继承 Realm 共享默认序；失去读取资格的对象不参与显示、计数或分页。个人覆盖优先于 Realm 默认，按 Realm／类别清除覆盖后恢复当前默认。共享 Boards 使用 Space.rank，共享平铺 Chats 使用 [Strand §9.4.7](../models/strand-and-message.md#947-realm-平铺-chats-的共享默认顺序) 的 chat_rank；Topic 内顺序仍独立。UI 必须明确区分个人和共享调整，普通个人拖动不修改这三个共享字段。
+
 ### 3.5 个人屏蔽与过滤 (Personal Blocklist)
 
 用户可以在私有 account data 中保存个人 blocklist。该数据只影响用户自己的客户端、本地搜索/投影、通知规则和联系请求处理，不改变 Realm 的共享事实。

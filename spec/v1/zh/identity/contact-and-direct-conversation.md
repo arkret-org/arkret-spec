@@ -655,8 +655,8 @@ Direct Conversation 保留 stable pair／唯一 DM Realm／binding。Main Chat �
 
 | 动作 | 精确 target、字段与生命周期 |
 | --- | --- |
-| Strand create | active 同 Realm primary discussion；仅单 discussion track，无 description、stage、schema 扩展、Agent ceiling 或初始 topic；标题使用 encrypted_metadata。 |
-| Strand update | 同 Realm active Chat；仅整体 set encrypted_metadata，或 topic 的显式整体 set／unset。不得写 topic 子路径、直接值、null、tracks、content、stage、scope 或 metadata 明文。每次 topic 变更 MUST 带 expected_state_digest，等于完整前像 strand current canonical JSON 的 SHA-256；不匹配按现行 CAS 零写入拒绝。set 的 Topic 必须是同 Realm active root Topic Space。unset 必须已有 topic，可解除归档 Topic 的引用。标题更新不要求分类 CAS；二者同写时仍要求 CAS。 |
+| Strand create | active 同 Realm primary discussion；仅单 discussion track，可按 Strand §9.4.7 带初始 chat_rank，无 description、stage、schema 扩展、Agent ceiling 或初始 topic；标题使用 encrypted_metadata。 |
+| Strand update | 同 Realm active Chat；仅整体 set encrypted_metadata，或 topic／chat_rank 的显式整体 set／unset。chat_rank 的 Realm 平铺默认顺序、CAS、生命周期与个人优先规则沿用 Strand §9.4.7。不得写 topic 子路径、直接值、null、tracks、content、stage、scope 或 metadata 明文。每次 topic 或 chat_rank 变更 MUST 带 expected_state_digest，等于完整前像 strand current canonical JSON 的 SHA-256；不匹配按现行 CAS 零写入拒绝。set 的 Topic 必须是同 Realm active root Topic Space。unset 必须已有 topic，可解除归档 Topic 的引用。标题更新不要求分类 CAS；二者同写时仍要求 CAS。 |
 | Strand archive/restore | 仅额外 Chat，沿用 active→archived／archived→active；不得 archive/redact main 或破坏 main 锚点。分类保留，不级联 Topic lifecycle。 |
 | Space create | 仅同 Realm root Topic Space，无父容器、schema 扩展、用户明文 metadata、fields；metadata 必须加密。 |
 | Space update | 同 Realm root Topic Space；仅整体 set encrypted_metadata 或合法 rank；不得写 kind、scope、schema、WIP 或 parent。 |

@@ -27,7 +27,7 @@ def check_direct_conversation_structure(lint: Lint) -> None:
                   if row["authority_source_id"] == "ak.authority.direct_conversation_participant.v1")
     scope = source.get("structural_contract", {})
     expected = {
-        "chat_update_paths": ["encrypted_metadata", "topic"],
+        "chat_update_paths": ["encrypted_metadata", "topic", "chat_rank"],
         "space_update_paths": ["rank", "encrypted_metadata"],
         "space_kinds": ["topic"],
         "topic_parent": "root_in_same_realm",
@@ -37,6 +37,7 @@ def check_direct_conversation_structure(lint: Lint) -> None:
         "revocation": "current_contact_or_owned_agent_controller_gate_for_all_structural_actions",
         "topic": "strand_topic_whole_set_or_unset_with_required_expected_state_digest",
         "topic_current": "strand_current_only_no_board_position_or_relation",
+        "chat_rank": "strand_chat_rank_whole_set_or_unset_with_required_expected_state_digest",
         "update_metadata": "whole_envelope_set_only_no_ciphertext_subpaths",
         "denial": "direct_conversation_participant_authority_denied",
     }

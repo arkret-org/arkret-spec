@@ -504,6 +504,151 @@
         }
       },
       "expect_valid": false
+    },
+    {
+      "case_id": "chat_rank_set",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
+      "value": {
+        "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "patch": {
+          "chat_rank": {
+            "$op": "set",
+            "value": "a0"
+          }
+        }
+      },
+      "expect_valid": true
+    },
+    {
+      "case_id": "chat_rank_unset",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
+      "value": {
+        "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "patch": {
+          "chat_rank": {
+            "$op": "unset"
+          }
+        }
+      },
+      "expect_valid": true
+    },
+    {
+      "case_id": "chat_rank_missing_digest",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
+      "value": {
+        "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "patch": {
+          "chat_rank": {
+            "$op": "set",
+            "value": "a0"
+          }
+        }
+      },
+      "expect_valid": false
+    },
+    {
+      "case_id": "chat_rank_direct_value",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
+      "value": {
+        "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "patch": {
+          "chat_rank": "a0"
+        }
+      },
+      "expect_valid": false
+    },
+    {
+      "case_id": "chat_rank_null",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
+      "value": {
+        "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "patch": {
+          "chat_rank": {
+            "$op": "set",
+            "value": null
+          }
+        }
+      },
+      "expect_valid": false
+    },
+    {
+      "case_id": "chat_rank_empty",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
+      "value": {
+        "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "patch": {
+          "chat_rank": {
+            "$op": "set",
+            "value": ""
+          }
+        }
+      },
+      "expect_valid": false
+    },
+    {
+      "case_id": "chat_rank_non_ascii",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
+      "value": {
+        "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "patch": {
+          "chat_rank": {
+            "$op": "set",
+            "value": "中文"
+          }
+        }
+      },
+      "expect_valid": false
+    },
+    {
+      "case_id": "chat_rank_punctuation",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
+      "value": {
+        "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "patch": {
+          "chat_rank": {
+            "$op": "set",
+            "value": "a-0"
+          }
+        }
+      },
+      "expect_valid": false
+    },
+    {
+      "case_id": "chat_rank_too_long",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
+      "value": {
+        "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "patch": {
+          "chat_rank": {
+            "$op": "set",
+            "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      },
+      "expect_valid": false
+    },
+    {
+      "case_id": "chat_rank_subpath",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
+      "value": {
+        "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "patch": {
+          "chat_rank.child": {
+            "$op": "set",
+            "value": "a0"
+          }
+        }
+      },
+      "expect_valid": false
     }
   ],
   "runner": {

@@ -2847,6 +2847,9 @@
         "topic": {
           "$ref": "./strand.schema.json#/$defs/strand_topic"
         },
+        "chat_rank": {
+          "$ref": "./strand.schema.json#/properties/chat_rank"
+        },
         "board_space_id": {
           "type": [
             "string",

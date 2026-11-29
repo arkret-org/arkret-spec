@@ -111,6 +111,11 @@
       "$ref": "#/$defs/strand_topic",
       "description": "Optional single classification for an ordinary Realm Chat or a stably bound Direct Conversation Chat. Set requires an active root Topic Space in the same Realm. Whole set/unset via ak.strand.update requires the exact current digest CAS. Omitted means unclassified; no Board position or canonical Relation mirrors this field."
     },
+    "chat_rank": {
+      "type": "string",
+      "pattern": "^[0-9A-Za-z]{1,128}$",
+      "description": "Realm-wide flat Chat shared default order; independent of Topic rank, Board position and personal Account Station preferences. Active discussion-primary set, whole explicit set/unset with exact Strand current SHA-256 CAS; see zh/models/strand-and-message.md section 9.4.7."
+    },
     "content": {
       "$ref": "#/$defs/content_block",
       "description": "Strand description body. This is base Strand content and is independent of the synthesis and discussion tracks."
@@ -474,8 +479,12 @@
           "maxLength": 2048
         },
         "fields": {
-          "$ref": "#/$defs/metadata_fields"
-        }
+          "$ref": "#/$defs/metadata_fields",
+          "properties": {
+            "chat_rank": false
+          }
+        },
+        "chat_rank": false
       },
       "not": {
         "$comment": "Reducer-owned fields stay top-level and MUST NOT be mirrored inside metadata.",

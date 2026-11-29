@@ -66,6 +66,7 @@ Schema id: `ak.schema.strand.v1`
 | `metadata` | no | `object` | MAY contain `title`, `summary`, `fields` and profile-defined keys. `metadata.title` 1..512 chars；`metadata.summary` SHOULD <= 2048 chars。 | 用户可读 Strand metadata；scope 激活 MLS 后必须放入 `encrypted_metadata`。 |
 | `encrypted_metadata` | conditional | `EncryptedPayload` | 与 `metadata` 二选一；plaintext 是同一个 Strand metadata object。 | E2EE 场景下包裹 `title` / `summary` / 用户可读 `fields` 等 metadata。 |
 | `topic` | no | `object{space_id:SpaceId,rank:string}` | 普通 Realm 的 Chat 见 §9.4.6，稳定 DM 的 Chat 见 Contact／Direct Conversation §8.3.1。create 必须省略；整体 set/unset 均须提供完整前像的 expected_state_digest。 | Realm 内唯一共享分类；不是 Board position，省略表示未分类。 |
+| `chat_rank` | no | `string` | §9.4.7；Encoding §9.1 的 1..128 位 ASCII 字母数字 rank，显式 null 非法。 | Realm 平铺 Chats 的共享默认顺序；独立于 Topic 内顺序、Board position 和个人偏好。 |
 | `content` | no | `ContentBlock` | 见 [`content-types.md`](./content-types.md)；与 `encrypted_content` 二选一。 | Strand 自身的正文，即 UI 的 **Description**。它不属于 synthesis / discussion 任一 track。 |
 | `encrypted_content` | conditional | `EncryptedPayload` | 与 `content` 二选一；见 `encrypted-envelope.schema.json`。 | E2EE 场景下包裹 Strand Description 的 ContentBlock。 |
 | `tracks` | yes | `map<TrackName, StrandTrack>` | 至少 1 个 key；key 唯一性由 map 结构保证；至多 1 个 entry `is_primary=true`。 | 轨道定义、默认入口与轨道访问继承。 |
@@ -887,6 +888,22 @@ mode 不影响普通 history 可读权；public 转 private 不撤销旧 fanout�
 Chat 和 Topic 必须属于同一 Realm。投影先验证请求者对 Topic、Chat 和分类的读取及历史资格，再排序、计数、聚合未读和分页。
 
 归档 Topic 或 Chat 保留分类，不级联归档另一端。目标 Topic 已归档时不得新加入或重排，仍可从 active Chat 显式移出或换到合格的 Topic。Chat 归档后须先恢复才能调整；track 变更本身不改写分类，失去 Chat 资格的 Strand 不进入 Topic 的 Chat 列表，仍可在 active 时显式 unset。Space tombstone 的活依赖及并发规则见 [Realm and Space §3.4](./realm-and-space.md)。不得通过改绑 scope 或把已用作分类的 root Topic 改为子 Space 绕过上述端点条件；若允许这类变更，MUST 先按完整已确认依赖检查，拒绝会使现有分类违反条件的变更。并发变更使已保存的引用不再满足条件时，读投影 MUST 隐藏失效的归属，保留 canonical 引用供显式修复。既有 Event 的历史 scope 不随分类或改绑变化。
+
+#### 9.4.7 Realm 平铺 Chats 的共享默认顺序
+
+Realm 的平铺 Chats 导航、选择器与默认排序管理页 MUST 先按请求者的读取与历史资格过滤，再仅保留 active 且 resolved primary track 为 `discussion` 的 Strand（§4.5）。Card 的内嵌 Discussion 不因此成为 Chat。此列表不因有无 Topic 分类而改变候选资格。
+
+共享默认顺序唯一保存在各 Chat 的顶层可选 `chat_rank`。存在时使用其值；缺席时取 canonical Strand ID 去掉 `ak:strand:` 的 44 个 ASCII 字符，将原始字节逐个编码为两位大写十六进制，得到 88 字符临时键。按 `(排序键, 完整 Strand ID)` 的 canonical ASCII bytewise 升序排序。临时键与显式 rank 同序比较；读取不得回写。标题、语言、加载次序、Message 时间、Topic 与 Board position 均不参与。该规则与 [Boards 共享顺序](./realm-and-space.md#32-schema-id-与字段) 使用相同的缺省键和 tie-break 方法。
+
+create MAY 在 discussion-primary Strand 上设置合法 `chat_rank`；其它 primary 的 create MUST 拒绝该字段。导航新建 Chat 的客户端 SHOULD 用最后一个可见 Chat 的排序键与末尾哨兵计算初始 rank，本机已排队创建也计入尾部；bootstrap MAY 省略。字段是 scope 内可见的结构数据，不进入 `metadata`／`encrypted_metadata`，也不得在 `metadata.fields` 镜像。
+
+共享拖动先移除被移动项，再以落点两侧可见相邻项的排序键执行 [Encoding §9.1](../conformance/encoding.md#91-rank-编码normative) 的 `rank_between`，首尾使用哨兵。仅对实际被移动 Strand 发送 `ak.strand.update`，显式整体 set `chat_rank`。恢复该项的确定性缺省位置使用显式整体 unset，且前像中必须已有该字段。不得使用直接值、null、子路径、`ak.strand.move/reorder`、Relation 或 Topic 重分类代替。落回原位零写入；同键或耗尽区间不能生成严格中间键时，拒绝本次移动并提示先调整相邻项，不擅自重排无权修改的 Chat。
+
+set 与 unset 均 MUST 提供 `expected_state_digest`，等于更新前完整 Strand current canonical JSON 的 SHA-256。调整者须能读取完整前像，并具有覆盖该实际 Strand 与 `chat_rank` 字段的有效 `ak.strand.update` 授权；Realm 管理员仍须通过现行授权求值，能发消息、拥有 Topic／Board 或本地个人偏好均不授予此权。整个 patch 按同一 authority cut 原子验证；摘要不匹配、失权、非 active 或其它任一操作失败时零写入。set 另要求当前与 patch 后均为 discussion-primary；active 的非 Chat 可显式 unset 遗留值。不得为结构排序要求消息发送 MLS readiness，现有身份、设备、scope 与权限验证仍适用。稳定 DM 使用 §8.3.1 的既有 participant authority，不新增 root 权限。
+
+归档或主轨道切换保留 `chat_rank`，不级联修改 Topic、Card position 或个人偏好；失去 Chat 资格时列表隐藏，恢复资格后按保留值重现。并发写只按目标 authority stream 的 accepted 次序折叠，不能用客户端时间选择 winner。客户端显示待确认移动时 SHOULD 保留其 pending 状态；收到有效回执后，MUST 等该目标 Strand 的 current revision 覆盖该回执再交接，不能被较旧 current 快照覆盖而闪回。拒绝则撤销该 optimistic effect 并展示可重试错误，不能呈现为共享成功。
+
+**个人优先。** 用户自己的 Boards／Chats 顺序按 [客户端 UI 偏好 §3.4](../discovery/client-preferences.md#34-客户端-ui-偏好-ui-state) 存于自己的 Account Station。普通个人拖动 MUST NOT 写共享 `Space.rank`、`Strand.chat_rank` 或 `topic.rank`。UI MUST 区分“我的顺序”与“Realm 默认顺序”；个人覆盖的项按个人 rank 在前，其余可见项继承共享默认序。清除某 Realm／类别的个人覆盖后整体恢复当前共享默认，不影响另一类别。治理站共享默认的变更不得覆盖已有个人偏好。
 
 ### 9.5 冲突与收敛规则
 

@@ -13,16 +13,16 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10888,
+    "total_properties": 10897,
     "total_schema_documents": 174,
     "by_presence_class": {
-      "optional": 2508,
+      "optional": 2513,
       "optional_defaulted": 46,
-      "required": 7706,
+      "required": 7709,
       "required_nullable": 376,
-      "tristate": 252
+      "tristate": 253
     },
-    "tristate_occurrences": 252,
+    "tristate_occurrences": 253,
     "tristate_audit_targets": 193,
     "tristate_sdk_dispositions": {
       "absent_null_equivalent": 182,
@@ -141,6 +141,7 @@
     "event-payload.schema.json/$defs/realm_organization_payload/properties/expires_at",
     "event-payload.schema.json/$defs/realm_set_default_strand_payload/properties/expected_default_strand_id",
     "event-payload.schema.json/$defs/strand_patch_payload/allOf/0/if/properties/patch",
+    "event-payload.schema.json/$defs/strand_patch_payload/allOf/1/if/properties/patch",
     "event-payload.schema.json/$defs/strand_watch_set_payload/properties/expected_value",
     "file-transfer.schema.json/allOf/0/then/properties/access",
     "file-transfer.schema.json/allOf/0/then/properties/encryption",
@@ -1146,7 +1147,8 @@
       "shape": "/$defs/strand_patch_payload",
       "instance_path": "/patch",
       "occurrences": [
-        "/$defs/strand_patch_payload/allOf/0/if/properties/patch"
+        "/$defs/strand_patch_payload/allOf/0/if/properties/patch",
+        "/$defs/strand_patch_payload/allOf/1/if/properties/patch"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -9205,8 +9207,13 @@
         "/$defs/strand_move_payload/properties/strand_id": "required",
         "/$defs/strand_move_payload/properties/target_space_id": "required",
         "/$defs/strand_patch_payload/allOf/0/if/properties/patch": "tristate",
+        "/$defs/strand_patch_payload/allOf/1/if/properties/patch": "tristate",
         "/$defs/strand_patch_payload/properties/expected_state_digest": "optional",
         "/$defs/strand_patch_payload/properties/patch": "required",
+        "/$defs/strand_patch_payload/properties/patch/properties/chat_rank": "optional",
+        "/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/0/properties/$op": "required",
+        "/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/0/properties/value": "required",
+        "/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/1/properties/$op": "required",
         "/$defs/strand_patch_payload/properties/patch/properties/topic": "optional",
         "/$defs/strand_patch_payload/properties/patch/properties/topic/oneOf/0/properties/$op": "required",
         "/$defs/strand_patch_payload/properties/patch/properties/topic/oneOf/0/properties/value": "required",
@@ -14287,6 +14294,7 @@
         "/$defs/StrandView/properties/assigned_actor_ids": "optional",
         "/$defs/StrandView/properties/assigned_to_relations": "optional",
         "/$defs/StrandView/properties/board_space_id": "tristate",
+        "/$defs/StrandView/properties/chat_rank": "optional",
         "/$defs/StrandView/properties/created_at": "tristate",
         "/$defs/StrandView/properties/created_by": "tristate",
         "/$defs/StrandView/properties/is_default": "required",
@@ -14649,7 +14657,9 @@
       ],
       "properties": {
         "/$defs/metadata_fields/properties/calendar": "optional",
+        "/$defs/strand_metadata/properties/chat_rank": "optional",
         "/$defs/strand_metadata/properties/fields": "optional",
+        "/$defs/strand_metadata/properties/fields/properties/chat_rank": "optional",
         "/$defs/strand_metadata/properties/summary": "optional",
         "/$defs/strand_metadata/properties/title": "optional",
         "/$defs/strand_topic/properties/rank": "required",
@@ -14674,6 +14684,7 @@
         "/allOf/5/then/not/anyOf/2/properties/tracks/properties/synthesis": "required_nullable",
         "/properties/agent_participation": "optional",
         "/properties/agent_participation/properties/agent": "required",
+        "/properties/chat_rank": "optional",
         "/properties/content": "optional",
         "/properties/created_at": "required",
         "/properties/created_by": "required",

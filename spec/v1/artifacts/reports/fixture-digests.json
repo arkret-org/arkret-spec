@@ -198,7 +198,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/direct-conversation-structure-fixture.json",
-      "sha256": "ea930d7fb5cd31490a531cab8b36a2d8fa503929bb91d437a5adcebdb7ce957a"
+      "sha256": "e1e013239d1c9b62eeda8ce9e1228684d1ae36080cbdf2d65e84753e1287a341"
     },
     {
       "path": "spec/v1/artifacts/fixtures/discovery-profile-fixture.json",

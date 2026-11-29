@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:09800a33291d92e5f170ab3cd77340dd4fca44ce8c61bdeb4e0b4ac64b9c0052",
+  "contract_digest": "sha256:df4b62dddbc9bccc22e917c797c50eca7dfe64d0b1cea185d4012e6f68efb85f",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -68246,7 +68246,7 @@
               "patch": {
                 "$ref": "#/$defs/patch",
                 "propertyNames": {
-                  "pattern": "^(?:(?:schema_refs|agent_participation|metadata|encrypted_metadata|content|encrypted_content)(?:\\.[a-z][a-z0-9_]{0,63})*|topic|tracks\\.synthesis\\.(?:content|encrypted_content))$"
+                  "pattern": "^(?:(?:schema_refs|agent_participation|metadata|encrypted_metadata|content|encrypted_content)(?:\\.[a-z][a-z0-9_]{0,63})*|topic|chat_rank|tracks\\.synthesis\\.(?:content|encrypted_content))$"
                 },
                 "description": "Only the two exact Synthesis content paths may reach tracks; replacing tracks, a track entry or configuration is forbidden.",
                 "properties": {
@@ -68297,6 +68297,54 @@
                         "additionalProperties": false
                       }
                     ]
+                  },
+                  "chat_rank": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "$op",
+                          "value"
+                        ],
+                        "properties": {
+                          "$op": {
+                            "const": "set",
+                            "x-arkret-value-ownership": {
+                              "class": "owned_symbol",
+                              "authority": "event-payload.schema.json#/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/0/properties/$op",
+                              "owner": "event-payload.schema.json#/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/0/properties/$op",
+                              "values": [
+                                "set"
+                              ]
+                            }
+                          },
+                          "value": {
+                            "$ref": "./strand.schema.json#/properties/chat_rank"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "$op"
+                        ],
+                        "properties": {
+                          "$op": {
+                            "const": "unset",
+                            "x-arkret-value-ownership": {
+                              "class": "owned_symbol",
+                              "authority": "event-payload.schema.json#/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/1/properties/$op",
+                              "owner": "event-payload.schema.json#/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/1/properties/$op",
+                              "values": [
+                                "unset"
+                              ]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
                   }
                 }
               },
@@ -68312,6 +68360,22 @@
                     "patch": {
                       "required": [
                         "topic"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "expected_state_digest"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "patch": {
+                      "required": [
+                        "chat_rank"
                       ]
                     }
                   }
@@ -109278,6 +109342,9 @@
               "topic": {
                 "$ref": "./strand.schema.json#/$defs/strand_topic"
               },
+              "chat_rank": {
+                "$ref": "./strand.schema.json#/properties/chat_rank"
+              },
               "board_space_id": {
                 "type": [
                   "string",
@@ -114041,6 +114108,11 @@
             "$ref": "#/$defs/strand_topic",
             "description": "Optional single classification for an ordinary Realm Chat or a stably bound Direct Conversation Chat. Set requires an active root Topic Space in the same Realm. Whole set/unset via ak.strand.update requires the exact current digest CAS. Omitted means unclassified; no Board position or canonical Relation mirrors this field."
           },
+          "chat_rank": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{1,128}$",
+            "description": "Realm-wide flat Chat shared default order; independent of Topic rank, Board position and personal Account Station preferences. Active discussion-primary set, whole explicit set/unset with exact Strand current SHA-256 CAS; see zh/models/strand-and-message.md section 9.4.7."
+          },
           "content": {
             "$ref": "#/$defs/content_block",
             "description": "Strand description body. This is base Strand content and is independent of the synthesis and discussion tracks."
@@ -114395,8 +114467,12 @@
                 "maxLength": 2048
               },
               "fields": {
-                "$ref": "#/$defs/metadata_fields"
-              }
+                "$ref": "#/$defs/metadata_fields",
+                "properties": {
+                  "chat_rank": false
+                }
+              },
+              "chat_rank": false
             },
             "not": {
               "anyOf": [
@@ -117595,7 +117671,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:7cfe57a3d1daffb54b655bab77ab13c85be9e06b5a90897450773ac59729bc23"
+      "digest": "sha256:7bf3ae9b5bfcea8884b09870863043bbbaa4ebd8020c2eaab1ca9a6e86f9f149"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
