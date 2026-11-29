@@ -1760,6 +1760,24 @@
           "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle",
           "description": "Required with an SFU/MCU participant binding, absent for P2P/mesh. Freeze the selected focus in this roster entry so later focus changes cannot alter its signature input.",
           "maxLength": 64
+        },
+        "answer_invitation": {
+          "type": "object",
+          "description": "For a P2P/mesh answering leg, the answering device signs the complete join Event binding the exact producer-signed per-holder invitation. Absent on the originating leg and SFU joins.",
+          "required": [
+            "invitation_digest",
+            "expires_at"
+          ],
+          "properties": {
+            "invitation_digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "expires_at": {
+              "$ref": "./time.schema.json#/$defs/timestamp"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false,
@@ -1776,10 +1794,29 @@
         "focus_id": [
           "participant_binding",
           "participant_id"
+        ],
+        "answer_invitation": [
+          "media"
         ]
       },
       "dependentSchemas": {
         "participant_binding": {
+          "properties": {
+            "media": {
+              "required": [
+                "audio",
+                "video",
+                "screen"
+              ]
+            }
+          }
+        },
+        "answer_invitation": {
+          "not": {
+            "required": [
+              "participant_binding"
+            ]
+          },
           "properties": {
             "media": {
               "required": [

@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10882,
+    "total_properties": 10885,
     "total_schema_documents": 174,
     "by_presence_class": {
-      "optional": 2507,
+      "optional": 2508,
       "optional_defaulted": 46,
-      "required": 7701,
+      "required": 7703,
       "required_nullable": 376,
       "tristate": 252
     },
@@ -8359,6 +8359,9 @@
         "/$defs/audit_accessed_payload/properties/writer_actor_id": "required",
         "/$defs/call_create_payload/properties/initial_state": "required",
         "/$defs/call_participant/properties/actor_id": "required",
+        "/$defs/call_participant/properties/answer_invitation": "optional",
+        "/$defs/call_participant/properties/answer_invitation/properties/expires_at": "required",
+        "/$defs/call_participant/properties/answer_invitation/properties/invitation_digest": "required",
         "/$defs/call_participant/properties/device_id": "required",
         "/$defs/call_participant/properties/foci_preferred": "optional",
         "/$defs/call_participant/properties/focus_id": "optional",

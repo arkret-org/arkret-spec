@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:cf480219155ead333a7ca7361a7ffb7c80450e052ca98d4fca27b6cecdbe0331",
+  "contract_digest": "sha256:8d497ecbe55b5df31c6e15699276734872741ff8ce6486eb14d59b38bb48f3df",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -59529,6 +59529,24 @@
                 "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle",
                 "description": "Required with an SFU/MCU participant binding, absent for P2P/mesh. Freeze the selected focus in this roster entry so later focus changes cannot alter its signature input.",
                 "maxLength": 64
+              },
+              "answer_invitation": {
+                "type": "object",
+                "description": "For a P2P/mesh answering leg, the answering device signs the complete join Event binding the exact producer-signed per-holder invitation. Absent on the originating leg and SFU joins.",
+                "required": [
+                  "invitation_digest",
+                  "expires_at"
+                ],
+                "properties": {
+                  "invitation_digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "expires_at": {
+                    "$ref": "./time.schema.json#/$defs/timestamp"
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "additionalProperties": false,
@@ -59545,10 +59563,29 @@
               "focus_id": [
                 "participant_binding",
                 "participant_id"
+              ],
+              "answer_invitation": [
+                "media"
               ]
             },
             "dependentSchemas": {
               "participant_binding": {
+                "properties": {
+                  "media": {
+                    "required": [
+                      "audio",
+                      "video",
+                      "screen"
+                    ]
+                  }
+                }
+              },
+              "answer_invitation": {
+                "not": {
+                  "required": [
+                    "participant_binding"
+                  ]
+                },
                 "properties": {
                   "media": {
                     "required": [
@@ -117550,7 +117587,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:5928417f4f0f63e7b01dfedb58124758f7236e3c85a0406afd3ba34910712c56"
+      "digest": "sha256:52ecb79f80a2271e15e3af3bf42f8977f725b4499664541073a572f67bb87f65"
     },
     {
       "file": "event-kind-vector-gap-registry.json",
@@ -117594,7 +117631,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:7f8f74326f508051e8563f816e756d14f84b0bb2ac8896acc39d4ee7dc1f18f8"
+      "digest": "sha256:903c8b6a166af656d891dc7c525fdcc7b79acbe1b9862dc274e16deb3be8adce"
     },
     {
       "file": "operation-clause-registry.json",
@@ -117602,7 +117639,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:65a84d14756afa7d7a2264cc5d9c10793b713b139fadc460cf64ee6db3dd4534"
+      "digest": "sha256:e975f33f5f3a4fac4d714fe404b8b29632b0cb7b6a5f49db5b856a0291a9e069"
     },
     {
       "file": "outward-disclosure-policy-registry.json",

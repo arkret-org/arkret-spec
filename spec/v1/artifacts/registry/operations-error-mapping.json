@@ -683,7 +683,8 @@
         "device_generation_fenced",
         "digest_mismatch",
         "invalid_membership_transition",
-        "not_found"
+        "not_found",
+        "call_already_answered"
       ],
       "description": "Closed peer authority-forward, committed-replication and registered-atomic-unit ingress. Forward admission is evaluated by the current governance Station. Replication rejects unverifiable source Event/Commit coordinates, authority generation, chain, witness or visibility without re-signing or fanout. Direct Conversation founding and membership compensation are all-or-nothing; dependency_missing carries the registered closed details shape and no per-item partial is returned. A cross-Station real Account Device producer (Human or accepted Applet-managed) is resolved only from authority_forward producer_device_evidence: a missing, surplus or malformed member is schema_violation, signature/key/Service-history or source-Station mismatch is signature_invalid, unauthorized device, out-of-window authorization or expired evidence is device_unauthorized, and revoked, revocation-pending and fenced devices use device_revoked, device_revocation_pending and device_generation_fenced. A forwarded ak.mls.genesis or ak.mls.commit whose mls_group_state_material bytes do not hash to the original Event group_info_ref or ratchet_tree_ref is digest_mismatch with zero writes; a missing or surplus mls_group_state_material is schema_violation. A carried Welcome that fails the destination's claim-ledger re-verification is not queued and does not reject the replicated Commit. A complete ordinary Account MLS original-result-only probe whose exact complete unit has no terminal result returns not_found with zero admission writes; an Event already terminal under another key remains duplicate_conflict.",
       "codes": []
@@ -1619,7 +1620,8 @@
         "device_generation_fenced",
         "invalid_membership_transition",
         "identity_method_evidence_invalid",
-        "dependency_missing"
+        "dependency_missing",
+        "call_already_answered"
       ],
       "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly four ordered Events into four consecutive RealmCommits and returns no second receipt; membership compensation verifies transport-only evidence and claims its single-use CAS in the same Event transaction. A human device producer is resolved from the local PCR when this Station governs the target; otherwise the account Station refuses to forward an unusable device with device_unauthorized, device_revoked, device_revocation_pending or device_generation_fenced. Realm actor recovery uses standing current manager/recovery authority, exact pending CAS and native evidence; lifecycle outcome is separate from immutable Event acceptance.",
       "codes": []

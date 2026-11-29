@@ -1735,11 +1735,10 @@
       "description": "Call answer was already accepted and the operation is not idempotent for this participant.",
       "type_uri": "https://arkret.org/problems/call_already_answered",
       "title": "Call already answered",
-      "status": "reserved",
+      "status": "active",
       "applies_to": [
         "service_call"
-      ],
-      "activation_condition": "Promote call_already_answered to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      ]
     },
     {
       "code": "media_permission_denied",

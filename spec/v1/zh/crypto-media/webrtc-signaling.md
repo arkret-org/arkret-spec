@@ -533,13 +533,17 @@ Candidate payload:
 
 ## 7. 多设备冲突处理
 
-同一 actor 的多个设备 MAY 同时收到 invite。
+同一 actor 的多个设备 MAY 同时收到 invite。P2P/mesh 接听设备 MUST 对 [通话状态 §4.1](./call-state.md) 的 join Event 使用标准 Event producer 签名。SDP Answer 仍在端到端密文中。
+
+接听账号归属 Station 在本地接纳前、或每次为跨站转发准备绑定该完整 Event 和治理站受众的设备证据前，MUST 从有效期内已验证的投递关系核对签名邀请摘要、holder、inviter、Call、scope、有效期、真实接听设备和媒体子集，并向 holder PCR authority 重新检查本次通话 Consent。原邀请缺失、已过期、设备撤销或同意失效均拒绝。缓存不可用时可重发新邀请。跨站只通过既有受认证的普通 Event authority-forward 提交给 Realm 当前治理站；原站对本次转发的产品检查负责。治理站独立验证来源确为该账号归属站、其设备证据的受众与 exact request、原设备 Event 签名和当前 Realm 权限，并在同一接纳事务核对实际 Call、scope、终态、moderation、有效期和唯一胜者。本站同时承担两种角色时仍执行两层检查。不得信任客户端的时钟决定过期。
+
+已接受 Event 的完全相同重试只返回原 Commit，包括过期后查询原成功结果。一个 invitation_digest 只能产生一次获准接听；离会后换 Event、换设备或换 Call 重放仍拒绝。再次邀请产生新关系。发起设备、其它设备与接收设备均须取得实际的 accepted roster 后才认可对应 leg。
 
 规则：
 
-- `answer` signaling frame 只是候选应答，不是 winner 真相。winner 必须由接收方的 call admission 接受一条 durable `ak.call.state.roster_delta.op="join"` 后才成立。P2P / mesh 候选不取得 `participant_binding`；SFU / MCU 的每个候选设备 MAY 在提交 join 前兑换短期 `participant_binding` 与 media token，winner 仍由首条 accepted roster join 确立。非 winner 的 binding / token MUST 由 issuer 立即撤销，或在不超过 `ring_timeout_ms`（[`call-state.md` §5](./call-state.md) 的登记常量，默认且最大 60,000 ms）的短 TTL 后失效，不得据此进入 media roster。
+- `answer` signaling frame 只是候选应答，不是 winner 真相。winner 必须由接收方的 call admission 接受一条 durable `ak.call.state.payload.roster_delta.operation="join"` 后才成立。P2P / mesh 候选不取得 `participant_binding`；SFU / MCU 的每个候选设备 MAY 在提交 join 前兑换短期 `participant_binding` 与 media token，winner 仍由首条 accepted roster join 确立。非 winner 的 binding / token MUST 由 issuer 立即撤销，或在不超过 `ring_timeout_ms`（[`call-state.md` §5](./call-state.md) 的登记常量，默认且最大 60,000 ms）的短 TTL 后失效，不得据此进入 media roster。
 - Admission service MUST 按 `(call_id, actor_id)` 串行化 accepted participant entry：若当前 accepted call roster effective authority-ordered keyed set 已存在同一 actor 的 active call leg，后续 answer MUST 拒绝 `call_already_answered`，并要求该设备停止响铃。
-- 若同一 actor 的多个设备基于同一 prior call-state basis 并发 answer，reducer / admission service MUST 使用确定性 tiebreak，而不是本地接收顺序：按 `(device_id, proof.event_digest)` 字典序最小的候选成为唯一 winner；其它候选返回 `call_already_answered` 或发送 `reject{reason="call_already_answered"}`。该 tiebreak 只处理真正并发 sibling；非并发场景仍由已 accepted durable participant entry 吸收后续请求。
+- 治理站只在当前治理任期按 `(call_id, actor_id)` 串行接纳单项 join。并发设备即使读到相同 prior basis，也只有首个成功提交的 RealmCommit 建立有效 leg，其余返回 `call_already_answered`。胜者以 accepted stream 顺序确定，不按设备墙钟、Signal 到达顺序或客户端预测决定。精确重试优先恢复原 outcome，不能推翻已落账胜者。
 - 发起端、其它接收端与 SFU MUST 以 accepted `call_roster` effective authority-ordered keyed set 中的 participant entry 为权威，停止同 actor 其它设备的 ringing / offer-answer 流程；它们 MUST NOT 因先收到某个通过签名验证的 answer 就本地承认 winner。
 - 被拒绝或超时的设备 SHOULD 发送 `reject`，reason 为 `call_already_answered` 或 `timeout`，但拒绝帧本身不改变 durable winner。
 

@@ -89,6 +89,22 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
         }}
         cls.device = "ak:device:01964137-0000-7000-8000-000000000001"
 
+    def test_direct_answer_binds_signed_invitation_and_complete_media(self):
+        binding = {"invitation_digest": "sha256:" + "a" * 64, "expires_at": "2026-11-29T00:01:00.000Z"}
+        participant = {"actor_id": self.actor, "device_id": self.device, "answer_invitation": binding,
+                       "media": {"audio": True, "video": False, "screen": False}}
+
+        def valid(p):
+            return self.roster.is_valid({"operation": "join", "participant": p})
+
+        self.assertTrue(valid(participant))
+        self.assertTrue(valid({**participant, "media": {**participant["media"], "video": True}}))
+        for wrong in [None, {}, {**binding, "signature": "other"},
+                      {**binding, "invitation_digest": "sha256:" + "A" * 64}]:
+            self.assertFalse(valid({**participant, "answer_invitation": wrong}))
+        self.assertFalse(valid({**participant, "media": {"audio": True}}))
+        self.assertFalse(valid({**participant, "focus_id": "sfu"}))
+
     def test_join_and_leave_use_complete_actor_and_real_device(self):
         join = {"operation": "join", "participant": {"actor_id": self.actor, "device_id": self.device}}
         leave = {"operation": "leave", "actor_id": self.actor, "device_id": self.device,

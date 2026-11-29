@@ -167,8 +167,9 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
   任一失败 → `failed_precondition` `reason="participant_binding_invalid"`。
 - **P2P / mesh roster 分支**：当当前 `focus.mode ∈ {p2p, mesh}` 且尚无
   `session_focus` 时，roster join MUST 省略 `participant_id` 与
-  `participant_binding`；participant identity 由 signed answer proof 中的
-  `(call_id, actor_id, device_id)` 组成，admission service 验证 answer 后接受 durable join。
+  `participant_binding`；接听证明就是接听设备签署的本次 `ak.call.state` join Event 的原有 producer proof。签名覆盖完整 payload、Call、scope 和参与设备。语音和视频沿用同一账号和设备。
+  接听方的 `participant.answer_invitation` 必填并且只含 `invitation_digest` 与 `expires_at`。digest 为 `sha256:` 加 SHA-256(RFC 8785 JCS(完整 per-holder invitation_envelope，含 inviter proof)) 的小写十六进制，时间逐字取原关系的规范时间。入会 Event 不携带 Signal 密文、SDP 或 Consent。参加者必须等于 Event 的直接签署账号和设备；接听的三个 media 布尔值必填且是邀请范围的非空子集。
+  初始发起 leg 由已接受的 CallCreate 的同一直接签署账号及设备签 join，省略 answer_invitation；此例外只建立发起者自己的 leg。SFU/MCU join 禁携 answer_invitation。已接受的历史行按原 Commit 读取。首次接纳、跨站及防重放执行 [WebRTC 信令 §7](./webrtc-signaling.md#7-多设备冲突处理)。
   当 `focus.mode ∈ {sfu, mcu}` 或已 committed `session_focus` 时，上述两个字段反而都 MUST
   出现并按本节四项校验。模式分支由包含 roster delta 的同一 accepted call-state basis
   决定，producer 不得自行声明第三个判据。
@@ -286,7 +287,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 | --- | --- |
 | 显示／冷恢复当前名单 | 完整 Snapshot 的获准 roster／moderation rows、entries 与 last_source；保留完整 ActorId／真实 DeviceId，不依赖过程 fold cache |
 | SFU 身份交叉校验与续期 | 原有效 join、其 Commit 时点、原 public participant_binding 与该 entry 的 participant_signing_key；客户端独立重建九字段并验 Ed25519，issuer 同时核当前认证主体、participant_id、focus、media 与全部当前门禁 |
-| P2P／mesh | 既有 signed answer proof 与 admission 验证职责不变；current join 不捏造 SFU participant/key，不把 delta 当 producer envelope |
+| P2P／mesh | 接听设备签署的原始 join Event 是接听证明，按 §4.1 与 WebRTC 信令 §7 验证；current join 不捏造 SFU participant/key，不把 delta 当 producer envelope |
 | leave／restore 与 kick 旧 leg 拒绝 | 对应整轴 revision、有效目标及其原来源；restore 不移除 kick，空后态仍保留 last_source |
 | Event producer／MLS／附件独立验证 | 仍用既有获准完整 committed_event_view，或本次冻结自签 Event＋对应 self accepted outcome，及 exact historical signer 材料；current 内 delta 不是完整 Event，嵌套 Commit 不自行授予 signer query 或历史读取 |
 | 授权审计／完整重建 | 原 accepted Event/RealmCommit 历史、producer proof 与原历史授权材料；按原 stream scan／exact Snapshot basis、披露权限和 history floor 读取，不从 current 猜出已移除历史 |
