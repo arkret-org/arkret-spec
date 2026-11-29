@@ -20,7 +20,7 @@
       "decision_points": [
         {
           "id": "key_access_revision_governs_key_access_only",
-          "requirement": "An unrelated governance change such as message metadata or a capability grant leaves the key-access revision untouched; only a membership change on the scope's own stream advances it and pauses sending until a covering Commit exists; a device or Agent key revocation leaves it untouched while the governance Station send gate refuses the revoked endpoint's own send at the same cut and other members keep sending.",
+          "requirement": "An unrelated governance change such as message metadata or a capability grant leaves the key-access revision untouched; only a membership event excluding a potential current key holder advances it and pauses encrypted sends until a covering safe Commit exists; a device or Agent key revocation leaves it untouched while the governance Station send gate refuses the revoked endpoint's own send at the same cut and other members keep sending where no scope-specific key exposure remains.",
           "evidence": [
             "/cases/3",
             "/cases/3/cases/1/expected",
@@ -445,7 +445,7 @@
         {
           "name": "membership_change_pauses_sending",
           "changed_results": [
-            "member_key_access"
+            "membership_ends_current_key_holder_access"
           ],
           "expected": {
             "decision": "reject",
@@ -456,6 +456,7 @@
         },
         {
           "name": "device_revoke_refuses_only_the_revoked_sender",
+          "scope_exclusion_outstanding": false,
           "changed_results": [
             "device_key"
           ],
@@ -469,6 +470,7 @@
         },
         {
           "name": "agent_key_revoke_refuses_only_the_revoked_sender",
+          "scope_exclusion_outstanding": false,
           "changed_results": [
             "agent_key"
           ],
@@ -478,6 +480,61 @@
             "revoked_endpoint_send_decision": "reject",
             "revoked_endpoint_send_code": "capability_denied",
             "self_heal_commit_required": false
+          }
+        },
+        {
+          "name": "pure_join_before_welcome_preserves_existing_member_send",
+          "changed_results": [
+            "joined_no_current_epoch_key"
+          ],
+          "expected": {
+            "other_member_send_decision": "accept",
+            "key_access_revision_changed": false,
+            "self_heal_commit_required": false
+          }
+        },
+        {
+          "name": "leave_before_receiving_or_being_offered_a_key",
+          "changed_results": [
+            "never_current_leaf_and_old_admissions_fenced"
+          ],
+          "expected": {
+            "other_member_send_decision": "accept",
+            "key_access_revision_changed": false,
+            "self_heal_commit_required": false
+          }
+        },
+        {
+          "name": "accepted_welcome_unacknowledged_still_exposes_current_epoch",
+          "changed_results": [
+            "membership_ends_after_accepted_add_before_ack"
+          ],
+          "expected": {
+            "other_member_send_decision": "reject",
+            "key_access_revision_changed": true,
+            "self_heal_commit_required": true
+          }
+        },
+        {
+          "name": "scope_fenced_after_safe_remove_personal_backup_still_pending",
+          "changed_results": [
+            "winning_remove_verified_and_old_admissions_fenced"
+          ],
+          "expected": {
+            "other_member_send_decision": "accept",
+            "key_access_revision_changed": false,
+            "self_heal_commit_required": false
+          }
+        },
+        {
+          "name": "accepted_scope_device_exclusion_with_old_leaf",
+          "changed_results": [
+            "old_device_leaf_present_after_scope_exclusion"
+          ],
+          "expected": {
+            "other_member_send_decision": "reject",
+            "key_access_revision_changed": false,
+            "self_heal_commit_required": true
           }
         }
       ]

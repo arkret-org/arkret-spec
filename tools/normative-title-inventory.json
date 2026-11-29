@@ -1337,6 +1337,11 @@
       "fragment": "531-有界加入引导normative"
     },
     {
+      "page": "sync/federation.md",
+      "heading": "群的停写范围与恢复职责（normative）",
+      "fragment": "群的停写范围与恢复职责normative"
+    },
+    {
       "page": "sync/invite-addressing.md",
       "heading": "5.2 部署接收约束（normative）",
       "fragment": "52-部署接收约束normative"

@@ -180,7 +180,8 @@ class ContentHistoryContractTest(unittest.TestCase):
         self.assertFalse(receive["parent_key_implicit_authority"])
         self.assertFalse(receive["current_mls_endpoint_restored"])
         self.assertEqual(receive["epoch_root_delivery"], "complete_closed_epoch_and_all_content_authorized_only")
-        self.assertFalse(contract["external_commit"]["intermediate_business_writes"])
+        self.assertEqual(contract["external_commit"]["intermediate_business_writes"],
+                         "only_after_governor_proves_all_local_exclusions_safe")
         self.assertEqual(contract["external_commit"]["cleanup_authorization"], "current_recovery_replacement_exact_same_actor_inventory_only_without_admin_escalation")
         schema = json.loads((ART / "schemas/realm-genesis.schema.json").read_text(encoding="utf-8"))
         self.assertIn("initial_encryption_backup_strategy", schema["required"])
@@ -1076,8 +1077,10 @@ class ScopeRetirementContractTest(unittest.TestCase):
         self.assertTrue(identity['observation_binds_authorization_digest'])
         self.assertTrue(identity['derived_peer_request_durable_before_send'])
         barrier = catalog['content_encryption_contract']['recovery_send_barrier']
-        self.assertEqual(barrier['pending'], 'block_all_business_senders')
-        self.assertEqual(barrier['removed'], 'release_own_blocker_and_individually_satisfied_predecessor_obligations')
+        self.assertEqual(barrier['pending'], 'block_scope_ciphertext_only_for_unresolved_local_key_exposure')
+        self.assertEqual(set(barrier['independent_of']), {'personal_backup', 'other_scope_inventory', 'peer_delivery_ack'})
+        self.assertIn('all_excluded_leaves_absent_and_old_admissions_fenced', barrier['release_requires'])
+        self.assertEqual(barrier['removed'], 'settle_recovery_obligation_independent_of_scope_send_gate')
         self.assertEqual(barrier['terminated'], 'permanent_lifecycle_gate')
         self.assertFalse(barrier['advance_key_access_revision'])
 
@@ -1324,16 +1327,19 @@ class ScopeRetirementContractTest(unittest.TestCase):
             qualify_source(self.authorization, self.inventory, self.entry, self.reader,
                            after['current_delivery'], '2026-11-09T00:00:03.000Z')
 
-    def test_parallel_episode_blockers_release_independently_and_terminal_never_reopens(self):
+    def test_scope_write_gate_uses_only_current_local_key_exclusions(self):
         from tools.recovery_scope_cleanup import business_send_allowed
-        blockers = {'episode-A', 'episode-B'}
-        self.assertFalse(business_send_allowed(blockers, True))
-        blockers.remove('episode-A')
-        self.assertFalse(business_send_allowed(blockers, True))
-        blockers.remove('episode-B')
-        self.assertTrue(business_send_allowed(blockers, True))
-        self.assertFalse(business_send_allowed(blockers, False))
-        self.assertFalse(business_send_allowed(blockers, True, terminal=True))
+
+        old, prior, healthy = 'old-authorization', 'previous-authorization', 'healthy'
+        safe = dict(ordinary_gates=True, terminal=False, verified_current_cut=True,
+                    current_leaves={healthy}, excluded_endpoints={old, prior},
+                    fenced_endpoints={old, prior})
+        self.assertTrue(business_send_allowed(**safe))
+        for change in (dict(ordinary_gates=False), dict(terminal=True),
+                       dict(verified_current_cut=False), dict(current_leaves={old, healthy}),
+                       dict(current_leaves={prior}), dict(fenced_endpoints={old})):
+            with self.subTest(change=change):
+                self.assertFalse(business_send_allowed(**{**safe, **change}))
 
     def test_delivery_signatures_have_separate_domains_and_cannot_replace_original(self):
         from tools.recovery_scope_cleanup import verify_signature, signing_bytes

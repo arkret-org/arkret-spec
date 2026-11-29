@@ -3596,7 +3596,7 @@
       "applies_to_fixtures": [
         "final-conformance-closure-fixture.json"
       ],
-      "description": "The MLS key-access revision governs key access only; it carries no authorization or membership decision of its own. Only a membership Event on the scope's own stream advances it; a device or Agent key revocation does not, and the governance Station send gate instead refuses the revoked endpoint's own encrypted send at the same cut while other members keep sending.",
+      "description": "The MLS key-access revision governs key access only; it carries no authorization or membership decision of its own. Only a membership Event excluding a potential current key holder on the scope's own stream advances it. Pure joins and endpoint revocation do not. Reject a revoked sender independently and keep other members sending unless the governor has an unresolved scope-local key exclusion.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json"
       ]

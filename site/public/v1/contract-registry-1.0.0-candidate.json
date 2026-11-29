@@ -25147,7 +25147,7 @@
       "membership_creation": false,
       "base": "exact_current_accepted_group_state",
       "old_leaf_remove_required": true,
-      "intermediate_business_writes": false,
+      "intermediate_business_writes": "only_after_governor_proves_all_local_exclusions_safe",
       "cleanup_authorization": "current_recovery_replacement_exact_same_actor_inventory_only_without_admin_escalation",
       "authorization_source": "committed_policy_recovery_unit_or_current_agent_full_supersedes_pairing"
     },
@@ -25210,9 +25210,17 @@
         "genesis_event_ref",
         "authorization_event_ref"
       ],
-      "pending": "block_all_business_senders",
-      "rekeyed": "release_own_blocker_and_individually_satisfied_predecessor_obligations",
-      "removed": "release_own_blocker_and_individually_satisfied_predecessor_obligations",
+      "pending": "block_scope_ciphertext_only_for_unresolved_local_key_exposure",
+      "release_requires": [
+        "current_verified_winning_epoch_and_tree",
+        "all_excluded_leaves_absent_and_old_admissions_fenced",
+        "current_sender_and_ordinary_scope_gates_satisfied"
+      ],
+      "independent_of": ["personal_backup", "other_scope_inventory", "peer_delivery_ack"],
+      "repair": "authorized_current_mls_holder_ordinary_remove_exact_base_cas",
+      "governor_offline": "no_new_commit_resume_from_verified_durable_head",
+      "rekeyed": "settle_recovery_obligation_independent_of_scope_send_gate",
+      "removed": "settle_recovery_obligation_independent_of_scope_send_gate",
       "terminated": "permanent_lifecycle_gate",
       "ordinary_gates_still_required": true,
       "advance_key_access_revision": false,

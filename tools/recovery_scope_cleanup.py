@@ -308,9 +308,12 @@ def observe_delivery(ledger, authorization, compute):
     return observation
 
 
-def business_send_allowed(blockers, ordinary_gates, terminal=False):
-    """Temporary episode blockers and permanent terminal lifecycle are independent."""
-    return ordinary_gates and not blockers and not terminal
+def business_send_allowed(*, ordinary_gates, terminal, verified_current_cut,
+                          current_leaves, excluded_endpoints, fenced_endpoints):
+    """Inputs are exact endpoint authorizations at one governor-verified scope cut."""
+    return (ordinary_gates and not terminal and verified_current_cut
+            and excluded_endpoints.isdisjoint(current_leaves)
+            and excluded_endpoints.issubset(fenced_endpoints))
 
 
 def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_source_ref=None):
@@ -545,7 +548,7 @@ def verify_exact_committed_ref(reference, accepted_refs):
 
 
 def complete_scope_rekey(terminals, blockers, authorization, result, native):
-    """An already qualified normal External Commit finalizes exactly one scope episode.
+    """Check the owning station's personal recovery completion for one scope episode.
 
     Qualified facts model the native RFC, backup durability and current scope
     gates. This helper does not perform those verifiers or create a Commit.

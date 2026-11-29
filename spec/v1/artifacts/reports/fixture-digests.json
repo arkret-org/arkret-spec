@@ -246,7 +246,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json",
-      "sha256": "08259983dc480f2cba05364eb00eabb4861ed4cbebcba1fcdedf9e92288e979c"
+      "sha256": "11adf7e0e4aa802dc29993f7c28490fc405b184d7b321e6410aca10ce382824f"
     },
     {
       "path": "spec/v1/artifacts/fixtures/governance-result-consumption-roles-fixture.json",

@@ -220,7 +220,7 @@ attestation 保留至同一历史 cut 不再可读；重放同一 attestation �
 
 Sidecar仅含同H的本人/自有Agent，H检查其native参与意图，G检查自己的成员/RFC/fence，唯一按
 [`sidecar.md` §5–§6](../models/sidecar.md)。Genesis只有controller一个leaf，不以全部desired先effective为前提。
-普通Realm的撤销至实际Remove残余窗口保持；不得把Sidecar的H端native/readiness门推广为普通全叶G-current。
+普通 Realm 的治理站取得本群可信排除依据前存在 §2.4.1 的传播窗口；不得把Sidecar的H端native/readiness门推广为普通全叶G-current。
 各方职责内所需来源缺失时拒绝对应新业务/供给；不能将本不负责的H私有事实未知当作G必须新增查询的理由。
 服务角色或HTTP签名不授予额外lookup/内容披露权限。已披露secret无法追溯召回，恶意获权成员主动泄密也不在本合同保证内。
 
@@ -240,7 +240,9 @@ provenance。self 使用封闭的 `mls_member_roster_authority_read_request_body
 两端均须在读取时 current 与目标 accepted cut 对完整 ActorId、effective scope、membership、
 history 与 policy 做授权；曾经是成员但已离组者不得仅凭历史身份读取。任何本应位于该 cut 的 Add 证明
 缺失、签名无效、冲突或超过保留范围，已授权请求整份结果统一 `revision_unavailable`，
+G 须幂等追补该目标的原签证明并修复可重建的本地索引。其他已有完整可验证状态的设备仍可正常发送；需冷启动的设备可从此前有权读取的完整切面及可独立验证的连续握手追赶，缺少适用私态或来源时只暂停其依赖的操作。旧切面不能冒充当前树。
 不返回部分 roster、缺项数或可枚举的原因；无权或不可见目标统一 `not_found`。
+各权威在首次接纳自己负责的 claim、证明或 Add 时，应预检在当时可确定的整条记录与签名页开销，已知必定不能装入上限的新增不得接纳。签名依赖或大小仍不能满足的读取保持明确不可用；G 不得用半条记录恢复发送所需的身份绑定。
 每条历史 Add 的完整 attestor resolution 仅随这条受权记录披露，不提供按 Station ID 独立枚举的读面；
 虽然 service resolution 本身可公开取得，该记录揭示某个 scope 的历史 attestor 拓扑，故必须服从上述
 相同的 current／target cut、scope、history、policy 与 retention 门。Account Station MUST 对每条 closure
@@ -266,7 +268,7 @@ Station 在签 manifest 前按完整 canonical JSON 响应的 2 MiB 上限确定
 重新签名，不能发送超限响应。
 `records_digest` 必须是 `sha256:` 加上 `SHA-256(JCS(上述完整有序 roster_record 数组))` 的小写
 十六进制。opaque `cursor` 只标识该已签 manifest 的下一页、下一条记录位置和调用方；治理 Station 须重新检查读取权限，
-并在当前 head 与 manifest 的 `authority_head_commit_event_ref` 不同时拒绝续页，不得混合两个版本。
+按首次签名 manifest 的固定切面续页。普通群头推进不使合法游标失效；每次仍须验证调用者当前与目标切面的读取资格，失权即拒绝。固定原件缺失返回 `revision_unavailable`，不得切换版本或拼接两个版本。
 `attestor_resolution` 是 `roster_add_record` 的必填成员，因而与 exact Proposal、attestation
 一起计入上述全数组 digest，由治理 manifest 签名绑定。请求没有调用方选择的 page size；服务端
 必须按最终 2 MiB 响应上限自动选择完整记录前缀。若一条完整记录连同必需的签名 manifest 与
@@ -399,16 +401,11 @@ encrypted Event 与 recipient delivery 可以晚于对应 Commit 被客户端观
 
 #### 2.4.1 Membership 与 Epoch 不一致窗口
 
-治理 Station为每个 MLS scope维护单调无符号 64 位整数 `key_access_revision`，初始值为 `0`。**唯一写者**是该 scope
-自己 stream 上改变 current joined 成员集合的 membership Event（Realm scope 即 Realm stream 上的 `ak.member.state` 与
-`ak.invite.accept`）：它被接纳的同一事务把该 scope 的 revision 严格加一，revision 记为该 membership Commit。该字段是计数器，
-不是摘要，也没有字符串形式或兼容别名。endpoint authorization（`ak.device.authorize`／`ak.device.revoke`、Agent key
-授权与撤销）发生在成员自己的 PCR／Agent stream，policy 变化不改变 MLS leaf 集合，二者都不推进 revision；已撤销 endpoint
-自身的发送由 §2.5.2 的 send gate 同 cut 拒绝，其 leaf 由账号拥有者其它 endpoint 以普通 Remove Commit 移除。revision
-未被 current Commit覆盖时，scope 是 `epoch_update_required`，Station MUST 拒绝新的 encrypted application Event 与 Add submission。
+治理 Station 为每个 MLS scope 维护初值为 0 的单调无符号 64 位整数 `key_access_revision`。唯一写者是本 scope 自己 stream 上使成员失去当前密钥访问资格的 membership Event。成员被剔除或离开时，在同一事务封住该次成员资格的旧 Add、未决领取和迟到提交。若该成员在当前周期有已接纳的叶子（包括 Welcome 已生成但未确认），或本群尚不能证明其不能取得当前密钥，则 revision 严格加一；将触发它的 membership Commit、当时已接纳的树和旧准入处置耐久绑定。重放使用该切面；后来补到的材料不能回退计数。若已证明未获当前密钥且所有旧准入路径均被封住，则不推进。普通加入或接受邀请不推进 revision；新人须通过自身授权、KeyPackage 和获胜的 Add 才能取得新周期材料。历史边界仍逐人核验。重复接纳不重复计数，重新入群不能复活先前的领取或消除未完成的排除。
 
-**残余窗口（informative）**：普通endpoint撤销且不处于content-history恢复专用屏障时，到Remove Commit接纳之间其它成员仍可在旧epoch发送；被撤销 endpoint
-若另行取得这些密文，仍能解密。它的 recipient queue 读取与 ACK 在撤销时即被阻断，自身发送被 send gate 拒绝。
+revision 未被获胜的安全 Commit 覆盖时，G MUST 拒绝该范围新的 encrypted application Event 与普通 Add submission，允许获权客户端提交清理旧叶的握手。端点授权、普通政策与个人恢复自身不推进该计数器。已撤权端点的新写按实际签名者拒绝；若 G 已取得本群适用的、经原权威验证的旧端排除依据，还要按 §2.5.2 核对当前树和永久禁入，不能只拒绝旧端自己发送。
+
+**撤权的传播边界。** 当撤权只在归属站生效且 G 尚未取得本群适用的可信排除事实时，G 不能声称已隔离旧叶；持旧周期密钥者若另行取得该周期密文，仍可能解密。禁止逐消息轮询所有归属站。获得适用于本群的有效排除事实后，必须在同一治理切面禁止旧准入并核对所有匹配叶子，安全性未恢复时暂停该范围新密文。
 
 不存在 advisory 降级窗口。remove先 commit时旧 epoch新消息立即失败；消息先 commit时它是 remove前合法历史。
 
@@ -497,7 +494,11 @@ winning Commit 覆盖而返回 `epoch_update_required`。
 
 #### 2.5.2 Send gate 与 self-heal
 
-**恢复屏障（normative）**：content-history §5／§10.1的原生pending义务在本scope阻断全部业务发送者，先于下文epoch匹配成功分支求值；同cut的subject／endpoint撤销与terminal生命周期门仍不可绕过。临时阻断按完整subject／scope／genesis／episode独立登记；rekeyed／removed终局事务直接解除本episode阻断。连续恢复仅可按content-history §10.1的原生因果链、完整前序endpoint／准入覆盖和耐久义务满足记录逐项解除对应前序阻断；其它episode、membership／policy或key-access门继续。旧episode失去读取资格、来源过期或新恢复发生本身都不解除旧义务；满足记录不改旧proof／观察、不授读取权。冻结前序后来已被其它episode满足时，按content-history §10.1重新核原记录及当前原生保管／fence并复用，不为当前来源改写；缺来源／未完整导入继续阻断，真正冲突写入仍拒绝。原terminated事实不能借复用恢复写入。terminated永久禁止原group写入，不能因移除临时阻断而恢复。永久旧endpoint fence不随业务屏障释放，也不推进key_access_revision；历史证明续读不安装新业务屏障。
+**恢复期间的发送判断（normative）。** G 按本 scope、genesis 和已认证的本群排除事项判定。永久禁入须涵盖被替换的确切端点授权实例、已有或并发的 Add、claim、Welcome 对应的本地接纳及迟到重放。依本群全部已接纳的原生事实核对当前获胜树，逐项确认旧端已移出，且旧授权无法再取得当前密钥。若仍有旧叶、准入路径未封住，或必需的本群原件缺损而无法作上述判断，拒绝该范围的新密文；已知需要换钥使用 `epoch_update_required`，本地必要状态暂不可读使用 `temporarily_unavailable`。旧端自身仍适用既有授权拒绝。安全移除必须用从未向被排除端披露的新 epoch，零旧叶不能只看索引或等回执超时。
+
+G 在接纳获胜 Commit 或核齐原件的同一耐久切面重算全部相关排除事项。旧叶早已被合法移除、原授权也已封住时，复用已核实的获胜树，不造空 Remove。若成员排除已推进 revision，仍须由合格端提交覆盖该 revision 的合法 MLS 更新；不能直接改写 GroupContext。其余普通发送条件满足即可恢复。后继恢复不能擦掉前序仍活跃的旧叶或准入，而仅余个人清单、私有历史、根备份或结果交付待办时，不得维持群业务屏障。G 不登记“远端新根已备份”作为本群放行条件。重启后从原签 Commit、当前树、准入账本及永久 fence 重算，不能用内存标记放行。
+
+纯新增不得赋予旧 epoch 密钥或绕过新成员的历史可见性边界；经协议原有授权接纳的 Add 只对其获胜的新 epoch 生效。
 
 encrypted application Event 携带 `epoch`、`group_state_ref` 与 `key_access_revision`。Station 仅在三者匹配
 current `mls_group` result 且 producer current-authorized 时提交。治理 Station MUST 先判定 current scope 的
@@ -763,9 +764,7 @@ attempt generation。
 
 ### 5.2 意图与生效
 
-成员变化先推进 `key_access_revision`，随后客户端提交覆盖该revision的Commit。revision推进立即阻塞旧
-epoch新密文，不等待Commit产生。设备与Agent key撤销不推进revision：被撤销 endpoint 的发送由 §2.5.2 同 cut 拒绝，其 leaf
-由账号拥有者其它 endpoint 以 Remove Commit 移除。
+纯新增按 §2.4.1 保持原成员发送，排除实际持钥者时则先阻断相关新密文。其他获权且拥有当前私有状态的客户端可以按 §2.5.2、§5.2.1 接手普通 Remove。治理站 MUST 保留本范围的待修复目标；已有授权客户端重连、取得当前私态或赢得另一笔 Commit 时，重新核当前树及剩余目标。换钥发起者可离线，其他端无需取得其会话，也不得继承其管理权。所有合格端都丢失私态且无法按现有恢复合同取得新接入时，原范围持续禁发；治理站不能从公开树恢复私钥、伪造新 epoch 或自动新建群冒充原群。
 
 #### 5.2.1 Commit producer
 

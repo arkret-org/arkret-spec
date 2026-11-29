@@ -167,12 +167,14 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             m.complete_scope_rekey(terminals, blockers, self.authorization, result,
                 {**native, 'roots_and_backups_durable': False})
         self.assertEqual((terminals, blockers), before)
+        old_key = 'superseded-authorization'
+        self.assertTrue(m.business_send_allowed(
+            ordinary_gates=True, terminal=False, verified_current_cut=True,
+            current_leaves={'healthy'}, excluded_endpoints={old_key}, fenced_endpoints={old_key}))
         self.assertEqual(m.complete_scope_rekey(terminals, blockers, self.authorization, result, native), result)
         self.assertEqual(terminals[identity]['cleanup'], result)
 
         self.assertEqual(blockers, {other_episode})
-        self.assertFalse(m.business_send_allowed(blockers, True))
-        self.assertFalse(m.business_send_allowed(set(), True, terminal=True))
         self.assertEqual(m.observe_delivery(observations, self.authorization, lambda: self.fail('old observation changed')), pending)
         self.assertEqual(m.transport_replay(outer, 'origin', 'peer', self.authorization, True, lambda: self.fail('old body changed')), pending)
         for eligible in [True, False]:
@@ -442,9 +444,6 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         self.assertEqual(blockers, {unrelated})
         self.assertTrue(m.successor_completion_ready(terminals, obligations, satisfactions, source,
                                                      [self.authorization], self.custodies(satisfactions)))
-        self.assertFalse(m.business_send_allowed(blockers, True))
-        self.assertTrue(m.business_send_allowed(set(), True))
-        self.assertFalse(m.business_send_allowed(set(), False))
         restarted = copy.deepcopy(satisfactions)
         self.assertEqual(m.satisfy_predecessor_obligation(terminals, obligations, restarted, blockers,
             self.authorization, source, native, self.custodies(restarted)[old]), record)
@@ -460,8 +459,6 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                                                  self.authorization, f['authorization'], native)
                 self.assertFalse(blockers)
                 self.assertEqual(next(iter(records.values()))['source_state'], state)
-                self.assertEqual(m.business_send_allowed(blockers, True, terminal=(state == 'terminated')),
-                                 state != 'terminated')
 
     def test_predecessor_own_terminal_winning_first_needs_no_fabricated_satisfaction(self):
         f, terminals, _, obligations, records, blockers, native = self.successor_context('pending')
@@ -908,7 +905,6 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                             third['authorization'], third['rekeyed'], third['rekey_native'],
                             [(self.authorization, third['coverage'])], custody)
                     self.assertEqual((terminals, records, blockers), before)
-                    self.assertFalse(m.business_send_allowed(set(), True, terminal=True))
                 else:
                     # Rejoin authority is an independent native premise, never
                     # derived from the old removed result or its audit.
@@ -949,7 +945,6 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                  'stream_position': cut['stream_position'] + 1}
         self.assertFalse(m.terminal_blocks_rekey(later, result))
         self.assertTrue(m.terminal_blocks_rekey(cut, {**result, 'winning_commit': later}))
-        self.assertFalse(m.business_send_allowed(set(), True, terminal=True))
 
 
 if __name__ == '__main__':

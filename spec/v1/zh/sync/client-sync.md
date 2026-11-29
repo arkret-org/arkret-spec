@@ -415,7 +415,7 @@ MLS Genesis 在某 scope首次 authority commit 后不可逆激活；此前内�
 
 旧 Seal closure 形式的 MLS accepted-artifact 与 Welcome-ref 独立读取端点不属于 v1，服务 MUST NOT 将其作为 Commit 接纳证明或 recipient delivery 的第二读取源。Commit 的公开接纳事实由已登记的 committed Event／RealmCommit 读取面取得；`MlsWelcomeDelivery` 仍必须留在同一事务写入的 recipient-private queue，作为 §10 的 `delivery_kind="mls_welcome"` 原样交付：human device 经 account delta 或同队列补拉，Agent runtime 经自身 endpoint 的同队列补拉，均在 durable processing 后显式 ACK。移除旧端点不得删除 Welcome ciphertext、重试队列、outbox 或扩大其它客户端的可读范围。
 
-每个 MLS scope维护单调 `key_access_revision`。Encrypted application Event只有在 epoch、group state ref、covered revision都等于 current public state时才能 commit；只有 membership 变化推进 revision并阻塞 stale epoch新消息，已撤销设备或 Agent runtime 自身的发送由 send gate 同 cut 拒绝。
+每个 MLS scope维护单调 `key_access_revision`。Encrypted application Event只有在 epoch、group state ref、covered revision都等于 current public state时才能 commit；只有使成员失去当前密钥资格且须排除旧密钥的 membership 变化才推进 revision 并阻塞 stale epoch 新消息。纯新增不暂停原成员；本群已确认的端点排除和个人恢复分别按加密发送门与内容历史规则处理，已撤销设备或 Agent runtime 自身的发送由 send gate 同 cut 拒绝。
 
 ### 15.1 `decryption_pending` timeout and recovery
 
