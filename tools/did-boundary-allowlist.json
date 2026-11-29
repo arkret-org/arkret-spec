@@ -151,6 +151,10 @@
       "category": "registration_or_binding"
     },
     {
+      "pointer": "media-operations.schema.json#/$defs/peer_call_media_token_request_body/properties/device_signing_key_did/$ref",
+      "category": "registration_or_binding"
+    },
+    {
       "pointer": "service-operation-dtos.schema.json#/$defs/DidOperationSubmitResponseBody/properties/did/$ref",
       "category": "did_method_log_or_evidence"
     },

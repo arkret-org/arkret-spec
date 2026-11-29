@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:8d497ecbe55b5df31c6e15699276734872741ff8ce6486eb14d59b38bb48f3df",
+  "contract_digest": "sha256:09800a33291d92e5f170ab3cd77340dd4fca44ce8c61bdeb4e0b4ac64b9c0052",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -84826,6 +84826,9 @@
         "anyOf": [
           {
             "$ref": "#/$defs/media_ice_configuration_request_body"
+          },
+          {
+            "$ref": "#/$defs/peer_call_media_token_request_body"
           }
         ],
         "$defs": {
@@ -84877,6 +84880,27 @@
               }
             },
             "additionalProperties": false
+          },
+          "peer_call_media_token_request_body": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nonce",
+              "device_signing_key_did",
+              "request"
+            ],
+            "properties": {
+              "nonce": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{22,64}$"
+              },
+              "device_signing_key_did": {
+                "$ref": "./common-ids.schema.json#/$defs/did_key_did"
+              },
+              "request": {
+                "$ref": "./service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeRequestBody"
+              }
+            }
           }
         }
       }
@@ -117571,7 +117595,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:46de56d2995c7e096f21376a65b6076fd62148e12c9b3c7e77a830d6ed4c1084"
+      "digest": "sha256:7cfe57a3d1daffb54b655bab77ab13c85be9e06b5a90897450773ac59729bc23"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -117631,7 +117655,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:903c8b6a166af656d891dc7c525fdcc7b79acbe1b9862dc274e16deb3be8adce"
+      "digest": "sha256:565b448783903f0bc54c623ddb7236d35b49c7d7db7ce3ce13e2f594fc108013"
     },
     {
       "file": "operation-clause-registry.json",
@@ -117639,7 +117663,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:e975f33f5f3a4fac4d714fe404b8b29632b0cb7b6a5f49db5b856a0291a9e069"
+      "digest": "sha256:9f8d857a07dc3583c55d0fdde98d8e04120fbac375acbcc2a910de8017558a67"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -132567,6 +132591,64 @@
                 "application/json": {
                   "schema": {
                     "$ref": "../schemas/call-invitation-operations.schema.json#/$defs/admission_decision"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/_arkret/peer/rtc/token": {
+        "post": {
+          "operationId": "ak.peer.call.media.exchange.issue_token",
+          "summary": "Exchange media credentials for the authenticated home Station device. are always deferred. Admission is an authorized consumer-only current holder PCR verdict, never public Consent lookup or a reusable capability.",
+          "parameters": [
+            {
+              "name": "Arkret-Operation",
+              "in": "header",
+              "required": true,
+              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
+              "schema": {
+                "type": "string",
+                "const": "ak.peer.call.media.exchange.issue_token.v1",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1rtc~1token/post/parameters/0/schema",
+                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1rtc~1token/post/parameters/0/schema",
+                  "values": [
+                    "ak.peer.call.media.exchange.issue_token.v1"
+                  ]
+                }
+              }
+            }
+          ],
+          "security": [
+            {
+              "HttpMessageSignature": [],
+              "SourceServiceId": [],
+              "DestinationServiceId": [],
+              "SourceTrustDomain": [],
+              "DestinationTrustDomain": [],
+              "ContentDigest": []
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/media-operations.schema.json#/$defs/peer_call_media_token_request_body"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Credential issued to the authenticated home Station for the requesting device.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "../schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody"
                   }
                 }
               }

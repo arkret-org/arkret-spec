@@ -6196,6 +6196,16 @@
       ]
     },
     {
+      "schema_path": "media-operations.schema.json#/$defs/peer_call_media_token_request_body/properties/device_signing_key_did",
+      "property_name": "device_signing_key_did",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "did",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:did_key_did"
+      ]
+    },
+    {
       "schema_path": "media-service-binding-operations.schema.json#/$defs/service_signing_key/properties/verification_method",
       "property_name": "verification_method",
       "semantic_category": "responsibility_identity_material",

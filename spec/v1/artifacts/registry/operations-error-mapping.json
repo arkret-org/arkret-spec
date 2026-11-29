@@ -621,6 +621,20 @@
       "codes": []
     },
     {
+      "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+      "http_alias": "POST /_arkret/peer/rtc/token",
+      "operation_specific": [
+        "focus_mismatch",
+        "unknown_focus_type",
+        "token_issuer_unauthorised",
+        "mls_governance_binding_stale",
+        "media_plaintext_service_not_authorised",
+        "media_service_foci_required"
+      ],
+      "description": "Media service token exchange (zh/crypto-media/media-service-binding.md §3). Token issuer validates device proof / bearer, ak.call.join capability, focus_id against current foci[], session_focus persistence, MLS media key-access-revision freshness, and media_service_decryption_allowed pre-conditions before issuing backend_token + participant_binding. Services return media_service_foci_required when ak.realm.media_service does not declare explicit foci[].",
+      "codes": []
+    },
+    {
       "operation_id": "ak.peer.committed_event.read.scan.v1",
       "http_alias": "POST /_arkret/peer/streams/scan",
       "operation_specific": [],

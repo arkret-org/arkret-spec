@@ -11306,6 +11306,45 @@ paths:
             application/json:
               schema:
                 $ref: ../schemas/call-invitation-operations.schema.json#/$defs/admission_decision
+  /_arkret/peer/rtc/token:
+    post:
+      operationId: ak.peer.call.media.exchange.issue_token
+      summary: Exchange media credentials for the authenticated home Station device. are always deferred. Admission
+        is an authorized consumer-only current holder PCR verdict, never public Consent lookup or a reusable capability.
+      parameters:
+      - name: Arkret-Operation
+        in: header
+        required: true
+        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
+        schema:
+          type: string
+          const: ak.peer.call.media.exchange.issue_token.v1
+          x-arkret-value-ownership:
+            class: namespaced_symbol
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1rtc~1token/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1rtc~1token/post/parameters/0/schema
+            values:
+            - ak.peer.call.media.exchange.issue_token.v1
+      security:
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
+        SourceTrustDomain: []
+        DestinationTrustDomain: []
+        ContentDigest: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/media-operations.schema.json#/$defs/peer_call_media_token_request_body
+      responses:
+        '200':
+          description: Credential issued to the authenticated home Station for the requesting device.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody
   /_arkret/self/consent/current:
     post:
       operationId: ak.self.consent.read.current

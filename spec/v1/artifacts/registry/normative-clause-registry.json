@@ -836,7 +836,7 @@
       "status": "active",
       "category": "privacy",
       "source_anchor": "spec/v1/zh/crypto-media/webrtc-signaling.md#3b-通话邀请的三层-consent-准入normative",
-      "section_digest": "sha256:6c141471ece8361fda4ffaa2d19bf179b3ab44404a14e79d62c7c887c9a3dd3f",
+      "section_digest": "sha256:da15957284de94f95e563b22e49935d98250cbf22f5b7cabd5c10217bbd382f2",
       "requirement": "Producer-signed exact encrypted invitation and per-holder current product/ring/token cuts, unique exact-peer concrete permissions with no OR fallback, revoke races, explicit token lifecycle branches, opaque responses and lawful recovery. Human and user-managed Agent PCRs reject independent handoff; only independently authorized Organization PCRs with existing Consent capability may switch governor.",
       "testability_grade": "vector",
       "evidence_refs": [

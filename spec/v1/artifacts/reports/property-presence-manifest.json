@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10885,
+    "total_properties": 10888,
     "total_schema_documents": 174,
     "by_presence_class": {
       "optional": 2508,
       "optional_defaulted": 46,
-      "required": 7703,
+      "required": 7706,
       "required_nullable": 376,
       "tristate": 252
     },
@@ -11149,7 +11149,10 @@
         "/$defs/media_ice_configuration_request_body/properties/call_id": "required",
         "/$defs/media_ice_configuration_request_body/properties/device_id": "required",
         "/$defs/media_ice_configuration_request_body/properties/mode": "required",
-        "/$defs/media_ice_configuration_request_body/properties/realm_id": "required"
+        "/$defs/media_ice_configuration_request_body/properties/realm_id": "required",
+        "/$defs/peer_call_media_token_request_body/properties/device_signing_key_did": "required",
+        "/$defs/peer_call_media_token_request_body/properties/nonce": "required",
+        "/$defs/peer_call_media_token_request_body/properties/request": "required"
       }
     },
     "media-service-binding-operations.schema.json": {

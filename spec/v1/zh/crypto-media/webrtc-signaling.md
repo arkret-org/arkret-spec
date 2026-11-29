@@ -63,7 +63,7 @@ WebRTC 信令会暴露设备、网络和媒体能力。所有信令 MUST：
 
 默认规则：
 
-- offer / answer / candidate / invite / focus_join 发送、push 响铃、ICE/TURN 凭证与媒体 token 签发都 MUST 在服务端解析到同 Realm 的 accepted `ak.call.create` 后才可执行；裸 `call_id` 不能创建会话占位。
+- offer / answer / candidate / invite / focus_join 发送、push 响铃与媒体 token 签发都 MUST 在服务端解析到同 Realm 的 accepted `ak.call.create` 后才可执行；裸 `call_id` 不能创建会话占位。
 - Realm 成员不自动拥有 `ak.call.record`。
 - `ak.call.screen_share` SHOULD 独立授权。
 - `ak.realm.media_service` 只应授予管理员或受信服务。
@@ -138,7 +138,7 @@ sender 向自身 Station 提交 exact `{invitation,envelope}`；认证主体 **M
 
 两个 send／relay operation 对合法形状与受权来源一律返回闭合 `{"status":"deferred"}`，不披露 holder existence、Consent、限速结果、产品送达／响铃。schema／producer authentication／来源权限错误可按已有错误合同拒绝，但不得以 holder 或 Consent 相关错误区分正常投递与静默拒绝。无 Consent 的 call invite **MUST NOT** 进入响铃／push；本通话接口不提供 quarantine 的自动产品 fallback。
 
-holder hosting Station 只能向 **holder PCR 的当前 authority** 发起 `admission_phase=product_delivery` 判定；`audience_actor_id` 必须是该 hosting Station 的完整 Service ActorId，subject 必须是 holder Account ActorId，device 必须是将消费的 holder 当前受权设备。media_token消费者必须先向holder hosting Station请求；hosting Station在自己的实际call product/Realm消费边界验证exact token issuer命中目标Realm当前media service binding，然后以自己的受认证Service身份将原canonical请求转发给当前holder PCR authority（若同站则内部调用）。PCR authority仅信任受权hosting Station对该exact caller角色的绑定，不要求它取得目标Realm私有正文；audience仍为原token issuer，request_digest绑定原请求而不是代理身份。authority只求值当前Consent，不成为目标Realm授权writer。媒体服务只允许上述已验证的exact token issuer，发起 `admission_phase=media_token` 判定；subject 仍是 exact holder Account ActorId／本次请求设备，focus 与 desired media 必填并核对原 token 请求。每个设备／holder 分别检查。服务身份、角色、完整 scope／Call 与 Realm current membership／capability **MUST** 独立验证；requester 及其它 Station／Service **MUST NOT** 调用此受权读取。Human holder PCR 的 authority 固定为其账号 Station，仍核 accepted genesis／完整 Account 绑定与真实当前 key／授权；不能为测试制造跨 Station 新任期。只有具备原 Consent 能力和 accepted 独立组织来源的 Organization PCR 才可按 [authority log §8.1](../sync/authority-commit-log.md#81-pcr-治理归属与交接资格normative) 的可信治理链解析切换；用户管理 Agent PCR 固定原站，不能借本条取得 Device／Consent 能力。目标 Realm governance 不成为 Consent writer。
+holder hosting Station 只能向 **holder PCR 的当前 authority** 发起 `admission_phase=product_delivery` 判定；`audience_actor_id` 必须是该 hosting Station 的完整 Service ActorId，subject 必须是 holder Account ActorId，device 必须是将消费的 holder 当前受权设备。media_token消费者必须先向holder hosting Station请求；hosting Station在自己的实际call product/Realm消费边界验证exact token issuer命中目标Realm当前media service binding，然后以自己的受认证Service身份将原canonical请求转发给当前holder PCR authority（若同站则内部调用）。PCR authority仅信任受权hosting Station对该exact caller角色的绑定，不要求它取得目标Realm私有正文；audience仍为原token issuer，request_digest绑定原请求而不是代理身份。authority只求值当前Consent，不成为目标Realm授权writer。媒体服务只允许上述已验证的exact token issuer，发起 `admission_phase=media_token` 判定；subject 仍是 exact holder Account ActorId／本次请求设备，focus 与 desired media 必填并核对原 token 请求。每个设备／holder 分别检查。服务身份、角色、完整 scope／Call 与 Realm current membership／capability **MUST** 独立验证；requester 及其它 Station／Service **MUST NOT** 调用此受权读取。Human holder PCR 的 authority 固定为其账号 Station。归属站负责从本地 accepted genesis 核对完整 Account 与当前设备授权，媒体 issuer 按 [媒体绑定 §3](./media-service-binding.md) 验证该归属站的 media_token 裁决。只有具备原 Consent 能力和 accepted 独立组织来源的 Organization PCR 才可按 [authority log §8.1](../sync/authority-commit-log.md#81-pcr-治理归属与交接资格normative) 的可信治理链解析切换；用户管理 Agent PCR 固定原站，不能借本条取得 Device／Consent 能力。目标 Realm governance 不成为 Consent writer。
 
 判定请求必须携带 exact invitation 与 envelope、stage、audience、subject actor／device 和 CSPRNG 至少 128 bit 的 nonce。每次实际放行须有新的 outstanding request，不能复用旧 nonce／旧 outcome。authority 在同一个 PCR serializable admission cut 读取 exact peer 唯一完整集合，只校验所需 concrete scope 条目的 `not_before <= cut_time < expires_at` 与 constraints；缺席时间端点无相应界。empty、never_written 或缺项均不授权，无 any／其它记录兜底。当前 v1 的 Consent constraints 无已登记非空子字段语义，只有缺席或空数组不收窄；任一非空约束数组 **MUST** 使该 scope 条目 不可授权，而不能跳过约束。不得寻找其它同 scope record 兜底。
 
@@ -170,7 +170,7 @@ holder hosting Station 只能向 **holder PCR 的当前 authority** 发起 `admi
 
 ## 4. ICE Server Discovery
 
-客户端通过 Realm policy、service discovery 或 media service 获取 ICE servers。媒体服务本身的 multi-focus 声明（`ak.realm.media_service`）见 [`media-service-binding.md` §2](./media-service-binding.md)。
+客户端向当前账号归属 Station 获取本设备的 ICE servers。媒体服务本身的 multi-focus 声明（`ak.realm.media_service`）见 [`media-service-binding.md` §2](./media-service-binding.md)。
 
 ### 4.1 ICE Config Endpoint
 
@@ -184,11 +184,11 @@ Content-Type: application/json
 
 请求 schema 见 [`media-operations.schema.json#/$defs/media_ice_configuration_request_body`](../../artifacts/schemas/media-operations.schema.json)。字段语义如下：
 
-首次获取、定时续期、ICE restart、冷恢复及新设备均 MUST 使用下表相同的五字段 closed body；MUST NOT 回传旧 TURN username、credential、pseudonym、participant_id 或私有恢复票据。每次调用都重新认证完整 ActorId（包括 Account 的 Station）与真实 DeviceId，验证当前设备有效性、Realm membership、适用 policy 和媒体服务绑定；旧响应或用户名的持有不构成上述认证。
+首次获取、定时续期、ICE restart、冷恢复及新设备均 MUST 使用下表相同的五字段 closed body；MUST NOT 回传旧 TURN username、credential、pseudonym、participant_id 或私有恢复票据。每次调用都重新认证完整 ActorId（包括 Account 的 Station）与真实 DeviceId，验证当前设备有效性、Realm membership、适用 policy 和归属站绑定；旧响应或用户名的持有不构成上述认证。
 
 本 endpoint 是传输配置发现，允许在 Call 创建／accepted roster join 之前调用。`call_id` 在此仅限定本次凭据作用域，既不证明 Call 存在，也不建立或恢复 accepted leg。入会、媒体 token、已接受 participant 的续期和最终媒体交付仍 MUST 通过 §3b 及 [`media-service-binding.md` §3／§6](./media-service-binding.md) 的独立当前授权门；同一五字段请求的重复出现 MUST NOT 被解释为已入会或恢复成功。
 
-客户端调用 `ice_configuration_url` 前 MUST 按 [`media-service-binding.md` §2.1](./media-service-binding.md) 消费自己 Station 的已验证媒体服务绑定结果，核对 `ak.realm.media_service` 的该 exact current state value 与结果 `route.service_id` 一致，且该 endpoint 的 origin 落在 `route.base_url` 之内。缺失、stale 或不一致时 MUST fail closed(`media_service_binding_uncovered`)，不得向该 endpoint 请求 ICE/TURN credential；ICE config 响应签名的 kid 也 MUST 命中同一结果的 `signing_keys`，否则 `token_issuer_unauthorised`。endpoint 变更不进入 `key_access_revision`，因此这里 **MUST NOT** 额外要求该 event 被当前 epoch MLS governance binding 覆盖，也不得为它强制 rekey。
+设备 MUST 向本账号归属 Station 的已认证 `self/rtc/ice-config` 取得用于本设备的 ICE 配置，包括 P2P、强制 TURN、SFU 接入及其续期。归属站验证当前会话、完整账号、设备、Realm 成员及适用的中继策略；要求纯中继时只能返回 TURN，设备 MUST 设置 relay-only。该 Station 以本站当前 assertion key 签署响应；设备通过当前会话绑定的归属站与其已认证 Station resolution 验证签名、逐字段核对请求坐标和有效期。房间媒体服务指派决定 SFU 签发方。归属站的中继凭据只授权网络接入。
 
 **凭证缓存与日志脱敏（normative）**：ICE config 响应体携带短期 TURN `credential` / `username`（bearer 性质）。`POST /_arkret/self/rtc/ice-config` 响应 MUST 携带 `Cache-Control: private, no-store`；服务端 MUST NOT 在 access log / metrics / tracing 中记录响应体中的 `credential` 与 `username` 原文，客户端 MUST NOT 把 TURN credential 持久化到普通日志 / 浏览器历史 / analytics。这与 blob presign bearer URL（[`media-and-blob.md` §5.4.3](./media-and-blob.md)）同级:虽然媒体帧另有 SFrame E2EE 且 credential 短时效 per-call，被缓存 / 落日志的 credential 在 TTL 窗口内仍可被取用以滥用 TURN 中继资源。
 
@@ -289,9 +289,9 @@ Content-Type: application/json
 要求：
 
 - TURN credential MUST 短期有效，SHOULD 使用 REST-style ephemeral credential（draft-uberti-rtcweb-turn-rest-00 风格 username = `<expiry-unix>:<pairwise-pseudonym>`，password = `HMAC-SHA256(turn_shared_secret, username)`；实现不得降级为 HMAC-SHA1）。
-- TURN `username` 中的"身份段" MUST 是 **per-call pairwise pseudonym**（建议形态 `ak_pseudonym_call_<random>` 或等价 random tag）。它不得是 principal DID、handle、邮箱或可跨呼叫关联的稳定 ID；该不可关联性只针对 TURN 运营方成立，不对铸造 pseudonym 的 Arkret media service 成立。
+- TURN `username` 中的"身份段" MUST 是 **per-call pairwise pseudonym**（建议形态 `ak_pseudonym_call_<random>` 或等价 random tag）。它不得是 principal DID、handle、邮箱或可跨呼叫关联的稳定 ID；该不可关联性只针对 TURN 运营方成立，不对签发凭据的账号归属 Station 成立。
 - v1 固定 `ice_bucket(t)=UTC_timestamp(floor(unix_seconds(t)/300)*300)`。server 与 client MUST 从签名覆盖的 `issued_at` 计算该值；不得在 response wire 中另传 bucket 常量或 bucket 起点。客户端 SHOULD 在跨越下一 300 秒 bucket 前 refresh。credential expiry 同样只计算为 `issued_at + ttl_seconds`，不得另传 `expires_at`；canonical timestamp 加法溢出 MUST fail closed。
-- 每次 ICE config 签发（包括同一设备、同一 Call、同一 bucket 内的续期或并发请求）MUST 生成新的 pseudonym。生成由 media service 独占，使用至少 128 bit CSPRNG fresh nonce，且至少绑定 `(realm_id, call_id, actor_id, device_id, ice_bucket(issued_at), media_service_id)`；推荐：
+- 每次 ICE config 签发（包括同一设备、同一 Call、同一 bucket 内的续期或并发请求）MUST 生成新的 pseudonym。生成由账号归属 Station 独占，派生输入中的 media_service_id 取该 Station 的 ServiceId，使用至少 128 bit CSPRNG fresh nonce，且至少绑定 `(realm_id, call_id, actor_id, device_id, ice_bucket(issued_at), media_service_id)`；推荐：
 
   ```text
   pseudonym = "ak_pseudonym_call_" ||
@@ -301,7 +301,7 @@ Content-Type: application/json
   ```
 
   `nonce` MUST 对每次签发 fresh，不得由主体元组、bucket 或私有密钥确定性重算；输出随机 tag 至少 128 bit。不得把 nonce 或可关联的内部输入复制到响应的其它字段、TURN 请求或 telemetry。客户端只把签名响应中的完整 username／credential 交给 ICE agent，不生成、选择、镜像或认领 pseudonym。无需建立用于跨签发复用的 pseudonym→leg 身份映射、持久化 nonce 回执或客户端匿名主体。签名覆盖的完整主体仍对 issuer 可见；该最小披露不承诺抵抗 IP、时序或流量关联。
-- ICE config response MUST 由 media service 签名；current-v1 的 `signature.signature_algorithm` 固定为 `Ed25519`。未来算法只有在 [`signature-alg-registry.json`](../../artifacts/registry/signature-alg-registry.json) 激活、发布新 schema/profile 并闭合生产 signer/verifier 与 capability negotiation 后才可进入该字段；reserved `ML-DSA-65` 当前必须拒绝。签名 canonical bytes MUST 覆盖 response 去除 `signature` 后的完整权威对象，包括 `realm_id`、`call_id`、`actor_id`、`device_id`、`issued_at`、`ttl_seconds`、`ice_servers[]` 与策略字段；derived bucket 与 expiry 由这些已签输入唯一决定，不进入 wire。TLS + service DID 绑定只能认证通道，不能替代响应对象签名。
+- ICE config response MUST 由签发该凭据的账号归属 Station 签名；current-v1 的 `signature.signature_algorithm` 固定为 `Ed25519`。未来算法只有在 [`signature-alg-registry.json`](../../artifacts/registry/signature-alg-registry.json) 激活、发布新 schema/profile 并闭合生产 signer/verifier 与 capability negotiation 后才可进入该字段；reserved `ML-DSA-65` 当前必须拒绝。签名 canonical bytes MUST 覆盖 response 去除 `signature` 后的完整权威对象，包括 `realm_id`、`call_id`、`actor_id`、`device_id`、`issued_at`、`ttl_seconds`、`ice_servers[]` 与策略字段；derived bucket 与 expiry 由这些已签输入唯一决定，不进入 wire。TLS + service DID 绑定只能认证通道，不能替代响应对象签名。
   - **签名 domain label（normative，跨实现互通契约）**：ICE config response `signature.sig` MUST 是 issuer 私钥（对应 `signature.kid`）按 `signature.signature_algorithm` 指定算法对下列字节串产生的签名；current-v1 只允许 `signature.signature_algorithm="Ed25519"`。未来新 schema/profile 激活的其它 detached JWS 算法只改变验签算法和 key type，不得改变本 signing input、domain label 或 payload digest；reserved `ML-DSA-65` 在激活前必须以 `unsupported_signature_alg` 拒绝：
 
     ```text

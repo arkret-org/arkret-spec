@@ -247,6 +247,7 @@
         "ak.self.signal.command.send.v1",
         "ak.self.signal.stream.subscribe.v1",
         "ak.self.call.media.exchange.issue_token.v1",
+        "ak.peer.call.media.exchange.issue_token.v1",
         "ak.self.media_service_binding.read.resolve.v1"
       ],
       "surface_class": "extension"
@@ -2665,7 +2666,7 @@
       "http": "POST /_arkret/self/rtc/token",
       "grpc": "SelfCallMedia/TokenExchange",
       "mq": "self.call.media.exchange.issue_token",
-      "notes": "Media service token exchange operation. Issues a short-lived (TTL <= 600s) backend_token + participant_binding for joining a focus declared in ak.realm.media_service.foci[]. Same wire across all backend kinds (livekit / mediasoup / janus / arkret_native); only backend_token shape is backend-specific. Token issuer DID MUST be one of the Realm-authorized media service DIDs; clients reject otherwise (token_issuer_unauthorised). See zh/crypto-media/media-service-binding.md §3.",
+      "notes": "Media service token exchange operation. Issues a short-lived (TTL <= 600s) backend_token + participant_binding for joining a focus declared in ak.realm.media_service.foci[]. Same wire across all backend kinds (livekit / mediasoup / janus / arkret_native); only backend_token shape is backend-specific. Token issuer DID MUST be one of the Realm-authorized media service DIDs; clients reject otherwise (token_issuer_unauthorised). See zh/crypto-media/media-service-binding.md §3. The authenticated Account home Station relays remote issuance to the assigned service.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "idempotency_mechanism": "none",
@@ -4066,6 +4067,36 @@
       }
     },
     {
+      "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+      "http": "POST /_arkret/peer/rtc/token",
+      "grpc": "PeerCallMedia/TokenExchange",
+      "mq": "peer.call.media.exchange.issue_token",
+      "notes": "Only the subject Account home Station may request this exchange from the current assigned issuer. The signed request binds the exact destination and operation, complete device request and fresh nonce. The issuer applies all local release checks.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "schema_resource",
+      "idempotency_mechanism": "none",
+      "retry_safe": false,
+      "uncertain_outcome": {
+        "strategy": "reissue_material",
+        "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+        "requires_fresh_request_identity": true
+      },
+      "request_schema_ref": "schemas/media-operations.schema.json#/$defs/peer_call_media_token_request_body",
+      "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody",
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+      },
+      "auth_requirements": {
+        "service_signature": {
+          "signature_scenario_id": "ak.http_signature.scenario.call_invitation.v1",
+          "standard": "RFC 9421 HTTP Message Signature",
+          "bearer_only_allowed": false,
+          "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+        }
+      }
+    },
+    {
       "operation_id": "ak.peer.strand.watch.read.current.v1",
       "http": "POST /_arkret/peer/strands/watch/current",
       "grpc": "PeerStrandWatch/Current",
@@ -5370,6 +5401,10 @@
         },
         {
           "operation_id": "ak.peer.call.invitation.read.admission.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
           "binding_kind": "http_json"
         },
         {

@@ -231,6 +231,10 @@
       "sha256": "sha256:f3164d7f4c81063033e781090dd9d943fdaa1c173490a36b2c7902823cbd4d34"
     },
     {
+      "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+      "sha256": "sha256:07a3359e25e5da3f7c31740457f8363971c3f374a47850a859f9c2b3d424e7f7"
+    },
+    {
       "operation_id": "ak.peer.committed_event.read.scan.v1",
       "sha256": "sha256:b78ac8dda29d6d6706008c5273d7eb2fad4dae54d11e33e3a83ffa0c3efe20ca"
     },
@@ -552,7 +556,7 @@
     },
     {
       "operation_id": "ak.self.call.media.exchange.issue_token.v1",
-      "sha256": "sha256:97fe78a7b315aecbb500b8cb09037b7ae9409862d141a9c72b30c01706499767"
+      "sha256": "sha256:e646c140086dd85aaba7b2d58c1c2b225f2ac48d8faf974de11feb1de65ceeae"
     },
     {
       "operation_id": "ak.self.committed_event.read.scan.v1",

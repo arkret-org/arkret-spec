@@ -6,6 +6,9 @@
   "anyOf": [
     {
       "$ref": "#/$defs/media_ice_configuration_request_body"
+    },
+    {
+      "$ref": "#/$defs/peer_call_media_token_request_body"
     }
   ],
   "$defs": {
@@ -57,6 +60,27 @@
         }
       },
       "additionalProperties": false
+    },
+    "peer_call_media_token_request_body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nonce",
+        "device_signing_key_did",
+        "request"
+      ],
+      "properties": {
+        "nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{22,64}$"
+        },
+        "device_signing_key_did": {
+          "$ref": "./common-ids.schema.json#/$defs/did_key_did"
+        },
+        "request": {
+          "$ref": "./service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeRequestBody"
+        }
+      }
     }
   }
 }

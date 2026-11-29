@@ -190,6 +190,8 @@ grpc:
     PeerCallInvitation:
       Relay: ak.peer.call.invitation.command.relay.v1
       Admission: ak.peer.call.invitation.read.admission.v1
+    PeerCallMedia:
+      TokenExchange: ak.peer.call.media.exchange.issue_token.v1
     SelfCallMedia:
       TokenExchange: ak.self.call.media.exchange.issue_token.v1
     RootIdentity:
@@ -369,6 +371,7 @@ mq:
     self.call.invitation.command.send: ak.self.call.invitation.command.send.v1
     peer.call.invitation.command.relay: ak.peer.call.invitation.command.relay.v1
     peer.call.invitation.read.admission: ak.peer.call.invitation.read.admission.v1
+    peer.call.media.exchange.issue_token: ak.peer.call.media.exchange.issue_token.v1
     self.signal.stream.subscribe: ak.self.signal.stream.subscribe.v1
     self.call.media.exchange.issue_token: ak.self.call.media.exchange.issue_token.v1
     self.account.stream.subscribe: ak.self.account.stream.subscribe.v1

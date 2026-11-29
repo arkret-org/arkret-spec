@@ -124,7 +124,7 @@
     },
     {
       "operation_bundle_id": "ak.operation_bundle.station.http_core_current.v1",
-      "sha256": "sha256:04c6e24a0a550f9159b1f618414668d940f06edfcfae89fa3eeca3e604630c5e"
+      "sha256": "sha256:e8f065a0ac8a0ff48f395404f72cc624f61b855dbc220cde775c424bcff98938"
     },
     {
       "operation_bundle_id": "ak.operation_bundle.station.http_peer_watch_current.v1",

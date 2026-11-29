@@ -15,10 +15,10 @@
     "schema_missing": "OpenAPI declares a typed request/response component not yet mirrored to an artifact schema ref."
   },
   "summary": {
-    "total_operations": 215,
+    "total_operations": 216,
     "by_completeness_class": {
       "binary_or_redirect": 2,
-      "typed_schema": 213
+      "typed_schema": 214
     },
     "by_surface_class_and_completeness_class": {
       "core": {
@@ -29,7 +29,7 @@
       },
       "extension": {
         "binary_or_redirect": 2,
-        "typed_schema": 131
+        "typed_schema": 132
       },
       "interop_bridge": {
         "typed_schema": 21
@@ -818,6 +818,20 @@
       "openapi_component_refs": {
         "request": "../schemas/call-invitation-operations.schema.json#/$defs/admission_request_body",
         "response": "../schemas/call-invitation-operations.schema.json#/$defs/admission_decision"
+      },
+      "completeness_class": "typed_schema",
+      "reason": "registry declares artifact schema ref(s) for request, response."
+    },
+    {
+      "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+      "surface_class": "extension",
+      "http": "POST /_arkret/peer/rtc/token",
+      "success_shape_kind": "schema_resource",
+      "request_schema_ref": "schemas/media-operations.schema.json#/$defs/peer_call_media_token_request_body",
+      "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody",
+      "openapi_component_refs": {
+        "request": "../schemas/media-operations.schema.json#/$defs/peer_call_media_token_request_body",
+        "response": "../schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for request, response."

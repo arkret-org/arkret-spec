@@ -8967,6 +8967,58 @@
       }
     },
     {
+      "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/media-operations.schema.json#/$defs/peer_call_media_token_request_body",
+        "schema_kind": "object",
+        "required": [
+          "nonce",
+          "device_signing_key_did",
+          "request"
+        ],
+        "properties": [
+          "nonce",
+          "device_signing_key_did",
+          "request"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody",
+        "schema_kind": "object",
+        "required": [
+          "realm_id",
+          "call_id",
+          "actor_id",
+          "device_id",
+          "focus_id",
+          "connect_url",
+          "backend_token",
+          "participant_id",
+          "participant_binding",
+          "expires_at",
+          "backend_kind",
+          "media"
+        ],
+        "properties": [
+          "realm_id",
+          "call_id",
+          "actor_id",
+          "device_id",
+          "focus_id",
+          "connect_url",
+          "backend_token",
+          "participant_id",
+          "participant_binding",
+          "expires_at",
+          "backend_kind",
+          "media"
+        ],
+        "closed": true
+      }
+    },
+    {
       "operation_id": "ak.peer.strand.watch.read.current.v1",
       "success_shape_kind": "typed_response",
       "request": {
