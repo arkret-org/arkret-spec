@@ -163,6 +163,16 @@ class PostJoinAllocationTests(unittest.TestCase):
                        member_event=data['reserved_member_event'],
                        mls_join_admission_receipt=self.vector['claim']['mls_join_admission_receipt'],
                        compensation_submission=unit)
+        member = private['member_event']
+        reservation = private['mls_join_admission_receipt']['commitment']['reservation']
+        delegation = unit['membership_compensation_evidence']['delegation']['core']
+        self.assertEqual(reservation['join_event_ref'], member['event_id'])
+        self.assertEqual(reservation['join_event_envelope_digest'], digest(member))
+        self.assertEqual(delegation['join_event_ref'], member['event_id'])
+        self.assertEqual(delegation['reservation_digest'], digest(reservation))
+        other = data['invite_admissions'][0]['event']
+        self.assertNotEqual(reservation['join_event_ref'], other['event_id'])
+        self.assertNotEqual(reservation['join_event_envelope_digest'], digest(other))
         self.assertEqual(fact['compensation_basis_digest'], digest(private))
         for name in private:
             self.assertNotEqual(fact['compensation_basis_digest'], digest(dict(private, **{name: None})))
