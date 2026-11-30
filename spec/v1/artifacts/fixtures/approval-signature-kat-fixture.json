@@ -1525,5 +1525,127 @@
         "reason": "agent confirmation is not approval evidence for the target Event"
       }
     }
-  ]
+  ],
+  "mls_commit_approval": {
+    "source_replication_case": "mls_commit_item_with_welcomes_valid",
+    "approval_signature": {
+      "input": {
+        "approval_context": {
+          "context_kind": "realm_governance"
+        },
+        "approval_target": {
+          "target_kind": "event",
+          "event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD"
+        },
+        "request_canonical_digest": "sha256:ed63facb555fd33a8385d46514914fce1647df94427d4b5ae0f8d2709c6300a7",
+        "operation": "ak.self.events.command.submit.v1",
+        "action": "ak.mls.commit",
+        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+        "initiating_actor_id": {
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture",
+            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+          },
+          "kind": "account"
+        },
+        "approver_did": "did:webvh:z6mkfixturemanager:manager.example",
+        "approved_at": "2026-08-06T00:00:00.000Z",
+        "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8"
+      },
+      "proof": {
+        "kind": "detached_jws",
+        "verification_method": "did:webvh:z6mkfixturemanager:manager.example#ed25519-2026-09-fixture",
+        "jws": "eyJhbGciOiJFZDI1NTE5In0..IWXsu0ffYUmmsazj3cu8W1GNmYgHEyW1h1D-qrc1F-ue10WGerrRBTCTMBLR39ZGS8kyx9R8SO0QEUSwOpz9CQ"
+      }
+    },
+    "short_key": "019aa000-0000-7000-8000-000000000123",
+    "supplement_key": "019aa000-0000-7000-8000-000000000124",
+    "retry_comparison_digest": "sha256:ae766b5594e4ba02d12a95c4212491e79ff893de484cae63f3fe7329c386097d",
+    "short_unit_digest": "sha256:a84694ccc3a73dc206ede20e5ec11add3bd42f321970a0ecee996d1dc56b7130",
+    "accepted_unit_digest": "sha256:42f56fb4f7a3ccc843205511fde902f77bba7e8b11d125b2a637f376a667a714",
+    "quorum": 1,
+    "attempts": [
+      {
+        "key": "short",
+        "votes": 0,
+        "current_approver": true,
+        "transaction_available": true,
+        "outcome": "approval_required",
+        "total_commits": 0,
+        "total_consumed_nonces": 0
+      },
+      {
+        "key": "short",
+        "votes": 1,
+        "current_approver": true,
+        "transaction_available": true,
+        "outcome": "duplicate_conflict",
+        "total_commits": 0,
+        "total_consumed_nonces": 0
+      },
+      {
+        "key": "short",
+        "votes": 0,
+        "current_approver": true,
+        "transaction_available": true,
+        "outcome": "approval_required",
+        "total_commits": 0,
+        "total_consumed_nonces": 0
+      },
+      {
+        "key": "supplement",
+        "votes": 1,
+        "current_approver": true,
+        "transaction_available": false,
+        "outcome": "rollback",
+        "total_commits": 0,
+        "total_consumed_nonces": 0
+      },
+      {
+        "key": "supplement",
+        "votes": 1,
+        "current_approver": true,
+        "transaction_available": true,
+        "outcome": "committed",
+        "total_commits": 1,
+        "total_consumed_nonces": 1
+      },
+      {
+        "key": "supplement",
+        "votes": 1,
+        "current_approver": false,
+        "transaction_available": true,
+        "outcome": "committed",
+        "total_commits": 1,
+        "total_consumed_nonces": 1
+      },
+      {
+        "key": "short",
+        "votes": 0,
+        "current_approver": false,
+        "transaction_available": true,
+        "outcome": "approval_required",
+        "total_commits": 1,
+        "total_consumed_nonces": 1
+      },
+      {
+        "key": "supplement",
+        "votes": 0,
+        "current_approver": false,
+        "transaction_available": true,
+        "outcome": "duplicate_conflict",
+        "total_commits": 1,
+        "total_consumed_nonces": 1
+      },
+      {
+        "key": "another",
+        "votes": 1,
+        "current_approver": true,
+        "transaction_available": true,
+        "outcome": "duplicate_conflict",
+        "total_commits": 1,
+        "total_consumed_nonces": 1
+      }
+    ]
+  }
 }

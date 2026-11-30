@@ -13,19 +13,19 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10994,
+    "total_properties": 11000,
     "total_schema_documents": 174,
     "by_presence_class": {
-      "optional": 2529,
+      "optional": 2532,
       "optional_defaulted": 46,
       "required": 7788,
-      "required_nullable": 379,
-      "tristate": 252
+      "required_nullable": 380,
+      "tristate": 254
     },
-    "tristate_occurrences": 252,
-    "tristate_audit_targets": 191,
+    "tristate_occurrences": 254,
+    "tristate_audit_targets": 193,
     "tristate_sdk_dispositions": {
-      "absent_null_equivalent": 180,
+      "absent_null_equivalent": 182,
       "condition_guarded": 11
     }
   },
@@ -202,6 +202,8 @@
     "management-review-operations.schema.json/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event/properties/payload",
     "message.schema.json/$defs/content_block/allOf/2/then/properties/body",
     "mimi-operations.schema.json/$defs/mimi_update_consent_request_body/allOf/0/properties/consent_event",
+    "mls-commit-submission.schema.json/not/anyOf/1/properties/commit_event",
+    "mls-commit-submission.schema.json/not/anyOf/1/properties/commit_event/properties/payload",
     "mls-roster-authority.schema.json/$defs/roster_manifest/allOf/0/if/properties/effective_scope",
     "mls-roster-authority.schema.json/$defs/roster_recovery_record/properties/commit_event/allOf/1/properties/payload",
     "mls-roster-authority.schema.json/$defs/self_roster_read_response_body/allOf/0/if/properties/roster",
@@ -1514,6 +1516,26 @@
       "instance_path": "/consent_event",
       "occurrences": [
         "/$defs/mimi_update_consent_request_body/allOf/0/properties/consent_event"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "mls-commit-submission.schema.json",
+      "shape": "#",
+      "instance_path": "/commit_event",
+      "occurrences": [
+        "/not/anyOf/1/properties/commit_event"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "mls-commit-submission.schema.json",
+      "shape": "#",
+      "instance_path": "/commit_event/payload",
+      "occurrences": [
+        "/not/anyOf/1/properties/commit_event/properties/payload"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -11548,6 +11570,12 @@
         "ak.schema.mls_commit_submission.v1"
       ],
       "properties": {
+        "/not/anyOf/1/properties/commit_event": "tristate",
+        "/not/anyOf/1/properties/commit_event/properties/payload": "tristate",
+        "/properties/approval_signatures": "optional",
+        "/properties/approval_signatures/items/properties/input": "required_nullable",
+        "/properties/approval_signatures/items/properties/input/properties/approval_target": "optional",
+        "/properties/approval_signatures/items/properties/input/properties/operation": "optional",
         "/properties/commit_event": "required",
         "/properties/commit_event/allOf/1/properties/kind": "optional",
         "/properties/idempotency_key": "required",

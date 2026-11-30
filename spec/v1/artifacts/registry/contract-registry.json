@@ -19697,6 +19697,30 @@
           "allowed_target_kinds": [
             "operation"
           ]
+        },
+        {
+          "carrier_id": "self_mls_commit_submission.approval_signatures",
+          "carrier_class": "event_submission",
+          "operation_id": "ak.self.events.command.submit.v1",
+          "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body",
+          "carrier_schema_ref": "schemas/mls-commit-submission.schema.json#/properties/approval_signatures",
+          "carrier_field": "approval_signatures",
+          "evidence_schema_ref": "schemas/approval-signature.schema.json",
+          "allowed_target_kinds": [
+            "event"
+          ]
+        },
+        {
+          "carrier_id": "peer_mls_commit_submission.approval_signatures",
+          "carrier_class": "event_submission",
+          "operation_id": "ak.peer.events.command.submit.v1",
+          "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+          "carrier_schema_ref": "schemas/mls-commit-submission.schema.json#/properties/approval_signatures",
+          "carrier_field": "approval_signatures",
+          "evidence_schema_ref": "schemas/approval-signature.schema.json",
+          "allowed_target_kinds": [
+            "event"
+          ]
         }
       ],
       "default_carrier_by_eligibility_kind": {
@@ -19730,7 +19754,13 @@
           "carrier_id": "applet_configuration.approval_signatures",
           "approver_capability_action": "ak.realm.admin"
         }
-      ]
+      ],
+      "event_carrier_by_ingress": {
+        "ak.mls.commit": {
+          "ak.self.events.command.submit.v1": "self_mls_commit_submission.approval_signatures",
+          "ak.peer.events.command.submit.v1": "peer_mls_commit_submission.approval_signatures"
+        }
+      }
     },
     "registry_rules": [
       "Wire capability grant.actions[] entries MUST be drawn from this registry; wildcards / segment globs are statically rejected by capability-grant.schema.json.",

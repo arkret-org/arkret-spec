@@ -708,6 +708,79 @@ def check_registrations(fixture: dict[str, Any]) -> list[str]:
     return errors
 
 
+def check_mls_commit_approval(case: dict[str, Any], public_key: Ed25519PublicKey) -> list[str]:
+    """Replay the private submission transcript and the authority's atomic outcomes."""
+    errors = []
+    samples = load_json(ARTIFACTS / "fixtures/mls-cross-station-welcome-replication-fixture.json")
+    replica = next(row["instance"] for row in samples["schema_validation_cases"]
+                   if row["name"] == case["source_replication_case"])
+    event = replica["event_submission"]["event"]
+    ticket = case["approval_signature"]
+    vote = ticket["input"]
+    def digest(obj: Any) -> str:
+        return sha256_digest(jcs_text(obj).encode())
+
+    if (vote["request_canonical_digest"] != digest(event)
+            or vote["approval_target"] != {"target_kind": "event", "event_id": event["event_id"]}
+            or vote["initiating_actor_id"] != event["actor_id"] or vote["realm_id"] != event["realm_id"]
+            or vote["action"] != "ak.mls.commit" or vote["operation"] != "ak.self.events.command.submit.v1"):
+        errors.append("MLS approval does not bind the complete original Event and action")
+    header, payload, signature = split_jws(ticket["proof"]["jws"])
+    if payload or not verify(public_key, b64u_decode(signature),
+                             (header + "." + b64u(signing_bytes(vote))).encode()):
+        errors.append("MLS approval signature mismatch")
+    base = {"commit_event": event, "welcomes": replica["welcomes"]}
+    short = dict(base, idempotency_key=case["short_key"])
+    accepted = dict(base, idempotency_key=case["supplement_key"], approval_signatures=[ticket])
+    for name, value in (("retry_comparison_digest", base), ("short_unit_digest", short),
+                        ("accepted_unit_digest", accepted)):
+        if digest(value) != case[name]:
+            errors.append(f"MLS approval {name} differs from its full canonical transcript")
+    registry = schema_registry()
+    for path in ("self_submit_request_body", "peer_submit_request_body/properties/mls_submission"):
+        schema = {"$ref": "https://arkret.org/v1/schemas/authority-commit-operations.schema.json#/$defs/" + path}
+        validator = Draft202012Validator(schema, registry=registry)
+        for deliveries in ([], base["welcomes"]):
+            for unit, expected in ((short, True), (accepted, True), (dict(short, approval_signatures=[]), False),
+                                   (dict(short, approval_signatures=None), False)):
+                if validator.is_valid(dict(unit, welcomes=deliveries)) != expected:
+                    errors.append(f"{path} disagrees with private approval array shape")
+        for input_change in ({"approval_target": {"target_kind": "operation"}},
+                             {"operation": "ak.peer.events.command.submit.v1"}):
+            altered = dict(ticket, input=dict(vote, **input_change))
+            if validator.is_valid(dict(short, approval_signatures=[altered])):
+                errors.append(f"{path} accepts approval for another target or operation")
+    outcomes = {}
+    committed = False
+    consumed = set()
+    for attempt in case["attempts"]:
+        key = attempt["key"]
+        ballots = [ticket] * attempt["votes"]
+        unit = dict(base, idempotency_key=case.get(key + "_key", "019aa000-0000-7000-8000-000000000125"))
+        if ballots:
+            unit["approval_signatures"] = ballots
+        fingerprint = digest(unit)
+        if key in outcomes:
+            old_hash, old_result = outcomes[key]
+            result = old_result if old_hash == fingerprint else "duplicate_conflict"
+        elif committed:
+            result = "duplicate_conflict"
+        elif len({b["input"]["approver_did"] for b in ballots if attempt["current_approver"]}) < case["quorum"]:
+            result = "approval_required"
+            outcomes[key] = (fingerprint, result)
+        elif not attempt["transaction_available"]:
+            result = "rollback"
+        else:
+            committed = True
+            consumed.update(b["input"]["nonce"] for b in ballots)
+            result = "committed"
+            outcomes[key] = (fingerprint, result)
+        if (result, int(committed), len(consumed)) != (
+                attempt["outcome"], attempt["total_commits"], attempt["total_consumed_nonces"]):
+            errors.append(f"MLS approval outcome or atomic counters disagree for {key}: {result}")
+    return errors
+
+
 def check_repository() -> list[str]:
     fixture = load_json(FIXTURE_PATH)
     errors: list[str] = []
@@ -742,6 +815,7 @@ def check_repository() -> list[str]:
     if len(set(nonces)) != len(nonces):
         errors.append("accepted vectors reuse a nonce within one (approval_context, approver) pair")
 
+    errors.extend(check_mls_commit_approval(fixture["mls_commit_approval"], public_key))
     errors.extend(check_event_id_invariance(fixture))
 
     operations = load_json(OPERATION_REGISTRY_PATH)

@@ -111,6 +111,7 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
         "default_carrier_by_eligibility_kind",
         "action_overrides",
         "operation_action_overrides",
+        "event_carrier_by_ingress",
     }
     if set(block) != expected_block_keys:
         lint.fail(
@@ -226,6 +227,19 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
                 item_ref = (node.get("items") or {}).get("$ref") if isinstance(node.get("items"), dict) else None
                 if not isinstance(item_ref, str) or _normalize_ref(carrier_path, item_ref) != _normalize_ref(ACTION_REGISTRY, evidence_ref):
                     lint.fail(ACTION_REGISTRY, f"{where} items do not reference evidence_schema_ref")
+
+    mls_routes = {
+        f"ak.{side}.events.command.submit.v1": f"{side}_mls_commit_submission.approval_signatures"
+        for side in ("self", "peer")
+    }
+    if block.get("event_carrier_by_ingress") != {"ak.mls.commit": mls_routes}:
+        lint.fail(ACTION_REGISTRY, "MLS Commit must select its private approval carrier on both ingresses")
+    for ingress, carrier_id in mls_routes.items():
+        carrier = carrier_by_id.get(carrier_id, {})
+        if (carrier.get("operation_id") != ingress or carrier.get("allowed_target_kinds") != ["event"]
+                or carrier.get("carrier_class") != "event_submission"
+                or carrier.get("carrier_schema_ref") != "schemas/mls-commit-submission.schema.json#/properties/approval_signatures"):
+            lint.fail(ACTION_REGISTRY, f"{ingress} requires its private event-target MLS approval array")
 
     defaults_by_eligibility = block.get("default_carrier_by_eligibility_kind")
     if not isinstance(defaults_by_eligibility, dict) or set(defaults_by_eligibility) != {"event_submission_carrier"}:

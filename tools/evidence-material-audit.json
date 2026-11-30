@@ -358,7 +358,7 @@
     {
       "file": "capability-action-registry.json",
       "key": "evidence_schema_ref",
-      "occurrences": 2,
+      "occurrences": 4,
       "disposition": "registry_contract",
       "reason": "Names the closed approval evidence item schema required by one registered request carrier; this is carrier metadata, not an evidence instance."
     },
@@ -484,7 +484,7 @@
     {
       "file": "contract-registry.json",
       "key": "evidence_schema_ref",
-      "occurrences": 3,
+      "occurrences": 5,
       "disposition": "registry_contract",
       "reason": "Names the closed approval evidence item schema required by one registered request carrier; this is carrier metadata, not an evidence instance. Also names the existing forward-only closed real Account Device carrier; the source applicability metadata discloses no PCR or additional directory result."
     },

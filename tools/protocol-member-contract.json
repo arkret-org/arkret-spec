@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:339dc287cbd269fc7c4f4582e84f8c682c901e5a01ce28dd28b79588a8f7530f",
+  "contract_digest": "sha256:084e688f131b1a0db62898922bc873dee6f2ded1640f023745e77b3f03231137",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -88579,9 +88579,61 @@
           },
           "recovery_source": {
             "$ref": "./content-encryption.schema.json#/$defs/recovery_source"
+          },
+          "approval_signatures": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "./approval-signature.schema.json",
+              "properties": {
+                "input": {
+                  "properties": {
+                    "approval_target": {
+                      "$ref": "./approval-signature.schema.json#/$defs/approval_target/oneOf/0"
+                    },
+                    "operation": {
+                      "const": "ak.self.events.command.submit.v1",
+                      "x-arkret-value-ownership": {
+                        "class": "namespaced_symbol",
+                        "authority": "mls-commit-submission.schema.json#/properties/approval_signatures/items/properties/input/properties/operation",
+                        "owner": "mls-commit-submission.schema.json#/properties/approval_signatures/items/properties/input/properties/operation",
+                        "values": [
+                          "ak.self.events.command.submit.v1"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "not": {
+          "required": [
+            "approval_signatures"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "recovery_source"
+              ]
+            },
+            {
+              "properties": {
+                "commit_event": {
+                  "properties": {
+                    "payload": {
+                      "required": [
+                        "recovery_binding"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -118625,7 +118677,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:80508b2ced2eb7f8a86eb430181636520e2ef5a4f705026722e77cf37060025b"
+      "digest": "sha256:066db9c27989f9716fb9df956513459d3e5d0075bf5cf165b74214079c7fa2e4"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -118685,7 +118737,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:30bb94312611342d6d4c66cc44d41335844cefe7b7fc49da8e773f0602e3f74d"
+      "digest": "sha256:af4a22c4a5e887112f1cc980899bad6d245792ac3844c01f1ab6e610ff5854f0"
     },
     {
       "file": "operation-clause-registry.json",
@@ -118693,7 +118745,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:016a18d31a1d85c7841108c8922706ce7eba70de0dc83b94cb25956fe1d24495"
+      "digest": "sha256:b26970e74857bbdf1c9a7c4ef81c399d9136eeefed666391fc8f9d05636d1a03"
     },
     {
       "file": "outward-disclosure-policy-registry.json",

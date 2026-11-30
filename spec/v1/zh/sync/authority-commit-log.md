@@ -453,7 +453,23 @@ origin hosting Station 的 forward journal 只保存其实际冻结的完整原 
 MUST 在当前 transport 认证／授权下，以实际冻结的完整 peer 原件去除两种动态 producer evidence，执行同一 carrier 的纯原结果查询。
 G MUST 先核闭合静态 shape／inner unit／真实 public material 与 authenticated source 精确等于原 Account Station，再查完整原 key／hash／outcome。
 命中只返回原终局；不存在完整终局时 MUST 返回既有 `not_found` 且零新写，绝不能落入首次接纳。
-已终局 Event 换 key 或完整原件冲突仍为 `duplicate_conflict`，不能以 Event-only 结果替代完整 unit。
+除下述普通 MLS 缺票补交外，已终局 Event 换 key 或完整原件冲突仍为 `duplicate_conflict`，不能以 Event-only 结果替代完整 unit。
+普通 MLS 的缺票是一次提交尝试的可恢复拒绝。G 在同一 Event 的接纳互斥边界内先查完整原结果，
+仅当无获胜 Commit，且其余接纳门均满足而有效票数不足时，返回既有 `claim_required` Problem，
+`reason_code=approval_required`。持久记录该尝试的原 key、完整 hash、原拒绝结果和补交比较摘要；
+业务写入、nonce 消费及成功审计均为零。比较摘要覆盖原提交去除 `approval_signatures` 与
+`idempotency_key` 后的全部成员；peer 另绑定原静态转发材料与真实来源，排除可刷新的动态证据。
+该最小记录按本节随原 source 完整交接。仅原 key 和完整 hash 命中可恢复该次拒绝，包括后续补交成功之后。
+
+客户端和转发站必须保留原 pending candidate。只有从已认证 G 对精确冻结尝试收到或查回上述缺票结果，
+才可用新 key 及补齐的票再次提交同一原签 Event、原 Welcomes 与原静态材料，重新冻结提交并生成相应转发证据。
+转发站只有验证并持久保存该原始缺票答复后，才能向 self 调用方传回该可补交结果；本地错误不得合成为该答复。
+G 串行核对原尝试、来源、补交比较摘要和当前全部接纳条件。并发补交至多一次成功。
+同 key 改票（包括换序）、换 key 改原件、获胜后尝试建立新 key 均为 `duplicate_conflict`。
+未确认结果、连接中断和普通 `not_found` 均不得开启补票，须按本节先恢复或重送冻结原尝试。
+成功 key 精确重放恢复原结果，包括审批人后来失权或票已过期时；不复验当前 quorum，不再次消费 nonce 或投递 Welcome。
+普通请求错误或别的终局拒绝不具有这个补票权限。
+
 两种动态 evidence 的缺失只允许上述结果查询；正常首次接纳仍必须逐项通过原 presence、freshness、当前 producer 与 business／UOW 门。
 H 只有收到该明确 `not_found` 后，才可重跑原 Self producer／session-key 与 live current 门，并只刷新既有动态 evidence，
 复用原真实 material、原 Commit／Welcomes／retry key 及其不变 canonical business body 后提交。

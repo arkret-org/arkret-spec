@@ -711,10 +711,15 @@ capability 资格共同界定；本层不增一个独立 TTL。已接纳记录�
 
 #### 9.2.5 载体、接纳审计与 nonce 消费（normative）
 
-**Event 目标的载体**是提交容器 `EventAdmissionSubmission` 的 `approval_signatures[]`
+**普通 Event 目标的默认载体**是提交容器 `EventAdmissionSubmission` 的 `approval_signatures[]`
 （[`service-operation-dtos.schema.json`](../../artifacts/schemas/service-operation-dtos.schema.json)），
 位于完整 `event` 之外。所有包装 `EventAdmissionSubmission` 的 ingress——普通 self submit、批次提交、
 控制事务、facade 转交——MUST 复用同一字段，MUST NOT 各造 DTO。
+
+目标为 `ak.mls.commit` 时，按 registry 的 `event_carrier_by_ingress` 选择 self 或 peer 的
+`MlsCommitSubmission.approval_signatures`，仅允许 Event target。G 按 §9.2.3 对完整已签
+`commit_event` 算摘要，按实际执行的动作核对原签票。外层 peer 操作不能代替票上的 self submit。
+缺票的补交和成功后的重放按 [authority-commit-log §10](../sync/authority-commit-log.md) 执行。
 
 载体与 action eligibility 的机器真源是
 [`capability-action-registry.json#approval_requirement_eligibility`](../../artifacts/registry/capability-action-registry.json)：

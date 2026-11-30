@@ -264,7 +264,7 @@
     },
     {
       "operation_id": "ak.peer.events.command.submit.v1",
-      "sha256": "sha256:93740f7158005f5187df20b357ecbed17d0f0b2a71191da130ca1f87c3fd37d1"
+      "sha256": "sha256:0201b61c41f8030e62182e3a140b39fcb32af38e844d9a7b605626f0f8458a04"
     },
     {
       "operation_id": "ak.peer.invites.command.submit.v1",
@@ -644,7 +644,7 @@
     },
     {
       "operation_id": "ak.self.events.command.submit.v1",
-      "sha256": "sha256:1c2cd8ccb7c7c43c6eb705e4085d3fccca20c14ade5d3d380e22ac0cc4d10f2e"
+      "sha256": "sha256:bd8c6f205006ee9e1b7c55e5bcb0c12aa09294d7ba477e1f209c597749c28799"
     },
     {
       "operation_id": "ak.self.events.read.delivery_status.v1",

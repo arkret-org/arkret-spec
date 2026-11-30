@@ -64,8 +64,18 @@ MlsCommitSubmission {
   commit_event
   welcomes[]
   idempotency_key
+  approval_signatures[]?
 }
 ```
+
+普通 Realm 的 Add 与无 Add Commit 使用同一审批规则。策略要求审批时，发起方在私有提交的
+`approval_signatures` 中附上按 §9.2.5 签发的票。无需审批可以省略；显式数组必须非空。
+C 转发完整原序票数组，在签 producer evidence 前将其纳入 `forward_body_digest`。
+每张票的 `approval_target.event_id` 指向原 Commit Event，`request_canonical_digest` 为
+包含其 producer proof 的完整 Event 的 JCS SHA-256。self 和 peer 均签原操作
+`ak.self.events.command.submit.v1`。G 按实际授权所需的 action、Realm、发起 Actor、
+grant／治理上下文、审批人资格、票龄与唯一审批人阈值逐项验证。
+Direct 仍先执行专用资格门；携带通用票不能授权 Direct 写入。原生 recovery 提交禁止此字段。
 
 每条 delivery 至少包含 `welcome_id`、`realm_id`、`effective_scope`、`commit_event_ref`、
 recipient actor 与 endpoint、`keypackage_claim_ref`、canonical ciphertext 和 producer proof。客户端在首次网络
@@ -79,6 +89,10 @@ recipient actor 与 endpoint、`keypackage_claim_ref`、canonical ciphertext 和
 3. append Commit 的 RealmCommit并更新 public group result；
 4. 为本 Station 托管的 recipient durable enqueue Welcome 并在其 claim ledger 记录写入 Welcome 绑定（[`device-lifecycle.md` §9.2.3](./device-lifecycle.md)），建立 replication outbox；跨站 recipient 的 Welcome
    写入指向其 routing service 的那条 outbox intent（见下文「跨站 recipient」）。
+
+G 在上述事务的同一接纳时点核对审批并消费实际使用的 nonce，将原票及 accepted-at 依据写入私有审计，
+与 Commit、获胜 claim、历史名册、队列、outbox 和原结果一道提交。后段失败全部回滚。
+复制、共享名册和 Welcome 均不得包含私有票或审批人清单。
 
 任一 delivery 缺失、重复冲突、超限或绑定错误时事务零写入。事务 durable 后才可返回 Commit accepted；
 此时 sender 立即安装 staged post-state，不等待 recipient ACK。Station 按 `welcome_id` 重试投递，recipient durable
