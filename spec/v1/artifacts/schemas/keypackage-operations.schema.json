@@ -2107,7 +2107,8 @@
           "enum": [
             "never_claimed",
             "expired",
-            "revoked"
+            "revoked",
+            "unaccepted_expired"
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
@@ -2116,7 +2117,8 @@
             "values": [
               "never_claimed",
               "expired",
-              "revoked"
+              "revoked",
+              "unaccepted_expired"
             ]
           }
         },
@@ -2141,15 +2143,19 @@
           "if": {
             "properties": {
               "terminal_state": {
-                "const": "never_claimed",
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
                   "authority": "keypackage-operations.schema.json#/$defs/keypackage_claim_terminal_receipt/allOf/0/if/properties/terminal_state",
                   "owner": "keypackage-operations.schema.json#/$defs/keypackage_claim_terminal_receipt/allOf/0/if/properties/terminal_state",
                   "values": [
-                    "never_claimed"
+                    "never_claimed",
+                    "unaccepted_expired"
                   ]
-                }
+                },
+                "enum": [
+                  "never_claimed",
+                  "unaccepted_expired"
+                ]
               }
             },
             "required": [
@@ -2171,7 +2177,7 @@
         }
       ],
       "additionalProperties": false,
-      "description": "The KeyPackage owner service signs an immutable terminal ledger fact. never_claimed is issued only after the request can no longer succeed; expired/revoked identify every formerly claimed ordinary KeyPackage. This is the portable cleanup authority for a failed Direct Conversation attempt.",
+      "description": "The KeyPackage owner service signs an immutable terminal ledger fact. never_claimed is issued only after the request can no longer succeed; expired/revoked identify every formerly claimed ordinary KeyPackage. This is the portable cleanup authority for a failed Direct Conversation attempt. For ordinary single-use MLS, unaccepted_expired certifies a nonempty allocation whose every record was conclusively rejected by governance finality. The request identity binds the frozen allocation. It carries no package references.",
       "x-arkret-signature-domain": "ak.keypackage.claim_terminal_receipt.v1"
     },
     "keypackages_claim_response_body": {
@@ -2255,7 +2261,8 @@
             "consumed",
             "claim_failed",
             "expired",
-            "revoked"
+            "revoked",
+            "unaccepted_expired"
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
@@ -2268,7 +2275,8 @@
               "consumed",
               "claim_failed",
               "expired",
-              "revoked"
+              "revoked",
+              "unaccepted_expired"
             ]
           }
         },
@@ -2378,7 +2386,8 @@
                 "enum": [
                   "claim_failed",
                   "expired",
-                  "revoked"
+                  "revoked",
+                  "unaccepted_expired"
                 ],
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
@@ -2387,7 +2396,8 @@
                   "values": [
                     "claim_failed",
                     "expired",
-                    "revoked"
+                    "revoked",
+                    "unaccepted_expired"
                   ]
                 }
               }
@@ -2470,6 +2480,150 @@
               "required": [
                 "retry_after_ms"
               ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "claim_failed",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/5/if/properties/state",
+                  "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/5/if/properties/state",
+                  "values": [
+                    "claim_failed"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terminal_receipt": {
+                "properties": {
+                  "terminal_state": {
+                    "const": "never_claimed",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/5/then/properties/terminal_receipt/properties/terminal_state",
+                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/5/then/properties/terminal_receipt/properties/terminal_state",
+                      "values": [
+                        "never_claimed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "expired",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/6/if/properties/state",
+                  "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/6/if/properties/state",
+                  "values": [
+                    "expired"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terminal_receipt": {
+                "properties": {
+                  "terminal_state": {
+                    "const": "expired",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/6/then/properties/terminal_receipt/properties/terminal_state",
+                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/6/then/properties/terminal_receipt/properties/terminal_state",
+                      "values": [
+                        "expired"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "revoked",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/7/if/properties/state",
+                  "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/7/if/properties/state",
+                  "values": [
+                    "revoked"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terminal_receipt": {
+                "properties": {
+                  "terminal_state": {
+                    "const": "revoked",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/7/then/properties/terminal_receipt/properties/terminal_state",
+                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/7/then/properties/terminal_receipt/properties/terminal_state",
+                      "values": [
+                        "revoked"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "unaccepted_expired",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/8/if/properties/state",
+                  "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/8/if/properties/state",
+                  "values": [
+                    "unaccepted_expired"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terminal_receipt": {
+                "properties": {
+                  "terminal_state": {
+                    "const": "unaccepted_expired",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/8/then/properties/terminal_receipt/properties/terminal_state",
+                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/8/then/properties/terminal_receipt/properties/terminal_state",
+                      "values": [
+                        "unaccepted_expired"
+                      ]
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -2804,7 +2958,8 @@
                 "consumed",
                 "claim_failed",
                 "expired",
-                "revoked"
+                "revoked",
+                "unaccepted_expired"
               ],
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
@@ -2816,7 +2971,8 @@
                   "consumed",
                   "claim_failed",
                   "expired",
-                  "revoked"
+                  "revoked",
+                  "unaccepted_expired"
                 ]
               }
             }

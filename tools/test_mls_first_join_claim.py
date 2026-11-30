@@ -100,6 +100,56 @@ class PostJoinAllocationTests(unittest.TestCase):
             self.assertFalse(self.accepts('keypackage-operations','keypackages_claim_request_body',
                                           {k: v for k, v in req.items() if k != missing}))
 
+    def test_compact_negative_after_lost_first_response(self):
+        case = fixture('mls-roster-authority')['existing_member_leaf_allocation']
+        recovery = case['unaccepted_recovery']
+        proof, response = recovery['governance_proof'], recovery['peer_response']
+        request, outcome = case['first_claim'], case['first_outcome']
+        attestation, = [record['claim_attestation'] for record in outcome['claims']]
+        self.assertEqual(proof['claim_attestation'], attestation)
+        self.assertNotIn('commit_event_ref', proof)
+        self.assertGreaterEqual(proof['checked_at'], attestation['expires_at'])
+        self.assertTrue(verify_signature(proof, verifier_key(proof['signature']['kid'], bytes([4])*32),
+                                         'ak.mls_claim_finality.v1\n'))
+        self.assertTrue(self.accepts('keypackage-operations', 'mls_claim_finality_response_body', {'proof': proof}))
+        terminal = response['terminal_receipt']
+        key = verifier_key(outcome['claim_receipt']['signature']['kid'], bytes(range(32,64)))
+        domain = 'ak.keypackage.claim_terminal_receipt.v1\n'
+        self.assertEqual(terminal['terminal_state'], 'unaccepted_expired')
+        self.assertEqual(terminal['request_digest'], digest(request))
+        self.assertEqual(terminal['claim_request_id'], request['claim_request_id'])
+        self.assertEqual(response['claim_request_id'], terminal['claim_request_id'])
+        for field in ('source_id','destination_id'):
+            self.assertEqual(terminal[field], request['service_binding'][field])
+        self.assertTrue(verify_signature(terminal, key, domain))
+        for field in ('terminal_state','claim_request_id','request_digest','source_id','destination_id','terminal_at'):
+            self.assertFalse(verify_signature(dict(terminal, **{field: 'altered'}), key, domain), field)
+        for operation in ('command','query'):
+            definition = f'peer_keypackages_claim_{operation}_response_body'
+            self.assertTrue(self.accepts('keypackage-operations', definition, response))
+            for bad in (dict(response, claim_outcome=outcome), dict(response, claim_finality_proof=proof),
+                        dict(response, terminal_receipt=dict(terminal, terminal_state='never_claimed')),
+                        dict(response, terminal_receipt=dict(terminal, keypackage_refs=[attestation['keypackage_ref']])),
+                        dict(response, state='claim_failed', error_code='claim_failed'),
+                        {k:v for k,v in response.items() if k != 'terminal_receipt'}):
+                self.assertFalse(self.accepts('keypackage-operations', definition, bad))
+
+    def test_recovery_and_new_allocation_are_separate_decisions(self):
+        recovery = fixture('mls-roster-authority')['existing_member_leaf_allocation']['unaccepted_recovery']
+        for case in recovery['recovery_cases']:
+            with self.subTest(case=case['name']):
+                entries = case['entries']
+                if entries and all(entry == 'unaccepted_expired' for entry in entries):
+                    reply = 'unaccepted_expired'
+                elif entries == ['consumed']:
+                    reply = 'consumed'
+                else:
+                    reply = 'original'
+                self.assertEqual(reply, case['reply'])
+                eligible = (reply == 'unaccepted_expired' and case['attempt'] == 'existing_member'
+                            and case['authorization'] == 'current')
+                self.assertEqual(eligible, case['fresh_attempt'])
+
     def test_existing_member_allocation_decisions(self):
         cases = fixture('mls-roster-authority')['existing_member_leaf_allocation']['allocation_cases']
         for c in cases:

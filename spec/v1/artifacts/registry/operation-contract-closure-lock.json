@@ -192,7 +192,7 @@
     },
     {
       "operation_id": "ak.open.mimi.exchange.request_key_material.v1",
-      "sha256": "sha256:53d9e71bc8148ddefbdf835afe8733bd03b77fdcff5d00cd0a247faef5a6e734"
+      "sha256": "sha256:ceebce91ad3e8775f85143b0084570a291f9130152dbe02d9fd81ba5925af6a2"
     },
     {
       "operation_id": "ak.open.mimi.read.identifiers.v1",
@@ -272,11 +272,11 @@
     },
     {
       "operation_id": "ak.peer.keys.keypackages.command.claim.v1",
-      "sha256": "sha256:2b3999307faaab6c8a49e6dd369ba38c048f0e3cfaf2da454cc19031bcecee89"
+      "sha256": "sha256:fd0977db3574160d6ea1c39ce669acc24ae75f39d58390da7d1543c6f38b6d78"
     },
     {
       "operation_id": "ak.peer.keys.keypackages.read.claim.v1",
-      "sha256": "sha256:a6629716e9e6d0f8c77b36f4125148720b9fded970effd8948f9f569964c3497"
+      "sha256": "sha256:f0993c36526a78466045393c0f5ed2c44802ab63c023f125484e35b464ca68e7"
     },
     {
       "operation_id": "ak.peer.keys.read.lookup.v1",

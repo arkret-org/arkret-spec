@@ -1229,7 +1229,7 @@ record；否则 single-use pool 耗尽即失败。
 
 H 在同一事务内锁定该群、J、目标 Actor 及端点授权实例的唯一成功槽，复核当前成员与设备、原预约期限、claim 期限、套件和单包选择，同时写单次包占用、原签批次与单条证明、获胜请求号和精确响应。换号、接手或并发均不得再成功一次。精确成功重放经当前披露授权返回原结果；同号异文冲突，未知结果先向原 ledger 恢复。只有已证明上一请求终态且零分配、原资格仍有效时，才可在同一尝试登记新号。其它独立端点维护遵守其原有用途门。H 的复制切面可能落后于 G；G 在首次 Add 接纳锁内逐字核当前 J、原目标、获准请求者、claim 期限与唯一占用。C 在生成 Welcome 前按 §9.2.1 从 H 的受权设备投影验真实 RFC KeyPackage 与 LeafNode、签名 key、套件、端点、授权 Event 及获胜批次和单条证明。失败不安装、不签 Add。
 
-C 对同一请求者与目标的首次／重入领取共用 §9.0.1 的限速预算。请求和结果未知时按 §9.2.3 恢复同一请求号，pending 至少等待 retry_after_ms。只有验明 H 原签 terminal_receipt 对应确切两站、原请求号及其摘要，且 terminal_state 为 never_claimed，才可登记新号。C 必须耐久保存最早重试时刻，在同一预约上至多一个未决请求；首次不透明终态失败后，下一次新号至少间隔一个完整默认窗口（60 秒），有更长的服务端等待要求时取较晚者。后续连续零分配失败按上次等待的两倍退避，重启、接手和换号沿用已登记的截止时刻。C 可在到点后重新检查当前资格并尝试；该时刻本身不证明 H 已锚定。任何新号仍须原预约及新请求授权有效，期限不足即停止新分配并恢复原履行状态。不得通过高频新号轮询 H 的锚定进度，也不得把限速、未知结果或分区当成可补偿终态。
+C 对同一请求者与目标的首次／重入领取共用 §9.0.1 的限速预算。请求和结果未知时按 §9.2.3 恢复同一请求号，pending 至少等待 retry_after_ms。只有验明 H 原签 terminal_receipt 对应确切两站、原请求号及其摘要，且 terminal_state 为 never_claimed，才可为同一入群预约登记新号。该预约一旦成功分包，即使用该包的 Add 永久未获胜，也只能关闭原尝试，不得凭该预约再分包。补偿仍须独立满足 §9.3 的触发条件与原 J 的原子核验。C 必须耐久保存最早重试时刻，在同一预约上至多一个未决请求；首次不透明终态失败后，下一次新号至少间隔一个完整默认窗口（60 秒），有更长的服务端等待要求时取较晚者。后续连续零分配失败按上次等待的两倍退避，重启、接手和换号沿用已登记的截止时刻。C 可在到点后重新检查当前资格并尝试；该时刻本身不证明 H 已锚定。任何新号仍须原预约及新请求授权有效，期限不足即停止新分配并恢复原履行状态。不得通过高频新号轮询 H 的锚定进度，也不得把限速、未知结果或分区当成可补偿终态。
 
 **已入群设备的首叶与换叶（normative）。** 普通 Realm 在成员加入以后才激活 MLS 时，原有效成员 Commit J、历史下限和邀请使用事实继续生效。现役普通 Human 设备仅为自身签署一次私有 `mls_leaf_allocation`，授权指定提交者为该设备取得一个普通单次包。签署前按 identity/key-management §7 的适用 profile 完成首次取得群密钥的恢复材料检查。G、H 分别从已验证的同一 Realm 流核对本目标当前 J 严格早于本 scope 唯一 Genesis；H 先按 federation §4.1.1 锚定、补齐连续来源并验证成员与 MLS typed current。仅供连续性的 Withheld、墙钟、缺入群回执和未验证的请求字段均不能证明顺序。H 缺所需获权依据时沿已有退避与查询恢复。G 在接纳 Add 的同一切面复核 J 及分支。Genesis 后才加入的普通新成员首次获叶仍用 §9.3 的原获胜回执。首叶授权失败只结束本次获钥，不能触发对原成员的补偿。
 
@@ -1237,7 +1237,7 @@ C 对同一请求者与目标的首次／重入领取共用 §9.0.1 的限速预
 
 在现有 self／peer claim 上，命令携 leaf_allocation 及 leaf_allocation_digest，后者为含签名（如有）的完整私有对象的 SHA-256 JCS 摘要，使用 sha256: 加小写十六进制。请求者签名与批次回执的 unsigned request 携摘要；完整命令仍进入 request_digest。H 在分配锁中从原件重算摘要，核 nonce 的规范编码、原目标签名或独立维护依据、精确当前目标、提交者原生资格、签署时点、J、Genesis 和期限，核原请求只选择该目标端点、同一 scope/group 和同一提交者授权实例。要求 issued_at ≤ H 当前时间 < expires_at，签署时及分配时的目标设备授权均有效。H 在单条 claim_attestation 签入同一摘要，批次 claim_receipt.expires_at 须同时截断至本次授权期限；单条证明继续按 §9.0 的三项最早期限计算，C 从原批次即可复算。提交站在生成 Welcome 前核同一原件、实际单条证明与选中包。跨站提交时 C 在对应的 mls_add_claim_source 内私送 leaf_allocation 给 G，由原 forward_body_digest 覆盖。C=G 使用原来源账本，H=G 使用分配账本；获准治理交接须实际导入接纳所需的私有依据才可续办。G 核 H 原签的摘要、私有原件与实际 Event／MLS sender、目标、当前 J、分支及适用旧叶一致。此摘要的公开历史投影仅随原单条证明，nonce、授权原件及维护引用均不进入公开名册或收件站复制。其他独立目的沿用其原生合同；不得省略授权以切换目的。
 
-H 在同一事务分别按 （scope、J、目标 Actor、端点授权实例、首叶） 或 （scope、J、目标 Actor、端点授权实例、replaced_leaf） 占用本次分配槽。换号、换提交者、重签及并发均不得绕过未决或获胜分配。精确重试按当前披露门恢复原结果，先恢复已登记结果再判新分配期限。只有原尝试已证零分配，或 §9.2.5 已证原包未获胜且永久不能再 Add，才可依有效授权开始下一次尝试；旧包不得重新发布。首叶已经获胜时，后续独立换叶另立旧叶槽。H、G 均从可信已接纳历史核同一 J 和端点授权实例是否已经取得创建来源（含创始叶、历史 Add 与恢复叶），仅当前树缺叶不能证明首次。H 缺获准历史或结果未决时保持未决，不能通过删去 replaced_leaf、改报维护或重签 nonce 另行取得首包。新号不得把原结果改签为新号的成功；恢复方以原获胜请求号和原字节取回。H 依据本地已验证的原获胜历史核旧叶确属目标端点及当前 J，并核其尚未被另一获胜替换使用。G 在接纳事务中锁定并只消费一次旧创建来源，从原已验公开树确定真实 Remove 目标，或验证该来源此前已移除且未被后继替换；同一 Commit 的 Remove 按 before-state 解析。新 Add、唯一 claim 与旧来源的消费同成同败。无原叶依据须待补齐；相同账号、位置或签名 key 不足以替代来源。首次获胜及后续各笔 Welcome 继续按各自原件迟到安装和首次 consume，换叶、ACK 或授权到期都不单独终止旧履行。
+H 在同一事务分别按 （scope、J、目标 Actor、端点授权实例、首叶） 或 （scope、J、目标 Actor、端点授权实例、replaced_leaf） 占用本次分配槽。换号、换提交者、重签及并发均不得绕过未决或获胜分配。精确重试按当前披露门恢复原结果，先恢复已登记结果再判新分配期限。对本段首叶或换叶，C 须先在原 journal 验得 H 的 never_claimed 或下述 unaccepted_expired 收据，H 仅在对应零分配或已核否定终局时释放同一槽。新尝试另用新请求号，重新核对有效授权、当前 J 与同一首叶或原旧叶来源，并遵守限速；旧包不得重新发布。首叶已经获胜时，后续独立换叶另立旧叶槽。H、G 均从可信已接纳历史核同一 J 和端点授权实例是否已经取得创建来源（含创始叶、历史 Add 与恢复叶），仅当前树缺叶不能证明首次。H 缺获准历史或结果未决时保持未决，不能通过删去 replaced_leaf、改报维护或重签 nonce 另行取得首包。新号不得把原结果改签为新号的成功；恢复方以原获胜请求号和原字节取回。H 依据本地已验证的原获胜历史核旧叶确属目标端点及当前 J，并核其尚未被另一获胜替换使用。G 在接纳事务中锁定并只消费一次旧创建来源，从原已验公开树确定真实 Remove 目标，或验证该来源此前已移除且未被后继替换；同一 Commit 的 Remove 按 before-state 解析。新 Add、唯一 claim 与旧来源的消费同成同败。无原叶依据须待补齐；相同账号、位置或签名 key 不足以替代来源。首次获胜及后续各笔 Welcome 继续按各自原件迟到安装和首次 consume，换叶、ACK 或授权到期都不单独终止旧履行。
 
 #### 9.2.3 原子幂等 ledger 与不确定结果
 
@@ -1254,10 +1254,9 @@ H 在同一事务分别按 （scope、J、目标 Actor、端点授权实例、�
 实现 MAY 在最终事务前先提交只含 `(Source-Service-ID, claim_request_id, request_digest, state=pending)` 的唯一 reservation，以串行化并发 duplicate；该 reservation 不得选择、锁定或泄露 KeyPackage。上述 1–4 的**最终化**必须在同一事务完成，因而不得出现 KeyPackage 已 `claimed` 但 ledger 无 outcome、或 ledger 已成功但 CAS 未发生的可观察状态。crash 后 recovery worker 只能按原 digest 恢复 / 最终化同一 reservation，不能改用新的请求身份。
 
 目标先验证当前 transport 的 Source-Service-ID、签名与 exact canonical request digest，再查询 durable ledger；
-同一 source、claim_request_id、digest 的 duplicate MAY 直接 exact replay，MUST 返回同一已存 claim outcome
-及其当前 closed ledger state，不得第二次领取、激活或授予新 authority。异 digest 返回 duplicate_conflict，零写入。
+同一 source、claim_request_id、digest 的 duplicate MAY 直接 exact replay，MUST 返回下述当前账本结果，仍有原批次履行义务时恢复同一已存 claim outcome，不得第二次领取、激活或授予新 authority。异 digest 返回 duplicate_conflict，零写入。
 peer command 使用 `peer_keypackages_claim_command_response_body`：pending、claimed、consumed、claim_failed、expired、
-revoked 与 read query 共享相同字段和终态语义，原签名 claim_outcome bytes 不变；失败不能降成缺少已存结果的另一协议。
+revoked、unaccepted_expired 与 read query 共享相同字段和终态语义，原签名 claim_outcome bytes 不变；失败不能降成缺少已存结果的另一协议。
 
 响应丢失、超时或 dispatch marker 与 network send 间 crash 后，来源 MAY 直接重放原 canonical command；
 transport HTTP signature 可刷新，participant intent、evidence、request identity 和 bytes 不变。read.claim MAY 用于
@@ -1268,6 +1267,10 @@ transport HTTP signature 可刷新，participant intent、evidence、request ide
 已存结果读取不得仅因原 command 新鲜度已过而拒绝；它不重新披露任何需新授权的敏感材料，也不恢复被撤销权限。
 ledger GC 后过期 command 必须拒绝，不能成为新 claim；网络发送与远端收到 bytes 不属于数据库原子事务。
 
+
+**已分配而永久未获胜的恢复。** 对普通 MLS 单次包，H 按已认证的原 C、原 claim_request_id 与完整 request_digest 定位唯一非空获分批次。H 须逐条核本地已冻结的原签证明和 §9.2.5 现任 G 的否定终局；签发者、治理连续性、期限与原件均须匹配。仅当整批每一条均已证永久未获胜时，H 才在与原批次、槽位及履行状态串行的事务中冻结唯一的最小终局收据。属于入群预约的成功分配记录永久占用该预约。pending、未追平、已获胜后消费或原绑定失效均不能签成未获胜。任何条目仍可履行或未决时继续保留整批；有权恢复者按原状态取回原签字节。即使整批已证否定，原件仍保留至最短查询期结束。
+
+原认证查询与精确命令重放均返回 state=unaccepted_expired 及同态的 terminal_receipt。收据沿用原签名域，含原 source_id（C）、destination_id（H）、claim_request_id、完整 request_digest 与首次冻结的 terminal_at。该组合唯一指向原子获分的整批；不附包引用、原批次、G 的私有证明或补偿材料。H 跨重启保留可原样重放的原签收据与去重绑定。受权交接须实际导入原账本及所需证据；缺件不能签否定。已冻结的终局原样返回。Realm recipient 在终局冻结前已交接时，沿 realm-actors §11.3 的现任领取权威及历史目的站区分：实际导入完整原账本及逐条否定依据的现任 H 用自己的方法签署；destination_id 仍为原签目的站。继任签发者从导入的领取原件核旧 H 在 claimed_at 的任期及历史签名，并对这一事实负责。C 用自身留存的原请求核 Realm recipient 与原目的站，从同 Realm 的已验连续交接链核原目的站至实际签发者的承继关系及后者在 terminal_at 的资格；丢失原响应的 C 无需提供 claimed_at 或单条证明。固定站端点仅接受原 H 的方法。只向通过当前披露门的原来源返回，换号、冒用来源或同号异文均不能读出该结果，同源同号异文仍为 duplicate_conflict。Realm Device 作为请求者时，原来源的合法后继仅依 realm-actors §11.3 的连续治理、实际导入原请求与私有账本规则恢复同一结果；H 清理包与批次原件时保留此授权判断所需的请求依据。两站和原请求号均取原签值，交接不给新来源独立的查询权。C 验 H 在 terminal_at 的历史签名方法、收据签名、内外状态、原 journal 中的两站、请求号和完整摘要后，原子关闭原尝试。仅上文已有成员的首叶或换叶允许依此重新尝试；同一入群预约适用一次成功分配上限。unknown、普通 expired/revoked、无回执的错误或本地计时均不能替代该收据。
 
 成功 outcome 的 `claim_receipt.signature` 由目标服务对 `` `ak.peer-keypackage-claim-receipt-v1\n` `` + JCS(receipt 除 `signature` 外全部字段) 签名；receipt MUST 携带并签名覆盖 `source_id`、`destination_id` 与原 participant-authorized `request`（即不含 authorization / transport-only evidence 的 unsigned request 字段），`request_digest` 绑定完整 peer command，`claims_digest` 绑定 `claims[]` canonical bytes。`claim_request_id`、receipt.request 内同名字段与 outcome 同名字段必须一致。ledger 的可查询 outcome MUST 至少保留到 claim `expires_at + 10 minutes`；此后仍须满足 §9.2.5 的全部履行与恢复义务；只有它们均已终结才 MAY 只保留所需的终态证明、消费回执与 hash replay tombstone，不得长期保留可关联 private Realm 的不必要明文。
 

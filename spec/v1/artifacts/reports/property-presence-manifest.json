@@ -13,19 +13,19 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 11057,
+    "total_properties": 11069,
     "total_schema_documents": 174,
     "by_presence_class": {
-      "optional": 2552,
+      "optional": 2560,
       "optional_defaulted": 46,
       "required": 7803,
       "required_nullable": 384,
-      "tristate": 272
+      "tristate": 276
     },
-    "tristate_occurrences": 272,
-    "tristate_audit_targets": 209,
+    "tristate_occurrences": 276,
+    "tristate_audit_targets": 210,
     "tristate_sdk_dispositions": {
-      "absent_null_equivalent": 198,
+      "absent_null_equivalent": 199,
       "condition_guarded": 11
     }
   },
@@ -197,6 +197,10 @@
     "keypackage-operations.schema.json/$defs/keypackages_claim_request_body/properties/mls_join_admission_receipt/properties/commitment/properties/reservation",
     "keypackage-operations.schema.json/$defs/mls_join_commitment/allOf/0/if/properties/reservation",
     "keypackage-operations.schema.json/$defs/peer_keypackages_claim_fields/allOf/2/then/properties/target_device_ids",
+    "keypackage-operations.schema.json/$defs/peer_keypackages_claim_query_response_body/allOf/5/then/properties/terminal_receipt",
+    "keypackage-operations.schema.json/$defs/peer_keypackages_claim_query_response_body/allOf/6/then/properties/terminal_receipt",
+    "keypackage-operations.schema.json/$defs/peer_keypackages_claim_query_response_body/allOf/7/then/properties/terminal_receipt",
+    "keypackage-operations.schema.json/$defs/peer_keypackages_claim_query_response_body/allOf/8/then/properties/terminal_receipt",
     "keys-operations.schema.json/$defs/backup_metadata/properties/expires_at",
     "keys-operations.schema.json/$defs/backup_metadata/properties/supersedes_id",
     "keys-operations.schema.json/$defs/peer_keys_query_request_body/allOf/0/then/properties/relationship_basis",
@@ -1556,6 +1560,19 @@
       "instance_path": "/target_device_ids",
       "occurrences": [
         "/$defs/peer_keypackages_claim_fields/allOf/2/then/properties/target_device_ids"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "keypackage-operations.schema.json",
+      "shape": "/$defs/peer_keypackages_claim_query_response_body",
+      "instance_path": "/terminal_receipt",
+      "occurrences": [
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/5/then/properties/terminal_receipt",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/6/then/properties/terminal_receipt",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/7/then/properties/terminal_receipt",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/8/then/properties/terminal_receipt"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -10829,6 +10846,18 @@
         "/$defs/peer_keypackages_claim_query_response_body/allOf/2/if/properties/state": "required",
         "/$defs/peer_keypackages_claim_query_response_body/allOf/3/if/properties/state": "required",
         "/$defs/peer_keypackages_claim_query_response_body/allOf/4/if/properties/state": "required",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/5/if/properties/state": "optional",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/5/then/properties/terminal_receipt": "tristate",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/5/then/properties/terminal_receipt/properties/terminal_state": "optional",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/6/if/properties/state": "optional",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/6/then/properties/terminal_receipt": "tristate",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/6/then/properties/terminal_receipt/properties/terminal_state": "optional",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/7/if/properties/state": "optional",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/7/then/properties/terminal_receipt": "tristate",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/7/then/properties/terminal_receipt/properties/terminal_state": "optional",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/8/if/properties/state": "optional",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/8/then/properties/terminal_receipt": "tristate",
+        "/$defs/peer_keypackages_claim_query_response_body/allOf/8/then/properties/terminal_receipt/properties/terminal_state": "optional",
         "/$defs/peer_keypackages_claim_query_response_body/properties/claim_outcome": "optional",
         "/$defs/peer_keypackages_claim_query_response_body/properties/claim_request_id": "required",
         "/$defs/peer_keypackages_claim_query_response_body/properties/consume_receipt": "optional",
