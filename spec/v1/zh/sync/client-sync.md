@@ -284,6 +284,8 @@ cursor 按可见投递位点续读；累计 ACK 按 §10.1 冻结的实际交付
 operation 读取其 Agent endpoint 队列；service MUST 以当前 Agent session 与 accepted key authorization
 精确选择该队列，不可把 human device 的 account delta 暴露给 Agent。
 
+H 接受复制无需收件端在线。及时获胜的原绑定跨领取期限仍可恢复与首次消费；原件保留、治理终局和端点销钥按 device-lifecycle §9.2.5。
+
 **Welcome 实际交付的统一资格门（normative）**：`ak.self.account.stream.subscribe.v1` 的 `to_device`
 增量与 `ak.self.device_messages.read.list.v1` 的队列补拉、分页续读及断连重拉，在每次实际输出
 `delivery_kind="mls_welcome"` 密文字节之前，MUST 由收件人归属站 H 执行同一本地交付资格门，覆盖普通

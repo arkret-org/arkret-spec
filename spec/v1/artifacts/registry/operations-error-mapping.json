@@ -2260,6 +2260,31 @@
       ],
       "description": "Private native recovery scope reconciliation; failed_precondition for unprepared inventory, a still-entitled actor at first retirement without a prior terminal, or an episode already finalized as rekeyed. An existing removed/terminated terminal remains readable after rejoin subject to current reader, source and fresh delivery checks. Deterministic first domain failures are exact-replay outcomes; temporary native unavailability is not finalization. No new effect on malformed, unauthorized, missing-source or conflicting nonce reuse. A qualified first domain rejection retains the durable subject/episode/nonce to exact-I reservation without installing scope effects; a fresh challenge with changed I is duplicate_conflict, including a different inventory entry or governor. Predecessor-obligation coverage or imported native sources not yet confirmed cannot release a barrier or be reported as current scope completion; retain pending or the registered native-unavailability error. A private satisfaction record does not authorize old-episode reads. An already fulfilled predecessor uses a verified read of the immutable original audit and fresh native keeper facts, not a different-candidate write. Missing original evidence, current custody or complete lawful import is revision_unavailable with no release; a real conflicting write remains duplicate_conflict. Inconsistent exact Commit references cannot establish a successful completion. Previously durable legitimate acceptance is not retroactively expired by this live native check.",
       "codes": []
+    },
+    {
+      "operation_id": "ak.peer.mls.read.claim_finality.v1",
+      "http_alias": "POST /_arkret/peer/mls/claim-finality/query",
+      "operation_specific": [],
+      "description": "Read the current governor proof for the authenticated issuer’s exact signed claim. An opaque pending result never authorizes deletion.",
+      "codes": []
+    },
+    {
+      "operation_id": "ak.self.keys.keypackages.read.disposal.v1",
+      "http_alias": "POST /_arkret/self/keys/keypackages/disposal/query",
+      "operation_specific": [],
+      "description": "Read a disposal proof for the exact original endpoint and KeyPackage; incomplete, unavailable and invisible evidence never permits erasure.",
+      "codes": []
+    },
+    {
+      "operation_id": "ak.self.mls.command.issue_join_receipt.v1",
+      "http_alias": "POST /_arkret/self/mls/join-receipts/issue",
+      "operation_specific": [
+        "duplicate_conflict",
+        "failed_precondition",
+        "signature_invalid"
+      ],
+      "description": "Issue the committer Station receipt after verifying the original device reservation, commitment and exact join draft and durably freezing the private journal.",
+      "codes": []
     }
   ],
   "cross_links": {

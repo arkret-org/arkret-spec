@@ -972,7 +972,12 @@
       "properties": {
         "event_submission": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
-          "description": "Only the exact source Event; approval_signatures is forbidden in committed replication and remains in the governance Station's private accepted-at audit."
+          "description": "Only the exact source Event; approval_signatures is forbidden in committed replication and remains in the governance Station's private accepted-at audit.",
+          "not": {
+            "required": [
+              "mls_join_admission_receipt"
+            ]
+          }
         },
         "source_commit": {
           "$ref": "./realm-commit.schema.json"
@@ -1642,7 +1647,12 @@
           }
         }
       ],
-      "description": "The final slot is the genesis actor's explicit member.state join with expected_commit_id null; the Station verifies payload and actor bindings against slot 0."
+      "description": "The final slot is the genesis actor's explicit member.state join with expected_commit_id null; the Station verifies payload and actor bindings against slot 0.",
+      "not": {
+        "required": [
+          "mls_join_admission_receipt"
+        ]
+      }
     },
     "ordinary_realm_bootstrap_acceptance_outcome": {
       "type": "object",
@@ -1818,7 +1828,12 @@
           },
           "description": "payload action MUST be join. The first occurrence is the founder and the second is the peer; the pair and Realm bindings must match the realm-create Event."
         }
-      ]
+      ],
+      "not": {
+        "required": [
+          "mls_join_admission_receipt"
+        ]
+      }
     },
     "direct_conversation_strand_create_submission": {
       "allOf": [

@@ -2736,11 +2736,14 @@
           "ak.open.mimi.exchange.request_key_material.v1",
           "ak.peer.keys.keypackages.command.claim.v1",
           "ak.peer.keys.keypackages.read.claim.v1",
+          "ak.peer.mls.read.claim_finality.v1",
           "ak.self.keys.keypackages.command.claim.v1",
           "ak.self.keys.keypackages.command.consume.v1",
           "ak.self.keys.keypackages.command.revoke.v1",
           "ak.self.keys.keypackages.read.claim.v1",
-          "ak.self.keys.keypackages.upload.create.v1"
+          "ak.self.keys.keypackages.read.disposal.v1",
+          "ak.self.keys.keypackages.upload.create.v1",
+          "ak.self.mls.command.issue_join_receipt.v1"
         ],
         "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
       }
@@ -4608,6 +4611,7 @@
           "ak.schema.realm_actor_create.v1",
           "ak.schema.realm_actor_material.v1",
           "ak.schema.realm_authority_bundle.v1",
+          "ak.schema.realm_authority_handoff.v1",
           "ak.schema.realm_commit.v1",
           "ak.schema.realm_invite_link.v1",
           "ak.schema.realm_link_operations.v1",

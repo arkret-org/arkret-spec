@@ -1973,6 +1973,160 @@
       "defined_in": "zh/authz/capabilities.md",
       "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/owner_transfer/acceptance",
       "unsigned_projection_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_owner_transfer_acceptance_transcript"
+    },
+    {
+      "domain": "ak.mls_join_reservation.v1",
+      "object_family": "mls_join_reservation",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "admission_id",
+        "join_event_ref",
+        "realm_id",
+        "effective_scope",
+        "mls_group_id",
+        "governance_generation",
+        "base_group_state_ref",
+        "previous_epoch",
+        "key_access_revision",
+        "cipher_suite",
+        "target",
+        "committer",
+        "successor",
+        "issuer_station_id",
+        "issued_at",
+        "expires_at"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_reservation",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f7265736572766174696f6e2e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.mls_join_commitment.v1",
+      "object_family": "mls_join_commitment",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "reservation",
+        "claim_attestation"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_commitment",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f636f6d6d69746d656e742e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.mls_join_admission_receipt.v1",
+      "object_family": "mls_join_admission_receipt",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "commitment",
+        "issued_at"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_admission_receipt",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f61646d697373696f6e5f726563656970742e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.mls_claim_finality.v1",
+      "object_family": "mls_claim_finality_proof",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "governance_station_id",
+        "governance_generation",
+        "claim_attestation",
+        "checked_at",
+        "commit_event_ref"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_proof",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f636c61696d5f66696e616c6974792e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.keypackage_disposal.v1",
+      "object_family": "keypackage_disposal_proof",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "issuer_station_id",
+        "owner",
+        "keypackage_ref",
+        "issued_at"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_proof",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6b65797061636b6167655f646973706f73616c2e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.keypackage_claim_attestation.v1",
+      "object_family": "keypackage_claim_attestation",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "issuer_station_id",
+        "source_station_id",
+        "claim_request_id",
+        "request_digest",
+        "claim_id",
+        "intended_realm_id",
+        "effective_scope",
+        "mls_group_id",
+        "target_membership_commit_id",
+        "requester_actor_id",
+        "actor_id",
+        "endpoint",
+        "authorization_event_ref",
+        "keypackage_ref",
+        "leaf_signature_key_base64url",
+        "claim_authority_ref",
+        "claimed_at",
+        "expires_at"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_claim_attestation",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6b65797061636b6167655f636c61696d5f6174746573746174696f6e2e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.mls_roster_authority_manifest.v1",
+      "object_family": "roster_manifest",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "governance_station_id",
+        "realm_id",
+        "effective_scope",
+        "mls_group_id",
+        "genesis_event_ref",
+        "group_info_ref",
+        "ratchet_tree_ref",
+        "target_commit_event_ref",
+        "target_epoch",
+        "authority_head_commit_event_ref",
+        "caller_actor_id",
+        "total_record_count",
+        "page_count",
+        "records_digest",
+        "issued_at",
+        "sidecar_backup_strategy"
+      ],
+      "defined_in": "zh/crypto-media/encryption-and-audit.md",
+      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/roster_manifest",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f726f737465725f617574686f726974795f6d616e69666573742e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519"
     }
   ]
 }

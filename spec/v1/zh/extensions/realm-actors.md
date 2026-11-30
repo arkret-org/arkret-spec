@@ -751,6 +751,9 @@ claim 接受后响应丢失时，继续使用原 peer claims/query 的 claim_req
 已登记的精确结果，不允许旧 destination 的未知原请求在新站作为 fresh claim 执行。未知仍返回 unknown，
 不得伪造 never_claimed、把未到期意图重造为新领取或凭过期 HTTP 凭据继续请求。
 
+同一可交接 Realm 的 Device 作为请求者、外站普通 Account 作为收件人时，后继 G 可在首次 Add 复用旧治理任内成功取得的领取。激活前须完整验证并实际导入原请求及参与者签名、原响应、单条证明、H 在 `claimed_at` 的历史方法材料及相应来源 journal。保持请求者身份与原签 `source_station_id`。G 在 Add 接纳事务重核当前设备／成员／J、group、期限、本群消费槽和页预算。来源只按连续治理交接链认证旧任期；缺原件、错 Realm、缺链或旧站已无来源资格均拒绝。已知未终结结果仅恢复原尝试；已确认过期、撤销或换世代须先记录终态再以新资格领取。外站 H 继续保管其私有领取 ledger。
+受权历史读取时，own Station 与独立审计者按 H 在 `claimed_at` 的历史方法验原证明，另核 Realm 请求者与原来源站在领取切面的治理资格，再核 `manifest.governance_station_id` 在 `issued_at` 的签发资格。合法交接时旧 source 与新 manifest 签发站可以不同。普通客户端按 §11.2 消费已核历史公钥并独立验原签。
+
 Realm recipient 的 durable receipt 中 `recipient_id` 固定等于该 claim 原 receipt.destination_id，
 表示历史领取权威；完整 recipient_actor_id 和 Device／authorization／claim／Welcome 绑定照旧。
 它不是 HTTP 目的地。新的 consume 请求及结果恢复直达已验证当前治理 Station，以新鲜凭据按现有
@@ -758,7 +761,7 @@ HTTP 场景认证；不得为了适配新路由改写已经签署的 payload、�
 Account／Agent 的 recipient_id 仍按原固定 Station 合同。
 
 新治理方在同一接受事务核实际导入的原 claim、Welcome digest／binding、Device、当前 generation／撤销、
-Realm scope、授权、claim 期限与未终结状态。未接受的请求不得因交接延长期限或免除当前权限；
+Realm scope、授权、原获胜 Add 严格早于 claim 期限及未终结状态。获胜后首次迟到 consume 按 device-lifecycle §9.2.5 履行，交接不延长首次 Add 的期限；
 已接受 exact consume 重试先核当前认证和披露权，再返回原首次 consume receipt 字节，不再次消费、
 不重签原结果、不从当前投影补造过去成功。响应丢失不等于未执行，不能换 claim 或换请求来猜测结果。
 新签发 consume receipt 由实际当前治理方签署，历史 recipient_id 仍指原 claim issuer。

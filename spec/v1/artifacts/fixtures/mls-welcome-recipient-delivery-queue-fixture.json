@@ -12,6 +12,23 @@
     "dm2": {"kind":"device_message","identity":"dm2","realm":null,"generation":1,"binding":"current"},
     "unknown": {"kind":"unknown","identity":"unknown","realm":null,"generation":1,"binding":"current"}
   },
+  "security_evidence": [
+    {
+      "vector_id": "ak.vector.mls.welcome_recipient_delivery_queue.v1",
+      "clause_id": "AK-NC-134",
+      "decision_points": [
+        {
+          "id": "restore_deferred_original",
+          "requirement": "Deferred queue material survives expiry and restart and becomes deliverable to the original authorized endpoint.",
+          "evidence": [
+            "/cases/8/steps/2",
+            "/cases/8/steps/5",
+            "/cases/8/steps/6"
+          ]
+        }
+      ]
+    }
+  ],
   "cases": [
     {
       "name": "human_mixed_pages", "recipient": "human", "capacity": 6,
@@ -153,6 +170,19 @@
         {"action":"enqueue","args":["replica",["a"]],"expect":"duplicate"},
         {"action":"enqueue","args":["replica",["a2"]],"expect":"accepted"},
         {"action":"inspect","args":[],"expect":{"states":{"a":"invalidated","c":"invalidated","a2":"invalidated"},"capacity_used":0}}
+      ]
+    },
+    {
+      "name": "bound_welcome_survives_expiry_offline_restart", "recipient": "human", "capacity": 2,
+      "given": "G accepted before claim expiry. H receives while the device is offline. The original verified generation and endpoint remain current on recovery.",
+      "steps": [
+        {"action":"enqueue","args":["replica",["a"]],"expect":"accepted"},
+        {"action":"material","args":["a",false],"expect":"deferred"},
+        {"action":"content_expiry","args":[],"expect":1},
+        {"action":"restart","args":[],"expect":1},
+        {"action":"material","args":["a",true],"expect":"queued"},
+        {"action":"read","args":["list","current",null,1,"restored"],"expect":{"objects":["a"],"more":false}},
+        {"action":"ack","args":["restored","current",["a"]],"expect":1}
       ]
     }
   ]

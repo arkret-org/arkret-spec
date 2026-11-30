@@ -14,7 +14,7 @@
     "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
     "schemas/mls-welcome-delivery.schema.json"
   ],
-  "description": "Executable evidence for ak.vector.mls.cross_station_welcome_replication.v1 (zh/crypto-media/encryption-and-audit.md section 2.2, zh/crypto-media/device-lifecycle.md section 9.2.3, zh/sync/client-sync.md section 10.1, decisions 0119 and 0121). Every governance variant starts from a fresh governance Station. A governance variant has committer author and sign one ak.mls.commit whose inline Adds are exactly the adds endpoints and one producer-signed MlsWelcomeDelivery per added endpoint, sorted by welcome_id; its outcome lists the Welcomes queued on the governance Station, the claims bound there and, per remote committed-replication target, the Welcomes carried by that target's intent (null when the intent carries no welcomes member). A replica variant delivers to Station Y one committed_replication item of item_event_kind carrying the listed Welcomes of that Commit. A Station Y variant that names claims starts from a fresh Station Y whose ledger holds each named claim in the given state (live, absent, expired, consumed, bound_to_other_welcome or other_endpoint); a Station Y variant without claims continues from the state the earlier variants of its case left. queue_capacity and preloaded_deliveries give each endpoint the variant delivers to its queue bound and the unacknowledged deliveries it already holds. queue and claim_bindings list the recipients whose Welcome is queued and whose claim is bound after the variant; outstanding counts unacknowledged deliveries per endpoint. A refused submission or request MUST leave every Station exactly as before.",
+  "description": "Executable evidence for ak.vector.mls.cross_station_welcome_replication.v1 (zh/crypto-media/encryption-and-audit.md section 2.2, zh/crypto-media/device-lifecycle.md section 9.2.3, zh/sync/client-sync.md section 10.1, decisions 0119 and 0121). Every governance variant starts from a fresh governance Station. A governance variant has committer author and sign one ak.mls.commit whose inline Adds are exactly the adds endpoints and one producer-signed MlsWelcomeDelivery per added endpoint, sorted by welcome_id; its outcome lists the Welcomes queued on the governance Station, the claims bound there and, per remote committed-replication target, the Welcomes carried by that target's intent (null when the intent carries no welcomes member). A replica variant delivers to Station Y one committed_replication item of item_event_kind carrying the listed Welcomes of that Commit. A Station Y variant that names claims starts from a fresh Station Y whose ledger holds each named claim in the given state (live, absent, expired at the signed winning cut, consumed, bound_to_other_welcome or other_endpoint); a Station Y variant without claims continues from the state the earlier variants of its case left. queue_capacity and preloaded_deliveries give each endpoint the variant delivers to its queue bound and the unacknowledged deliveries it already holds. queue and claim_bindings list the recipients whose Welcome is queued and whose claim is bound after the variant; outstanding counts unacknowledged deliveries per endpoint. A refused submission or request MUST leave every Station exactly as before.",
   "world": {
     "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
     "stations": {
@@ -163,7 +163,8 @@
       "requirement": "A replay of an item whose Commit is already held through scan or an earlier attempt returns duplicate and queues, in one transaction, each Welcome not queued yet that passes re-verification; a Welcome that fails stays unqueued and a further replay queues nothing.",
       "accept": [
         "/cases/5/variants/1/expected/welcome_decisions/bob",
-        "/cases/5/variants/2"
+        "/cases/5/variants/2",
+        "/cases/4/variants/7/expected/welcome_decisions/carol"
       ],
       "reject": [
         "/cases/5/variants/1/expected/welcome_decisions/carol"
@@ -921,7 +922,8 @@
                 "decision": "reject"
               }
             }
-          }
+          },
+          "committed_at_equals_expiry": true
         },
         {
           "name": "claim_already_consumed",
@@ -1058,6 +1060,47 @@
               }
             }
           }
+        },
+        {
+          "name": "replica_after_expiry_original_winner",
+          "station": "member_y",
+          "operation_id": "ak.peer.events.command.submit.v1",
+          "branch": "committed_replication",
+          "item_event_kind": "ak.mls.commit",
+          "welcomes": [
+            "bob",
+            "carol"
+          ],
+          "claims": {
+            "bob": "live",
+            "carol": "live"
+          },
+          "expected": {
+            "decision": "accept",
+            "replication_outcome": "stored",
+            "replicas": 1,
+            "queue": [
+              "bob",
+              "carol"
+            ],
+            "claim_bindings": [
+              "bob",
+              "carol"
+            ],
+            "queued_now": 2,
+            "welcome_decisions": {
+              "bob": {
+                "decision": "accept"
+              },
+              "carol": {
+                "decision": "accept"
+              }
+            }
+          },
+          "source_committed_at": "2026-11-30T00:04:59.999Z",
+          "claim_expires_at": "2026-11-30T00:05:00.000Z",
+          "received_at": "2026-12-30T00:00:00.000Z",
+          "active_session": false
         }
       ]
     },
@@ -1217,6 +1260,22 @@
               "bob": 0
             }
           }
+        }
+      ]
+    }
+  ],
+  "security_evidence": [
+    {
+      "vector_id": "ak.vector.mls.cross_station_welcome_replication.v1",
+      "clause_id": "AK-NC-134",
+      "decision_points": [
+        {
+          "id": "timely_governance_acceptance",
+          "requirement": "An offline endpoint can receive a delayed winning replication. A late first Add does not acquire a Welcome binding.",
+          "evidence": [
+            "/cases/4/variants/2",
+            "/cases/4/variants/7"
+          ]
         }
       ]
     }

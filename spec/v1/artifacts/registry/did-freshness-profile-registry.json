@@ -209,7 +209,7 @@
       "site_id": "ak.verifier.mls.roster_attestor_at_signed_times.v1",
       "evidence_class": "accepted_at_history",
       "freshness_profile_id": null,
-      "purpose": "Account Station, governance Station and authorized independent auditor verify the immutable inline Station method history and assertionMethod at exact claimed_at and attested_at. Ordinary clients consume bound public keys from their authenticated own Station. This action authorizes no live discovery or current route."
+      "purpose": "Account Station, governance Station and authorized independent auditor verify the immutable inline claim-issuer method history and assertionMethod at claimed_at, and governance manifest signing authority at issued_at. Ordinary clients consume bound public keys from their authenticated own Station. This action authorizes no live discovery or current route."
     }
   ],
   "authority_call_sites": []

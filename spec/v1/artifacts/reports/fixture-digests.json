@@ -294,11 +294,11 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json",
-      "sha256": "08bf16b0ab94ae743495eeb54953ee57a416eb084f600746dc89d024c80337e0"
+      "sha256": "d195b7c2c58d515350e1a4191c7f1431dfa7bf512594300928037d44515dc1ce"
     },
     {
       "path": "spec/v1/artifacts/fixtures/keypackage-recipient-claim-read-fixture.json",
-      "sha256": "dbe992df1280bf6512ed034ed1b7c063b57ce8f6424798f1d201e4095f4fb9af"
+      "sha256": "9eff1306b0e2bf289814c257da462efb08696e70897991ff4c5db3d80c820631"
     },
     {
       "path": "spec/v1/artifacts/fixtures/keypackage-write-transcript-fixture.json",
@@ -322,7 +322,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/mimi-key-material-claim-fixture.json",
-      "sha256": "2e7d4888740bbe050976cdf18335e5b9ea98c6a6e7c6432c5c3501c3943164aa"
+      "sha256": "9b720f092bda00dd52f0a20b764c9cb9ce2b1c005d7631a81edd104a11415c23"
     },
     {
       "path": "spec/v1/artifacts/fixtures/mimi-room-binding-migration-fixture.json",
@@ -334,7 +334,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-cross-station-welcome-replication-fixture.json",
-      "sha256": "d0d486ec870b25a8554ce640e2e604098a810e7c6353fb8fed4aac3bb6ec55a3"
+      "sha256": "621e8e42460b322a92f607f13cb12e62aa98a7f6672b56abf1c49c867e165b59"
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-governance-binding-closure-fixture.json",
@@ -354,7 +354,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json",
-      "sha256": "5ed6b63342c1d581462493092e82e596651b1489881d1c8c4a3ce425783ecfc9"
+      "sha256": "24e2ba7ca01b0b548e7c16b43131de5c0ebbe1cd10a18eeafcae1329a33e242b"
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-client-roles-fixture.json",
@@ -362,7 +362,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-welcome-recipient-delivery-queue-fixture.json",
-      "sha256": "c5d2f5500855b336feb2e3fa93e739720c9d383bfe553597407df1ec89f93af8"
+      "sha256": "c486406193b95b287cc5d1c071d47ea9e733b87f414aea06a82fe5c706da2a0d"
     },
     {
       "path": "spec/v1/artifacts/fixtures/operation-registry-coverage-fixture.json",

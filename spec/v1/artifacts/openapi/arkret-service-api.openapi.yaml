@@ -621,6 +621,10 @@ components:
       $ref: ../schemas/principal-locator.schema.json#/$defs/invite_locator_rotate_request_body
     InviteReceivePolicy:
       $ref: ../schemas/invite-receive-policy.schema.json
+    KeyPackageDisposalRequestBody:
+      $ref: ../schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_request_body
+    KeyPackageDisposalResponseBody:
+      $ref: ../schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body
     KeyPackagesClaimQueryRequestBody:
       $ref: ../schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_query_request_body
     KeyPackagesClaimRequestBody:
@@ -705,10 +709,18 @@ components:
       $ref: ../schemas/mimi-operations.schema.json#/$defs/mimi_update_consent_request_body
     MimiUpdateConsentResponseBody:
       $ref: ../schemas/mimi-operations.schema.json#/$defs/mimi_update_consent_response_body
+    MlsClaimFinalityRequestBody:
+      $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_request_body
+    MlsClaimFinalityResponseBody:
+      $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body
     MlsGroupStateMaterialRequestBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody
     MlsGroupStateMaterialResponseBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialResponseBody
+    MlsJoinReceiptIssueRequestBody:
+      $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_request_body
+    MlsJoinReceiptIssueResponseBody:
+      $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body
     MlsMemberGroupStateMaterialReadRequestBody:
       $ref: ../schemas/mls-roster-authority.schema.json#/$defs/mls_member_group_state_material_read_request_body
     MlsMemberRosterAuthorityReadRequestBody:
@@ -2324,6 +2336,52 @@ paths:
                 $ref: '#/components/schemas/AccountStatusPublicationResponseBody'
         '409':
           description: Idempotency-Key conflict or invalid account-status transition.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /_arkret/peer/mls/claim-finality/query:
+    post:
+      operationId: ak.peer.mls.read.claim_finality
+      parameters:
+      - name: Arkret-Operation
+        in: header
+        required: true
+        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
+        schema:
+          type: string
+          const: ak.peer.mls.read.claim_finality.v1
+          x-arkret-value-ownership:
+            class: namespaced_symbol
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1mls~1claim-finality~1query/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1mls~1claim-finality~1query/post/parameters/0/schema
+            values:
+            - ak.peer.mls.read.claim_finality.v1
+      security:
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
+        SourceTrustDomain: []
+        DestinationTrustDomain: []
+        ContentDigest: []
+      summary: Read the current governor proof for the authenticated issuer’s exact signed claim. An opaque pending
+        result never authorizes deletion.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MlsClaimFinalityRequestBody'
+      responses:
+        '200':
+          description: Read the current governor proof for the authenticated issuer’s exact signed claim. An opaque
+            pending result never authorizes deletion.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MlsClaimFinalityResponseBody'
+        default:
+          description: Protocol error.
           content:
             application/problem+json:
               schema:
@@ -5838,6 +5896,55 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/KeyPackagesUploadRequestBody'
+  /_arkret/self/mls/join-receipts/issue:
+    post:
+      operationId: ak.self.mls.command.issue_join_receipt
+      parameters:
+      - name: Arkret-Operation
+        in: header
+        required: true
+        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
+        schema:
+          type: string
+          const: ak.self.mls.command.issue_join_receipt.v1
+          x-arkret-value-ownership:
+            class: namespaced_symbol
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1mls~1join-receipts~1issue/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1mls~1join-receipts~1issue/post/parameters/0/schema
+            values:
+            - ak.self.mls.command.issue_join_receipt.v1
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
+        ContentDigest: []
+      - HttpMessageSignature: []
+        ManagedDeviceMetadata: []
+        DestinationServiceId: []
+      responses:
+        '200':
+          description: Issue the committer Station receipt after verifying the original device reservation, commitment
+            and exact join draft and durably freezing the private journal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MlsJoinReceiptIssueResponseBody'
+        default:
+          description: Protocol error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MlsJoinReceiptIssueRequestBody'
+      summary: Issue the committer Station receipt after verifying the original device reservation, commitment and
+        exact join draft and durably freezing the private journal.
   /_arkret/self/keys/keypackages/claim:
     post:
       operationId: ak.self.keys.keypackages.command.claim
@@ -5954,6 +6061,51 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/KeyPackagesRevokeRequestBody'
+  /_arkret/self/keys/keypackages/disposal/query:
+    post:
+      operationId: ak.self.keys.keypackages.read.disposal
+      parameters:
+      - name: Arkret-Operation
+        in: header
+        required: true
+        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
+        schema:
+          type: string
+          const: ak.self.keys.keypackages.read.disposal.v1
+          x-arkret-value-ownership:
+            class: namespaced_symbol
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1keypackages~1disposal~1query/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1keypackages~1disposal~1query/post/parameters/0/schema
+            values:
+            - ak.self.keys.keypackages.read.disposal.v1
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      - HttpMessageSignature: []
+        ManagedDeviceMetadata: []
+        DestinationServiceId: []
+      summary: Read a disposal proof for the exact original endpoint and KeyPackage; incomplete, unavailable and
+        invisible evidence never permits erasure.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyPackageDisposalRequestBody'
+      responses:
+        '200':
+          description: Read a disposal proof for the exact original endpoint and KeyPackage; incomplete, unavailable
+            and invisible evidence never permits erasure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyPackageDisposalResponseBody'
+        default:
+          description: Protocol error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/self/keys/keypackages/claims/query:
     post:
       operationId: ak.self.keys.keypackages.read.claim

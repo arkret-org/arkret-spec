@@ -371,6 +371,8 @@ Realm actor 的 claim 原签发方与交接后的 Add 接受方可以不同，�
 
 原immutable fact MUST 与原accepted Commit同寿命持久保留；v1不删除accepted Commit。retention/redaction/withheld只改变合法披露，不补造或替换原事实，也不允许带隐藏row metadata。
 
+每个启用 MLS 接纳时间下界的 Realm，计划 handoff 双签必须包含冻结的 `mls_admission_floor_at`。新站须完整承接获胜 claim 索引、原件、私有准入及复制义务并原子安装不低于该值的时间下界，才能签发新 Add 或否定终局。缺证保持该范围停写。
+
 计划handoff MUST 同冻结cut迁移全部原digest-bearing Commit/fact及原既有合法private audit。现RealmAuthorityHandoff在final_stream_heads_digest后携historical_signer_facts_digest，现realm_authority_handoff_request_body在原四字段后携historical_signer_facts；newhandoff即使无facts亦携空数组及其digest。inventory是完整 {target,producer_signer_fact}，按stream_ref JCS UTF8、numeric stream_position、event_id UTF8、commit_id UTF8排序；digest为SHA256(JCS数组)。target只能由原已accepted Commit配出，逐项核Commitfactdigest。new governor MUST 在冻结 cut 下将已导入完整 Commit 链中全部 digest-bearing RealmCommit 的 exact target 集合与 inventory entry target 集合作相等比较：没有重复、缺项或额外项，逐项签名不能代替全集核验。交接治理授权负责迁移所有 stream 的冻结原件（含依法迁移的隐藏 stream/private audit），MUST NOT 以普通成员 readable floor 裁剪此全集；普通 peer Full 披露仍受原成员可见性与 floor 门约束，不能借交接权限扩大普通查询。原非流请求预算不扩，超过既有预算返回 limit_exceeded，禁止 partial 导入后启动。禁止从snapshot current补历史，漏项/冲突/digest错零导入，完成原chain/原件/facts原子导入前不得签new acceptance或启动authority。
 
 本段 Commit／fact 全集不以正文是否仍在或普通成员披露分支决定；原 target、fact digest、治理任期／原历史 method 与签名、

@@ -1433,9 +1433,51 @@
           },
           "minItems": 1,
           "description": "One ak.schema.approval_signature.v1 object per approver. An event-target signature binds approval_target.event_id equal to event.event_id. An operation-target signature is allowed only when capability-action-registry.json resolves its action to this exact carrier operation and binds request_canonical_digest to the original typed request with approval_signatures omitted. Every ingress that wraps EventAdmissionSubmission -- ordinary self submit, batch submission, control transactions, facade hand-off -- reuses this one field and MUST NOT define its own DTO. The array is omitted when no approval layer demands evidence; it MUST NOT be present and empty. The governance Station persists the evidence, the verification basis, the nonce consumption and the binding to this submission inside the same atomic acceptance transaction, and the shared Realm Event store keeps the original Event bytes unchanged."
+        },
+        "mls_join_admission_receipt": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_admission_receipt"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentSchemas": {
+        "mls_join_admission_receipt": {
+          "properties": {
+            "event": {
+              "properties": {
+                "kind": {
+                  "const": "ak.member.state",
+                  "x-arkret-value-ownership": {
+                    "class": "namespaced_symbol",
+                    "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event/properties/kind",
+                    "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_member_join_submission/allOf/1/properties/event/properties/kind",
+                    "values": [
+                      "ak.member.state"
+                    ]
+                  }
+                },
+                "payload": {
+                  "required": [
+                    "membership"
+                  ],
+                  "properties": {
+                    "membership": {
+                      "const": "join",
+                      "x-arkret-value-ownership": {
+                        "class": "owned_symbol",
+                        "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event/properties/payload/properties/membership",
+                        "authority": "event-payload.schema.json#/$defs/membership_state",
+                        "values": [
+                          "join"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "EventsSubmitBatchRequestBody": {
       "type": "object",

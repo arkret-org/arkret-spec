@@ -1033,6 +1033,24 @@
     },
     {
       "schema": "keypackage-operations.schema.json",
+      "json_pointer": "/$defs/mls_claim_finality_proof/properties/commit_event_ref",
+      "field": "commit_event_ref",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "keypackage-operations.schema.json",
+      "json_pointer": "/$defs/mls_join_reservation/properties/join_event_ref",
+      "field": "join_event_ref",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "keypackage-operations.schema.json",
+      "json_pointer": "/$defs/mls_join_signer/properties/authorization_event_ref",
+      "field": "authorization_event_ref",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "keypackage-operations.schema.json",
       "json_pointer": "/$defs/peer_keypackages_claim_fields/properties/target_agent_key_authorize_event_id",
       "field": "target_agent_key_authorize_event_id",
       "classification": "complete_event_id"

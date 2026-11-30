@@ -11,6 +11,7 @@ SCENARIOS = {
     "human_mixed_pages", "parallel_response_loss", "terminal_and_late_replica",
     "agent_policy_and_controller", "agent_endpoint_replacement", "capacity_and_replay",
     "realm_order_and_missing_material", "human_generation_and_revocation",
+    "bound_welcome_survives_expiry_offline_restart",
 }
 TERMINAL = {"delivered", "invalidated"}
 

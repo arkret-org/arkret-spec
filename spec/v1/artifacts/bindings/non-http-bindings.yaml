@@ -115,6 +115,7 @@ grpc:
       Export: ak.self.realm.read.export.v1
       Streams: ak.self.realm.read.streams.v1
     SelfMls:
+      IssueJoinReceipt: ak.self.mls.command.issue_join_receipt.v1
       ReconcileRecoveryScope: ak.self.mls.command.reconcile_recovery_scope.v1
       ContentRecoveryGet: ak.self.mls.content_recovery.resource.get.v1
       GroupStateMaterial: ak.self.mls.read.group_state_material.v1
@@ -161,6 +162,7 @@ grpc:
       Get: ak.peer.erasure_receipt.resource.get.v1
       Submit: ak.peer.erasure_receipt.command.submit.v1
     PeerMls:
+      ClaimFinality: ak.peer.mls.read.claim_finality.v1
       ReconcileRecoveryScope: ak.peer.mls.command.reconcile_recovery_scope.v1
       GroupStateMaterial: ak.peer.mls.read.group_state_material.v1
       RosterAuthority: ak.peer.mls.read.roster_authority.v1
@@ -217,6 +219,7 @@ grpc:
       Get: ak.self.security_transaction.resource.get.v1
       Continue: ak.self.security_transaction.command.continue.v1
     SelfKeys:
+      KeyPackagesDisposal: ak.self.keys.keypackages.read.disposal.v1
       Claim: ak.self.keys.command.claim.v1
       BackupsDelete: ak.self.keys.backups.resource.delete.v1
       BackupsIssueDeleteChallenge: ak.self.keys.backups.command.issue_delete_challenge.v1
@@ -356,6 +359,7 @@ mq:
     peer.streams.read.scan: ak.peer.committed_event.read.scan.v1
     peer.account_status.query.resolve: ak.peer.account_status.read.resolve.v1
     peer.mls.query.group_state_material: ak.peer.mls.read.group_state_material.v1
+    peer.mls.query.claim_finality: ak.peer.mls.read.claim_finality.v1
     peer.mls.query.roster_authority: ak.peer.mls.read.roster_authority.v1
     peer.invites.command.submit: ak.peer.invites.command.submit.v1
     peer.contacts.command.submit: ak.peer.contacts.command.submit.v1
@@ -431,9 +435,11 @@ mq:
     self.read_cursor.query.list: ak.self.read_cursor.read.list.v1
     self.actor_private_events.command.submit: ak.self.actor_private_events.command.submit.v1
     self.keys.keypackages.upload.create: ak.self.keys.keypackages.upload.create.v1
+    self.mls.command.issue_join_receipt: ak.self.mls.command.issue_join_receipt.v1
     self.keys.keypackages.command.claim: ak.self.keys.keypackages.command.claim.v1
     self.keys.keypackages.command.consume: ak.self.keys.keypackages.command.consume.v1
     self.keys.keypackages.command.revoke: ak.self.keys.keypackages.command.revoke.v1
+    self.keys.keypackages.query.disposal: ak.self.keys.keypackages.read.disposal.v1
     self.keys.keypackages.query.claim: ak.self.keys.keypackages.read.claim.v1
     self.keys.backups.resource.replace: ak.self.keys.backups.resource.replace.v1
     self.keys.backups.query.list: ak.self.keys.backups.read.list.v1

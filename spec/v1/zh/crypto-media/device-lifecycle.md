@@ -1040,8 +1040,8 @@ canonical body byte-identical durable relay 给 destination，不得由服务代
 
 authority 以 `(source_id, claim_request_id)` 建唯一 ledger，并在同一线性化点写入 exact request digest、
 KeyPackage CAS 与 byte-identical terminal outcome。同 id+digest 只返回第一次结果；同 id 不同 digest 在 inventory
-lookup 前拒绝。不确定结果必须使用原 `claim_request_id + request_digest` 调
-`ak.peer.keys.keypackages.read.claim.v1`，不得换 nonce 或盲重放 command。local/remote 成功均返回同一个
+lookup 前拒绝。不确定结果按 §9.2.3 使用相同请求号与完整原命令字节重放；仅持请求号及原摘要或观察 pending 时用
+`ak.peer.keys.keypackages.read.claim.v1` 查询。unknown 后仍需找回原命令并通过有效期与当前准入门才能首次执行。local/remote 成功均返回同一个
 `peer_keypackage_claim_receipt`；local receipt 的 source/destination 相等。
 
 `claim` 请求字段：
@@ -1055,7 +1055,7 @@ lookup 前拒绝。不确定结果必须使用原 `claim_request_id + request_di
 | `requester_account_id` | `AccountId` | conditional | human-device requester 的完整账号；Agent requester 的身份只由 Agent authorization 分支携带。 |
 | `required_capabilities` | `string[]` | required | 需要的 content / MLS / policy profile。 |
 | `mls_group_id` / `claim_purpose` | typed | required | exact MLS group 与 closed purpose。 |
-| `target_membership_commit_id` | `id:realm_commit` | optional | 收件人在目标 Realm 当前有效 join 的已接纳 `RealmCommitId`；进入 `requester_authorization` 签名、`request_digest`、`claim_receipt.request` 与每条 `keypackage_claim_attestation`。凡成员在目标 scope 存在前序离群记录后的重新入群 Add 必带，出现时治理站与收件站均须逐字核对当前有效 join Commit。 |
+| `target_membership_commit_id` | `id:realm_commit` | optional | 收件人在目标 Realm 当前有效 join 的已接纳 `RealmCommitId`；进入 `requester_authorization` 签名、`request_digest`、`claim_receipt.request` 与每条 `keypackage_claim_attestation`。凡成员在目标 scope 存在前序离群记录后的重新入群 Add 必带，出现时 G 在接纳事务核当前有效 join Commit，H 按 §9.2.2 的副本条件核验。 |
 | `expires_at` | `datetime` | required | claim 有效期。 |
 | `requester_authorization` | closed XOR | required | §9.2.1 的 device 或 agent participant signature。 |
 | `service_binding` | object | required | exact source/destination service DID；participant 不签部署态 trust domain。 |
@@ -1082,26 +1082,26 @@ lookup 前拒绝。不确定结果必须使用原 `claim_request_id + request_di
 规则：
 
 - 对普通 single-use KeyPackage，`claim` MUST 原子地把 KeyPackage 从 `published` 转为 `claimed`。协商启用的 `last_resort=true` 包是唯一例外：包本身保持 `published`，每次领取只追加独立 `keypackage_claim_record`（见 [`encryption-and-audit.md` §2.6.2](./encryption-and-audit.md)）。
-- 同一 `keypackage_ref` 不得被多个 active claim 使用。
-- 过期、撤销、设备被移除或 principal control state 失效时，服务 MUST NOT 返回该 KeyPackage。
+- 普通单次包的同一 `keypackage_ref` 不得被多个 active claim 使用；可复用包遵守前款的独立 claim 规则。
+- 过期、撤销、设备被移除或 principal control state 失效时，服务 MUST NOT 向新领取返回该 KeyPackage。已获胜原领取的私有读取另按 §9.2.5。
 - **registered `required_capabilities` ⊆ signed LeafNode `capabilities`（normative subset rule）**：claim request 中每个 `required_capabilities` 值 MUST 是 [`keypackage-capability-registry.json`](../../artifacts/registry/keypackage-capability-registry.json) 的 active 行，且集合 MUST 是被领取 KeyPackage 的 signed LeafNode `keypackage_capabilities` (`0xF1C1`) 的子集；外层 upload / claim record `capabilities` 必须与该 LeafNode 列表逐项、逐序相等。形状合法但未登记的发布值保留为 unsupported，永远不得满足 required 集合。任何未登记 required 值、`required_capabilities ∖ signed_leaf_capabilities ≠ ∅` 或 outer / LeafNode 不一致的 claim MUST 被服务端拒绝（与其它 claim 失败一致使用统一不透明错误码 `claim_failed`，服务端内部审计统一归入既有 `keypackage_capability_overreach` 类别并记录具体 predicate）。该 claim 检查只是领取前置；committer 还 MUST 按 [`encryption-and-audit.md` §2.6](./encryption-and-audit.md) 把群实际要求写入 `required_keypackage_capabilities` GroupContext extension，并在 Add / Update / Join 时复核。
 - Station device/key surface 在 claim 成功响应中返回完整 `keypackage` bytes、`capabilities` 与 claimed endpoint 的 trust binding，不返回同体 digest 回声。普通 device 携带该设备 accepted `ak.device.authorize` 的 `device_authorize_event_id`；Agent 携带当前 accepted `ak.agent.key.authorize` 的 `agent_key_authorize_event_id`。两者 MUST 精确 XOR。Consumer MUST 从 exact claim record 的完整 bytes 重算 KeyPackage digest、从 signed LeafNode 重算并核对 capabilities，再将这些值与 claimed endpoint、current authority、group requirement 逐字绑定。独立的 `MlsWelcomeDelivery.keypackage_claim_ref` 只指向同一 claim ledger 项；Welcome 不复制 digest、`claim_ref`、`claim_envelope` 或 `claim_receipt`。接收端 MUST 在解密前以 `ak.self.keys.keypackages.read.claim.v1` 从自己 Account Station 读取该 claim 的 exact outcome，确认该 claim、destination receipt、签名投递对象、accepted winning Add Commit 与 device/Agent current authority 一致，防止替换 KeyPackage、扩大能力集合或复用旧 authority；读取失败时 MUST NOT 解密该 Welcome。
 - `MlsWelcomeDelivery.producer_proof` 使用专用 `ak.mls_welcome_delivery_signature.v1` 上下文，签署除 proof 自身以外的 exact delivery object。producer 的 requester 身份、closed endpoint 与 authority 由 Commit Event、claim ledger 与已接受的 current projection 校验；不得把 recipient KeyPackage 的 authority 当作 requester 的签名身份，也不得在 Welcome 上增加旧 `claim_envelope` 分支。
 - 每次成功 claim 的目标服务 MUST 在同一原子事务内为每条 `keypackage_claim_record` 签发 `claim_attestation`（`keypackage_claim_attestation`，签名输入为 `UTF8("ak.keypackage_claim_attestation.v1\n") + JCS(attestation 去掉 signature)`，`claimed_at` 与 `claim_receipt.claimed_at` 逐字相等，`expires_at` 等于 `min(request.expires_at, claim_receipt.expires_at, record.expires_at)`，原请求携 `target_membership_commit_id` 时逐字复制，否则省略）并签发批次级 `peer_keypackage_claim_receipt`，在 durable ledger 保存；same-service claim 也使用同一类型，且 `source_id=destination_id=current authority`。`claim_request_id`、`request_digest`、`claims_digest`、exact unsigned request 与 source/destination service 均进入 receipt 签名 transcript。Welcome delivery 仅以 `keypackage_claim_ref` 引用同一 claim，不在 delivery 内复制 receipt 或 `claim_attestation`；转发站提交跨站 Add 时按 [`encryption-and-audit.md` §2.2.2](./encryption-and-audit.md) 在 `authority_forward` 的 `mls_add_claim_sources[]` 携带单条 `claim_attestation` 与 `claim_issuer_resolution` 供治理 Station 在接纳事务内离线核验并冻结名册；收件站（claim destination）仍在 replica 事务内从本地 claim ledger 复核 receipt、实际 claim、`target_membership_commit_id`（存在时）与端点授权，接收端经 `ak.self.keys.keypackages.read.claim.v1` 独立复核。
 - `claim` 失败响应 MUST 对不存在、不可见、无可用设备、policy denied、subset-rule 违反（§上条 `keypackage_capability_overreach`）、过期、`revocation_pending` 与已撤销状态做反枚举处理。所有 deployment profile 的对外错误码 MUST 合并为单一不透明 `claim_failed`；HTTP status、body shape/size class、target-sensitive headers 与量化后的 delay distribution 也必须按 `ak.outward_disclosure.target_private_claim.v1` 同形。不得返回逐 target `failures[]`、`available_count` 或可区分 error message。精确 reason 只进入受限 audit，普通日志与 metrics label 只记录 outward bucket。
-- 设备 SHOULD 维持 `keypackage_min_available` 低水位，v1 默认目标 `N=8`。`N` 是端点补货的操作目标，不是“设备离线期间任意领取突发均可成功”的协议可用性保证；任何有限 `N` 都不能提供该保证。v1 不存在 owner inventory、maintenance query 或包级终态通知，upload、self/peer claim 与 peer outcome-query 均不得返回 `available_count`。客户端维护 endpoint-scoped 本地 inventory ledger，只在本地 usable 数量低于当前目标 `N` 时于一个 single-flight maintenance cycle 上传一个至多包含 `N - local_usable_count` 个 fresh 包的 deficit batch；默认配置下即为 `8 - local_usable_count`。健康 inventory 重载必须零上传。并发 runtime MAY 短暂 overfill，但每个 cycle 不得超过其启动时 deficit。
+- 设备 SHOULD 维持 `keypackage_min_available` 低水位，v1 默认目标 `N=8`。`N` 是端点补货的操作目标，不是“设备离线期间任意领取突发均可成功”的协议可用性保证；任何有限 `N` 都不能提供该保证。v1 不提供 owner inventory、补货计数查询或包级终态推送；§9.2.5 只按原端点的确切包查询销钥依据，upload、self/peer claim 与 peer outcome-query 均不得返回 `available_count`。客户端维护 endpoint-scoped 本地 inventory ledger，只在本地 usable 数量低于当前目标 `N` 时于一个 single-flight maintenance cycle 上传一个至多包含 `N - local_usable_count` 个 fresh 包的 deficit batch；默认配置下即为 `8 - local_usable_count`。健康 inventory 重载必须零上传。并发 runtime MAY 短暂 overfill，但每个 cycle 不得超过其启动时 deficit。
 - 本地 `usable` 是端点根据自己已经持久观察的 publish、Welcome/consume/revoke 与 KeyPackage 自身 `expires_at` 求出的保守补货输入，不是 Station 当前可领取库存的镜像。另一个 requester 已 claim、但 owner 尚未观察到 Welcome/consume 的普通包，MAY 暂时仍被本地账本计为 usable；这只会造成服务器侧可领取库存低于本地估计，不授权复用该包，也不允许从不透明 `claim_failed` 推测库存。v1 明确不保证该观察窗口内及时补回未观察的 claim；若产品需要更强的离线领取 SLO，部署只能提高本地目标并自行量测，不能改变 wire、枚举库存或恢复已领取包。
-- 普通 claim 的 `expires_at` MUST 不晚于所领取 KeyPackage 自身的 `expires_at`。claimed 但未 consume 的 KeyPackage 到达 claim `expires_at` 后 MUST 转为 revoked / unusable 状态；服务不得把它自动放回 `published`，也不得接受迟到的 consume。无论 owner 是否观察过该 claim，客户端在 KeyPackage 自身 `expires_at` 到达后 MUST 把本地条目排除出 usable 集合，并在下一个在线 maintenance cycle 按同一 deficit 规则发布 fresh KeyPackage。因而 v1 的闭合恢复点是包自身到期后的本地确定性收敛，而不是未登记的 owner 终态推送。
+- 普通 claim 的 `expires_at` MUST 不晚于所领取 KeyPackage 自身的 `expires_at`。到达 claim 期限须禁止新 Add；已领取的包按 §9.2.5 判获胜及首次消费，在终局未知期间保留原件。无论 owner 是否观察过该 claim，客户端在 KeyPackage 自身 `expires_at` 到达后 MUST 把本地条目排除出 usable 集合，并在下一个在线 maintenance cycle 按同一 deficit 规则发布 fresh KeyPackage。因而 v1 的闭合恢复点是包自身到期后的本地确定性收敛，而不是未登记的 owner 终态推送。
 - Station device/key surface MUST 维护过期扫描或等价触发：KeyPackage `expires_at`、claim `expires_at`、device revoke、principal control state 失效、capability revoke 或 Realm policy 变更任一发生时，后续 `query` / `claim` MUST NOT 返回该 KeyPackage；后台清理不得是唯一防线。扫描周期 SHOULD ≤ 60s，且每次 `claim` 路径必须先做同步 freshness 判定。
 - KeyPackage claim MUST 对 closed requester identity 与 closed target identity 做限速；human 分支使用完整 `AccountId`，Agent 分支使用其唯一 branch identity。默认窗口为 60s 内最多 5 次 claim 尝试。超过限额时对外仍使用反枚举响应（`claim_failed` 或通用 rate-limited envelope，不泄露目标存在性）；服务端内部审计 reason 记录为 `keypackage_claim_rate_limited`。
-- claim record SHOULD 被 Station / Device Key Server 保留到 Welcome 过期后的一段短 TTL，用于重试、诊断和滥用审计；不得长期保留可关联 private Realm / MLS group 的明文目标信息。
+- claim record MUST 由 Station / Device Key Server 按 §9.2.5 的具体履行与终态义务保留，用于重试、诊断和滥用审计；不得长期保留可关联 private Realm / MLS group 的明文目标信息。
 
 **Realm actor 领取和交接分支（normative）**：Realm Bot／Ghost 的 target_actor_id／requester_actor_id、
 realm_device 请求者签名、领取时受签 claim_authority_ref、两份历史 Station closure 与完整移交 ledger，
 按 [Realm actors §11](../extensions/realm-actors.md#11-mls-领取与跨治理交接续跑) 执行。
 下列固定 Account Station／recipient_id 等于本站规则只适用其 Account／Agent 分支；Realm durable receipt
 的 recipient_id 固定绑定原 claim receipt.destination_id，实际 HTTP 则直达当前治理站。已接受结果原件
-不得因交接重签，未接受 consume 仍核当前授权和原期限；未知结果不是未执行。
+不得因交接重签，未接受 consume 仍核当前授权及原 Add 是否在期限内获胜；未知结果不是未执行。
 
 ### 9.1 KeyPackage 状态机（normative）
 
@@ -1110,15 +1110,15 @@ realm_device 请求者签名、领取时受签 claim_authority_ref、两份历�
 | 状态 | 语义 | 合法后继 | 终态? |
 | --- | --- | --- | --- |
 | `published` | 已 upload，可被 claim | `claimed`（原子 claim）、`revoked`（device revoke / principal 失效 / KeyPackage `expires_at` 到期 / account deactivation） | 否 |
-| `claimed` | 已被某次 claim 原子占用 | `consumed`（Welcome 成功处理后 consume）、`revoked`（claim `expires_at` 到期 / device revoke / capability revoke） | 否 |
+| `claimed` | 已被某次 claim 原子占用 | `consumed`（Welcome 成功处理后 consume）、`revoked`（§9.2.5 已证未获胜或永久失效 / device revoke / capability revoke） | 否 |
 | `consumed` | 已被 Welcome 消费 | —（终态） | **是** |
 | `revoked` | 因过期 / 吊销 / policy 失效不可用 | —（终态） | **是** |
 
 转换约束：
 
 - **`published → claimed` 原子**：普通 single-use 包的 `claim` MUST 原子转换；同一 `keypackage_ref` 不得被多个 active claim 占用。`last_resort=true` 包不执行该状态边，始终保持 `published`，其多个 active claim 由互相独立的 append-only claim record 表达。
-- **`claimed` 不回 `published`**：claimed 但未 consume 的 KeyPackage 到达 claim `expires_at` 后 MUST 转 `revoked`，服务 MUST NOT 自动放回 `published`，也 MUST NOT 接受迟到的 consume。
-- **终态集合**：`{ consumed, revoked }` 均为 terminal，任何转出 MUST 被拒绝。`published` / `claimed` 的过期、吊销或 account deactivation 一律收敛到 `revoked`（claim 路径同步 freshness 判定，扫描周期 SHOULD ≤ 60s，见上）。
+- **`claimed` 不回 `published`**：领取到期后关闭新用途，仍处于未决或已获胜待履行的条目按 §9.2.5 保留 claimed；原绑定可迟到首次 consume。
+- **终态集合**：`{ consumed, revoked }` 均为 terminal，任何转出 MUST 被拒绝。未领取包过期或已证永久失效的条目收敛到 `revoked`（claim 路径同步 freshness 判定，扫描周期 SHOULD ≤ 60s，见上）。
 - account deactivation fanout（[`../identity/account-lifecycle.md` §7.1](../identity/account-lifecycle.md)）把 unused（`published`）KeyPackage 标 `revoked` 并记录 reason=`principal_deactivated`；已 `consumed` 的不改写。新邀请 MUST NOT 从 `revoked` / `consumed` 的 KeyPackage 选取。
 
 ### 9.2 跨 Station 原子 claim（normative）
@@ -1128,7 +1128,7 @@ realm_device 请求者签名、领取时受签 claim_authority_ref、两份历�
 | operation | HTTP | request / response schema |
 | --- | --- | --- |
 | `ak.self.keys.keypackages.command.claim.v1` | `POST /_arkret/self/keys/keypackages/claim` | `keypackages_claim_request_body` / `keypackages_claim_response_body` |
-| `ak.peer.keys.keypackages.command.claim.v1` | `POST /_arkret/peer/keys/keypackages/claim` | `keypackages_claim_request_body` / `keypackages_claim_response_body` |
+| `ak.peer.keys.keypackages.command.claim.v1` | `POST /_arkret/peer/keys/keypackages/claim` | `keypackages_claim_request_body` / `peer_keypackages_claim_command_response_body` |
 | `ak.peer.keys.keypackages.read.claim.v1` | `POST /_arkret/peer/keys/keypackages/claims/query` | `peer_keypackages_claim_query_request_body` / `peer_keypackages_claim_query_response_body` |
 
 目标 KeyPackage authority 是 `published → claimed` 的**唯一 CAS 权威**。来源服务只能请求领取并验证目标服务签发的 receipt；不得在本地镜像池上先行标记、推测成功，或用 `ak.peer.events.command.submit.v1` 替代该原子操作。claim 成功只是生成 MLS Welcome 的必要前置条件，不创建 Realm、membership、Strand 或 binding；这些 durable facts 仍必须由其规范 Event 与原签名 proof 创建并经 peer Event / principal-fact 通道投递。
@@ -1176,6 +1176,8 @@ peer claim MUST 同时满足两层授权，任一层缺失或失效都 MUST fail
 
 成功响应的反方向也必须闭合。每条 `keypackage_claim_record` MUST 携带与分支一致的 principal/device 或 Agent endpoint、authorization Event id、完整 KeyPackage bytes 与 capabilities；目标 Station 的签名 `claim_receipt` 覆盖 exact claim bytes，可验证归责。requester MUST 从完整 bytes 重算 digest，核对 claim receipt、KeyPackage 签名、signed LeafNode capabilities 与所有 selector，并核对签名方授权：device 分支下，requester Station MUST 按 §8.2.1 以既有 `purpose=mls_group_admission` 经 `ak.peer.keys.read.lookup.v1` 取得目标设备的已签 `peer_device_key_view`，按 §8.2 的四条规则验证，并要求 attestation 的 `device_authorize_event_id` 逐字等于 claim record 的 `device_authorize_event_id`、`device_signing_key_did` 正是验过 KeyPackage／LeafNode 签名的 key；Agent 分支维持现行 Agent signer evidence 规则不变。任一不匹配或取材失败都不得安装 KeyPackage 或 author Welcome。wire 不得携 PCR/control-history/device/Agent signer-evidence sidecar，外部 verifier 不重放 PCR genesis、RealmCommit 或完整控制历史。
 
+H 在领取事务内从被选中的目标 Device 或 Agent 当前授权实例取得授权事件，同时写入 claim record 与单条证明的 `authorization_event_ref`。C 从 peer 状态响应的 `claim_outcome` 核验原请求、批次回执与每条原签证明，逐项比对目标端点、原授权事件、KeyPackage 与 leaf key。C 在允许生成 Welcome 前耐久保存适用的单条证明和 H 在 `claimed_at` 的已验证签名方法材料，精确重放或结果查询恢复的是同一原件。单条证明签名正确但引用请求者而非收件端点授权时，C 拒绝采用该包。
+
 本段的requester是实际author Welcome的合法主体，不能默认等于G。lookup继续受§8.2.1的真实Account/RealmActor角色与披露门约束，
 不能因governor或scope fence身份查询任意Human/Agent native资料。G自己的本地recipient核验与外站recipient H复制/投递核验
 按encryption-and-audit §2.2分工；不追加G预取全部远端授权的普遍门。个人Sidecar的参与者全在同own H，按sidecar §5–§6本地处理，
@@ -1191,7 +1193,8 @@ peer claim MUST 同时满足两层授权，任一层缺失或失效都 MUST fail
 
 - `Source-Service-ID` 是 requester closed 分支当前已验证的 Station locator / home authority；human target 时 `Destination-Service-ID` MUST 逐字等于 `target_account_id.station_id`，Agent target 时则等于已接受 Realm routing evidence 为该 target actor 选择的当前 KeyPackage authority。两端与请求中的 trust domain 均属于允许此次 Realm 建立的同一 trust domain；不得用同一 principal 分量下另一 Account 的 Station 替代；
 - participant authorization 的 requester、verification method、generation / device authorization、freshness 与 exact request/service binding 全部有效：目标服务独立验证 closed 分支、requester/endpoint 一致性、freshness 与完整 request/service binding；当前 participant key、generation 和撤销状态由来源 Station 按 §9.2.1 验证并以绑定完整 body 的 service attestation 负责。不得在目标端重放远端 PCR 或借用本地同 principal 目录；
-- target 当前 active device、KeyPackage expiry / revocation / capability 均有效，并满足 `required_capabilities ⊆ capabilities`；请求携带 `target_membership_commit_id` 且目标服务本地已持有该 Realm 已锚定副本时，还 MUST 核对其逐字等于目标成员在本地副本中的当前有效 join `RealmCommitId`（旧世代或已离群直接返回不透明 `claim_failed`，不消耗 KeyPackage）；
+- target 当前 active device、KeyPackage expiry / revocation / capability 均有效，并满足 `required_capabilities ⊆ capabilities`；请求携带 `target_membership_commit_id` 且目标服务本地已持有该 Realm 已锚定副本时，还 MUST 核对其逐字等于目标成员在本地副本中的当前有效 join `RealmCommitId`（副本尚未覆盖请求的 join、世代不同或已离群均返回不透明 `claim_failed`，不消耗包；原失败终态保持幂等，追平后使用新请求号）；
+- H 全无已锚定副本时，仅在其余独立领取授权均成立时原样签入请求所带的 join 引用；证明只确认领取时收到该值。G 在获胜 Add 的锁内逐字核当前有效 join。跨站时钟只用于各自的有效期判定。
 - `claim_purpose=direct_conversation` 时，request MUST 携带 `pair_key` 与 main
   `strand_id`；目标服务按 [`../identity/contact-and-direct-conversation.md` §7](../identity/contact-and-direct-conversation.md)
   重算 pair key，并验证双方 current directional Contact heads 都包含 `direct_message`、预留 Realm / Strand /
@@ -1244,7 +1247,7 @@ transport HTTP signature 可刷新，participant intent、evidence、request ide
 ledger GC 后过期 command 必须拒绝，不能成为新 claim；网络发送与远端收到 bytes 不属于数据库原子事务。
 
 
-成功 outcome 的 `claim_receipt.signature` 由目标服务对 `` `ak.peer-keypackage-claim-receipt-v1\n` `` + JCS(receipt 除 `signature` 外全部字段) 签名；receipt MUST 携带并签名覆盖 `source_id`、`destination_id` 与原 participant-authorized `request`（即不含 authorization / transport-only evidence 的 unsigned request 字段），`request_digest` 绑定完整 peer command，`claims_digest` 绑定 `claims[]` canonical bytes。`claim_request_id`、receipt.request 内同名字段与 outcome 同名字段必须一致。ledger 的可查询 outcome MUST 至少保留到 claim `expires_at + 10 minutes`；其后实现 MAY 只保留符合隐私 / 审计策略的 hash replay tombstone，不得长期保留可关联 private Realm 的不必要明文。
+成功 outcome 的 `claim_receipt.signature` 由目标服务对 `` `ak.peer-keypackage-claim-receipt-v1\n` `` + JCS(receipt 除 `signature` 外全部字段) 签名；receipt MUST 携带并签名覆盖 `source_id`、`destination_id` 与原 participant-authorized `request`（即不含 authorization / transport-only evidence 的 unsigned request 字段），`request_digest` 绑定完整 peer command，`claims_digest` 绑定 `claims[]` canonical bytes。`claim_request_id`、receipt.request 内同名字段与 outcome 同名字段必须一致。ledger 的可查询 outcome MUST 至少保留到 claim `expires_at + 10 minutes`；此后仍须满足 §9.2.5 的全部履行与恢复义务；只有它们均已终结才 MAY 只保留所需的终态证明、消费回执与 hash replay tombstone，不得长期保留可关联 private Realm 的不必要明文。
 
 通过统一 claim 生成的 `MlsWelcomeDelivery` MUST 只携正式 schema 规定的 `keypackage_claim_ref`，不得嵌入 `claim_receipt`。recipient 由当前治理 Station 托管时，治理 Station 必须在接纳 `MlsCommitSubmission` 的同一数据库事务内通过该 ref 解析 exact durable claim ledger；recipient 由其它 Station 托管时，该 Station 就是 claim destination，由它在保存携该 Welcome 的 committed-replication item 的同一 replica 事务内执行下列同一组验证（[`encryption-and-audit.md` §2.2](./encryption-and-audit.md)）。验证方验证 stored receipt 的目标服务签名、`source_id`、`claim_request_id`、`request_digest` 与 stored outcome，并核对 requester、target principal、intended Realm、MLS group、recipient endpoint、claim id 与从 KeyPackage bytes 重算的 digest。验证通过、把 delivery 写入 recipient queue 的同一事务内，验证方还在该 claim 的 ledger 记录上写入 Welcome 绑定 `(welcome_id, welcome_digest, commit_event_ref)`，`welcome_digest` 按 §9 consume 段的公式从入队的完整 delivery 计算。一条 claim 至多一条 Welcome 绑定：同一 delivery 的重放不改写它；另一条 delivery 命名已绑定的 claim 即复用同一 claim，治理 Station 侧整个 submission 零写入，成员站侧该 delivery 不入队。该绑定与 claim ledger 同寿命，是 consume 复核的唯一 Station 侧真源，recipient queue 行被 ACK 删除不影响它。治理 Station 侧 ledger 未就绪、receipt 缺失或任一绑定不一致时整个 submission fail closed，Commit、public group state 与全部 recipient delivery 均不得部分落盘；成员站侧复核失败的 delivery 不入队，Commit replica 照常保存。Direct Conversation 还必须把 stored receipt.request 的 `pair_key` 与 `strand_id` 精确匹配已提交的 founding unit。Delivery 是收件人队列对象，不进入任何 Event stream，也没有独立 finality。
 
@@ -1260,23 +1263,37 @@ Welcome 成功处理且 group state durable 保存后，才可生成 recipient d
 
 本节不移除 §9.2.3 的 claim ledger、可选 query 和 direct exact replay，也不移除适用的普通 committer durable journal / winning Commit 约束。网络结果不明不得换 claim identity 盲重试、并行领取替代包，或把已领取包放回 published。房间唯一性证明与 claim 的恢复账本各司其职；本地缓存不能替代 accepted facts 或签名收据。
 
+#### 9.2.5 已获胜 Welcome 的履行、领取终局与单次私钥销毁
+
+普通单次包的领取期限只约束首次使用。G 在最终接纳锁内以本 Realm 已耐久的时间下界与可信当前 UTC 的较大值取时；用这个同一时刻核验每条证明的有效期，并在同一获胜事务以该值推进时间下界、写入 RealmCommit 的 `committed_at`。必须严格早于每条 `claim_attestation.expires_at`，等于或晚于均整笔零写入。成员世代仍按已接纳的 J 与治理链验证。H 收到迟到的认证复制时核治理签名、连续任期、Commit/Event、实际 Add 的包与原签 Welcome、本地领取及原端点，按获胜 Commit 的上述时刻复核准入期限。H 的收包时间不改变已证实的获胜结果。合法 Commit 的复制与不合格 Welcome 的受限审计分别处理。
+
+获胜绑定固定为原 scope、成员世代、端点授权实例、claim、Commit 及原签 Welcome。原端点离线可以入队；复制合法而当前输出证据暂缺时持久暂缓。每次实际发送才核真实会话及当前交付门。原世代、controller 绑定或端点实例已证终止时永久失效。仍有效时，原端点只要原单次解密私钥仍在，无论离线、分区或暂缓多久，恢复资格后均可读取原签整批 outcome，持久安装后首次 consume，精确重放返回原签消费回执。ACK 只结束队列义务。已消费但尚未 ACK 的原 Welcome 继续按队列规则保留。
+
+**治理终局。** H 的后台用 `ak.peer.mls.read.claim_finality.v1` 提交自己在领取时签发的单条证明。H 与 G 同站时执行同一判定。正常队列交付不等待此查询。G 先认证当前服务、原签发站及历史方法，逐字核原 claim 的 issuer、scope、group、claim 身份及期限；仅原 H 可查。G 还须独立确认该 scope 允许向这位 H 披露本条终局，例如本地已验证的原邀请明确指向 H 托管的目标，或依法可见的 scope 及已验证的目标路由符合原请求。原 H 自签涉及隐藏群的证明不授予该群的披露权；不能确定资格时返回同一 pending 结果。若收件人为已合法交接的 Realm Device，其实际导入原私有账本的现任治理站按 realm-actors §11 证明同一 Realm 的连续权威。H 须通过现有已验证治理定位找到该 scope 的现任唯一 G。G 在与 Add、恢复及交接互斥的同一一致性切面读取完整获胜索引。匹配已获胜时，签回带原 `commit_event_ref` 的 proof；原复制依既有耐久 outbox 恢复，查询不新建 Welcome。没有获胜记录且已耐久时间下界达到原期限时，才可签回省略此字段的否定 proof。首次接纳、查询、领取超时回收及 H 的销钥证明生成各自与所属权威的并发写入互斥；终局查询不以调用方身份或声明期限推进时钟。其余合法查询返回 `{"pending":true}`；隐藏、不存在、材料不全、错误来源及非现任权威不提供可用于清理的证明，受权与不可见结果遵守统一对外披露。传输认证失败沿用通用错误。G 不接受调用者提供的时钟或独立的到期时间。
+
+时间下界按 Realm 持久化，后台用可信 UTC 周期推进，包括静默群；Add 与时钟推进串行，回复不能先于下界落盘。回拨只延迟到期判定。停机恢复若不能证明下界与获胜索引未回退，暂停该范围的首次接纳和终局签发。计划交接将签名的 `mls_admission_floor_at`（该 Realm 曾启用下界即必带）及冻结切面的完整 claim 占用索引、原签回执、未完成复制与 journal 交给后继，验证连续治理及实际导入后方可启用。每个否定针对原证明，G 无需为未使用的每笔 claim 写墓碑。H 逐字核原单条证明、scope 与签发任期，按 checked_at 验 G 的历史服务方法；否定必须满足 checked_at >= 原 expires_at，获胜指针只用于等候并核验原复制，不能单独安装或消费。G 在签发否定以前须能核对跨全部已结束任期的完整获胜占用，即使普通成员历史披露范围已经收窄。本地仅见较晚 Commit、连续但被裁剪的复制流、无可见 Welcome、一次未命中或网络失败，均只表示未决。
+
+**私有保留。** 从领取 CAS 起，H 加密受限保留确切原件。已获胜条目至消费或原绑定永久终止；未决条目至可验证的否定终局或 H 已证实原绑定永久不可履行。只对原尝试判定，首次加入前尚无成员记录不构成离群证明。同批各条与原回执共用原件，全部条目义务与既有最短查询保留期均届满才可清理；保留终态绑定、必要验签/去重及已签消费回执。离线无限期可能延长受限保留。原件已知损坏时报告不可用，不能签未使用。包已领取或过期不得重新发布。last-resort 的多条独立领取逐条处理。
+
+**原端点销钥。** 包到期只移出本地补货集合。单次包成功安装时将新群状态、去重和可重放的原消费意图原子持久化，随即销毁相应 `init_priv`；崩溃恢复先核已安装标记，不能为消费重试再次解密。设备自身被撤销、换代或显式清空时销毁，物理丢失沿既有恢复路径。其余情况，端点持自己持久化的 `keypackage_ref` 以当前精确身份调用 `ak.self.keys.keypackages.read.disposal.v1`。H 从原上传记录绑定 Actor、端点、授权实例和包，即使从未分配 claim 也可查询。只有已永久关闭新增领取，且该包全部已有领取均已消费、已证未获胜或永久不可履行时，H 才签发 disposal proof。对不存在、异端点、换代或未决包不签证明，统一 pending；缺少上传原件也不能签。H 留存最小包归属、终态与可重取的证明，覆盖离线端点重连。端点验自身 H 的签名、owner 全部字段和本地原包后销毁。last-resort 不因一个 Welcome 成功而销毁共享私钥。长时间保留尚待解开 Welcome 的私钥会延长其暴露窗口。
+
+终局及销钥 proof 均按 Schema 对应的 `x-arkret-signature-domain`、一个 LF、再接删除顶层 signature 后的 RFC 8785 JCS UTF-8 字节，以签发站在 `checked_at` 或 `issued_at` 的授权 Ed25519 方法签署。嵌套证明和签名均包含在签名输入中，签发方与 kid 的授权须独立核验。
+
 ### 9.3 普通 MLS join admission 与补偿（normative）
 
-public/invite/closed/knock/admin-add 的最终 join都必须携未过期、single-use、签名的
-`MlsJoinAdmissionReceipt`。receipt完整绑定 target Realm/member/**exact target device**、KeyPackage ref/claim、
-group ID、current winning MLS group state、expected epoch、current key-access revision、join authority basis、exact member Event
-draft ID/digest、eligible committer、ciphersuite、issuer、issued/expires-at与reservation ID。target-device签名的
-reservation在任何 claim CAS之前持久化；claim-before rejection零烧。
+普通 Realm 的 public/invite/closed/knock/admin-add 按目标完整 Actor 在本 scope 的已接纳离群历史选择准入顺序。两支都核原有成员资格依据、目标设备签名的单次预约、成员 Event 草案 ID 和摘要、scope／group、治理任期、base epoch、key-access revision、提交者及接手资格、suite、签发者、期限和 reservation ID。G 在接纳成员 Event 的同一切面复核分支和预约，失效即拒绝。Direct 沿用其专用重入条款。
 
-唯一顺序是：target-device signed reservation → KeyPackage claim CAS → durable committer journal genesis +
-exact commitment → member Event accepted in its authority stream → append RealmCommit → Add Commit + Welcome → recipient durable
-group state + consume intent → consume original claim。凡成员在目标 scope 存在前序离群记录后的重新入群 Add，均须先接纳新成员资格 Commit，再携该 `target_membership_commit_id` 领取 KeyPackage 并经 [`encryption-and-audit.md` §2.2.2／§2.4.1](./encryption-and-audit.md) 提交 Add，不得跳过该因果锚点复用离群前的旧领取。
+首次加入：目标设备先耐久预约，随后领取 KeyPackage。未过期、single-use 的签名 `MlsJoinAdmissionReceipt`、committer journal genesis 与承诺逐字绑定确切 claim 和 KeyPackage ref，之后接纳成员 Event 并追加其 RealmCommit、获胜 Add 和 Welcome。领取前拒绝零消耗。
 
-journal genesis与committer commitment必须在member acceptance之前存在，并逐字绑定member draft、claim、
-group/generation/base epoch、eligible committer identity与recovery identity。acceptance后只可append accepted
-checkpoint/Commit facts。takeover必须签 predecessor、current epoch与相同 exact commitment，并以journal CAS接管；
-不得更换draft、target device、KeyPackage或generation。claim后任何terminal failure都必须把原claim推进
-`revoked`，不得第二次claim；只有recipient durable后才能consume。
+重入：成员接纳前的签名回执与 journal genesis 仅绑定上述已知事实，不携尚未发生的 claim、KeyPackage ref 或新 join Commit。G 接纳成员 Event 后，以其实际 RealmCommitId 为 J。C 验证 J，先持久追加含 J 的准确领取意图、请求号与字节，再发出请求；将同一次领取的原结果、确切包和 committer 承诺一次性追加到同一 journal，才可生成 Add 和 Welcome。接手方认证原预约／草案、前驱及当前 epoch，以 journal CAS 继续原尝试。结果未知按 §9.2.3 恢复。G 在首次 Add 接纳锁中复核该成员仍处于 J。晚到的另一世代提交零写入；有效的新 join 使用新领取请求号、Event ID 和 Welcome ID。成员获得密钥以前的发送隔离按 encryption-and-audit §2.4.1。
+
+**签发、携带与留存。** 三份封闭对象见 keypackage-operations Schema。目标端点先持久化并签 `mls_join_reservation`，把原件与精确成员 Event 草案经双方选定的私有认证通道交给指定 committer；支持以该 Schema 的 UTF-8 JSON 私下导出、导入。普通成员 Event 的内容地址 `join_event_ref` 绑定含邀请或 gate proof 的完整草案。各方重算 Event ID，核对已接受的邀请、策略与权限。预约绑定目标、committer 和允许接手者各自的完整 Actor、端点、授权事件、方法，以及 G 任期、scope、当时的群头、epoch、revision、suite 和届期。committer 先以当前身份在同一 issue_join_receipt 操作提交 {event,reservation,claim_request_id}。该随机号由 committer 预分配，只关联将来的领取命令。C 核原件、目标签名、当前资格和预约坐标后按 (issuer_station_id, admission_id) 原子创建私有预约槽并原样回显 reservation，允许精确重试；此响应没有准入效力。C 只允许本尝试已预约的确切 committer、目标、群和套件使用预登记的随机号发起领取。C 按 (source_id, claim_request_id) 唯一定位该私有槽，防止并行草案串用；先写确切原请求字节再转发。仅在同一已验证 J 上取得原领取已终态且零分配的证明时，允许 committer 以相同预约及新随机号登记下一次领取意图；两笔成功领取不允许属于同一入群尝试。重入还须先绑定已接受的 J。首次加入才在承诺内放入 H 的原签 claim，重入的承诺必须省略它。
+
+committer 对含完整已签预约的 `mls_join_commitment` 签名，以当前原生身份调用自己的 C 的 `ak.self.mls.command.issue_join_receipt.v1`，提交原成员 Event 与签名承诺。C 按 §8.2／§9.2 原生授权读取核目标签名、签署时及当前端点实例，核 committer 的当前资格、任期、群状态与 first/rejoin 分支；首次加入还须以已验原 H 响应核对唯一被选包及其授权。C 在同一事务按 (issuer_station_id, admission_id) 冻结 journal genesis、验签依据、原请求、签发时刻和原签 `mls_join_admission_receipt`。预约、签发是同槽的两个有序阶段；各阶段当前认证可读的精确重试恢复该阶段原结果，同一阶段身份换原件为 duplicate_conflict（登记分支另以已登记的 claim_request_id 区分上述零分配重试），签发必须引用槽内同一份预约。三层签名分别使用对应 Schema 的签名域、一个 LF 与删顶层 signature 的 JCS，嵌套签名在内；预约和承诺的 kid 逐字等于相应端点的 verification_method，签发回执的 kid 属于预约锁定的 C。签发时刻及首次成员接纳时刻均按原预约有效期复核，回执不得展期。
+
+committer 将原回执私下交给草案作者，经 `ak.self.events.command.submit.v1` 普通 Event 分支的 `mls_join_admission_receipt` 提交。作者站完整转入 `ak.peer.events.command.submit.v1` 的 authority_forward.event_submission；同站直接以相同规则接纳。G 验 C 为该 committer 的实际权威及其历史授权服务签名，以其当时核验的两份端点签名及绑定为来源，并独立核自己权威的草案、资格、分支和当前群状态。G 以同一锁消费单次预约、接纳 Event、冻结该回执和验证依据；有权的精确重放恢复原终局。缺必需回执、错分支或失去准入资格为 failed_precondition，坏签名为 signature_invalid；越支携带为 schema_violation。批量或 facade 若允许同一普通 join，逐条保留同一私有凭据及门；Direct、bootstrap、补偿和 committed_replication 均禁带。签名输入和 forward 幂等摘要含回执，共享 Event、RealmCommit、公开名册及复制不含回执。G/C 对私有原件限制到本次接纳、接手续跑、审计及获准治理交接，保留至这些义务完结。接手续在同一 journal 上以签名绑定前驱摘要、当前 epoch、原承诺和已验证的 J；接手需仍具资格，不能变更目标或另领新包。已锁定 claim 后，接手者只能恢复原生产者已签提交，或以原 requester_actor_id 下仍有合法 MLS 叶和已核准端点身份的提交者完成原承诺；其它 Actor 不得借接手身份代签原请求者的 Add。尚未发出的原请求也按同一原签字节恢复。
+
+两支只有收件人已持久处理 Welcome 后才可 consume 原 claim。失败或接手不得另领第二个包来完成同一尝试。
 
 注册唯一 authority source `ak.authority.membership_compensation.v1`。补偿 delegation由实际 accepted join
 Event的authoring proof signer产生；其无签名、无`delegation_id`的closed core逐字绑定
@@ -1306,9 +1323,9 @@ receiver 只 materialize 已 source-committed 的 exact fact，不重签 Commit�
 跨 admission、错 action／executor／proof key、already absent、已使用或 J2/new join supersede 全部
 `membership_compensation_conflict` 且零写入；exact full-body replay 返回原 outcome，不执行第二次 CAS。
 
-失败分支固定为：claim前拒绝零烧；claim后/member acceptance前只revoke原claim；member accepted/Add前执行
-membership compensation；Add已接受后先执行同一membership compensation，再由eligible committer执行标准MLS
-Remove。Remove绑定旧group/generation/leaf/commit，新generation上只能no-op。deadline触发operation failure，
+失败分支固定为：claim前拒绝零烧；claim后/member acceptance前只revoke原claim；撤销须由原有权端点按已登记操作执行；C/G 不代签 H 的 revoke。无合法撤销时封住本尝试并按 §9.2.5 等待可信否定终局，未决包始终不可重新分配。member accepted/Add前查清原领取及 Add 的结果，对已分配的原领取执行 revoke 并仅对本次 join 执行
+membership compensation；尚未分配时只补偿本次 join；Add已接受后先执行同一membership compensation，再由eligible committer执行标准MLS
+Remove。Remove绑定旧group/generation/leaf/commit，新generation上只能no-op。未获胜且已查明不能续做的尝试在 deadline 后进入失败收尾；获胜后仅交付等待、暂缓、断联或本地时钟过期不得签发 terminal certificate 或触发补偿／Remove，
 但cleanup authority持续到成功消费或确定性 conflict。重复、跨admission、executor/proof key错配或deadline前滥用
 都必须拒绝。success/repair terminal不得生成compensation terminal certificate。
 

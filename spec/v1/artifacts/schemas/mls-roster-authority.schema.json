@@ -259,7 +259,14 @@
           "description": "Immutable complete Station method history frozen atomically when the Add Commit is accepted; service_id equals claim_attestation.issuer_station_id and validates its signature at claimed_at. Never a current route."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-admission-page-budget": {
+        "page_limit_bytes": 2097152,
+        "manifest_value_bytes": 32768,
+        "page_index_value_bytes": 16,
+        "next_cursor_value_bytes": 6146,
+        "manifest_verification_method_value_bytes": 13826
+      }
     },
     "roster_record": {
       "oneOf": [
@@ -276,7 +283,7 @@
     },
     "roster_manifest": {
       "type": "object",
-      "description": "Governance Station signature covers every member except signature, including both immutable Blob refs copied from the exact accepted Genesis. A later-joined member verifies this manifest before using those refs in the member public material request. records_digest is SHA-256 over RFC 8785 JCS of the complete ordered roster_record array, independent of page boundaries.",
+      "description": "Governance Station signature covers every member except signature, including both immutable Blob refs copied from the exact accepted Genesis. A later-joined member verifies this manifest before using those refs in the member public material request. records_digest is SHA-256 over RFC 8785 JCS of the complete ordered roster_record array, independent of page boundaries. Its complete canonical UTF-8 representation is at most 32768 bytes.",
       "required": [
         "governance_station_id",
         "realm_id",
@@ -332,12 +339,14 @@
         "total_record_count": {
           "type": "integer",
           "minimum": 1,
-          "x-arkret-member-role": "count"
+          "x-arkret-member-role": "count",
+          "maximum": 9007199254740991
         },
         "page_count": {
           "type": "integer",
           "minimum": 1,
-          "x-arkret-member-role": "count"
+          "x-arkret-member-role": "count",
+          "maximum": 9007199254740991
         },
         "records_digest": {
           "$ref": "#/$defs/digest"
@@ -346,7 +355,17 @@
           "$ref": "./event-payload.schema.json#/$defs/timestamp"
         },
         "signature": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/signature"
+          "$ref": "./keypackage-operations.schema.json#/$defs/signature",
+          "properties": {
+            "kid": {
+              "$ref": "./common-ids.schema.json#/$defs/did_url",
+              "maxLength": 2304
+            },
+            "signature": {
+              "minLength": 86,
+              "maxLength": 86
+            }
+          }
         },
         "sidecar_backup_strategy": {
           "$ref": "./content-encryption.schema.json#/$defs/encryption_backup_strategy",
@@ -378,7 +397,8 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-signature-domain": "ak.mls_roster_authority_manifest.v1"
     },
     "roster_read_response_body": {
       "type": "object",
@@ -394,7 +414,8 @@
         },
         "page_index": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "records": {
           "type": "array",
@@ -461,7 +482,13 @@
           "$ref": "#/$defs/roster_read_response_body"
         },
         "manifest_signing_key": {
-          "$ref": "#/$defs/roster_signing_key"
+          "$ref": "#/$defs/roster_signing_key",
+          "properties": {
+            "verification_method": {
+              "maxLength": 2304,
+              "$ref": "./common-ids.schema.json#/$defs/did_url"
+            }
+          }
         },
         "add_signing_keys": {
           "type": "array",

@@ -14,7 +14,7 @@
     "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_response_body",
     "schemas/mls-welcome-delivery.schema.json"
   ],
-  "description": "Executable evidence for ak.vector.keypackage.recipient_claim_read.v1 (zh/crypto-media/device-lifecycle.md section 9 claims/query and section 9.2.4, zh/crypto-media/encryption-and-audit.md section 2.6.1, decision 0119). The Station is the claim destination; alice, on the same Station, claimed bob_claim for bob_device and agent_claim for the Agent's current runtime key, and the Station stored each claim request's outcome, with a claim_receipt signed by its own service key, before answering alice. A read variant has reader call ak.self.keys.keypackages.read.claim.v1 for claim at clock (inside retention unless after_retention) and compares the answer with the stored bytes; state_writes counts writes the read made and claim_state and keypackage_state are read afterwards. A receive variant has bob_device read bob_claim and run the recipient checks in order: the read itself, the claims_digest recomputation, the receipt signature under the Station's service key, then the binding of claim, Welcome, winning Add Commit and current endpoint authorization; refused_by names the first check that refuses, and only an accepted variant may join the group from the Welcome.",
+  "description": "Executable evidence for ak.vector.keypackage.recipient_claim_read.v1 (zh/crypto-media/device-lifecycle.md section 9 claims/query and section 9.2.4, zh/crypto-media/encryption-and-audit.md section 2.6.1, decision 0119). The Station is the claim destination; alice, on the same Station, claimed bob_claim for bob_device and agent_claim for the Agent's current runtime key, and the Station stored each claim request's outcome, with a claim_receipt signed by its own service key, before answering alice. A read variant has reader call ak.self.keys.keypackages.read.claim.v1 for claim at clock (inside retention unless after_retention) and compares the answer with the stored bytes; state_writes counts writes the read made and claim_state and keypackage_state are read afterwards. A receive variant has bob_device read bob_claim and run the recipient checks in order: the read itself, the claims_digest recomputation, the receipt signature under the Station's service key, then the binding of claim, Welcome, winning Add Commit and current endpoint authorization; refused_by names the first check that refuses, and only an accepted variant may join the group from the Welcome. The retention clock alone never ends the obligation to preserve a claimed outcome. Disposal after expiry requires closure of every obligation of the batch.",
   "world": {
     "station_id": "ak:did_core:web:member-y.example",
     "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
@@ -113,7 +113,8 @@
       "id": "recipient_binds_before_decrypt",
       "requirement": "Before decrypting a Welcome the recipient reads the claim from its own Account Station, recomputes claims_digest, verifies the destination receipt under that Station's service key and binds claim, Welcome, the winning Add Commit and its current endpoint authorization; any failure, including a failed read, leaves the Welcome undecrypted.",
       "accept": [
-        "/cases/2/variants/0"
+        "/cases/2/variants/0",
+        "/cases/2/variants/6"
       ],
       "reject": [
         "/cases/2/variants/1",
@@ -227,7 +228,7 @@
           }
         },
         {
-          "name": "claim_past_its_query_retention",
+          "name": "claim_after_final_unused_proof_and_gc",
           "operation_id": "ak.self.keys.keypackages.read.claim.v1",
           "reader": "bob_device",
           "claim": "bob_claim",
@@ -236,9 +237,11 @@
             "decision": "reject",
             "error_code": "keypackage_unknown",
             "state_writes": 0,
-            "claim_state": "claimed",
-            "keypackage_state": "claimed"
-          }
+            "claim_state": "expired",
+            "keypackage_state": "revoked"
+          },
+          "governor_finality": "unaccepted_expired",
+          "batch_retention_complete": true
         },
         {
           "name": "claimed_device_after_the_refusals",
@@ -271,11 +274,10 @@
           }
         },
         {
-          "name": "claim_read_refused",
+          "name": "wrong_endpoint_claim_read_refused",
           "operation": "receive_welcome",
-          "reader": "bob_device",
+          "reader": "bob_other_device",
           "claim": "bob_claim",
-          "clock": "after_retention",
           "expected": {
             "decision": "reject",
             "decrypted": false,
@@ -329,6 +331,204 @@
             "decrypted": false,
             "refused_by": "welcome_claim_binding"
           }
+        },
+        {
+          "name": "timely_winner_restored_after_expiry",
+          "operation": "receive_welcome",
+          "reader": "bob_device",
+          "claim": "bob_claim",
+          "expected": {
+            "decision": "accept",
+            "decrypted": true,
+            "joined_epoch": 1
+          },
+          "clock": "after_retention",
+          "winning_binding": "exact",
+          "consume_after_durable": true
+        }
+      ]
+    }
+  ],
+  "finality_cases": [
+    {
+      "name": "silent_group_after_restart_and_clock_rollback",
+      "floor": 0,
+      "now": 600,
+      "deadline": 300,
+      "winner": false,
+      "authoritative": true,
+      "complete": true,
+      "issuer_matches": true,
+      "expected": "unaccepted_expired"
+    },
+    {
+      "name": "in_flight_add_at_last_millisecond",
+      "floor": 299,
+      "now": 900,
+      "deadline": 300,
+      "winner": true,
+      "authoritative": true,
+      "complete": true,
+      "issuer_matches": true,
+      "expected": "accepted"
+    },
+    {
+      "name": "signed_minimum_not_yet_at_expiry",
+      "floor": 250,
+      "now": 249,
+      "deadline": 300,
+      "winner": false,
+      "authoritative": true,
+      "complete": true,
+      "issuer_matches": true,
+      "expected": "pending"
+    },
+    {
+      "name": "successor_has_floor_but_only_partial_winners",
+      "floor": 300,
+      "now": 301,
+      "deadline": 300,
+      "winner": false,
+      "authoritative": true,
+      "complete": false,
+      "issuer_matches": true,
+      "expected": "pending"
+    },
+    {
+      "name": "hidden_winning_scope",
+      "floor": 300,
+      "now": 301,
+      "deadline": 300,
+      "winner": true,
+      "authoritative": false,
+      "complete": true,
+      "issuer_matches": true,
+      "expected": "pending"
+    },
+    {
+      "name": "foreign_claim_authenticated_station",
+      "floor": 300,
+      "now": 301,
+      "deadline": 300,
+      "winner": true,
+      "authoritative": true,
+      "complete": true,
+      "issuer_matches": false,
+      "expected": "pending"
+    },
+    {
+      "name": "successor_imported_floor_and_winning_index",
+      "floor": 300,
+      "now": 299,
+      "deadline": 300,
+      "winner": false,
+      "authoritative": true,
+      "complete": true,
+      "issuer_matches": true,
+      "expected": "unaccepted_expired"
+    }
+  ],
+  "disposal_cases": [
+    {
+      "name": "expired_unclaimed_original_upload",
+      "publication_closed": true,
+      "claims": [],
+      "owner_matches": true,
+      "upload_known": true,
+      "expected": true
+    },
+    {
+      "name": "lost_claim_id_pending_replication",
+      "publication_closed": true,
+      "claims": [
+        "pending"
+      ],
+      "owner_matches": true,
+      "upload_known": true,
+      "expected": false
+    },
+    {
+      "name": "bound_and_acked_waiting_first_consume",
+      "publication_closed": true,
+      "claims": [
+        "delivered"
+      ],
+      "owner_matches": true,
+      "upload_known": true,
+      "expected": false
+    },
+    {
+      "name": "one_last_resort_claim_still_waiting",
+      "publication_closed": true,
+      "claims": [
+        "consumed",
+        "deferred"
+      ],
+      "owner_matches": true,
+      "upload_known": true,
+      "expected": false
+    },
+    {
+      "name": "all_claim_obligations_closed",
+      "publication_closed": true,
+      "claims": [
+        "consumed",
+        "invalidated",
+        "unaccepted_expired"
+      ],
+      "owner_matches": true,
+      "upload_known": true,
+      "expected": true
+    },
+    {
+      "name": "same_actor_new_authorization",
+      "publication_closed": true,
+      "claims": [],
+      "owner_matches": false,
+      "upload_known": true,
+      "expected": false
+    },
+    {
+      "name": "missing_original_upload",
+      "publication_closed": true,
+      "claims": [],
+      "owner_matches": true,
+      "upload_known": false,
+      "expected": false
+    }
+  ],
+  "security_evidence": [
+    {
+      "vector_id": "ak.vector.keypackage.recipient_claim_read.v1",
+      "clause_id": "AK-NC-134",
+      "decision_points": [
+        {
+          "id": "winning_binding_survives_expiry",
+          "requirement": "The original endpoint can install a timely winner after expiry; other endpoints and superseded bindings cannot consume it.",
+          "evidence": [
+            "/cases/2/variants/6",
+            "/cases/2/variants/5"
+          ]
+        },
+        {
+          "id": "authenticated_governance_finality",
+          "requirement": "Only the authoritative complete cut may certify a non-winning claim after the durable deadline.",
+          "evidence": [
+            "/finality_cases/0",
+            "/finality_cases/1",
+            "/finality_cases/3",
+            "/finality_cases/4"
+          ]
+        },
+        {
+          "id": "package_specific_disposal",
+          "requirement": "Disposal requires a known closed publication, original endpoint and final outcomes for every allocation.",
+          "evidence": [
+            "/disposal_cases/0",
+            "/disposal_cases/1",
+            "/disposal_cases/3",
+            "/disposal_cases/5"
+          ]
         }
       ]
     }

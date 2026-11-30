@@ -12911,7 +12911,8 @@
           "ak.peer.applet.configuration.command.submit.v1",
           "ak.self.keys.backups.read.list.v1",
           "ak.self.keys.backups.command.issue_unlock_challenge.v1",
-          "ak.self.keys.backups.command.unlock.v1"
+          "ak.self.keys.backups.command.unlock.v1",
+          "ak.peer.mls.read.claim_finality.v1"
         ],
         "vectors": [],
         "error_codes": [
@@ -13187,7 +13188,9 @@
           "ak.self.keys.backups.resource.replace.v1",
           "ak.self.keys.backups.read.list.v1",
           "ak.self.keys.backups.command.issue_unlock_challenge.v1",
-          "ak.self.keys.backups.command.unlock.v1"
+          "ak.self.keys.backups.command.unlock.v1",
+          "ak.self.keys.keypackages.read.disposal.v1",
+          "ak.self.mls.command.issue_join_receipt.v1"
         ],
         "vectors": [],
         "error_codes": [
@@ -13583,7 +13586,8 @@
           "ak.peer.signal.command.relay.v1",
           "ak.peer.strand.watch.read.current.v1",
           "ak.peer.strand.watch.command.audit_read.v1",
-          "ak.peer.mls.command.reconcile_recovery_scope.v1"
+          "ak.peer.mls.command.reconcile_recovery_scope.v1",
+          "ak.peer.mls.read.claim_finality.v1"
         ],
         "surface_class": "extension"
       },
@@ -13735,7 +13739,9 @@
           "ak.self.keys.backups.command.issue_delete_challenge.v1",
           "ak.self.keys.backups.command.issue_unlock_challenge.v1",
           "ak.self.keys.backups.resource.delete.v1",
-          "ak.self.mls.content_recovery.resource.get.v1"
+          "ak.self.mls.content_recovery.resource.get.v1",
+          "ak.self.keys.keypackages.read.disposal.v1",
+          "ak.self.mls.command.issue_join_receipt.v1"
         ],
         "surface_class": "extension"
       },
@@ -15105,6 +15111,26 @@
             "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
           }
         }
+      },
+      {
+        "operation_id": "ak.peer.mls.read.claim_finality.v1",
+        "http": "POST /_arkret/peer/mls/claim-finality/query",
+        "grpc": "PeerMls/ClaimFinality",
+        "mq": "peer.mls.query.claim_finality",
+        "notes": "Read the current governor proof for the authenticated issuer’s exact signed claim. An opaque pending result never authorizes deletion.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_request_body",
+        "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
+        "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1"
       },
       {
         "operation_id": "ak.peer.realm_authority.command.handoff.v1",
@@ -16796,6 +16822,36 @@
         }
       },
       {
+        "operation_id": "ak.self.mls.command.issue_join_receipt.v1",
+        "http": "POST /_arkret/self/mls/join-receipts/issue",
+        "grpc": "SelfMls/IssueJoinReceipt",
+        "mq": "self.mls.command.issue_join_receipt",
+        "notes": "Issue the committer Station receipt after verifying the original device reservation, commitment and exact join draft and durably freezing the private journal.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "idempotency_mechanism": "object_id",
+        "retry_safe": true,
+        "uncertain_outcome": {
+          "strategy": "replay_same_operation",
+          "operation_id": "ak.self.mls.command.issue_join_receipt.v1",
+          "requires_same_request_identity_and_canonical_intent": true
+        },
+        "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_request_body",
+        "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        },
+        "auth_requirements": {
+          "managed_device_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
+            "alternative_to_session_grant": true,
+            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
+          }
+        },
+        "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1"
+      },
+      {
         "operation_id": "ak.self.keys.keypackages.command.consume.v1",
         "http": "POST /_arkret/self/keys/keypackages/consume",
         "grpc": "SelfKeys/KeyPackagesConsume",
@@ -16863,6 +16919,25 @@
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_query_request_body",
         "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_response_body",
+        "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1",
+        "auth_requirements": {
+          "managed_device_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
+            "alternative_to_session_grant": true,
+            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
+          }
+        }
+      },
+      {
+        "operation_id": "ak.self.keys.keypackages.read.disposal.v1",
+        "http": "POST /_arkret/self/keys/keypackages/disposal/query",
+        "grpc": "SelfKeys/KeyPackagesDisposal",
+        "mq": "self.keys.keypackages.query.disposal",
+        "notes": "Read a disposal proof for the exact original endpoint and KeyPackage; incomplete, unavailable and invisible evidence never permits erasure.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_request_body",
+        "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body",
         "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1",
         "auth_requirements": {
           "managed_device_signature": {
@@ -18882,6 +18957,10 @@
             "binding_kind": "http_json"
           },
           {
+            "operation_id": "ak.peer.mls.read.claim_finality.v1",
+            "binding_kind": "http_json"
+          },
+          {
             "operation_id": "ak.peer.mls.read.group_state_material.v1",
             "binding_kind": "http_json"
           },
@@ -19147,6 +19226,10 @@
           },
           {
             "operation_id": "ak.self.media_service_binding.read.resolve.v1",
+            "binding_kind": "http_json"
+          },
+          {
+            "operation_id": "ak.self.mls.command.issue_join_receipt.v1",
             "binding_kind": "http_json"
           },
           {
@@ -19455,6 +19538,10 @@
         "members": [
           {
             "operation_id": "ak.self.keys.keypackages.read.claim.v1",
+            "binding_kind": "http_json"
+          },
+          {
+            "operation_id": "ak.self.keys.keypackages.read.disposal.v1",
             "binding_kind": "http_json"
           }
         ]
@@ -22546,7 +22633,7 @@
       "site_id": "ak.verifier.mls.roster_attestor_at_signed_times.v1",
       "evidence_class": "accepted_at_history",
       "freshness_profile_id": null,
-      "purpose": "Account Station, governance Station and authorized independent auditor verify the immutable inline Station method history and assertionMethod at exact claimed_at and attested_at. Ordinary clients consume bound public keys from their authenticated own Station. This action authorizes no live discovery or current route."
+      "purpose": "Account Station, governance Station and authorized independent auditor verify the immutable inline claim-issuer method history and assertionMethod at claimed_at, and governance manifest signing authority at issued_at. Ordinary clients consume bound public keys from their authenticated own Station. This action authorizes no live discovery or current route."
     }
   ],
   "did_method_adapter_registry": {

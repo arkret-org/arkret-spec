@@ -1399,6 +1399,7 @@ def cmd_check(_: argparse.Namespace) -> int:
             cwd=ROOT,
         ).returncode,
         "mimi_key_material_claim_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.test_mimi_key_material_claim_contract"], cwd=ROOT).returncode,
+        "mls_join_finality_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.test_mls_join_finality_contract"], cwd=ROOT).returncode,
         "published_did_registration_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.test_published_did_registration_contract"], cwd=ROOT).returncode,
         "handle_claim_kat": run_handle_claim_kat_check,
         "content_bound_event_id_kat": run_content_bound_event_id_check,

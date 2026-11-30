@@ -639,7 +639,8 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json",
-        "spec/v1/artifacts/fixtures/mimi-key-material-claim-fixture.json"
+        "spec/v1/artifacts/fixtures/mimi-key-material-claim-fixture.json",
+        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"
       ]
     },
     {
@@ -1041,6 +1042,13 @@
       ]
     },
     {
+      "value": "did:webvh:z6mkfixturepsexample:source.example#service",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"
+      ]
+    },
+    {
       "value": "did:webvh:z6mkfixturepushgateway:push.example#key-1",
       "role": "deployment_like_example",
       "sources": [
@@ -1079,7 +1087,8 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json",
-        "spec/v1/artifacts/fixtures/mimi-key-material-claim-fixture.json"
+        "spec/v1/artifacts/fixtures/mimi-key-material-claim-fixture.json",
+        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"
       ]
     },
     {
@@ -1145,6 +1154,13 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/key-transparency-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkkatordinary:target.example#device",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"
       ]
     },
     {

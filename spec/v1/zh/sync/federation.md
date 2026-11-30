@@ -126,6 +126,8 @@ Event forwarding 始终保留 exact producer bytes，并只将 current authority
 `authority_forward` 是首次准入到治理 Station 的路径：若原 `EventAdmissionSubmission` 带
 `approval_signatures[]`，转发时 MUST 保留该证据供治理 Station 验证；成员站的
 `committed_replication` 则遵守 §4.1.1 的私密证据剥离规则。
+普通 MLS 成员 join 的私有 mls_join_admission_receipt 同样逐字进入首次转发的 event_submission 和 forward_body_digest。G 在已接纳的审计与单次槽中冻结它，committed_replication 只复制原成员 Event 与治理 Commit。H 收到已获胜 Add 的复制按 device-lifecycle §9.2.5 核准入时刻与原绑定，端点离线不阻止入队。
+
 登记的 audit-paired 首次转发复用本入口的 closed `atomic_submission` 与 fixed `atomic_producer_evidence[2]`：
 两个槽位各自的原 Event 授权／证明与整组请求绑定，同事务接纳，禁止顶层单 Event evidence。
 已 source-committed 的配对复制仅走 `registered_atomic_unit`，不能拆成普通复制项；

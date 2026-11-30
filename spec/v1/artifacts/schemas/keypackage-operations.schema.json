@@ -2489,6 +2489,398 @@
         }
       ],
       "x-arkret-name-role": "response_body"
+    },
+    "mls_join_signer": {
+      "type": "object",
+      "required": [
+        "actor_id",
+        "endpoint",
+        "authorization_event_ref",
+        "verification_method"
+      ],
+      "properties": {
+        "actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "endpoint": {
+          "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint"
+        },
+        "authorization_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        }
+      },
+      "additionalProperties": false
+    },
+    "mls_join_reservation": {
+      "type": "object",
+      "required": [
+        "admission_id",
+        "join_event_ref",
+        "realm_id",
+        "effective_scope",
+        "mls_group_id",
+        "governance_generation",
+        "base_group_state_ref",
+        "previous_epoch",
+        "key_access_revision",
+        "cipher_suite",
+        "target",
+        "committer",
+        "successor",
+        "issuer_station_id",
+        "issued_at",
+        "expires_at",
+        "signature"
+      ],
+      "properties": {
+        "admission_id": {
+          "$ref": "./string-profiles.schema.json#/$defs/membership_admission_handle"
+        },
+        "join_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "effective_scope": {
+          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+        },
+        "mls_group_id": {
+          "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
+        },
+        "governance_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "base_group_state_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "previous_epoch": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "key_access_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "cipher_suite": {
+          "$ref": "./event-payload.schema.json#/$defs/mls_genesis_payload/properties/cipher_suite"
+        },
+        "target": {
+          "$ref": "#/$defs/mls_join_signer"
+        },
+        "committer": {
+          "$ref": "#/$defs/mls_join_signer"
+        },
+        "successor": {
+          "$ref": "#/$defs/mls_join_signer"
+        },
+        "issuer_station_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.mls_join_reservation.v1"
+    },
+    "mls_join_commitment": {
+      "type": "object",
+      "required": [
+        "reservation",
+        "signature"
+      ],
+      "properties": {
+        "reservation": {
+          "$ref": "#/$defs/mls_join_reservation"
+        },
+        "claim_attestation": {
+          "$ref": "#/$defs/keypackage_claim_attestation"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.mls_join_commitment.v1"
+    },
+    "mls_join_receipt_issue_request_body": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "event",
+            "reservation",
+            "claim_request_id"
+          ],
+          "properties": {
+            "event": {
+              "$ref": "#/$defs/mls_join_member_event"
+            },
+            "reservation": {
+              "$ref": "#/$defs/mls_join_reservation"
+            },
+            "claim_request_id": {
+              "$ref": "#/$defs/keypackages_claim_request_body/properties/claim_request_id",
+              "description": "Preallocated requester nonce for this private journal attempt. Its presence allocates no package and attests no membership Commit."
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "event",
+            "commitment"
+          ],
+          "properties": {
+            "event": {
+              "$ref": "#/$defs/mls_join_member_event"
+            },
+            "commitment": {
+              "$ref": "#/$defs/mls_join_commitment"
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "x-arkret-name-role": "request_body"
+    },
+    "mls_join_admission_receipt": {
+      "type": "object",
+      "required": [
+        "commitment",
+        "issued_at",
+        "signature"
+      ],
+      "properties": {
+        "commitment": {
+          "$ref": "#/$defs/mls_join_commitment"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.mls_join_admission_receipt.v1"
+    },
+    "mls_join_receipt_issue_response_body": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "reservation"
+          ],
+          "properties": {
+            "reservation": {
+              "$ref": "#/$defs/mls_join_reservation"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "admission_receipt"
+          ],
+          "properties": {
+            "admission_receipt": {
+              "$ref": "#/$defs/mls_join_admission_receipt"
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "x-arkret-name-role": "response_body"
+    },
+    "mls_claim_finality_request_body": {
+      "type": "object",
+      "required": [
+        "claim_attestation"
+      ],
+      "properties": {
+        "claim_attestation": {
+          "$ref": "#/$defs/keypackage_claim_attestation"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "mls_claim_finality_proof": {
+      "type": "object",
+      "required": [
+        "governance_station_id",
+        "governance_generation",
+        "claim_attestation",
+        "checked_at",
+        "signature"
+      ],
+      "properties": {
+        "governance_station_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "governance_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "claim_attestation": {
+          "$ref": "#/$defs/keypackage_claim_attestation"
+        },
+        "checked_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "commit_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.mls_claim_finality.v1"
+    },
+    "mls_claim_finality_response_body": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "proof"
+          ],
+          "properties": {
+            "proof": {
+              "$ref": "#/$defs/mls_claim_finality_proof"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "pending"
+          ],
+          "properties": {
+            "pending": {
+              "const": true,
+              "x-arkret-value-ownership": {
+                "owner": "keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body/oneOf/1/properties/pending",
+                "authority": "keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body/oneOf/1/properties/pending",
+                "values": [
+                  true
+                ],
+                "class": "numeric"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "x-arkret-name-role": "response_body"
+    },
+    "keypackage_disposal_request_body": {
+      "type": "object",
+      "required": [
+        "keypackage_ref"
+      ],
+      "properties": {
+        "keypackage_ref": {
+          "$ref": "#/$defs/object_ref"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "keypackage_disposal_proof": {
+      "type": "object",
+      "required": [
+        "issuer_station_id",
+        "owner",
+        "keypackage_ref",
+        "issued_at",
+        "signature"
+      ],
+      "properties": {
+        "issuer_station_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "owner": {
+          "$ref": "#/$defs/mls_join_signer"
+        },
+        "keypackage_ref": {
+          "$ref": "#/$defs/object_ref"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.keypackage_disposal.v1"
+    },
+    "keypackage_disposal_response_body": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "proof"
+          ],
+          "properties": {
+            "proof": {
+              "$ref": "#/$defs/keypackage_disposal_proof"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "pending"
+          ],
+          "properties": {
+            "pending": {
+              "const": true,
+              "x-arkret-value-ownership": {
+                "owner": "keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body/oneOf/1/properties/pending",
+                "authority": "keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body/oneOf/1/properties/pending",
+                "values": [
+                  true
+                ],
+                "class": "numeric"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "x-arkret-name-role": "response_body"
+    },
+    "mls_join_member_event": {
+      "allOf": [
+        {
+          "$ref": "./event-envelope.schema.json"
+        },
+        {
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event"
+        },
+        {
+          "properties": {
+            "payload": {
+              "$ref": "./event-payload.schema.json#/$defs/membership_payload"
+            }
+          }
+        }
+      ],
+      "description": "The exact signed ordinary member join draft. Recompute its content-addressed Event ID before any claim or issuance."
     }
   }
 }

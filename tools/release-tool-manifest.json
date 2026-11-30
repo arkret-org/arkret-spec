@@ -31,6 +31,7 @@
       "contact_round_kat",
       "contact_current_contract",
       "mimi_key_material_claim_contract",
+      "mls_join_finality_contract",
       "published_did_registration_contract",
       "handle_claim_kat",
       "content_bound_event_id_kat",
@@ -181,6 +182,11 @@
       "check_id": "mimi_key_material_claim_contract",
       "label": "MIMI native claim carrier, signatures and adapter boundary",
       "owner_script": "tools/test_mimi_key_material_claim_contract.py"
+    },
+    {
+      "check_id": "mls_join_finality_contract",
+      "label": "MLS signed join admission, winning claim finality and endpoint disposal",
+      "owner_script": "tools/test_mls_join_finality_contract.py"
     },
     {
       "check_id": "openapi_operation_selector",

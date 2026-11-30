@@ -40,7 +40,7 @@ see_also:
 客户端仍独立验证 Event producer proof 的自身一致性（[`federation.md` §3](./federation.md)）、MLS/attachment 密码学和用户意图。外站 human 设备的授权以治理 Station 的 RealmCommit 为准；authority signature 不能替代 producer proof 的自身一致性检查，也不能替代 MLS 认证。
 
 MLS roster 也按此分工：Account Station 验原时点完整方法权威，self-only typed 结果携原治理页及
-绑定 exact manifest／record／签名用途的公钥，客户端用它们独立验原 recipient 双签、manifest
+绑定 exact manifest／record／签名用途的公钥，客户端用它们独立验逐条原签 claim 证明、manifest
 与 RFC leaf。没有通用 `verified` 布尔捷径，也没有 MLS-only 方法历史例外；精确 carrier、授权与
 失败关闭见 [encryption-and-audit §2.2](../crypto-media/encryption-and-audit.md)。
 
@@ -95,7 +95,7 @@ MUST NOT 推进 stream head/floor、宣称已读取 timeline，或要求下载/�
    起点仅接受既有 exact Snapshot basis；裸 cursor、到达时间、preview row 和本地 reducer 不能补出 anchor。
    head/current 与历史 floor 必须来自同一获准 cut；并发 cut 变化按既有不可用合同重取，不能拼接通过。
 4. 每条有 producer envelope 的 Event 仍独立检查 producer proof 自身一致性及 exact historical signer
-   selector；redacted/reference-locked row 不提供 producer 验证材料。MLS roster 原双签、manifest、RFC9420
+   selector；redacted/reference-locked row 不提供 producer 验证材料。MLS roster 每条原签 claim 证明、治理 manifest、RFC9420
    leaf/credential/proposal、application AEAD/AAD、attachment 完整性及用户待签意图继续独立验证。
 
 普通客户端可以持久保存已绑定上述上下文的原件与连续性 checkpoint；MUST NOT 保存可复用的裸 `verified`

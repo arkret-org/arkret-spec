@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:263040ea75d2156042f4d142c1cb7daa20d50b886eef81d8ca30c0e794edd1eb",
+  "contract_digest": "sha256:e080f1a89e5a1ffbeea3b3583a9a6d42444b45255dc505eb5fe3578c770388e1",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -20957,7 +20957,12 @@
             "properties": {
               "event_submission": {
                 "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
-                "description": "Only the exact source Event; approval_signatures is forbidden in committed replication and remains in the governance Station's private accepted-at audit."
+                "description": "Only the exact source Event; approval_signatures is forbidden in committed replication and remains in the governance Station's private accepted-at audit.",
+                "not": {
+                  "required": [
+                    "mls_join_admission_receipt"
+                  ]
+                }
               },
               "source_commit": {
                 "$ref": "./realm-commit.schema.json"
@@ -21627,7 +21632,12 @@
                 }
               }
             ],
-            "description": "The final slot is the genesis actor's explicit member.state join with expected_commit_id null; the Station verifies payload and actor bindings against slot 0."
+            "description": "The final slot is the genesis actor's explicit member.state join with expected_commit_id null; the Station verifies payload and actor bindings against slot 0.",
+            "not": {
+              "required": [
+                "mls_join_admission_receipt"
+              ]
+            }
           },
           "ordinary_realm_bootstrap_acceptance_outcome": {
             "type": "object",
@@ -21803,7 +21813,12 @@
                 },
                 "description": "payload action MUST be join. The first occurrence is the founder and the second is the peer; the pair and Realm bindings must match the realm-create Event."
               }
-            ]
+            ],
+            "not": {
+              "required": [
+                "mls_join_admission_receipt"
+              ]
+            }
           },
           "direct_conversation_strand_create_submission": {
             "allOf": [
@@ -80604,6 +80619,398 @@
               }
             ],
             "x-arkret-name-role": "response_body"
+          },
+          "mls_join_signer": {
+            "type": "object",
+            "required": [
+              "actor_id",
+              "endpoint",
+              "authorization_event_ref",
+              "verification_method"
+            ],
+            "properties": {
+              "actor_id": {
+                "$ref": "./common-ids.schema.json#/$defs/actor_id"
+              },
+              "endpoint": {
+                "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint"
+              },
+              "authorization_event_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/event_id"
+              },
+              "verification_method": {
+                "$ref": "./common-ids.schema.json#/$defs/did_url"
+              }
+            },
+            "additionalProperties": false
+          },
+          "mls_join_reservation": {
+            "type": "object",
+            "required": [
+              "admission_id",
+              "join_event_ref",
+              "realm_id",
+              "effective_scope",
+              "mls_group_id",
+              "governance_generation",
+              "base_group_state_ref",
+              "previous_epoch",
+              "key_access_revision",
+              "cipher_suite",
+              "target",
+              "committer",
+              "successor",
+              "issuer_station_id",
+              "issued_at",
+              "expires_at",
+              "signature"
+            ],
+            "properties": {
+              "admission_id": {
+                "$ref": "./string-profiles.schema.json#/$defs/membership_admission_handle"
+              },
+              "join_event_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/event_id"
+              },
+              "realm_id": {
+                "$ref": "./common-ids.schema.json#/$defs/realm_id"
+              },
+              "effective_scope": {
+                "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+              },
+              "mls_group_id": {
+                "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
+              },
+              "governance_generation": {
+                "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              },
+              "base_group_state_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/event_id"
+              },
+              "previous_epoch": {
+                "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              },
+              "key_access_revision": {
+                "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              },
+              "cipher_suite": {
+                "$ref": "./event-payload.schema.json#/$defs/mls_genesis_payload/properties/cipher_suite"
+              },
+              "target": {
+                "$ref": "#/$defs/mls_join_signer"
+              },
+              "committer": {
+                "$ref": "#/$defs/mls_join_signer"
+              },
+              "successor": {
+                "$ref": "#/$defs/mls_join_signer"
+              },
+              "issuer_station_id": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "issued_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "expires_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "signature": {
+                "$ref": "#/$defs/signature"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-signature-domain": "ak.mls_join_reservation.v1"
+          },
+          "mls_join_commitment": {
+            "type": "object",
+            "required": [
+              "reservation",
+              "signature"
+            ],
+            "properties": {
+              "reservation": {
+                "$ref": "#/$defs/mls_join_reservation"
+              },
+              "claim_attestation": {
+                "$ref": "#/$defs/keypackage_claim_attestation"
+              },
+              "signature": {
+                "$ref": "#/$defs/signature"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-signature-domain": "ak.mls_join_commitment.v1"
+          },
+          "mls_join_receipt_issue_request_body": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "event",
+                  "reservation",
+                  "claim_request_id"
+                ],
+                "properties": {
+                  "event": {
+                    "$ref": "#/$defs/mls_join_member_event"
+                  },
+                  "reservation": {
+                    "$ref": "#/$defs/mls_join_reservation"
+                  },
+                  "claim_request_id": {
+                    "$ref": "#/$defs/keypackages_claim_request_body/properties/claim_request_id",
+                    "description": "Preallocated requester nonce for this private journal attempt. Its presence allocates no package and attests no membership Commit."
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "event",
+                  "commitment"
+                ],
+                "properties": {
+                  "event": {
+                    "$ref": "#/$defs/mls_join_member_event"
+                  },
+                  "commitment": {
+                    "$ref": "#/$defs/mls_join_commitment"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ],
+            "x-arkret-name-role": "request_body"
+          },
+          "mls_join_admission_receipt": {
+            "type": "object",
+            "required": [
+              "commitment",
+              "issued_at",
+              "signature"
+            ],
+            "properties": {
+              "commitment": {
+                "$ref": "#/$defs/mls_join_commitment"
+              },
+              "issued_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "signature": {
+                "$ref": "#/$defs/signature"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-signature-domain": "ak.mls_join_admission_receipt.v1"
+          },
+          "mls_join_receipt_issue_response_body": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "reservation"
+                ],
+                "properties": {
+                  "reservation": {
+                    "$ref": "#/$defs/mls_join_reservation"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "admission_receipt"
+                ],
+                "properties": {
+                  "admission_receipt": {
+                    "$ref": "#/$defs/mls_join_admission_receipt"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ],
+            "x-arkret-name-role": "response_body"
+          },
+          "mls_claim_finality_request_body": {
+            "type": "object",
+            "required": [
+              "claim_attestation"
+            ],
+            "properties": {
+              "claim_attestation": {
+                "$ref": "#/$defs/keypackage_claim_attestation"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-name-role": "request_body"
+          },
+          "mls_claim_finality_proof": {
+            "type": "object",
+            "required": [
+              "governance_station_id",
+              "governance_generation",
+              "claim_attestation",
+              "checked_at",
+              "signature"
+            ],
+            "properties": {
+              "governance_station_id": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "governance_generation": {
+                "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              },
+              "claim_attestation": {
+                "$ref": "#/$defs/keypackage_claim_attestation"
+              },
+              "checked_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "commit_event_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/event_id"
+              },
+              "signature": {
+                "$ref": "#/$defs/signature"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-signature-domain": "ak.mls_claim_finality.v1"
+          },
+          "mls_claim_finality_response_body": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "proof"
+                ],
+                "properties": {
+                  "proof": {
+                    "$ref": "#/$defs/mls_claim_finality_proof"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "pending"
+                ],
+                "properties": {
+                  "pending": {
+                    "const": true,
+                    "x-arkret-value-ownership": {
+                      "owner": "keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body/oneOf/1/properties/pending",
+                      "authority": "keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body/oneOf/1/properties/pending",
+                      "values": [
+                        true
+                      ],
+                      "class": "numeric"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            ],
+            "x-arkret-name-role": "response_body"
+          },
+          "keypackage_disposal_request_body": {
+            "type": "object",
+            "required": [
+              "keypackage_ref"
+            ],
+            "properties": {
+              "keypackage_ref": {
+                "$ref": "#/$defs/object_ref"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-name-role": "request_body"
+          },
+          "keypackage_disposal_proof": {
+            "type": "object",
+            "required": [
+              "issuer_station_id",
+              "owner",
+              "keypackage_ref",
+              "issued_at",
+              "signature"
+            ],
+            "properties": {
+              "issuer_station_id": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "owner": {
+                "$ref": "#/$defs/mls_join_signer"
+              },
+              "keypackage_ref": {
+                "$ref": "#/$defs/object_ref"
+              },
+              "issued_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "signature": {
+                "$ref": "#/$defs/signature"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-signature-domain": "ak.keypackage_disposal.v1"
+          },
+          "keypackage_disposal_response_body": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "proof"
+                ],
+                "properties": {
+                  "proof": {
+                    "$ref": "#/$defs/keypackage_disposal_proof"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "pending"
+                ],
+                "properties": {
+                  "pending": {
+                    "const": true,
+                    "x-arkret-value-ownership": {
+                      "owner": "keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body/oneOf/1/properties/pending",
+                      "authority": "keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body/oneOf/1/properties/pending",
+                      "values": [
+                        true
+                      ],
+                      "class": "numeric"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            ],
+            "x-arkret-name-role": "response_body"
+          },
+          "mls_join_member_event": {
+            "allOf": [
+              {
+                "$ref": "./event-envelope.schema.json"
+              },
+              {
+                "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event"
+              },
+              {
+                "properties": {
+                  "payload": {
+                    "$ref": "./event-payload.schema.json#/$defs/membership_payload"
+                  }
+                }
+              }
+            ],
+            "description": "The exact signed ordinary member join draft. Recompute its content-addressed Event ID before any claim or issuance."
           }
         }
       }
@@ -87894,7 +88301,14 @@
                 "description": "Immutable complete Station method history frozen atomically when the Add Commit is accepted; service_id equals claim_attestation.issuer_station_id and validates its signature at claimed_at. Never a current route."
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "x-arkret-admission-page-budget": {
+              "page_limit_bytes": 2097152,
+              "manifest_value_bytes": 32768,
+              "page_index_value_bytes": 16,
+              "next_cursor_value_bytes": 6146,
+              "manifest_verification_method_value_bytes": 13826
+            }
           },
           "roster_record": {
             "oneOf": [
@@ -87911,7 +88325,7 @@
           },
           "roster_manifest": {
             "type": "object",
-            "description": "Governance Station signature covers every member except signature, including both immutable Blob refs copied from the exact accepted Genesis. A later-joined member verifies this manifest before using those refs in the member public material request. records_digest is SHA-256 over RFC 8785 JCS of the complete ordered roster_record array, independent of page boundaries.",
+            "description": "Governance Station signature covers every member except signature, including both immutable Blob refs copied from the exact accepted Genesis. A later-joined member verifies this manifest before using those refs in the member public material request. records_digest is SHA-256 over RFC 8785 JCS of the complete ordered roster_record array, independent of page boundaries. Its complete canonical UTF-8 representation is at most 32768 bytes.",
             "required": [
               "governance_station_id",
               "realm_id",
@@ -87967,12 +88381,14 @@
               "total_record_count": {
                 "type": "integer",
                 "minimum": 1,
-                "x-arkret-member-role": "count"
+                "x-arkret-member-role": "count",
+                "maximum": 9007199254740991
               },
               "page_count": {
                 "type": "integer",
                 "minimum": 1,
-                "x-arkret-member-role": "count"
+                "x-arkret-member-role": "count",
+                "maximum": 9007199254740991
               },
               "records_digest": {
                 "$ref": "#/$defs/digest"
@@ -87981,7 +88397,17 @@
                 "$ref": "./event-payload.schema.json#/$defs/timestamp"
               },
               "signature": {
-                "$ref": "./keypackage-operations.schema.json#/$defs/signature"
+                "$ref": "./keypackage-operations.schema.json#/$defs/signature",
+                "properties": {
+                  "kid": {
+                    "$ref": "./common-ids.schema.json#/$defs/did_url",
+                    "maxLength": 2304
+                  },
+                  "signature": {
+                    "minLength": 86,
+                    "maxLength": 86
+                  }
+                }
               },
               "sidecar_backup_strategy": {
                 "$ref": "./content-encryption.schema.json#/$defs/encryption_backup_strategy",
@@ -88013,7 +88439,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "x-arkret-signature-domain": "ak.mls_roster_authority_manifest.v1"
           },
           "roster_read_response_body": {
             "type": "object",
@@ -88029,7 +88456,8 @@
               },
               "page_index": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               "records": {
                 "type": "array",
@@ -88096,7 +88524,13 @@
                 "$ref": "#/$defs/roster_read_response_body"
               },
               "manifest_signing_key": {
-                "$ref": "#/$defs/roster_signing_key"
+                "$ref": "#/$defs/roster_signing_key",
+                "properties": {
+                  "verification_method": {
+                    "maxLength": 2304,
+                    "$ref": "./common-ids.schema.json#/$defs/did_url"
+                  }
+                }
               },
               "add_signing_keys": {
                 "type": "array",
@@ -97393,6 +97827,11 @@
           "management_private_state_digest": {
             "$ref": "./account-operations.schema.json#/$defs/sha256_digest",
             "description": "New eligible handoffs require SHA256(JCS of the private management handoff manifest), including empty state, independent of Applet/review presence. Both existing handoff signatures cover it. Historical originals remain immutable. No private manifest/archive enters public authority bundles. The existing manifest state_digest covers the complete finite frozen operational inventory specified in authority-commit-log section 10, including eligible ordinary Collaboration retained full envelopes/proofs and actual custody/retention obligations; it is not an unsigned body-presence list. The five-field manifest and both signature projections/contexts remain unchanged; no extra digest or member is introduced. Acceptance follows independent original verification, physical import and canonical re-export equality, with original eligibility and hosting/Account/Station-secret exclusions preserved."
+          },
+          "mls_admission_floor_at": {
+            "$ref": "./time.schema.json#/$defs/timestamp",
+            "description": "Frozen durable UTC admission floor of this Realm, required when initialized. Covered by both original signatures and installed before the successor may admit an Add or issue a negative claim finality proof.",
+            "x-arkret-member-role": "instant"
           }
         },
         "additionalProperties": false
@@ -107913,9 +108352,51 @@
                 },
                 "minItems": 1,
                 "description": "One ak.schema.approval_signature.v1 object per approver. An event-target signature binds approval_target.event_id equal to event.event_id. An operation-target signature is allowed only when capability-action-registry.json resolves its action to this exact carrier operation and binds request_canonical_digest to the original typed request with approval_signatures omitted. Every ingress that wraps EventAdmissionSubmission -- ordinary self submit, batch submission, control transactions, facade hand-off -- reuses this one field and MUST NOT define its own DTO. The array is omitted when no approval layer demands evidence; it MUST NOT be present and empty. The governance Station persists the evidence, the verification basis, the nonce consumption and the binding to this submission inside the same atomic acceptance transaction, and the shared Realm Event store keeps the original Event bytes unchanged."
+              },
+              "mls_join_admission_receipt": {
+                "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_admission_receipt"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "dependentSchemas": {
+              "mls_join_admission_receipt": {
+                "properties": {
+                  "event": {
+                    "properties": {
+                      "kind": {
+                        "const": "ak.member.state",
+                        "x-arkret-value-ownership": {
+                          "class": "namespaced_symbol",
+                          "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event/properties/kind",
+                          "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_member_join_submission/allOf/1/properties/event/properties/kind",
+                          "values": [
+                            "ak.member.state"
+                          ]
+                        }
+                      },
+                      "payload": {
+                        "required": [
+                          "membership"
+                        ],
+                        "properties": {
+                          "membership": {
+                            "const": "join",
+                            "x-arkret-value-ownership": {
+                              "class": "owned_symbol",
+                              "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event/properties/payload/properties/membership",
+                              "authority": "event-payload.schema.json#/$defs/membership_state",
+                              "values": [
+                                "join"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "EventsSubmitBatchRequestBody": {
             "type": "object",
@@ -117629,7 +118110,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:ad48816a43a6fcb6e88b966749ab40a2b6aaacff0fe796261233778cb7e68bf7"
+      "digest": "sha256:77d5bad707d2c97f12cacdd7497f819559d7bed36ec6e661428c5b5495b433ed"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -117637,7 +118118,7 @@
     },
     {
       "file": "did-freshness-profile-registry.json",
-      "digest": "sha256:a97d1b0753ab754a3a8b459ad3989bc444c9a34c097592da7423b86e6162cfbc"
+      "digest": "sha256:a2031263b74f06f7e6beff5d1505f62ab26309d1939bea2880f9990daaf5ecc3"
     },
     {
       "file": "digest-suite-registry.json",
@@ -117689,7 +118170,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:282144384016f0f3841cd47806456ae6264f35780832ceb210609662b848cce1"
+      "digest": "sha256:032c40ef3e6cb30f1c610625aabf67415167fb15a6b28719a80b65b7f388a879"
     },
     {
       "file": "operation-clause-registry.json",
@@ -117697,7 +118178,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:82ffb7f5391bc90fae1cf4d2e2a11bd38264222b73dacfca99844d8054aca0f3"
+      "digest": "sha256:eade220c148abf4c5388ba4b5b18ba0187b60a8f2f8aca65929d2dadfbe4d38e"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -117721,7 +118202,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:e9b85b89b3de09228a7ccaeac16912bea27c82a6bfedae9fa8a112f3c33cd8a5"
+      "digest": "sha256:307a9831fa420f887b8df44bd4a4eba8a28f14891d5e198f8a98ddd7661a5328"
     },
     {
       "file": "protocol-layer-registry.json",
@@ -117769,7 +118250,7 @@
     },
     {
       "file": "test-material-registry.json",
-      "digest": "sha256:c1310fa0dbc15c75bd4eb1b894e838d530f203990eecb8e0cd56479068d07db0"
+      "digest": "sha256:f78d1af0631a8fb2aad1beed499ec37a9016728b7b2d94abf2fe915ba1a95416"
     },
     {
       "file": "vector-registry.json",
@@ -118381,6 +118862,12 @@
         "InviteReceivePolicy": {
           "$ref": "../schemas/invite-receive-policy.schema.json"
         },
+        "KeyPackageDisposalRequestBody": {
+          "$ref": "../schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_request_body"
+        },
+        "KeyPackageDisposalResponseBody": {
+          "$ref": "../schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body"
+        },
         "KeyPackagesClaimQueryRequestBody": {
           "$ref": "../schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_query_request_body"
         },
@@ -118507,11 +118994,23 @@
         "MimiUpdateConsentResponseBody": {
           "$ref": "../schemas/mimi-operations.schema.json#/$defs/mimi_update_consent_response_body"
         },
+        "MlsClaimFinalityRequestBody": {
+          "$ref": "../schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_request_body"
+        },
+        "MlsClaimFinalityResponseBody": {
+          "$ref": "../schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body"
+        },
         "MlsGroupStateMaterialRequestBody": {
           "$ref": "../schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody"
         },
         "MlsGroupStateMaterialResponseBody": {
           "$ref": "../schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialResponseBody"
+        },
+        "MlsJoinReceiptIssueRequestBody": {
+          "$ref": "../schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_request_body"
+        },
+        "MlsJoinReceiptIssueResponseBody": {
+          "$ref": "../schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body"
         },
         "MlsMemberGroupStateMaterialReadRequestBody": {
           "$ref": "../schemas/mls-roster-authority.schema.json#/$defs/mls_member_group_state_material_read_request_body"
@@ -120926,6 +121425,74 @@
             },
             "409": {
               "description": "Idempotency-Key conflict or invalid account-status transition.",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/_arkret/peer/mls/claim-finality/query": {
+        "post": {
+          "operationId": "ak.peer.mls.read.claim_finality",
+          "parameters": [
+            {
+              "name": "Arkret-Operation",
+              "in": "header",
+              "required": true,
+              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
+              "schema": {
+                "type": "string",
+                "const": "ak.peer.mls.read.claim_finality.v1",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1mls~1claim-finality~1query/post/parameters/0/schema",
+                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1mls~1claim-finality~1query/post/parameters/0/schema",
+                  "values": [
+                    "ak.peer.mls.read.claim_finality.v1"
+                  ]
+                }
+              }
+            }
+          ],
+          "security": [
+            {
+              "HttpMessageSignature": [],
+              "SourceServiceId": [],
+              "DestinationServiceId": [],
+              "SourceTrustDomain": [],
+              "DestinationTrustDomain": [],
+              "ContentDigest": []
+            }
+          ],
+          "summary": "Read the current governor proof for the authenticated issuer’s exact signed claim. An opaque pending result never authorizes deletion.",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MlsClaimFinalityRequestBody"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Read the current governor proof for the authenticated issuer’s exact signed claim. An opaque pending result never authorizes deletion.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/MlsClaimFinalityResponseBody"
+                  }
+                }
+              }
+            },
+            "default": {
+              "description": "Protocol error.",
               "content": {
                 "application/problem+json": {
                   "schema": {
@@ -125478,6 +126045,81 @@
           }
         }
       },
+      "/_arkret/self/mls/join-receipts/issue": {
+        "post": {
+          "operationId": "ak.self.mls.command.issue_join_receipt",
+          "parameters": [
+            {
+              "name": "Arkret-Operation",
+              "in": "header",
+              "required": true,
+              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
+              "schema": {
+                "type": "string",
+                "const": "ak.self.mls.command.issue_join_receipt.v1",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1mls~1join-receipts~1issue/post/parameters/0/schema",
+                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1mls~1join-receipts~1issue/post/parameters/0/schema",
+                  "values": [
+                    "ak.self.mls.command.issue_join_receipt.v1"
+                  ]
+                }
+              }
+            }
+          ],
+          "security": [
+            {
+              "SessionGrantAuth": [],
+              "DpopProof": []
+            },
+            {
+              "HttpMessageSignature": [],
+              "SourceServiceId": [],
+              "DestinationServiceId": [],
+              "ContentDigest": []
+            },
+            {
+              "HttpMessageSignature": [],
+              "ManagedDeviceMetadata": [],
+              "DestinationServiceId": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Issue the committer Station receipt after verifying the original device reservation, commitment and exact join draft and durably freezing the private journal.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/MlsJoinReceiptIssueResponseBody"
+                  }
+                }
+              }
+            },
+            "default": {
+              "description": "Protocol error.",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            }
+          },
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MlsJoinReceiptIssueRequestBody"
+                }
+              }
+            }
+          },
+          "summary": "Issue the committer Station receipt after verifying the original device reservation, commitment and exact join draft and durably freezing the private journal."
+        }
+      },
       "/_arkret/self/keys/keypackages/claim": {
         "post": {
           "operationId": "ak.self.keys.keypackages.command.claim",
@@ -125658,6 +126300,75 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KeyPackagesRevokeRequestBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "/_arkret/self/keys/keypackages/disposal/query": {
+        "post": {
+          "operationId": "ak.self.keys.keypackages.read.disposal",
+          "parameters": [
+            {
+              "name": "Arkret-Operation",
+              "in": "header",
+              "required": true,
+              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
+              "schema": {
+                "type": "string",
+                "const": "ak.self.keys.keypackages.read.disposal.v1",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1keypackages~1disposal~1query/post/parameters/0/schema",
+                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1keypackages~1disposal~1query/post/parameters/0/schema",
+                  "values": [
+                    "ak.self.keys.keypackages.read.disposal.v1"
+                  ]
+                }
+              }
+            }
+          ],
+          "security": [
+            {
+              "SessionGrantAuth": [],
+              "DpopProof": []
+            },
+            {
+              "HttpMessageSignature": [],
+              "ManagedDeviceMetadata": [],
+              "DestinationServiceId": []
+            }
+          ],
+          "summary": "Read a disposal proof for the exact original endpoint and KeyPackage; incomplete, unavailable and invisible evidence never permits erasure.",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyPackageDisposalRequestBody"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Read a disposal proof for the exact original endpoint and KeyPackage; incomplete, unavailable and invisible evidence never permits erasure.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/KeyPackageDisposalResponseBody"
+                  }
+                }
+              }
+            },
+            "default": {
+              "description": "Protocol error.",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Problem"
+                  }
                 }
               }
             }

@@ -920,6 +920,7 @@
         "attempt": 6
       },
       "expired_claim": {
+        "verified_governor_finality": "unaccepted_expired",
         "claim_id": "ak:keypackage_claim:0199dddd-dddd-7ddd-8ddd-dddddddddddd",
         "keypackage_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
         "expires_at": "2026-06-19T00:00:00.000Z",
@@ -938,7 +939,7 @@
         "the local inventory ledger emits one bounded deficit batch without a remote inventory probe",
         "claim attempts above 5 per requester/target tuple in 60 seconds fail without target enumeration",
         "the audit reason for rate limiting is keypackage_claim_rate_limited",
-        "expired claimed KeyPackages become revoked or unusable and late consume is rejected",
+        "a verified final unaccepted claim becomes unusable and its late consume is rejected; the expiry clock alone cannot establish non-use",
         "published to revoked with principal_deactivated reason is constructible for account deactivation",
         "expired is not a KeyPackage lifecycle wire state and must fail schema validation"
       ],

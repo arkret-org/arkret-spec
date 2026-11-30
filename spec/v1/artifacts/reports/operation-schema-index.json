@@ -2943,6 +2943,55 @@
       }
     },
     {
+      "operation_id": "ak.peer.mls.read.claim_finality.v1",
+      "success_shape_kind": "typed_response",
+      "request": {
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_request_body",
+        "schema_kind": "object",
+        "required": [
+          "claim_attestation"
+        ],
+        "properties": [
+          "claim_attestation"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body",
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [
+          "proof",
+          "pending"
+        ],
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body",
+            "schema_kind": "object",
+            "required": [
+              "proof"
+            ],
+            "properties": [
+              "proof"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body",
+            "schema_kind": "object",
+            "required": [
+              "pending"
+            ],
+            "properties": [
+              "pending"
+            ],
+            "closed": true
+          }
+        ]
+      }
+    },
+    {
       "operation_id": "ak.peer.realm_authority.command.handoff.v1",
       "success_shape_kind": "schema_resource",
       "request": {
@@ -2997,7 +3046,8 @@
           "change_commit_id",
           "old_authority_signature",
           "new_authority_acceptance_signature",
-          "management_private_state_digest"
+          "management_private_state_digest",
+          "mls_admission_floor_at"
         ],
         "closed": true
       }
@@ -7247,6 +7297,88 @@
       }
     },
     {
+      "operation_id": "ak.self.mls.command.issue_join_receipt.v1",
+      "success_shape_kind": "typed_response",
+      "request": {
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_request_body",
+        "schema_kind": "oneOf",
+        "required": [
+          "event"
+        ],
+        "properties": [
+          "event",
+          "reservation",
+          "claim_request_id",
+          "commitment"
+        ],
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_request_body",
+            "schema_kind": "object",
+            "required": [
+              "event",
+              "reservation",
+              "claim_request_id"
+            ],
+            "properties": [
+              "event",
+              "reservation",
+              "claim_request_id"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_request_body",
+            "schema_kind": "object",
+            "required": [
+              "event",
+              "commitment"
+            ],
+            "properties": [
+              "event",
+              "commitment"
+            ],
+            "closed": true
+          }
+        ]
+      },
+      "response": {
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body",
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [
+          "reservation",
+          "admission_receipt"
+        ],
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body",
+            "schema_kind": "object",
+            "required": [
+              "reservation"
+            ],
+            "properties": [
+              "reservation"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body",
+            "schema_kind": "object",
+            "required": [
+              "admission_receipt"
+            ],
+            "properties": [
+              "admission_receipt"
+            ],
+            "closed": true
+          }
+        ]
+      }
+    },
+    {
       "operation_id": "ak.self.keys.keypackages.command.consume.v1",
       "success_shape_kind": "typed_response",
       "request": {
@@ -7336,6 +7468,55 @@
           "claim_receipt"
         ],
         "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.self.keys.keypackages.read.disposal.v1",
+      "success_shape_kind": "typed_response",
+      "request": {
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_request_body",
+        "schema_kind": "object",
+        "required": [
+          "keypackage_ref"
+        ],
+        "properties": [
+          "keypackage_ref"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body",
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [
+          "proof",
+          "pending"
+        ],
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body",
+            "schema_kind": "object",
+            "required": [
+              "proof"
+            ],
+            "properties": [
+              "proof"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body",
+            "schema_kind": "object",
+            "required": [
+              "pending"
+            ],
+            "properties": [
+              "pending"
+            ],
+            "closed": true
+          }
+        ]
       }
     },
     {
