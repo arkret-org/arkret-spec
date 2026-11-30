@@ -64,6 +64,81 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertEqual('sha256:'+hashlib.sha256(package).hexdigest(), claim['keypackage_ref'])
         self.assertEqual(claim['authorization_event_ref'], receipt['commitment']['reservation']['target']['authorization_event_ref'])
 
+    def test_existing_member_first_leaf_transcripts(self):
+        case = fixture('mls-roster-authority')['existing_member_leaf_allocation']
+        req, outcome = case['first_claim'], case['first_outcome']
+        grant = req['leaf_allocation']
+        self.assertTrue(self.accepts('keypackage-operations', 'keypackages_claim_request_body', req))
+        target_key = verifier_key(grant['target']['verification_method'], bytes(range(32)))
+        self.assertTrue(verify_signature(grant, target_key, 'ak.mls_leaf_allocation.v1\n'))
+        self.assertFalse(verify_signature(dict(grant, committer=grant['target']),
+                                          target_key, 'ak.mls_leaf_allocation.v1\n'))
+        batch = outcome['claim_receipt']
+        record, = outcome['claims']
+        att = record['claim_attestation']
+        for obj in (req, batch['request'], att):
+            self.assertEqual(obj['leaf_allocation_digest'], digest(grant))
+            self.assertEqual(obj['target_membership_commit_id'], grant['target_membership_commit_id'])
+        expected = {k: v for k, v in req.items() if k not in
+                    ('leaf_allocation', 'service_binding', 'requester_authorization')}
+        self.assertEqual(batch['request'], expected)
+        auth = req['requester_authorization']
+        transcript = dict(request=expected, service_binding=req['service_binding'],
+                          authorization={k: v for k, v in auth.items() if k not in ('kind', 'signature')})
+        Ed25519PrivateKey.from_private_bytes(bytes([2])*32).public_key().verify(
+            base64.urlsafe_b64decode(auth['signature']['signature']+'=='),
+            b'ak.peer-keypackage-claim-authorization-v1\n'+jcs(transcript))
+        for obj, domain in ((att, 'ak.keypackage_claim_attestation.v1'),
+                            (batch, 'ak.peer-keypackage-claim-receipt-v1')):
+            self.assertEqual(obj['request_digest'], digest(req))
+            self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['kid'],
+                                           bytes(range(32,64))), domain+'\n'))
+        self.assertEqual(batch['claims_digest'], digest(outcome['claims']))
+        self.assertEqual(att['expires_at'], min(req['expires_at'], grant['expires_at'],
+                                               record['expires_at'], batch['expires_at']))
+        for missing in ('leaf_allocation', 'leaf_allocation_digest', 'target_membership_commit_id'):
+            self.assertFalse(self.accepts('keypackage-operations','keypackages_claim_request_body',
+                                          {k: v for k, v in req.items() if k != missing}))
+
+    def test_existing_member_allocation_decisions(self):
+        cases = fixture('mls-roster-authority')['existing_member_leaf_allocation']['allocation_cases']
+        for c in cases:
+            with self.subTest(case=c['name']):
+                eligible = (c.get('anchored', True) and c.get('same_generation', True)
+                            and c.get('within_deadline', True))
+                if c.get('replacement', False):
+                    eligible &= c.get('exact_origin', True) and c.get('authority') != 'unresolved'
+                else:
+                    eligible &= c.get('join_position', 10) < c.get('genesis_position', 12)
+                if c['prior'] == 'exact':
+                    result = 'original'
+                elif eligible and c['prior'] in ('empty', 'unaccepted_expired'):
+                    result = 'allocate'
+                else:
+                    result = 'reject'
+                self.assertEqual(result, c['expected'])
+
+    def test_leaf_replacement_sources_and_authority(self):
+        case = fixture('mls-roster-authority')['existing_member_leaf_allocation']
+        first = case['first_claim']['leaf_allocation']
+        signed, native, genesis, recovery = case['replacements']
+        key = verifier_key(first['target']['verification_method'], bytes(range(32)))
+        for obj in (first, signed, genesis, recovery):
+            self.assertTrue(self.accepts('keypackage-operations', 'mls_leaf_allocation', obj))
+            self.assertTrue(verify_signature(obj, key, 'ak.mls_leaf_allocation.v1\n'))
+        old = signed['replaced_leaf']
+        for changed in (dict(old, consumed_proposal_ordinal=1), genesis['replaced_leaf'],
+                        recovery['replaced_leaf']):
+            self.assertFalse(verify_signature(dict(signed, replaced_leaf=changed), key,
+                                              'ak.mls_leaf_allocation.v1\n'))
+        self.assertEqual(native['replaced_leaf'], old)
+        self.assertTrue(self.accepts('keypackage-operations', 'mls_leaf_allocation', native))
+        for bad in (dict(native, signature=signed['signature']),
+                    {k: v for k, v in native.items() if k != 'replaced_leaf'},
+                    {k: v for k, v in first.items() if k != 'signature'},
+                    dict(signed, replaced_leaf=dict(old, leaf_index=2))):
+            self.assertFalse(self.accepts('keypackage-operations','mls_leaf_allocation',bad))
+
     def test_single_use_reservation_handle_survives_signed_compensation(self):
         reservation = self.vector['claim']['mls_join_admission_receipt']['commitment']['reservation']
         self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', reservation))

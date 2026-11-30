@@ -1057,6 +1057,24 @@
     },
     {
       "schema": "keypackage-operations.schema.json",
+      "json_pointer": "/$defs/mls_leaf_allocation/properties/genesis_event_ref",
+      "field": "genesis_event_ref",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "keypackage-operations.schema.json",
+      "json_pointer": "/$defs/mls_leaf_allocation/properties/maintenance_authority_event_ref",
+      "field": "maintenance_authority_event_ref",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "keypackage-operations.schema.json",
+      "json_pointer": "/$defs/mls_replaced_leaf/properties/commit_event_ref",
+      "field": "commit_event_ref",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "keypackage-operations.schema.json",
       "json_pointer": "/$defs/peer_keypackages_claim_fields/properties/target_agent_key_authorize_event_id",
       "field": "target_agent_key_authorize_event_id",
       "classification": "complete_event_id"

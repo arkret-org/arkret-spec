@@ -155,6 +155,7 @@ v1 没有任何例外：不存在只用 `(realm_id, principal_id)` 匹配 leaf �
    `(完整 ActorId, credential, signature key, leaf 位置)` 元组与被移除的 leaf 逐字相同，它也是
    **一条新的 provenance**。实现 MUST NOT 以元组相等为由复用、合并或省略前一条 provenance
    记录；新的active成员状态须独立验证，已获权历史按content-history.md的原Actor floor和key交付判断。
+   普通设备首叶与同端点换叶的分配依 device-lifecycle §9.2.2；G 在同一接纳事务核原叶来源与新 Add。H 签入 leaf_allocation_digest 时，三站转发的对应单条来源须附私有原件供 G 重算摘要，历史名册仅保留原证明。已有原生恢复的 External Commit 依 content-history §9 从其已验 base、实际 Remove 集及恢复库存绑定确切旧叶，未使用 KeyPackage 的路径不引入 claim、普通 Add 或目标设备代签。
 5. **application 与 Welcome 的保护不变**：握手面公开不改变应用内容与 Welcome 的保护形态。
    应用内容按 §2.3 与content-history.md的应用AEAD信封发送，Welcome 仍是 §2.2 的加密 recipient
    object。实现 MUST NOT 以「握手已公开」为由降低这两者中任何一者的保护。

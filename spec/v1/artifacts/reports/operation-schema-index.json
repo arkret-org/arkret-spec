@@ -1875,7 +1875,9 @@
           "service_binding",
           "requester_authorization",
           "join_admission_receipt_digest",
-          "mls_join_admission_receipt"
+          "mls_join_admission_receipt",
+          "leaf_allocation_digest",
+          "leaf_allocation"
         ],
         "closed": true
       },
@@ -3109,7 +3111,9 @@
           "service_binding",
           "requester_authorization",
           "join_admission_receipt_digest",
-          "mls_join_admission_receipt"
+          "mls_join_admission_receipt",
+          "leaf_allocation_digest",
+          "leaf_allocation"
         ],
         "closed": true
       },
@@ -8060,7 +8064,9 @@
           "service_binding",
           "requester_authorization",
           "join_admission_receipt_digest",
-          "mls_join_admission_receipt"
+          "mls_join_admission_receipt",
+          "leaf_allocation_digest",
+          "leaf_allocation"
         ],
         "closed": true
       },

@@ -1975,6 +1975,30 @@
       "unsigned_projection_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_owner_transfer_acceptance_transcript"
     },
     {
+      "domain": "ak.mls_leaf_allocation.v1",
+      "object_family": "mls_leaf_allocation",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "nonce",
+        "genesis_event_ref",
+        "target_membership_commit_id",
+        "effective_scope",
+        "mls_group_id",
+        "target",
+        "committer",
+        "issued_at",
+        "expires_at",
+        "replaced_leaf"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_leaf_allocation",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f6c6561665f616c6c6f636174696f6e2e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519",
+      "known_answer_ref": "fixtures/mls-roster-authority-fixture.json#/existing_member_leaf_allocation/first_claim/leaf_allocation"
+    },
+    {
       "domain": "ak.mls_join_reservation.v1",
       "object_family": "mls_join_reservation",
       "primitive": "detached_signature",
@@ -2092,7 +2116,8 @@
         "leaf_signature_key_base64url",
         "claim_authority_ref",
         "claimed_at",
-        "expires_at"
+        "expires_at",
+        "leaf_allocation_digest"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_claim_attestation",

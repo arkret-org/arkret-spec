@@ -1291,7 +1291,7 @@
     },
     "mls_add_claim_source": {
       "type": "object",
-      "description": "Immutable claim-time recipient authority source for one cross-Station MLS Add in an authority_forward mls_submission. Carries only the single recipient Station's signed keypackage_claim_attestation and its complete method-native AuthenticatedServiceResolution at claimed_at; never carries sibling KeyPackages from the same claim batch.",
+      "description": "Single claim-time authority proof and its historical issuer resolution. An allocation-bound claim additionally carries its private digest opening to the governor. No sibling KeyPackages.",
       "required": [
         "claim_attestation",
         "claim_issuer_resolution"
@@ -1302,9 +1302,37 @@
         },
         "claim_issuer_resolution": {
           "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
+        },
+        "leaf_allocation": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/mls_leaf_allocation"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "claim_attestation": {
+                "required": [
+                  "leaf_allocation_digest"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "leaf_allocation"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "leaf_allocation"
+              ]
+            }
+          }
+        }
+      ]
     },
     "peer_committed_replication_response_body": {
       "type": "object",

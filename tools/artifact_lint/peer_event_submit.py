@@ -242,11 +242,12 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     if (
         add_claim_source.get("additionalProperties") is not False
         or _required(add_claim_source) != {"claim_attestation", "claim_issuer_resolution"}
-        or set(add_claim_source.get("properties", {})) != {"claim_attestation", "claim_issuer_resolution"}
+        or set(add_claim_source.get("properties", {})) != {"claim_attestation", "claim_issuer_resolution", "leaf_allocation"}
+        or _ref_name(add_claim_source.get("properties", {}).get("leaf_allocation")) != "./keypackage-operations.schema.json#/$defs/mls_leaf_allocation"
         or _ref_name(add_claim_source.get("properties", {}).get("claim_attestation")) != "./keypackage-operations.schema.json#/$defs/keypackage_claim_attestation"
         or _ref_name(add_claim_source.get("properties", {}).get("claim_issuer_resolution")) != "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
     ):
-        _fail(lint, SCHEMA, "mls_add_claim_source must bind only claim_attestation and claim_issuer_resolution")
+        _fail(lint, SCHEMA, "mls_add_claim_source must bind only claim_attestation, claim_issuer_resolution and the conditional private leaf_allocation")
     if _ref_name(peer_properties.get("successor_device_evidence")) != "./account-device-signer-evidence.schema.json":
         _fail(lint, SCHEMA, "successor_device_evidence must reuse the closed independent Account Device evidence")
     successor_rules=[rule for rule in peer.get("allOf",[]) if _required(rule.get("then",{}))=={"successor_device_evidence"}]

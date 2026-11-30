@@ -47,7 +47,7 @@
       "outbound": 67,
       "prose": 103,
       "prose_only": 2,
-      "schema_reference": 169,
+      "schema_reference": 170,
       "startup_compile": 234,
       "vectors": 111
     },
@@ -3027,6 +3027,7 @@
       "consumers": {
         "inbound": "fragment",
         "outbound": "fragment",
+        "schema_reference": "fragment",
         "startup_compile": "exact",
         "vectors": "required_schema"
       },
