@@ -104,10 +104,9 @@ cut 从该 effective scope、`mls_group_id` 的已接受 Genesis provenance 冻�
 destination，它在保存该 item 的同一 replica 事务内，按
 [`device-lifecycle.md` §9.2.3](./device-lifecycle.md) 对治理 Station 规定的同一组绑定以本地 ledger 复核每条 delivery 的
 claim、destination receipt、`target_membership_commit_id`（存在时）与当前端点授权，并把通过复核的 Welcome 写入各自 recipient endpoint 的本地 queue、在本地 claim ledger 记录写入同一 Welcome 绑定；Commit replica 与这些
-Welcome 同时 durable，不存在只见 Commit、有效 Welcome 仍待另行投递的窗口。复核失败的 delivery 永不入队、只进受限
-audit；它不阻止 Commit replica 保存，也不影响已原子冻结在治理 Station 的历史名册完整性。
+Welcome 同时 durable，不存在只见 Commit、有效 Welcome 仍待另行投递的窗口。原签或 claim 绑定不能通过复制准入复核的 delivery 永不入队、只进受限 audit。对已有可验证历史绑定且已证明其成员世代或确切端点授权终止的 Welcome，按 federation §4.1.1 保存终态去重依据。复制准入已通过而当前输出门缺本地证明时按 client-sync §10.0 暂缓。这些处理均不阻止 Commit replica 保存，也不影响已原子冻结在治理 Station 的历史名册完整性。
 Commit replica 已由 `ak.peer.committed_event.read.scan.v1` 或先前尝试保存时，同一 item 的重放仍在一个事务内补写
-尚未入队的 Welcome 并返回 `duplicate`。复制写入的 Welcome 与本地 Welcome 同队列、同 ACK-only 删除规则；它计入该
+尚未记录的合法 Welcome 并返回 `duplicate`，原已确认或已失效记录不得复活。复制写入的 Welcome 与本地 Welcome 共用队列和显式确认规则；queued／deferred 项计入该
 endpoint 的容量但不因容量被拒绝：[`../sync/client-sync.md` §10.1](../sync/client-sync.md) 的容量前置限制属于首次接纳
 边界，而跨站 Welcome 的数量已由成员站自己的 claim 发放（单次使用、限速）约束。
 
@@ -200,7 +199,7 @@ Event／RealmCommit／public group current 在同一接纳事务完成；拒绝�
 
 Sidecar仅含同H的本人/自有Agent，H检查其native参与意图，G检查自己的成员/RFC/fence，唯一按
 [`sidecar.md` §5–§6](../models/sidecar.md)。Genesis只有controller一个leaf，不以全部desired先effective为前提。
-普通 Realm 的治理站取得本群可信排除依据前存在 §2.4.1 的传播窗口；不得把Sidecar的H端native/readiness门推广为普通全叶G-current。同理，G 上的退群、移除、重入或群策略变更经既有有序 `committed_replication` 到达 H 之前，H 本地队列中的跨站 Welcome 交付同样存在 §2.4.1 的对称传播窗口；群密码学排除边界唯一锚定于 G 的 `key_access_revision` 与安全换钥，不要求为私有队列交付新增跨站实时许可接口。
+普通 Realm 的治理站取得本群可信排除依据前存在 §2.4.1 的传播窗口；不得把Sidecar的H端native/readiness门推广为普通全叶G-current。同理，G 上的退群、移除、重入或群策略变更经既有有序 `committed_replication` 到达 H 之前，H 本地队列中的跨站 Welcome 交付同样存在 §2.4.1 的对称传播窗口；其中满足 §2.4.1 密钥排除条件的成员撤权由 G 推进 revision 并安全换钥；重入核验新成员世代，普通策略只约束适用的服务动作，不要求为私有队列交付新增跨站实时许可接口。
 各方职责内所需来源缺失时拒绝对应新业务/供给；不能将本不负责的H私有事实未知当作G必须新增查询的理由。
 服务角色或HTTP签名不授予额外lookup/内容披露权限。已披露secret无法追溯召回，恶意获权成员主动泄密也不在本合同保证内。
 
@@ -382,7 +381,7 @@ encrypted Event 与 recipient delivery 可以晚于对应 Commit 被客户端观
 
 revision 未被获胜的安全 Commit 覆盖时，G MUST 拒绝该范围新的 encrypted application Event 与普通 Add submission，允许获权客户端提交清理旧叶的握手。端点授权、普通政策与个人恢复自身不推进该计数器。已撤权端点的新写按实际签名者拒绝；若 G 已取得本群适用的、经原权威验证的旧端排除依据，还要按 §2.5.2 核对当前树和永久禁入，不能只拒绝旧端自己发送。
 
-**撤权的传播边界。** 当撤权只在归属站生效且 G 尚未取得本群适用的可信排除事实时，G 不能声称已隔离旧叶；持旧周期密钥者若另行取得该周期密文，仍可能解密。禁止逐消息轮询所有归属站。获得适用于本群的有效排除事实后，必须在同一治理切面禁止旧准入并核对所有匹配叶子，安全性未恢复时暂停该范围新密文。对称地，当退群、移除、重入或群策略撤权已在 G 生效但对应有序 `committed_replication` 尚未到达成员归属站 H 时，H 本地队列中此前因已接纳 Add 入队的跨站 Welcome 仍处于 G 到 H 的异步传播窗口内；禁止为读取私有队列逐项实时轮询外站 G。该窗口的群密码学排除仍由 G 在撤权同一事务推进的 `key_access_revision` 与安全换钥兜底；H 安装终止 membership Commit 或新 join Commit 的同一事务 MUST 立即永久失效该成员早于当前成员世代的未交付 Welcome，防止退群重入复活旧交付，且核验与实际输出响应字节之间的撤权竞争不宣称收回已披露密钥。
+**撤权的传播边界。** 当撤权只在归属站生效且 G 尚未取得本群适用的可信排除事实时，G 不能声称已隔离旧叶；持旧周期密钥者若另行取得该周期密文，仍可能解密。禁止逐消息轮询所有归属站。获得适用于本群的有效排除事实后，必须在同一治理切面禁止旧准入并核对所有匹配叶子，安全性未恢复时暂停该范围新密文。对称地，当退群、移除、重入或群策略撤权已在 G 生效但对应有序 `committed_replication` 尚未到达成员归属站 H 时，H 本地队列中此前因已接纳 Add 入队的跨站 Welcome 仍处于 G 到 H 的异步传播窗口内；禁止为读取私有队列逐项实时轮询外站 G。满足前述密钥排除条件的成员退群或移除，由 G 同事务推进 revision，封停旧周期的新应用密文直至获胜的安全换钥。重新加入本身不推进 revision；G 对重入成员的新 Add 核验当前 join 的 `target_membership_commit_id`。两者均由 H 在安装相应 Commit 的同一事务永久失效旧成员世代尚未确认的 Welcome。普通群策略变化自身不推进 revision，也不移除 MLS 叶子。G 自策略生效起按所请求的具体动作与资源限制项目读取或提交，H 自安装适用的 Agent deliver／read 禁令起暂缓本群 Welcome，解除禁令后按当前交付门重验。需要密码学排除时仍走正式成员排除与安全换钥。
 
 不存在 advisory 降级窗口。remove先 commit时旧 epoch新消息立即失败；消息先 commit时它是 remove前合法历史。
 

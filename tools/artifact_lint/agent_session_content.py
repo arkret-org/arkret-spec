@@ -196,7 +196,13 @@ def check_agent_session_content(lint: Lint) -> None:
             or welcome.get('invalidation_on_leave_or_rejoin') != 'same_replica_transaction_terminal'
             or welcome.get('cross_station_realtime_rpc') is not False
             or welcome.get('propagation_boundary') != 'symmetric_governor_to_home_replication'
-            or welcome.get('cryptographic_exclusion_anchor') != 'governor_key_access_revision_and_rekey'
+            or welcome.get('cryptographic_exclusion_anchor') != 'qualifying_scope_membership_loss_and_safe_rekey'
+            or welcome.get('ordinary_agent_policy_advances_key_access_revision') is not False
+            or welcome.get('policy_delivery_denial') != 'deferred_recheck_on_restore'
+            or welcome.get('ack_coverage') != 'frozen_exact_output_identities_on_continuation_chain'
+            or welcome.get('recovery_position') != 'after_issued_frontiers_in_original_realm_order'
+            or welcome.get('capacity_states') != ['queued', 'deferred']
+            or welcome.get('terminal_states') != ['delivered', 'invalidated']
             or welcome.get('ack_and_consume_return_new_welcome') is not False):
         lint.fail(registry_path, 'Cross-station queued Welcome delivery must keep home endpoint + verified replica gate without remote RPC')
     approval_error = authority.get('session_human_approval_contract', {}).get('error')

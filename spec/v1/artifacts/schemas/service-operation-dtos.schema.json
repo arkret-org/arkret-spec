@@ -940,7 +940,7 @@
         "pruned_count": {
           "type": "integer",
           "minimum": 0,
-          "description": "Number of recipient deliveries acknowledged by this token: DeviceMessage rows deleted plus Welcome rows marked delivered and retained for audit; zero is legal for a repeated or older token.",
+          "description": "Count of identities newly confirmed by this ACK. Previously confirmed and permanently invalidated objects count zero; their terminal outcome is preserved.",
           "x-arkret-member-role": "count"
         }
       },
@@ -957,7 +957,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 1024,
-          "description": "Acknowledgement token previously issued to the same authenticated recipient endpoint by account subscribe or the recipient-delivery list. It cumulatively prunes both DeviceMessage and MlsWelcomeDelivery queue items through the bound position, only after every covered item was durably processed. Unknown / expired / cross-bound tokens MUST be rejected with param_invalid (reason invalid_ack_token) without deleting anything. Naturally idempotent; no Idempotency-Key required."
+          "description": "Acknowledgement token previously issued to the same authenticated recipient endpoint by account subscribe or the recipient-delivery list. It cumulatively prunes both DeviceMessage and MlsWelcomeDelivery queue items by their exact identities frozen at issuance on this read chain, after client durable processing. Deferred holes cannot become covered by recovery; invalidated or previously acknowledged items count zero. Unknown / expired / cross-bound tokens MUST be rejected with param_invalid (reason invalid_ack_token) without deleting anything. Naturally idempotent; no Idempotency-Key required."
         }
       },
       "additionalProperties": false
@@ -980,11 +980,11 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 1024,
-          "description": "Server-issued opaque acknowledgement token, REQUIRED whenever deliveries[] is non-empty. Covers both delivery kinds in this page and earlier items for the authenticated recipient endpoint. Queue deletion happens only through ak.self.device_messages.command.ack.v1 with this token, never through the after= read cursor (client-sync.md §10.1)."
+          "description": "Server-issued opaque acknowledgement token, REQUIRED whenever deliveries[] is non-empty. Freezes actual outputs in this page and its predecessor pages on the same continuation chain, for the exact recipient authorization. Excludes unreturned items. Queue deletion happens only through ak.self.device_messages.command.ack.v1 with this token, never through the after= read cursor (client-sync.md §10.1)."
         },
         "next_cursor": {
           "type": "string",
-          "description": "Read-only continuation position; advancing it MUST NOT delete queued messages."
+          "description": "Read-only visible delivery frontier. Restored Welcomes remain reachable beyond previously issued continuations; cursor advancement never acknowledges any item."
         },
         "has_more": {
           "type": "boolean"

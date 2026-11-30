@@ -865,7 +865,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 1024,
-          "description": "Server-issued opaque acknowledgement token, REQUIRED whenever deliveries[] is non-empty. Bound server-side to the authenticated recipient endpoint and queue high-water position of this batch, covering both delivery kinds and all earlier queue items. NOT a cursor. The client passes it verbatim to ak.self.device_messages.command.ack.v1 only after durably processing every covered delivery (client-sync.md §10.1)."
+          "description": "Server-issued opaque acknowledgement token, REQUIRED whenever deliveries[] is non-empty. Bound server-side to the authenticated recipient endpoint and frozen identities actually returned on this continuation chain, covering both delivery kinds. Deferred or unreturned items are excluded. NOT a cursor. The client passes it verbatim to ak.self.device_messages.command.ack.v1 only after durably processing every covered delivery (client-sync.md §10.1)."
         },
         "lost": {
           "type": "boolean",
@@ -877,7 +877,7 @@
         },
         "next_cursor": {
           "$ref": "#/$defs/cursor_value",
-          "description": "Read-only to-device queue continuation cursor for ak.self.device_messages.read.list.v1?after=... . It is not an acknowledgement and MUST NOT delete queued messages; queue deletion happens only through `acknowledgement_token` passed to ak.self.device_messages.command.ack.v1."
+          "description": "Read-only to-device queue continuation cursor for ak.self.device_messages.read.list.v1?after=... . Recovered Welcomes remain reachable after this frontier. It is not an acknowledgement and MUST NOT delete queued messages; queue deletion happens only through `acknowledgement_token` passed to ak.self.device_messages.command.ack.v1."
         }
       },
       "allOf": [

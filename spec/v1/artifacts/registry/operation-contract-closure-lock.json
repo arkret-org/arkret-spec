@@ -412,7 +412,7 @@
     },
     {
       "operation_id": "ak.self.account.stream.subscribe.v1",
-      "sha256": "sha256:ce5edb897c5f0b35b74b8150ff26a830b4510c99803d55cda68edca3a294ff39"
+      "sha256": "sha256:7556d466384809e05d45ecdafc1d1c67a9a938ccdcebcd0e4f8ca2a464dba837"
     },
     {
       "operation_id": "ak.self.account_data.read.list.v1",
@@ -620,7 +620,7 @@
     },
     {
       "operation_id": "ak.self.device_messages.command.ack.v1",
-      "sha256": "sha256:5cd07b93273d37c20f5693b73e087258b9721f4ed3d4e20fd5b2c3766db42640"
+      "sha256": "sha256:d6e639968bd3e61adde2c3060c97ef10a19419782be640acfdcee602f49ce8ed"
     },
     {
       "operation_id": "ak.self.device_messages.command.send.v1",
@@ -628,7 +628,7 @@
     },
     {
       "operation_id": "ak.self.device_messages.read.list.v1",
-      "sha256": "sha256:57e249d100c67fbda36e3d4c1f1b4426cadb154778e6074699825f864953f52c"
+      "sha256": "sha256:7c4d3bf94d972be0ed831379782acad4403c2e0ed29241cec80a11adec5a9031"
     },
     {
       "operation_id": "ak.self.direct_conversation.read.resolve.v1",

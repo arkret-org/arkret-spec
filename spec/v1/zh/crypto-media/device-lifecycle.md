@@ -668,8 +668,8 @@ Authorization: Bearer <token>
 | 字段 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- |
 | `deliveries` | `object[]` | required | 当前 endpoint 可见的有序 recipient delivery 判别联合：`device_message` 原样携 `DeviceMessageEnvelope`，`mls_welcome` 原样携 `MlsWelcomeDelivery`；均不是共享 Event Envelope。 |
-| `acknowledgement_token` | `string` | optional | `deliveries` 非空时 MUST 返回。覆盖本页及之前两类已投递对象的不透明确认令牌；客户端逐项持久化处理完成后回传给 `ak.self.device_messages.command.ack.v1`。语义见 [`client-sync.md` §10.1](../sync/client-sync.md)。 |
-| `next_cursor` | `cursor` | optional | 同一 recipient queue 的下一次读取位置（只读，不触发删除）。 |
+| `acknowledgement_token` | `string` | optional | `deliveries` 非空时 MUST 返回。签发时冻结本页及同一续读链此前实际返回对象的精确集合，排除暂缓项；客户端逐项持久化处理完成后回传给 `ak.self.device_messages.command.ack.v1`。语义见 [`client-sync.md` §10.1](../sync/client-sync.md)。 |
+| `next_cursor` | `cursor` | optional | 同一队列的只读可见位点；暂缓项恢复后仍可从此前的续点读到。 |
 | `has_more` | `boolean` | required | 是否还有后续投递页。 |
 | `limited` | `boolean` | optional | 是否因 limit 被截断。 |
 | `lost` | `boolean` | optional | 仅当自该 endpoint 上次确认位置以来有持久证据证明历史缺口或故障时 SHOULD 置 `true`；正常 TTL／容量不得丢弃任一类未确认投递，满队列须在入队前拒绝。客户端见 `true` MUST 重建 MLS／密钥就绪状态。 |
@@ -691,15 +691,15 @@ Content-Type: application/json
 | 字段 | 位置 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- | --- |
 | `Authorization` | header | `bearer token` 或 `device proof` | required | 必须绑定当前接收设备。 |
-| `acknowledgement_token` | body | `string` | required | 服务端先前签发给同一 `(account_id, device_id)` 的确认令牌。 |
+| `acknowledgement_token` | body | `string` | required | 服务端签发给同一真实接收端及原授权实例的确认令牌，绑定见 client-sync §10.1。 |
 
 响应字段：
 
 | 字段 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- |
-| `pruned_count` | `int` | required | 本次实际删除的消息数；重复或旧令牌的合法 no-op 返回 0。 |
+| `pruned_count` | `int` | required | 冻结集合中本次首次确认的对象数；重复确认和永久失效的对象均计 0。 |
 
-确认语义（normative，完整定义见 [`client-sync.md` §10.1](../sync/client-sync.md)）：确认是累计且单调的——服务端删除令牌覆盖位置（含）之前的全部已投递消息；重复 ack 或 ack 旧令牌返回 `{pruned_count: 0}` 且不得回退确认位置（天然幂等，无需 `Idempotency-Key`）。unknown / 过期 / cross-binding 令牌 MUST 返回 `param_invalid`（reason `invalid_ack_token`）且 MUST NOT 删除任何排队消息。客户端 MUST 在该批次密钥材料 / secret **持久化落盘之后**才 ack；未 ack 的消息在重连时由服务端重新投递，客户端 MUST 先按 closed sender 分支查询 durable 去重记录：human device 使用 `(sender_account_id,sender_device_id,device_message_id)`，Agent 使用 `(sender_agent_id,device_message_id)`，Station service 使用 `(sender_id,device_message_id)`。已成功持久化的消息不得再次执行副作用，但仍计入连续完成位点并允许累计 ack。kind-specific `transaction_id` / `request_id` 只用于业务 transcript 关联，不得替代 envelope 级去重键。
+确认语义（normative，完整定义见 [`client-sync.md` §10.1](../sync/client-sync.md)）：确认累计作用于签发时冻结的实际交付身份集合。已确认或已永久失效的项计零，其余首次确认项各计一；重复确认不回退或改写终态。unknown / 过期 / cross-binding 令牌 MUST 返回 `param_invalid`（reason `invalid_ack_token`）且 MUST NOT 删除任何排队消息。客户端 MUST 在该批次密钥材料 / secret **持久化落盘之后**才 ack；未 ack 的消息在重连时由服务端重新投递，客户端 MUST 先按 closed sender 分支查询 durable 去重记录：human device 使用 `(sender_account_id,sender_device_id,device_message_id)`，Agent 使用 `(sender_agent_id,device_message_id)`，Station service 使用 `(sender_id,device_message_id)`。已成功持久化的消息不得再次执行副作用，但仍计入连续完成位点并允许累计 ack。kind-specific `transaction_id` / `request_id` 只用于业务 transcript 关联，不得替代 envelope 级去重键。
 
 ## 8. One-Time and Fallback Keys
 

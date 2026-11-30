@@ -1,0 +1,159 @@
+{
+  "runner": {"kind": "named_suite", "entrypoint": "ak.suite.mls.welcome_recipient_delivery_queue.v1"},
+  "covers_vectors": ["ak.vector.mls.welcome_recipient_delivery_queue.v1"],
+  "description": "Each object name stands for distinct immutable signed bytes of the indicated recipient branch. Each case starts with a fresh exact endpoint; other_device or reauthorized labels select a different binding. Read returns the actual byte labels, a nonempty page name binds its token and continuation. ACK receives client-durable identities. Steps compare actual results, including outstanding capacity, after each transition. A successful local enqueue models one atomic admission; replica may exceed capacity.",
+  "objects": {
+    "a": {"kind":"mls_welcome","identity":"a","realm":"A","generation":1,"binding":"current"},
+    "a2": {"kind":"mls_welcome","identity":"a2","realm":"A","generation":1,"binding":"current"},
+    "tampered": {"kind":"mls_welcome","identity":"a","realm":"A","generation":1,"binding":"current"},
+    "rejoined": {"kind":"mls_welcome","identity":"new_a","realm":"A","generation":2,"binding":"current"},
+    "c": {"kind":"mls_welcome","identity":"c","realm":"C","generation":1,"binding":"current"},
+    "dm": {"kind":"device_message","identity":"dm","realm":null,"generation":1,"binding":"current"},
+    "dm2": {"kind":"device_message","identity":"dm2","realm":null,"generation":1,"binding":"current"},
+    "unknown": {"kind":"unknown","identity":"unknown","realm":null,"generation":1,"binding":"current"}
+  },
+  "cases": [
+    {
+      "name": "human_mixed_pages", "recipient": "human", "capacity": 6,
+      "steps": [
+        {"action":"enqueue","args":["local",["a","c","dm"]],"expect":"accepted"},
+        {"action":"change","args":["A","unanchored"],"expect":0},
+        {"action":"disconnect_governor","args":[],"expect":3},
+        {"action":"read","args":["subscribe","current",null,1,"p"],"expect":{"objects":["c"],"more":true}},
+        {"action":"read","args":["list","current","p",1,"q"],"expect":{"objects":["dm"],"more":false}},
+        {"action":"ack","args":["q","current",["dm"]],"expect":"client_withholds_ack"},
+        {"action":"change","args":["A","anchored"],"expect":0},
+        {"action":"restart","args":[],"expect":3},
+        {"action":"read","args":["list","current","q",1,"r"],"expect":{"objects":["a"],"more":false}},
+        {"action":"ack","args":["q","current",["c","dm"]],"expect":2},
+        {"action":"ack","args":["q","current",["c","dm"]],"expect":0},
+        {"action":"inspect","args":[],"expect":{"states":{"a":"queued","c":"delivered","dm":"delivered"},"capacity_used":1}},
+        {"action":"ack","args":["r","current",["a","c","dm"]],"expect":1},
+        {"action":"consume","args":["a","current","tampered"],"expect":"receipt_rejected"},
+        {"action":"consume","args":["a","current","a"],"expect":{"receipt":"a","objects":[]}},
+        {"action":"restart","args":[],"expect":0},
+        {"action":"consume","args":["a","current","a"],"expect":{"receipt":"a","objects":[]}}
+      ]
+    },
+    {
+      "name": "parallel_response_loss", "recipient": "human", "capacity": 6,
+      "steps": [
+        {"action":"enqueue","args":["local",["a","c"]],"expect":"accepted"},
+        {"action":"read","args":["subscribe","current",null,1,"lost"],"expect":{"objects":["a"],"more":true}},
+        {"action":"change","args":["A","unanchored"],"expect":0},
+        {"action":"read","args":["list","current",null,2,"other"],"expect":{"objects":["c"],"more":false}},
+        {"action":"ack","args":["other","current",["c"]],"expect":1},
+        {"action":"change","args":["A","anchored"],"expect":0},
+        {"action":"read","args":["subscribe","current","other",2,"retry"],"expect":{"objects":["a"],"more":false}},
+        {"action":"ack","args":["lost","current",["a"]],"expect":1},
+        {"action":"ack","args":["retry","current",["c","a"]],"expect":0}
+      ]
+    },
+    {
+      "name": "terminal_and_late_replica", "recipient": "human", "capacity": 6,
+      "steps": [
+        {"action":"enqueue","args":["local",["a","c"]],"expect":"accepted"},
+        {"action":"read","args":["list","current",null,2,"p"],"expect":{"objects":["a","c"],"more":false}},
+        {"action":"change","args":["A","leave_with_leaf"],"expect":1},
+        {"action":"change","args":["A","new_join"],"expect":1},
+        {"action":"enqueue","args":["replica",["a"]],"expect":"duplicate"},
+        {"action":"enqueue","args":["replica",["a2"]],"expect":"accepted"},
+        {"action":"enqueue","args":["replica",["tampered"]],"expect":"duplicate_conflict"},
+        {"action":"ack","args":["p","current",["a","c"]],"expect":1},
+        {"action":"restart","args":[],"expect":0},
+        {"action":"inspect","args":[],"expect":{"states":{"a":"invalidated","c":"delivered","a2":"invalidated"},"capacity_used":0}},
+        {"action":"enqueue","args":["replica",["rejoined"]],"expect":"accepted"},
+        {"action":"read","args":["list","current","p",2,"new"],"expect":{"objects":["rejoined"],"more":false}},
+        {"action":"ack","args":["p","current",["a","c"]],"expect":0},
+        {"action":"enqueue","args":["replica",["c"]],"expect":"duplicate"}
+      ]
+    },
+    {
+      "name": "agent_policy_and_controller", "recipient": "agent", "capacity": 6,
+      "steps": [
+        {"action":"enqueue","args":["local",["a","c"]],"expect":"accepted"},
+        {"action":"change","args":["A","policy_deny"],"expect":0},
+        {"action":"read","args":["subscribe","current",null,3,"x"],"expect":"denied"},
+        {"action":"read","args":["list","current",null,3,"p"],"expect":{"objects":["c"],"more":false}},
+        {"action":"change","args":["A","policy_allow"],"expect":0},
+        {"action":"read","args":["list","current","p",3,"q"],"expect":{"objects":["a"],"more":false}},
+        {"action":"ack","args":["p","current",["c"]],"expect":1},
+        {"action":"change","args":["A","controller_left"],"expect":0},
+        {"action":"change","args":["A","controller_joined"],"expect":0},
+        {"action":"enqueue","args":["replica",["a2"]],"expect":"accepted"},
+        {"action":"restart","args":[],"expect":0},
+        {"action":"ack","args":["q","current",["a","c"]],"expect":0},
+        {"action":"inspect","args":[],"expect":{"states":{"a":"invalidated","c":"delivered","a2":"invalidated"},"capacity_used":0}}
+      ]
+    },
+    {
+      "name": "agent_endpoint_replacement", "recipient": "agent", "capacity": 6,
+      "steps": [
+        {"action":"enqueue","args":["local",["a","c"]],"expect":"accepted"},
+        {"action":"read","args":["list","current",null,3,"p"],"expect":{"objects":["a","c"],"more":false}},
+        {"action":"change","args":["A","policy_deny"],"expect":0},
+        {"action":"replace_endpoint","args":["reauthorized"],"expect":0},
+        {"action":"read","args":["list","current",null,2,"x"],"expect":"denied"},
+        {"action":"ack","args":["p","reauthorized",["c","a"]],"expect":"invalid_ack_token"},
+        {"action":"read","args":["list","reauthorized",null,2,"r"],"expect":{"objects":[],"more":false}},
+        {"action":"enqueue","args":["replica",["a2"]],"expect":"accepted"},
+        {"action":"inspect","args":[],"expect":{"states":{"a":"invalidated","c":"invalidated","a2":"invalidated"},"capacity_used":0}}
+      ]
+    },
+    {
+      "name": "capacity_and_replay", "recipient": "human", "capacity": 2,
+      "steps": [
+        {"action":"enqueue","args":["local",["a","dm"]],"expect":"accepted"},
+        {"action":"change","args":["A","unanchored"],"expect":0},
+        {"action":"content_expiry","args":[],"expect":2},
+        {"action":"enqueue","args":["local",["c"]],"expect":"quota_exceeded"},
+        {"action":"enqueue","args":["local",["dm2"]],"expect":"quota_exceeded"},
+        {"action":"enqueue","args":["local",["c","a2"]],"expect":"quota_exceeded"},
+        {"action":"enqueue","args":["local",["dm"]],"expect":"duplicate"},
+        {"action":"enqueue","args":["local",["unknown"]],"expect":"wrong_branch"},
+        {"action":"inspect","args":[],"expect":{"states":{"a":"deferred","dm":"queued"},"capacity_used":2}},
+        {"action":"enqueue","args":["replica",["c"]],"expect":"accepted"},
+        {"action":"change","args":["A","ban_with_leaf"],"expect":1},
+        {"action":"restart","args":[],"expect":2},
+        {"action":"read","args":["list","current",null,2,"p"],"expect":{"objects":["dm","c"],"more":false}},
+        {"action":"ack","args":["p","current",["c","dm"]],"expect":2},
+        {"action":"enqueue","args":["local",["dm2"]],"expect":"accepted"},
+        {"action":"inspect","args":[],"expect":{"states":{"a":"invalidated","dm":"delivered","c":"delivered","dm2":"queued"},"capacity_used":1}}
+      ]
+    },
+    {
+      "name": "realm_order_and_missing_material", "recipient": "human", "capacity": 6,
+      "steps": [
+        {"action":"enqueue","args":["local",["a","c"]],"expect":"accepted"},
+        {"action":"material","args":["a",false],"expect":"deferred"},
+        {"action":"read","args":["list","current",null,2,"p"],"expect":{"objects":["c"],"more":false}},
+        {"action":"enqueue","args":["local",["a2"]],"expect":"accepted"},
+        {"action":"read","args":["list","current","p",2,"empty"],"expect":{"objects":[],"more":false}},
+        {"action":"material","args":["a",true],"expect":"queued"},
+        {"action":"read","args":["list","current","p",1,"q"],"expect":{"objects":["a"],"more":true}},
+        {"action":"read","args":["list","current","q",1,"r"],"expect":{"objects":["a2"],"more":false}},
+        {"action":"ack","args":["p","current",["c"]],"expect":1},
+        {"action":"read","args":["list","current",null,3,"repeat"],"expect":{"objects":["a","a2"],"more":false}},
+        {"action":"ack","args":["r","current",["a","c","a2"]],"expect":2}
+      ]
+    },
+    {
+      "name": "human_generation_and_revocation", "recipient": "human", "capacity": 6,
+      "steps": [
+        {"action":"enqueue","args":["local",["a","c"]],"expect":"accepted"},
+        {"action":"read","args":["subscribe","current",null,3,"p"],"expect":{"objects":["a","c"],"more":false}},
+        {"action":"read","args":["list","other_device",null,2,"foreign"],"expect":"denied"},
+        {"action":"ack","args":["p","other_device",["c","a"]],"expect":"invalid_ack_token"},
+        {"action":"endpoint_active","args":[false],"expect":2},
+        {"action":"read","args":["list","current",null,3,"pending"],"expect":"denied"},
+        {"action":"endpoint_active","args":[true],"expect":2},
+        {"action":"read","args":["list","current",null,3,"reauth"],"expect":{"objects":["a","c"],"more":false}},
+        {"action":"replace_endpoint","args":["generation2"],"expect":0},
+        {"action":"ack","args":["p","generation2",["c","a"]],"expect":"invalid_ack_token"},
+        {"action":"enqueue","args":["replica",["a"]],"expect":"duplicate"},
+        {"action":"enqueue","args":["replica",["a2"]],"expect":"accepted"},
+        {"action":"inspect","args":[],"expect":{"states":{"a":"invalidated","c":"invalidated","a2":"invalidated"},"capacity_used":0}}
+      ]
+    }
+  ]
+}

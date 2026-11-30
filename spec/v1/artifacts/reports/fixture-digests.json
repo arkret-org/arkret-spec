@@ -361,6 +361,10 @@
       "sha256": "d1d61d92c30c4f7b1f2c41c4bf55c0322a3eb8d5b04e865a1eab95b33cf7c768"
     },
     {
+      "path": "spec/v1/artifacts/fixtures/mls-welcome-recipient-delivery-queue-fixture.json",
+      "sha256": "c5d2f5500855b336feb2e3fa93e739720c9d383bfe553597407df1ec89f93af8"
+    },
+    {
       "path": "spec/v1/artifacts/fixtures/operation-registry-coverage-fixture.json",
       "sha256": "ee42c8f31433fc8a23b6dd98594c255b17d102e579d564fd3eafc25b71151e4c"
     },
@@ -394,7 +398,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
-      "sha256": "b9b71d6d75a2ff3c17d3747a21ba987f892b793a7d95c4199f3e3e99c21e6811"
+      "sha256": "3b671eee7b472af0e507242e9efd2be9b7b33c86e4f124cb1ecd0675b495a8f5"
     },
     {
       "path": "spec/v1/artifacts/fixtures/protocol-simplification-fixture.json",

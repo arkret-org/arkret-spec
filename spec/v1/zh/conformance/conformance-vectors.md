@@ -35,7 +35,7 @@ Welcome 使用 `(recipient_actor_id, recipient_endpoint, welcome_id)` 耐久去�
 未持久化就 ACK、遗漏截断页或静默丢弃 Welcome 均必须 fail closed；不能恢复独立 Welcome-ref GET。
 同一向量还 MUST 覆盖未 ACK delivery 超过内容 `expires_at` 仍可补拉、容量满拒绝新
 DeviceMessage 或 MLS Commit+Welcome 并保持原队列与请求幂等 ledger 零变更，以及 ACK 后
-跨两分支累计取消；`lost` 只能由持久证据证明历史缺口或故障。
+跨两分支按签发时冻结的实际交付集合累计确认。暂缓 A 时同端点健康 Welcome 与 DeviceMessage 继续分页及确认；恢复后的 A 在旧游标后以原字节可读且不受先前排除 A 的 token 影响。覆盖同群顺序、两入口续接、重启、迟到复制与 ACK、策略解除与成员或端点换代，以及终态的容量和去重；`lost` 只能由持久证据证明历史缺口或故障。
 
 `ak.vector.mls.cross_station_welcome_replication.v1` MUST 证明：跨站 recipient 的 Welcome 由治理 Station 在 Commit
 接纳事务内写入指向其 routing service 的 outbox intent，随该 `ak.mls.commit` 的 committed-replication item 以

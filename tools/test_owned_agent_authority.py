@@ -292,6 +292,9 @@ class AgentSessionContentTest(unittest.TestCase):
             ('cross_station_realtime_rpc', True),
             ('ack_and_consume_return_new_welcome', True),
             ('invalidation_on_leave_or_rejoin', 'lazy_skip'),
+            ('ack_coverage', 'position_at_ack_time'),
+            ('recovery_position', 'original_position'),
+            ('ordinary_agent_policy_advances_key_access_revision', True),
             ('replica_realm_checks', ['anchored_verified_replica']),
         ):
             with self.subTest(field=field):

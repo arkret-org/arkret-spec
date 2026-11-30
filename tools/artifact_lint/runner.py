@@ -13,6 +13,7 @@ from .mls_roster_client_roles import check_mls_roster_client_roles
 from .governance_result_consumption_roles import check_governance_result_consumption_roles
 from .agent_runtime_contract import check_agent_runtime_contract
 from .agent_session_content import check_agent_session_content
+from .welcome_delivery_queue import check_welcome_delivery_queue
 from .peer_watch_current import check_peer_watch_current
 from .registered_atomic_units import check_registered_atomic_units
 from .owned_agent_authority import check_owned_agent_authority
@@ -940,6 +941,7 @@ def main(argv: list[str] | None = None) -> int:
             ("read_receipt_scope_policy", lambda: check_read_receipt_scope_policy(lint)),
             ("agent_runtime_contract", lambda: check_agent_runtime_contract(lint)),
             ("agent_session_content", lambda: check_agent_session_content(lint)),
+            ("welcome_delivery_queue", lambda: check_welcome_delivery_queue(lint)),
             ("peer_watch_current", lambda: check_peer_watch_current(lint)),
             ("registered_atomic_units", lambda: check_registered_atomic_units(lint)),
             ("owned_agent_authority", lambda: check_owned_agent_authority(lint)),

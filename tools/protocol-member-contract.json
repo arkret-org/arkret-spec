@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:21009f82fb4b233c8c30016fadc12550b40ad605d963ba711d3f25b232e7c4d7",
+  "contract_digest": "sha256:263040ea75d2156042f4d142c1cb7daa20d50b886eef81d8ca30c0e794edd1eb",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -4531,7 +4531,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 1024,
-                "description": "Server-issued opaque acknowledgement token, REQUIRED whenever deliveries[] is non-empty. Bound server-side to the authenticated recipient endpoint and queue high-water position of this batch, covering both delivery kinds and all earlier queue items. NOT a cursor. The client passes it verbatim to ak.self.device_messages.command.ack.v1 only after durably processing every covered delivery (client-sync.md §10.1)."
+                "description": "Server-issued opaque acknowledgement token, REQUIRED whenever deliveries[] is non-empty. Bound server-side to the authenticated recipient endpoint and frozen identities actually returned on this continuation chain, covering both delivery kinds. Deferred or unreturned items are excluded. NOT a cursor. The client passes it verbatim to ak.self.device_messages.command.ack.v1 only after durably processing every covered delivery (client-sync.md §10.1)."
               },
               "lost": {
                 "type": "boolean",
@@ -4543,7 +4543,7 @@
               },
               "next_cursor": {
                 "$ref": "#/$defs/cursor_value",
-                "description": "Read-only to-device queue continuation cursor for ak.self.device_messages.read.list.v1?after=... . It is not an acknowledgement and MUST NOT delete queued messages; queue deletion happens only through `acknowledgement_token` passed to ak.self.device_messages.command.ack.v1."
+                "description": "Read-only to-device queue continuation cursor for ak.self.device_messages.read.list.v1?after=... . Recovered Welcomes remain reachable after this frontier. It is not an acknowledgement and MUST NOT delete queued messages; queue deletion happens only through `acknowledgement_token` passed to ak.self.device_messages.command.ack.v1."
               }
             },
             "allOf": [
@@ -107420,7 +107420,7 @@
               "pruned_count": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "Number of recipient deliveries acknowledged by this token: DeviceMessage rows deleted plus Welcome rows marked delivered and retained for audit; zero is legal for a repeated or older token.",
+                "description": "Count of identities newly confirmed by this ACK. Previously confirmed and permanently invalidated objects count zero; their terminal outcome is preserved.",
                 "x-arkret-member-role": "count"
               }
             },
@@ -107437,7 +107437,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 1024,
-                "description": "Acknowledgement token previously issued to the same authenticated recipient endpoint by account subscribe or the recipient-delivery list. It cumulatively prunes both DeviceMessage and MlsWelcomeDelivery queue items through the bound position, only after every covered item was durably processed. Unknown / expired / cross-bound tokens MUST be rejected with param_invalid (reason invalid_ack_token) without deleting anything. Naturally idempotent; no Idempotency-Key required."
+                "description": "Acknowledgement token previously issued to the same authenticated recipient endpoint by account subscribe or the recipient-delivery list. It cumulatively prunes both DeviceMessage and MlsWelcomeDelivery queue items by their exact identities frozen at issuance on this read chain, after client durable processing. Deferred holes cannot become covered by recovery; invalidated or previously acknowledged items count zero. Unknown / expired / cross-bound tokens MUST be rejected with param_invalid (reason invalid_ack_token) without deleting anything. Naturally idempotent; no Idempotency-Key required."
               }
             },
             "additionalProperties": false
@@ -107460,11 +107460,11 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 1024,
-                "description": "Server-issued opaque acknowledgement token, REQUIRED whenever deliveries[] is non-empty. Covers both delivery kinds in this page and earlier items for the authenticated recipient endpoint. Queue deletion happens only through ak.self.device_messages.command.ack.v1 with this token, never through the after= read cursor (client-sync.md §10.1)."
+                "description": "Server-issued opaque acknowledgement token, REQUIRED whenever deliveries[] is non-empty. Freezes actual outputs in this page and its predecessor pages on the same continuation chain, for the exact recipient authorization. Excludes unreturned items. Queue deletion happens only through ak.self.device_messages.command.ack.v1 with this token, never through the after= read cursor (client-sync.md §10.1)."
               },
               "next_cursor": {
                 "type": "string",
-                "description": "Read-only continuation position; advancing it MUST NOT delete queued messages."
+                "description": "Read-only visible delivery frontier. Restored Welcomes remain reachable beyond previously issued continuations; cursor advancement never acknowledges any item."
               },
               "has_more": {
                 "type": "boolean"
@@ -117629,7 +117629,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:f938fba7005419d6017403ba878e40cbf2c2057a2eb0636d9a150e0b170d24fc"
+      "digest": "sha256:ad48816a43a6fcb6e88b966749ab40a2b6aaacff0fe796261233778cb7e68bf7"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -117689,7 +117689,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:e5cd876720ec7384f964ad60ae02201d5392d0cb1771918e934a3780e933f6e1"
+      "digest": "sha256:282144384016f0f3841cd47806456ae6264f35780832ceb210609662b848cce1"
     },
     {
       "file": "operation-clause-registry.json",
@@ -117705,7 +117705,7 @@
     },
     {
       "file": "owned-agent-authority-registry.json",
-      "digest": "sha256:d1914c531923ab3a8ca22365e363efa767ffeb512dca241a4997cc817edf0be0"
+      "digest": "sha256:ccf68e2e56ad83afcf281d8ff1da57c0ebd02233c00df168b64c9734c48724d1"
     },
     {
       "file": "payload-validator-profile-registry.json",
@@ -117773,7 +117773,7 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:5edea835e7678519d6b9091d22d06550a06ab0b31bd437915ebe327edfe10422"
+      "digest": "sha256:b1f8e4028bc2c3a6c110edf167b8de1e8b64d2feb769e951a045abd06d7b1b02"
     }
   ],
   "openapi": {

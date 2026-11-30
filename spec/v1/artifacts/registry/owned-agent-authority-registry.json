@@ -243,7 +243,13 @@
       "invalidation_on_leave_or_rejoin": "same_replica_transaction_terminal",
       "cross_station_realtime_rpc": false,
       "propagation_boundary": "symmetric_governor_to_home_replication",
-      "cryptographic_exclusion_anchor": "governor_key_access_revision_and_rekey",
+      "cryptographic_exclusion_anchor": "qualifying_scope_membership_loss_and_safe_rekey",
+      "ordinary_agent_policy_advances_key_access_revision": false,
+      "policy_delivery_denial": "deferred_recheck_on_restore",
+      "ack_coverage": "frozen_exact_output_identities_on_continuation_chain",
+      "recovery_position": "after_issued_frontiers_in_original_realm_order",
+      "capacity_states": ["queued", "deferred"],
+      "terminal_states": ["delivered", "invalidated"],
       "ack_and_consume_return_new_welcome": false
     }
   }

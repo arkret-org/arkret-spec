@@ -280,7 +280,7 @@ Welcome 的键是 `(recipient_actor_id, recipient_endpoint, welcome_id)`，并�
 
 human device 的主路径是 account stream 的 delivery delta；补拉路径与其共享同一 recipient queue 和 ACK
 token，不创建第二份消息。`deliveries[]` 按同一队列位置顺序返回，可交错出现两种分支；pagination
-cursor 与累计 ACK 均按队列位置计算，不按分支分别推进。Agent runtime 的 Welcome 由同一 list/ACK
+cursor 按可见投递位点续读；累计 ACK 按 §10.1 冻结的实际交付集合确认，两个分支共用同一队列。Agent runtime 的 Welcome 由同一 list/ACK
 operation 读取其 Agent endpoint 队列；service MUST 以当前 Agent session 与 accepted key authorization
 精确选择该队列，不可把 human device 的 account delta 暴露给 Agent。
 
@@ -307,28 +307,28 @@ Human device 与 Agent runtime，不因请求入口不同而豁免：
    且已复制的当前 `policy_kind="agent"` 不禁止 `deliver`／`read`。个人 Sidecar 保持同 H 本地治理合同
    （[`../models/sidecar.md` §6.1](../models/sidecar.md#61-私有握手历史与排队投递normative)），不引入外站依赖；Realm
    Bot／Ghost 保持 [`../extensions/realm-actors.md` §5](../extensions/realm-actors.md#5-devicehttp-与业务身份) 原生分支。
-3. **确定性终态失效与故障隔离**：H 在安装或接纳托管成员的终止 membership Commit（`leave`／`ban`）或新
-   join Commit 的同一耐久事务内，MUST 将该成员在该 Realm 下早于当前有效成员世代的未交付
-   `MlsWelcomeDelivery` 置为永久不可交付终态；终态项不再输出，也不破坏既有单调位置、游标与累计 ACK
-   语义。若目标 Realm 副本本地尚处`待锚定`或必需本地原件缺损，仅暂缓受影响项并 fail closed，不得静默越过该位置签发累计
-   ACK 或游标，不得误记为已交付、重生成新 Add／claim／Welcome，也不得回滚 G 已接纳 Commit。外站 G
-   断连期间仅延迟尚未到达的新副本同步，不阻塞 H 本地队列中其他健康群与 `DeviceMessage` 的正常交付。核验与实际发送响应字节之间的撤权竞争不宣称收回已披露密钥。
+3. **按端点与 Realm 隔离暂缓。** H 给每个原签对象保留不可变的端点、去重身份、原入队序及原件绑定，另用端点内单调的可见投递位点排序。下表定义 Welcome 在服务端的耐久行为，状态和位点都不在 wire 中公开。
+
+   | 状态 | 行为 | 占用端点队列容量 |
+   | --- | --- | --- |
+   | `queued` | 待显式确认。实际输出前每次重验；合法重发逐字相同。 | 是 |
+   | `deferred` | 副本待锚定、缺必要本地材料或可恢复的 Agent 管理策略禁止交付。保留原件或其原签绑定，只暂缓受影响 Welcome。 | 是 |
+   | `delivered` | 客户端显式 ACK 后的终态，保留既有去重及 Welcome 审计依据。 | 否 |
+   | `invalidated` | 已证实原成员世代、controller 成员绑定或目标端点授权实例终止。永久禁止输出；保留终态身份、原件摘要与 claim 绑定，不代表客户端已收件或已消费 claim。 | 否 |
+
+   H MUST 在安装或接纳成员的 leave／ban／新 join、结束适用的 controller 成员绑定、或本地端点撤销／换代的同一耐久事务内，将该已终止绑定的未确认 Welcome（含已输出但未 ACK 的对象）转为 `invalidated` 并释放容量。端点授权暂挂、一次会话失效或本地证据未知只拒绝本次输出，不能据此宣告授权实例永久终止。端点自身失权阻止整个端点的新输出。H 不为这些转移重新生成 Add、claim 或 Welcome，不回滚已接纳的 Commit。
+
+   当 A 群暂缓时，H MUST 继续扫描并交付同一端点其他健康群及 DeviceMessage。分页预算只截断可交付的实际结果，不能因暂缓项反复返回无进展空页。外站 G 断连本身不使已锚定的副本变为暂缓。若某 Welcome 的同群前序 Welcome 仍暂缓，H 保持该群 Welcome 的原入队顺序，其他群与 DeviceMessage 继续前进。暂缓项恢复时先重验当前资格，并将已被任一签发的读取前沿越过或到达的旧位点重排至端点已分配最大位点之后；同群恢复项及其后续 Welcome 依原入队序分配，避免较早项重排到仍持旧位点的后项之后。H MUST 原子发布可见位点及对应账号唤醒，使此前签发的 account cursor 或 list 的 `after` 均能续读恢复项。并发签发、恢复及重启不得造成丢项、重排重复或身份改变，服务恢复后须继续处理暂缓项。实际发送前仍过交付门；已披露密钥不能收回。
 
 ### 10.1 显式投递确认 (normative)
 
-只有 durable processing 后才能 ACK。队列删除**只**由显式 ACK 驱动：account stream cursor 推进 MUST NOT 删除
-任何 delivery，补拉路径的 `after=` 读取位置同样只读。ACK 是累计且单调的——服务端删除该 token 覆盖位置（含）
-之前的全部已投递 delivery；ACK 一个早于当前确认位置的 token 是合法 no-op，MUST NOT 回退确认位置。并行
-dispatcher MUST 维护"最高已连续持久化位点"，MUST NOT ACK 覆盖位置晚于任何尚未持久化的 delivery。cursor
-失效、`dropped` 或 resync 都不使已签发的 ACK token 失效；服务端 MUST 仍按签发时的 exact recipient
-endpoint 绑定校验并执行累计删除。human device token 绑定完整 `(account_id, device_id)`；Agent token
-绑定 `(agent_id, verification_method, accepted authorization Event id)`，current authorization 被替换或撤销后
-旧 Agent token 不可被新 session 用于读、ACK 或清除新 endpoint 的队列。任一 token 覆盖的两类 delivery
-只要尚有一项未 durable processing，客户端 MUST NOT ACK 到该位置。
+只有 durable processing 后才能 ACK。H 在签发非空页时 MUST 耐久冻结该 token 对应的精确身份集合：本页实际返回项，加上同一端点沿该续读链先前页面实际返回并由该续点承接的项。新起读不得继承并发读取或丢响应分支独有的项。签发 token、只读续点、实际选页及可见前沿须使用一致切面；从未在该链返回的暂缓项、分页截断项及其他端点的项均不因位点较小而纳入。先前合法输出后再暂缓的对象仍按原 token 的冻结集合确认。服务端可使用等价的水位与排除记录，但 MUST 能在恢复、分页切换及重启后重现签发时集合。客户端沿自己已收到的连续页面持久化并 ACK，无需知晓暂缓项或上传位图。并行处理时，任一覆盖项尚未耐久即不得提交该 token。
+
+H 先验证 token 的有效性及签发时的 exact endpoint 授权实例。Human 绑定账号、设备及其授权世代；Agent 绑定 Agent、verification method 与授权 Event。旧端点的 token 不能由替换端点使用。有效 ACK 对冻结集合累计取并集：只把其中首次确认的非终态项记为已确认并计入 `pruned_count`；已确认或已永久失效的项各计零，后者保留原终态。一次合法 ACK 可同时确认同批的其余健康项。重复 token 或覆盖集合已处理完的 token 返回零。不得按 ACK 到达时的当前位点或队列重算覆盖集合。account cursor、list 的 `after`、`dropped` 和 resync 均不执行 ACK，也不自行作废已签发 token。确认重试按原绑定幂等处理。
 
 **重新输出密文与确认重试的区分（normative）**：任何重新输出未确认 Welcome 密文字节的读取（含补拉、续页、丢响应重试与重启后重拉）MUST 再次通过 §10.0 的统一交付资格门；获准时原样返回同一原签 `MlsWelcomeDelivery` 字节，拒绝时不输出密文。`ak.self.device_messages.command.ack.v1` 与 `ak.self.keys.keypackages.command.consume.v1` 仅确认此前合法交付或耐久接收的既有记录，MUST NOT 借确认重试返回任何新 Welcome 密文或绕过交付资格门；丢回执重试沿各自既有 token／claim ledger 的幂等终态语义恢复。
 
-未确认的 `DeviceMessageEnvelope` 与 `MlsWelcomeDelivery` MUST 持久保留，不得因入队后的
+仍待处理的 `DeviceMessageEnvelope` 与 `queued`／`deferred` 的 `MlsWelcomeDelivery` MUST 持久保留，不得因入队后的
 `expires_at`、默认 TTL 或队列容量而删除。`expires_at` 限制发送／业务处理有效性，不能充当
 队列 ACK。配置的 endpoint 队列容量是**入队前置限制**：满额时服务端 MUST 在同一原子写入
 边界拒绝新的投递，既不淘汰旧项，也不消费该请求的幂等 identity；DeviceMessage send 使用
@@ -336,7 +336,7 @@ endpoint 绑定校验并执行累计删除。human device token 绑定完整 `(a
 Commit、公开 MLS state 与所有 Welcome 一起零写入。成员站经 committed replication 写入的跨站 Welcome
 （[`../crypto-media/encryption-and-audit.md` §2.2](../crypto-media/encryption-and-audit.md)）计入容量但不因容量被拒绝，
 因为它所属的 Commit 已被治理 Station 接纳，其数量由成员站自己的 claim 发放约束。队列容量按同一 exact endpoint 下两种
-未确认分支合计，已 ACK 项不占容量。`lost` 仅可表示有持久证据的历史缺口或故障，不得把
+待处理分支合计，进入 delivered 或 invalidated 的同一事务即释放容量。`lost` 仅可表示有持久证据的历史缺口或故障，不得把
 正常 TTL／容量淘汰当作它的生产来源；`lost` 为真时客户端 MUST 重建 MLS／密钥就绪状态。
 
 ### 10.2 队列分页

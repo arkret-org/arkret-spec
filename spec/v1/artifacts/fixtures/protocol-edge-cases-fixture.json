@@ -171,7 +171,7 @@
         "realm_device_message_rejected_before_ack"
       ],
       "expected": {
-        "cross_binding": "cursor_integrity_invalid",
+        "cross_binding": "param_invalid",
         "invalid": "param_invalid",
         "unacked_drop_lost": true,
         "realm_device_delivery_kinds": [
