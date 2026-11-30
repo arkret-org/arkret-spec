@@ -150,6 +150,37 @@ class PostJoinAllocationTests(unittest.TestCase):
                             and case['authorization'] == 'current')
                 self.assertEqual(eligible, case['fresh_attempt'])
 
+    def test_closed_batch_only_ends_waiting(self):
+        vectors = fixture('mls-roster-authority')['closed_batch_recovery']
+        for case in vectors['cases']:
+            entries = set(case['entries'])
+            if not case['retention_elapsed'] or not case['queue_complete'] or 'pending' in entries:
+                result = 'original'
+            elif len(entries) == 1:
+                result = {'consumed': 'closed_consumed', 'invalidated': 'closed_invalidated',
+                          'negative': 'unaccepted_expired'}[entries.pop()]
+            else:
+                result = 'closed_mixed'
+            self.assertEqual(result, case['result'])
+        for response in vectors['signed_responses']:
+            receipt = response['terminal_receipt']
+            request = vectors['mixed_request'] if response['state'] == 'closed_mixed' else self.vector['claim']
+            self.assertTrue(self.accepts('keypackage-operations','keypackages_claim_request_body',request))
+            self.assertEqual(receipt['request_digest'], digest(request))
+            self.assertEqual(receipt['claim_request_id'], request['claim_request_id'])
+            self.assertEqual(receipt['source_id'],request['service_binding']['source_id'])
+            self.assertEqual(receipt['destination_id'],request['service_binding']['destination_id'])
+            key = verifier_key(receipt['signature']['kid'], bytes(range(32,64)))
+            self.assertTrue(verify_signature(receipt, key, receipt['domain']+'\n'))
+            self.assertFalse(verify_signature(dict(receipt, terminal_state='unaccepted_expired'),key,receipt['domain']+'\n'))
+            for op in ('query', 'command'):
+                definition = 'peer_keypackages_claim_'+op+'_response_body'
+                self.assertTrue(self.accepts('keypackage-operations',definition,response))
+                for bad in (dict(response,state='unaccepted_expired'),dict(response,claim_outcome=self.vector['claim_outcome']),
+                            dict(response, terminal_receipt=dict(receipt,keypackage_refs=['test'])),
+                            {k:v for k,v in response.items() if k != 'terminal_receipt'}):
+                    self.assertFalse(self.accepts('keypackage-operations',definition,bad))
+
     def test_existing_member_allocation_decisions(self):
         cases = fixture('mls-roster-authority')['existing_member_leaf_allocation']['allocation_cases']
         for c in cases:

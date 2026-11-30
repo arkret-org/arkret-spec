@@ -3287,5 +3287,176 @@
         }
       ]
     }
+  },
+  "closed_batch_recovery": {
+    "signed_responses": [
+      {
+        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+        "state": "closed_consumed",
+        "terminal_receipt": {
+          "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+          "request_digest": "sha256:e6af8fab6e7f414f95d704a2de2238c1e7bbf195c119afea12f0cb255dd421c4",
+          "source_id": "ak:did_core:webvh:z6mkfixturepsexample",
+          "destination_id": "ak:did_core:webvh:z6mkfixturestationa",
+          "domain": "ak.keypackage.claim_terminal_receipt.v1",
+          "terminal_state": "closed_consumed",
+          "terminal_at": "2026-11-30T14:40:00.000Z",
+          "signature": {
+            "kid": "did:webvh:z6mkfixturestationa:station.example#service-1",
+            "signature": "xjJ3V1VbiZXs2e7dhwqMS7TnsL77AhKOeM1un7UOA8Il1j-bng0Jh3aNKl15R2c6jywDTTzjhxA11Ur1g6O4Dg",
+            "signature_algorithm": "Ed25519"
+          }
+        }
+      },
+      {
+        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+        "state": "closed_invalidated",
+        "terminal_receipt": {
+          "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+          "request_digest": "sha256:e6af8fab6e7f414f95d704a2de2238c1e7bbf195c119afea12f0cb255dd421c4",
+          "source_id": "ak:did_core:webvh:z6mkfixturepsexample",
+          "destination_id": "ak:did_core:webvh:z6mkfixturestationa",
+          "domain": "ak.keypackage.claim_terminal_receipt.v1",
+          "terminal_state": "closed_invalidated",
+          "terminal_at": "2026-11-30T14:40:00.000Z",
+          "signature": {
+            "kid": "did:webvh:z6mkfixturestationa:station.example#service-1",
+            "signature": "MuIh0He9MVeFqXIlJjm6gPPUs-zoWLY0a_utB-Si6Hk3uLUCrn37yUPRg6n0-yratasMz3IQAl4s5w7VfGy4Bw",
+            "signature_algorithm": "Ed25519"
+          }
+        }
+      },
+      {
+        "claim_request_id": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZn",
+        "state": "closed_mixed",
+        "terminal_receipt": {
+          "claim_request_id": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZn",
+          "request_digest": "sha256:639012bea95b9c30e12d82f0cf26da8d208e08c48d511e622a1219cf4e9b73ce",
+          "source_id": "ak:did_core:webvh:z6mkfixturepsexample",
+          "destination_id": "ak:did_core:webvh:z6mkfixturestationa",
+          "domain": "ak.keypackage.claim_terminal_receipt.v1",
+          "terminal_state": "closed_mixed",
+          "terminal_at": "2026-11-30T14:40:00.000Z",
+          "signature": {
+            "kid": "did:webvh:z6mkfixturestationa:station.example#service-1",
+            "signature": "2aa9MbInwIX-4b0_J1qe4DMHcV3nNLr6GscI3VmS7gr1VwuRZfaUwAz7Eb7-xN5mA8LLeab5NoJcjpGdteD3BA",
+            "signature_algorithm": "Ed25519"
+          }
+        }
+      }
+    ],
+    "cases": [
+      {
+        "entries": [
+          "consumed"
+        ],
+        "retention_elapsed": true,
+        "queue_complete": true,
+        "result": "closed_consumed"
+      },
+      {
+        "entries": [
+          "invalidated"
+        ],
+        "retention_elapsed": true,
+        "queue_complete": true,
+        "result": "closed_invalidated"
+      },
+      {
+        "entries": [
+          "negative",
+          "negative"
+        ],
+        "retention_elapsed": true,
+        "queue_complete": true,
+        "result": "unaccepted_expired"
+      },
+      {
+        "entries": [
+          "consumed",
+          "invalidated"
+        ],
+        "retention_elapsed": true,
+        "queue_complete": true,
+        "result": "closed_mixed"
+      },
+      {
+        "entries": [
+          "negative",
+          "invalidated"
+        ],
+        "retention_elapsed": true,
+        "queue_complete": true,
+        "result": "closed_mixed"
+      },
+      {
+        "entries": [
+          "consumed",
+          "pending"
+        ],
+        "retention_elapsed": true,
+        "queue_complete": true,
+        "result": "original"
+      },
+      {
+        "entries": [
+          "consumed"
+        ],
+        "retention_elapsed": true,
+        "queue_complete": false,
+        "result": "original"
+      },
+      {
+        "entries": [
+          "invalidated"
+        ],
+        "retention_elapsed": false,
+        "queue_complete": true,
+        "result": "original"
+      }
+    ],
+    "mixed_request": {
+      "claim_request_id": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZn",
+      "target_account_id": {
+        "principal_id": "ak:did_core:webvh:z6mkkatordinary",
+        "station_id": "ak:did_core:webvh:z6mkfixturestationa"
+      },
+      "target_device_ids": [
+        "ak:device:01904100-0000-7000-8000-00000000aa11",
+        "ak:device:01904100-0000-7000-8000-00000000aa12"
+      ],
+      "requester_account_id": {
+        "principal_id": "ak:did_core:webvh:z6mkfixture",
+        "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
+      },
+      "intended_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+      "mls_group_id": "QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4",
+      "claim_purpose": "realm_membership",
+      "required_capabilities": [
+        "ak.content.v1",
+        "mimi.content.v1"
+      ],
+      "expires_at": "2026-08-25T17:38:02.920Z",
+      "service_binding": {
+        "source_id": "ak:did_core:webvh:z6mkfixturepsexample",
+        "destination_id": "ak:did_core:webvh:z6mkfixturestationa"
+      },
+      "requester_authorization": {
+        "kind": "device",
+        "verification_method": "did:webvh:z6mkfixture:alice.example#ak:device:0196419b-0000-7000-8000-000000000001",
+        "requester_device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
+        "device_authorize_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+        "signed_at": "2026-08-25T17:33:02.920Z",
+        "signature": {
+          "kid": "did:webvh:z6mkfixture:alice.example#ak:device:0196419b-0000-7000-8000-000000000001",
+          "signature": "a6avVkxRUm1fMr-GjvUJxjqwRCywb4GCVdpUkuLLc3n7-WKxwDJtEteSBEk1inYPboB52EFcOXVgFX2T-TEpBw"
+        }
+      },
+      "effective_scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+      },
+      "last_resort_allowed": false
+    }
   }
 }

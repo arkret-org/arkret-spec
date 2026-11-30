@@ -2108,7 +2108,10 @@
             "never_claimed",
             "expired",
             "revoked",
-            "unaccepted_expired"
+            "unaccepted_expired",
+            "closed_consumed",
+            "closed_invalidated",
+            "closed_mixed"
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
@@ -2118,7 +2121,10 @@
               "never_claimed",
               "expired",
               "revoked",
-              "unaccepted_expired"
+              "unaccepted_expired",
+              "closed_consumed",
+              "closed_invalidated",
+              "closed_mixed"
             ]
           }
         },
@@ -2149,12 +2155,18 @@
                   "owner": "keypackage-operations.schema.json#/$defs/keypackage_claim_terminal_receipt/allOf/0/if/properties/terminal_state",
                   "values": [
                     "never_claimed",
-                    "unaccepted_expired"
+                    "unaccepted_expired",
+                    "closed_consumed",
+                    "closed_invalidated",
+                    "closed_mixed"
                   ]
                 },
                 "enum": [
                   "never_claimed",
-                  "unaccepted_expired"
+                  "unaccepted_expired",
+                  "closed_consumed",
+                  "closed_invalidated",
+                  "closed_mixed"
                 ]
               }
             },
@@ -2177,7 +2189,7 @@
         }
       ],
       "additionalProperties": false,
-      "description": "The KeyPackage owner service signs an immutable terminal ledger fact. never_claimed is issued only after the request can no longer succeed; expired/revoked identify every formerly claimed ordinary KeyPackage. This is the portable cleanup authority for a failed Direct Conversation attempt. For ordinary single-use MLS, unaccepted_expired certifies a nonempty allocation whose every record was conclusively rejected by governance finality. The request identity binds the frozen allocation. It carries no package references.",
+      "description": "The KeyPackage owner service signs an immutable terminal ledger fact. never_claimed is issued only after the request can no longer succeed; expired/revoked identify every formerly claimed ordinary KeyPackage. This is the portable cleanup authority for a failed Direct Conversation attempt. For ordinary single-use MLS, unaccepted_expired certifies a nonempty allocation whose every record was conclusively rejected by governance finality. The request identity binds the frozen allocation. It carries no package references. After the original retention and delivery obligations end, closed_consumed, closed_invalidated and closed_mixed certify only the closure of the original single-use batch. They confer no retry or compensation authority.",
       "x-arkret-signature-domain": "ak.keypackage.claim_terminal_receipt.v1"
     },
     "keypackages_claim_response_body": {
@@ -2262,7 +2274,10 @@
             "claim_failed",
             "expired",
             "revoked",
-            "unaccepted_expired"
+            "unaccepted_expired",
+            "closed_consumed",
+            "closed_invalidated",
+            "closed_mixed"
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
@@ -2276,7 +2291,10 @@
               "claim_failed",
               "expired",
               "revoked",
-              "unaccepted_expired"
+              "unaccepted_expired",
+              "closed_consumed",
+              "closed_invalidated",
+              "closed_mixed"
             ]
           }
         },
@@ -2387,7 +2405,10 @@
                   "claim_failed",
                   "expired",
                   "revoked",
-                  "unaccepted_expired"
+                  "unaccepted_expired",
+                  "closed_consumed",
+                  "closed_invalidated",
+                  "closed_mixed"
                 ],
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
@@ -2397,7 +2418,10 @@
                     "claim_failed",
                     "expired",
                     "revoked",
-                    "unaccepted_expired"
+                    "unaccepted_expired",
+                    "closed_consumed",
+                    "closed_invalidated",
+                    "closed_mixed"
                   ]
                 }
               }
@@ -2619,6 +2643,114 @@
                       "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/8/then/properties/terminal_receipt/properties/terminal_state",
                       "values": [
                         "unaccepted_expired"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "closed_consumed",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/9/if/properties/state",
+                  "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/9/if/properties/state",
+                  "values": [
+                    "closed_consumed"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terminal_receipt": {
+                "properties": {
+                  "terminal_state": {
+                    "const": "closed_consumed",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/9/then/properties/terminal_receipt/properties/terminal_state",
+                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/9/then/properties/terminal_receipt/properties/terminal_state",
+                      "values": [
+                        "closed_consumed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "closed_invalidated",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/10/if/properties/state",
+                  "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/10/if/properties/state",
+                  "values": [
+                    "closed_invalidated"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terminal_receipt": {
+                "properties": {
+                  "terminal_state": {
+                    "const": "closed_invalidated",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/10/then/properties/terminal_receipt/properties/terminal_state",
+                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/10/then/properties/terminal_receipt/properties/terminal_state",
+                      "values": [
+                        "closed_invalidated"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "closed_mixed",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/11/if/properties/state",
+                  "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/11/if/properties/state",
+                  "values": [
+                    "closed_mixed"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terminal_receipt": {
+                "properties": {
+                  "terminal_state": {
+                    "const": "closed_mixed",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/11/then/properties/terminal_receipt/properties/terminal_state",
+                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body/allOf/11/then/properties/terminal_receipt/properties/terminal_state",
+                      "values": [
+                        "closed_mixed"
                       ]
                     }
                   }
@@ -2959,7 +3091,10 @@
                 "claim_failed",
                 "expired",
                 "revoked",
-                "unaccepted_expired"
+                "unaccepted_expired",
+                "closed_consumed",
+                "closed_invalidated",
+                "closed_mixed"
               ],
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
@@ -2972,7 +3107,10 @@
                   "claim_failed",
                   "expired",
                   "revoked",
-                  "unaccepted_expired"
+                  "unaccepted_expired",
+                  "closed_consumed",
+                  "closed_invalidated",
+                  "closed_mixed"
                 ]
               }
             }
