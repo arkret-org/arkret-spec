@@ -1157,7 +1157,14 @@
       ]
     },
     {
-      "value": "did:webvh:z6mkkatordinary:target.example#device",
+      "value": "did:webvh:z6mkkatordinary:target.example#ak:device:01904100-0000-7000-8000-00000000aa11",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkkatordinary:target.example#ak:device:01904100-0000-7000-8000-00000000aa12",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"

@@ -2708,6 +2708,7 @@
       "required": [
         "admission_id",
         "join_event_ref",
+        "join_event_envelope_digest",
         "realm_id",
         "effective_scope",
         "mls_group_id",
@@ -2730,6 +2731,10 @@
         },
         "join_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "join_event_envelope_digest": {
+          "$ref": "#/$defs/digest",
+          "description": "SHA-256 over the RFC 8785 canonical UTF-8 JSON of the complete submitted member Event, including event_id and the original producer_proof. Computed before signing this private reservation and rechecked against the received Event at each admission stage."
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"

@@ -11,7 +11,7 @@ from referencing import Registry, Resource
 
 from tools.artifact_lint.mls_roster_client_roles import verify_signature
 from tools.regenerate_human_pcr_registration_anchor import canonical, event_identity, detached_jws, ed25519_multikey
-from tools.generate_mimi_key_material_fixture import ART, b64, jcs
+from tools.generate_mimi_key_material_fixture import ART, b64, digest as jcs_digest, jcs
 
 
 def fixture(name):
@@ -116,6 +116,65 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         for payload in [{'membership':'leave'}, {}]:
             event['payload']=payload
             self.assertFalse(forward.is_valid(submission))
+
+    def test_member_envelope_binding_survives_transport_and_requires_original_proof(self):
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+        vector = fixture('mls-roster-authority')
+        signed_again = vector['resigned_member_events']
+        alternatives = {case['event_id']: case for case in signed_again['cases']}
+        validator = Draft202012Validator(
+            {'$ref': 'https://arkret.org/v1/schemas/keypackage-operations.schema.json#/$defs/mls_join_reservation'},
+            registry=self.registry)
+        entries = [(vector['reserved_member_event'], self.cases[name]['instance'])
+                   for name in ('first_join_signed_receipt', 'rejoin_join_signed_receipt')]
+        entries.extend((case['event'], case['receipt']) for case in vector['invite_admissions'])
+        self.assertEqual(len(entries), 6)
+        for event, receipt in entries:
+            reservation = receipt['commitment']['reservation']
+            with self.subTest(kind=event['kind'], first='claim_attestation' in receipt['commitment']):
+                original_hash = reservation['join_event_envelope_digest']
+                self.assertTrue(validator.is_valid(reservation))
+                for bad_hash in (None, '0' * 64):
+                    self.assertFalse(validator.is_valid(dict(reservation, join_event_envelope_digest=bad_hash)))
+                self.assertFalse(validator.is_valid({k:v for k,v in reservation.items()
+                                                     if k != 'join_event_envelope_digest'}))
+                restored = json.loads(json.dumps(event, sort_keys=True, indent=4))
+                self.assertEqual(jcs_digest(restored), original_hash)
+                self.assertEqual(event['producer_proof']['verification_method'].split('#')[1],
+                                 reservation['target']['endpoint']['device_id'])
+                alternative = alternatives[event['event_id']]
+                other = dict(event, producer_proof=alternative['producer_proof'])
+                proof = other['producer_proof']
+                self.assertEqual(proof['verification_method'], signed_again['verification_method'])
+                self.assertEqual(proof['verification_method'].split('#')[1], signed_again['device_id'])
+                self.assertNotEqual(signed_again['device_id'], reservation['target']['endpoint']['device_id'])
+                body = {k:v for k,v in other.items() if k not in ('event_id', 'producer_proof')}
+                ref, content_hash, _ = event_identity(canonical(body), 1)
+                self.assertEqual(ref, reservation['join_event_ref'])
+                self.assertEqual(content_hash, proof['event_digest'])
+                transcript = dict(context='ak.event_proof.v1', actor_id=event['actor_id'],
+                                  **{k:proof[k] for k in ('verification_method','created_at','event_digest')})
+                protected, empty, signature = proof['jws'].split('.')
+                self.assertEqual(empty, '')
+                verifier = Ed25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(
+                    signed_again['public_key_base64url'] + '=='))
+                signed = (protected + '.' + b64(jcs(transcript))).encode()
+                sig = base64.urlsafe_b64decode(signature + '==')
+                verifier.verify(sig, signed)
+                with self.assertRaises(InvalidSignature):
+                    verifier.verify(sig, signed + b'!')
+                self.assertEqual(jcs_digest(other), alternative['join_event_envelope_digest'])
+                if 'new_reservation' in alternative:
+                    new = alternative['new_reservation']
+                    self.assertTrue(validator.is_valid(new))
+                    self.assertNotEqual(new['admission_id'], reservation['admission_id'])
+                    self.assertEqual(new['join_event_envelope_digest'], jcs_digest(other))
+                    self.assertTrue(verify_signature(new, verifier_key(
+                        new['target']['verification_method'], bytes(range(32))), 'ak.mls_join_reservation.v1\n'))
+                self.assertNotEqual(jcs_digest(other), original_hash)
+                self.assertNotEqual(jcs_digest(dict(event, payload={})), original_hash)
 
     def test_invitation_receipts_bind_the_actual_membership_event(self):
         def accepts(doc, definition, instance):

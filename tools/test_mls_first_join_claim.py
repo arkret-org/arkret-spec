@@ -51,6 +51,7 @@ def verify_claim(query):
         consent['claim_request_id'] == claim['claim_request_id'],
         claim['first_join_evidence_digest'] == digest(ev),
         res['join_event_ref'] == ev['event']['event_id'],
+        res['join_event_envelope_digest'] == digest(ev['event']),
         res['realm_id'] == claim['intended_realm_id'],
         res['mls_group_id'] == claim['mls_group_id'],
         res['effective_scope'] == claim['effective_scope'],
@@ -73,7 +74,7 @@ def valid_grant(query, grant, now):
                 datetime.fromisoformat(query['claim']['first_join_evidence']['reservation']['expires_at'])))
 
 
-TARGET = verifier_key('did:webvh:z6mkkatordinary:target.example#device', bytes(range(32)))
+TARGET = verifier_key('did:webvh:z6mkkatordinary:target.example#ak:device:01904100-0000-7000-8000-00000000aa11', bytes(range(32)))
 COMMITTER = verifier_key('did:webvh:z6mkfixture:alice.example#ak:device:0196419b-0000-7000-8000-000000000001', bytes([2])*32)
 GOVERNOR = verifier_key('did:web:station.example#service-1', bytes([5])*32)
 HOME = verifier_key('did:webvh:z6mkfixturestationa:station.example#service-1', bytes(range(32,64)))

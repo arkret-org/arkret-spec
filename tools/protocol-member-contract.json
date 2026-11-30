@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:bff4c371a16bbcabacfe2e9a4d6f0261bcc2473b18edb38f130ceb8b4d7775b4",
+  "contract_digest": "sha256:339dc287cbd269fc7c4f4582e84f8c682c901e5a01ce28dd28b79588a8f7530f",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -80838,6 +80838,7 @@
             "required": [
               "admission_id",
               "join_event_ref",
+              "join_event_envelope_digest",
               "realm_id",
               "effective_scope",
               "mls_group_id",
@@ -80860,6 +80861,10 @@
               },
               "join_event_ref": {
                 "$ref": "./common-ids.schema.json#/$defs/event_id"
+              },
+              "join_event_envelope_digest": {
+                "$ref": "#/$defs/digest",
+                "description": "SHA-256 over the RFC 8785 canonical UTF-8 JSON of the complete submitted member Event, including event_id and the original producer_proof. Computed before signing this private reservation and rechecked against the received Event at each admission stage."
               },
               "realm_id": {
                 "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -118680,7 +118685,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:cc78284951b320e7ca7a2c44ada20d3125d7459bbd0b646934cdecf753bf4d48"
+      "digest": "sha256:30bb94312611342d6d4c66cc44d41335844cefe7b7fc49da8e773f0602e3f74d"
     },
     {
       "file": "operation-clause-registry.json",
@@ -118760,7 +118765,7 @@
     },
     {
       "file": "test-material-registry.json",
-      "digest": "sha256:f78d1af0631a8fb2aad1beed499ec37a9016728b7b2d94abf2fe915ba1a95416"
+      "digest": "sha256:ccc6c9183875af7a7dc4d42d8c259c911d1f764fa3fced8bfa587cf87747e630"
     },
     {
       "file": "vector-registry.json",

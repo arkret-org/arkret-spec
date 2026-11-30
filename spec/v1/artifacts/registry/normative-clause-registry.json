@@ -931,8 +931,8 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与补偿normative",
-      "section_digest": "sha256:62c90aaa35a614107b4be34674e37d43c286c3e2e1db5435d61913da1df478f5",
-      "requirement": "Ordinary MLS member admission binds the signed target reservation, committer commitment and source receipt. First join binds a preclaim; rejoin binds the accepted membership Commit before the claim CAS. Recovery preserves the exact journal, zero-write conflicts and current membership generation. Private evidence is stripped from replication.",
+      "section_digest": "sha256:71b41ffc71e0b30f3341f355c1afb1055079330c5db1196994de3e0327a46ec6",
+      "requirement": "Ordinary MLS member admission binds the signed target reservation, committer commitment and source receipt. First join binds a preclaim; rejoin binds the accepted membership Commit before the claim CAS. Recovery preserves the exact journal, zero-write conflicts and current membership generation. Private evidence is stripped from replication. The private reservation binds the complete original signed member Event by its canonical envelope digest. Re-signing requires a new reservation.",
       "testability_grade": "vector",
       "evidence_refs": [
         "ak.vector.mls.roster_authority.v1"
