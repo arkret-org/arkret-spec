@@ -294,7 +294,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json",
-      "sha256": "739d55be0beceaf77d3500fd8c1205ca1f0fb2ed6a18a7817b88a88a4dc03882"
+      "sha256": "08bf16b0ab94ae743495eeb54953ee57a416eb084f600746dc89d024c80337e0"
     },
     {
       "path": "spec/v1/artifacts/fixtures/keypackage-recipient-claim-read-fixture.json",
@@ -322,7 +322,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/mimi-key-material-claim-fixture.json",
-      "sha256": "b605f0f22326071b068082c5e55a6eb1188fe2e03f02e67fb42542824b402eb8"
+      "sha256": "2e7d4888740bbe050976cdf18335e5b9ea98c6a6e7c6432c5c3501c3943164aa"
     },
     {
       "path": "spec/v1/artifacts/fixtures/mimi-room-binding-migration-fixture.json",
@@ -354,11 +354,11 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json",
-      "sha256": "2afe860a2c05e27767dfc018df15a9df460709644a927fd3a48a4aa00b8197ec"
+      "sha256": "5ed6b63342c1d581462493092e82e596651b1489881d1c8c4a3ce425783ecfc9"
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-client-roles-fixture.json",
-      "sha256": "73c21855ea67509a0e34fc7040f74cda8cca2d1121993ac83bb0787a426f7302"
+      "sha256": "d1d61d92c30c4f7b1f2c41c4bf55c0322a3eb8d5b04e865a1eab95b33cf7c768"
     },
     {
       "path": "spec/v1/artifacts/fixtures/operation-registry-coverage-fixture.json",
@@ -434,7 +434,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json",
-      "sha256": "281bab086944e655707350b554dab6551b81f421f62f981faeee412e7239c3c4"
+      "sha256": "bee2040989f09ed6080e89de434d0918222d8c16bac03db9eac1fa22ab8fbd75"
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-invite-link-proof-kat-fixture.json",
@@ -482,7 +482,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/sdk-conformance-claim-fixture.json",
-      "sha256": "f0f89aff6bd837511b86408a04dfcb86fb424cbba931bd9f3c0b77b4b85dc110"
+      "sha256": "9b776cd01ae2147f479fb7dc2df108acd78908c8e1a8a240939a5b5d0ec595fc"
     },
     {
       "path": "spec/v1/artifacts/fixtures/sdk-event-type-axes-fixture.json",

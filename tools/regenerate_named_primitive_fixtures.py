@@ -131,14 +131,13 @@ def build(name, source):
     elif name == 'mls-roster-client-roles-fixture.json':
         kat = result['signature_binding_kat']
         for object_name, key_name, domain, seed in [
-            ('claim_receipt', 'claim_receipt_signing_key', 'ak.peer-keypackage-claim-receipt-v1\n', bytes(range(32))),
-            ('attestation', 'attestation_signing_key', 'ak.mls_add_authority_attestation.v1\n', bytes(range(32, 64))),
+            ('claim_receipt', 'claim_attestation_signing_key', 'ak.peer-keypackage-claim-receipt-v1\n', bytes(range(32))),
+            ('claim_attestation', 'claim_attestation_signing_key', 'ak.keypackage_claim_attestation.v1\n', bytes(range(32))),
+            ('manifest', 'manifest_signing_key', 'ak.mls_roster_authority_manifest.v1\n', bytes(range(32, 64))),
         ]:
             key = Ed25519PrivateKey.from_private_bytes(seed)
             kat[key_name]['public_key_base64url'] = b64(key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))
             value = kat[object_name]
-            if object_name == 'attestation':
-                value['claim_receipt'] = copy.deepcopy(kat['claim_receipt'])
             unsigned = {key: item for key, item in value.items() if key != 'signature'}
             value['signature']['signature'] = b64(key.sign(domain.encode() + canonical(unsigned).encode()))
     elif name == 'websocket-binding-fixture.json':

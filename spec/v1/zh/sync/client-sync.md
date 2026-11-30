@@ -302,7 +302,7 @@ Human device 与 Agent runtime，不因请求入口不同而豁免：
    [`../crypto-media/encryption-and-audit.md` §2.4.1](../crypto-media/encryption-and-audit.md#241-membership-与-epoch-不一致窗口)
    的 G 到 H 对称异步传播边界，MUST NOT 为读取私有队列新增对远端治理站 G 的同步轮询。H MUST 核验目标
    Realm 副本非`待锚定`状态、收件人当前仍为 `effective joined`、且该 Welcome 所属已接纳
-   `ak.mls.commit` 属于当前有效成员世代（其 `stream_position` 不早于当前有效 join Commit 位置，退群重入不得复活旧成员世代的
+   `ak.mls.commit` 属于当前有效成员世代（其 `stream_position` 不早于当前有效 join Commit 位置，且原 claim 携带 `target_membership_commit_id` 时逐字等于当前有效 join `RealmCommitId`，退群重入不得复活旧成员世代的
    Welcome）；普通协作 Realm 内的自有 Agent 还 MUST 核验 controller 在本地副本中仍为 `effective joined`
    且已复制的当前 `policy_kind="agent"` 不禁止 `deliver`／`read`。个人 Sidecar 保持同 H 本地治理合同
    （[`../models/sidecar.md` §6.1](../models/sidecar.md#61-私有握手历史与排队投递normative)），不引入外站依赖；Realm

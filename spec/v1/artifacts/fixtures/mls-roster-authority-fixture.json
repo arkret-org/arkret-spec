@@ -13,7 +13,7 @@
     "schemas/mls-roster-authority.schema.json",
     "registry/contract-registry.json"
   ],
-  "description": "Semantic acceptance and rejection cases for a Genesis producer-signed creator leaf binding, recipient-Station-signed historical Add attestations, governance-Station-signed complete roster manifest and RFC-tree-only leaf index recovery. No placeholder signature is presented as a cryptographic KAT; the named runner must construct and verify real accepted signatures and MLS public material.",
+  "description": "Semantic acceptance and rejection cases for a Genesis producer-signed creator leaf binding, claim-time recipient-Station-signed KeyPackage claim attestations frozen atomically at Commit admission, governance-Station-signed complete roster manifest and RFC-tree-only leaf index recovery. No placeholder signature is presented as a cryptographic KAT; the named runner must construct and verify real accepted signatures and MLS public material.",
   "schema_validation_cases": [
     {
       "name": "creator_leaf_authority_closed_positive",
@@ -165,51 +165,51 @@
       ]
     },
     {
-      "given": "winning Add Commit and Welcome are accepted, but recipient replica has not delivered its signed authority attestation",
+      "given": "A three-station Add Commit carries immutable claim_attestation and claim_issuer_resolution in authority_forward mls_add_claim_sources; governance verifies them offline, checks target_membership_commit_id and 2 MiB roster page fit, and freezes the complete Add record atomically with the winning Commit before the recipient Station goes permanently offline",
       "expected": {
-        "decision": "Commit remains accepted; authorized roster read returns only revision_unavailable with no partial records"
+        "decision": "Commit acceptance and historical roster freeze are atomic; even if the recipient Station permanently disconnects immediately after Commit acceptance, later new members and cold-starting clients read the complete verified roster offline without revision_unavailable"
       },
-      "name": "remote_add_before_attestation_unavailable",
+      "name": "remote_add_frozen_at_admission_survives_recipient_station_outage",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
       ]
     },
     {
-      "given": "recipient Station has atomically persisted a signed exact-Commit/Welcome/claim attestation and outbox after existing replica verification; governance verifies full claim outcome and frozen Proposal provenance",
+      "given": "A member left before obtaining a leaf and rejoined under a new accepted join RealmCommitId; a three-station committer submits an Add with a stale claim from before departure or without matching target_membership_commit_id, versus a fresh claim bound to the current join RealmCommitId",
       "expected": {
-        "decision": "first peer attest returns installed; exact replay returns duplicate with identical digest; complete authorized roster read succeeds"
+        "decision": "stale, delayed or missing-anchor claims reject with failed_precondition and zero writes regardless of cross-Station clock skew; a fresh claim_attestation bound to the exact current join RealmCommitId succeeds and freezes the roster Add record; reusing the same claim_id in a second Commit rejects with duplicate_conflict"
       },
-      "name": "verified_attestation_installs_and_replays",
+      "name": "rejoin_three_station_claim_attestation_causal_binding",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
       ]
     },
     {
-      "given": "An authenticated recipient Station route supplies a complete method-native resolution at peer attest_add ingress; governance verifies the original claim receipt at claimed_at and Add attestation at attested_at, then freezes that exact resolution with the Add. A current and target-cut authorized member reads the signed roster after the recipient's route has changed or become unreachable",
+      "given": "A cross-Station Add Commit supplies a complete method-native claim_issuer_resolution at authority_forward ingress; governance verifies the original claim_attestation at claimed_at, then freezes that exact resolution atomically with the winning Commit. A current and target-cut authorized member reads the signed roster after the recipient Station's route has changed or become permanently unreachable",
       "expected": {
-        "decision": "governance freezes the original full closure and own Account Station independently verifies both historical assertion methods, Station core/role and original signatures offline; ordinary client consumes the bound self-only public keys and independently verifies both signatures, manifest, ordered digest and RFC leaf without method history or any URL derivation"
+        "decision": "governance freezes the original full closure at Commit acceptance and own Account Station independently verifies the historical assertion method, Station core/role and original claim_attestation signature offline; ordinary client consumes the bound self-only public keys and independently verifies manifest, claim_attestation signature, roster-wide claim_id uniqueness, ordered digest and RFC leaf without method history or any URL derivation"
       },
-      "name": "frozen_attestor_resolution_authorized_positive",
+      "name": "frozen_claim_issuer_resolution_authorized_positive",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
       ]
     },
     {
-      "given": "An otherwise accepted Add has no frozen attestor_resolution, a truncated method history, a closure for another service_id or service_kind, or a resolution whose historical assertion method fails either the original claim receipt or Add attestation",
+      "given": "An Add record has no frozen claim_issuer_resolution, a truncated method history, a closure for another service_id or service_kind, or a resolution whose historical assertion method fails claim_attestation verification at claimed_at",
       "expected": {
-        "decision": "the authorized complete roster is revision_unavailable and the client installs no leaf; replay cannot replace the frozen closure with a later current document"
+        "decision": "admission rejects invalid sources with zero writes; any corrupted retained roster returns revision_unavailable and the client installs no leaf; replay cannot replace the frozen closure with a later current document"
       },
-      "name": "attestor_resolution_missing_or_wrong_reject",
+      "name": "claim_issuer_resolution_missing_or_wrong_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
       ]
     },
     {
-      "given": "A former member or hidden-scope caller requests a roster that would reveal another Station's historical resolution closure",
+      "given": "A former member or hidden-scope caller requests a roster that would reveal another Station's historical claim_issuer_resolution closure",
       "expected": {
         "decision": "self and peer reads return indistinguishable not_found without a standalone Station lookup, Add count, closure or proof-availability signal"
       },
-      "name": "attestor_resolution_obeys_roster_privacy_gate",
+      "name": "claim_issuer_resolution_obeys_roster_privacy_gate",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
       ]
@@ -219,17 +219,17 @@
       "expected": {
         "decision": "governance deterministically emits the largest contiguous 1..8-record prefix that fits each page, signs one complete-array digest and resulting page_count, and advances an opaque cursor to the exact next record without truncation, duplication or gap; both peer page and exact self-only key projection including wrapper fit the same 2 MiB bound"
       },
-      "name": "attestor_resolution_byte_bounded_pages_positive",
+      "name": "claim_issuer_resolution_byte_bounded_pages_positive",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
       ]
     },
     {
-      "given": "A single complete Add record with its retained attestor resolution cannot fit with the required signed manifest and cursor within the 2 MiB canonical response ceiling, or a continuation cursor skips a record or names an old authority head",
+      "given": "A single complete Add record with its claim_issuer_resolution cannot fit with the required signed manifest and cursor within the 2 MiB canonical response ceiling, or a continuation cursor skips a record or changes caller/cut",
       "expected": {
-        "decision": "authorized read is wholly revision_unavailable; no partial closure, shortened record, alternate URL bootstrap or mixed-cut page is returned"
+        "decision": "governance rejects the oversized Add at Commit admission with failed_precondition and zero writes; any unreadable retained cut returns revision_unavailable with no partial closure, shortened record or alternate URL bootstrap"
       },
-      "name": "attestor_resolution_oversize_or_gap_reject",
+      "name": "claim_issuer_resolution_oversize_or_gap_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
       ]
@@ -265,19 +265,19 @@
       ]
     },
     {
-      "given": "wrong Station signer, claim receipt digest, actor, endpoint, leaf key, Commit, Welcome, scope or epoch",
+      "given": "wrong Station signer, claim_issuer_resolution, actor, endpoint, leaf key, requester, target_membership_commit_id, scope or expired claim_attestation",
       "expected": {
-        "decision": "peer attest rejects with zero proof writes; roster read remains revision_unavailable"
+        "decision": "governance rejects Commit admission with failed_precondition and zero Event/RealmCommit/roster writes"
       },
-      "name": "forged_or_mismatched_attestation_reject",
+      "name": "forged_or_mismatched_claim_attestation_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
       ]
     },
     {
-      "given": "Remove and later Add restore identical ActorId, credential, signature key and RFC leaf position",
+      "given": "Remove and later Add restore identical ActorId, credential, signature key and RFC leaf position, or a member leaves before receiving a leaf and rejoins",
       "expected": {
-        "decision": "roster record uses the later creating Commit/Proposal and signed Add attestation; removed provenance is not reused"
+        "decision": "rejoin Add requires target_membership_commit_id matching the current effective join RealmCommitId; roster record uses the later creating Commit/Proposal and claim-time signed claim_attestation; removed provenance is not reused"
       },
       "name": "same_tuple_remove_add_keeps_new_provenance",
       "covers_decision_points": [
@@ -315,11 +315,11 @@
       ]
     },
     {
-      "given": "claim_outcome contains duplicate claim_id, or signed claims_digest matches but selected record does not hash to attestation.claim_record_digest",
+      "given": "two Adds in the same or later Commit reuse the same claim_id inside effective_scope, or a cross-Station Add omits or misorders mls_add_claim_sources",
       "expected": {
-        "decision": "peer attest rejects with zero proof writes; roster read remains revision_unavailable"
+        "decision": "governance rejects Commit admission with failed_precondition and zero writes; clients also reject any roster repeating claim_id across records"
       },
-      "name": "claim_record_digest_and_uniqueness_reject",
+      "name": "claim_id_uniqueness_and_source_order_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
       ]

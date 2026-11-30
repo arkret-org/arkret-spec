@@ -242,6 +242,11 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
   `mls_group_state_material`（原签Event所引两个Blob的原始字节），其它Event／atomic／replication禁带；
   治理Station核对内容寻址、RFC GroupInfo签名／external_pub及exact post-context／tree后在接纳事务内保存
   （[`../crypto-media/encryption-and-audit.md` §5.1.2](../crypto-media/encryption-and-audit.md)）。
+  `mls_submission` 含跨站 recipient Welcome 时另按相对顺序一对一携 `mls_add_claim_sources[]`（每项为
+  `{claim_attestation, claim_issuer_resolution}`），无跨站 Welcome 或其它分支禁带；该成员在构造
+  `producer_device_evidence` 前冻结并纳入原 `forward_body_digest`，供治理 Station 在接纳事务离线验签、
+  核重入 `target_membership_commit_id` 与 2 MiB 名册预算并原子冻结历史 Add 名册
+  （[`../crypto-media/encryption-and-audit.md` §2.2.2](../crypto-media/encryption-and-audit.md)）。
   Agent runtime producer 改用正式 sibling `producer_agent_evidence`，human device/service producer 禁带；
   同携 Device 与 Agent 两类 producer evidence 或缺 required evidence 为 `schema_violation` 且零写入。实际 producer 以
   `executed_by`（存在时）否则 `actor_id` 为准，MLS 以 Commit Event 为准。其完整 AccountId、
@@ -710,7 +715,6 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.peer.keys.keypackages.command.claim.v1` | `POST /_arkret/peer/keys/keypackages/claim` | - | - | request_schema_ref=schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body; response_schema_ref=schemas/keypackage-operations.schema.json#/$defs/peer_keypackages_claim_command_response_body |
 | `ak.peer.keys.keypackages.read.claim.v1` | `POST /_arkret/peer/keys/keypackages/claims/query` | - | - | request_schema_ref=schemas/keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_request_body; response_schema_ref=schemas/keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body |
 | `ak.peer.keys.read.lookup.v1` | `POST /_arkret/peer/keys/query` | - | - | request_schema_ref=schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body; response_schema_ref=schemas/keys-operations.schema.json#/$defs/peer_keys_query_response_body |
-| `ak.peer.mls.command.attest_add.v1` | `POST /_arkret/peer/mls/add-authority-attestations` | - | - | request_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/mls_add_authority_attest_request_body; response_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/attest_add_response_body |
 | `ak.peer.mls.command.reconcile_recovery_scope.v1` | `POST /_arkret/peer/mls/recovery-scope-cleanup` | - | - | request_schema_ref=schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_source; response_schema_ref=schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body |
 | `ak.peer.mls.read.group_state_material.v1` | `POST /_arkret/peer/mls/group-state-material` | - | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialResponseBody |
 | `ak.peer.mls.read.roster_authority.v1` | `POST /_arkret/peer/mls/roster-authority/query` | - | - | request_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body; response_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/roster_read_response_body |

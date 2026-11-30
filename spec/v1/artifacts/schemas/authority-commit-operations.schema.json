@@ -255,6 +255,16 @@
           "$ref": "#/$defs/mls_group_state_material",
           "description": "Only authority_forward: required for an event_submission containing ak.mls.genesis and for every mls_submission containing ak.mls.commit, including approved External recovery. Forbidden on other Event kinds, atomic submissions and replication branches. The forwarding Actor's owning Station loads and freezes both raw Blob bytes from its own store before forwarding. The signed Event group_info_ref and ratchet_tree_ref are the only digest carriers. The governor checks canonical encoding, each embedded digest suite, RFC GroupInfo signature, external_pub, exact accepted-transition epoch, complete post-GroupContext and ratchet tree before any acceptance writes, then stores both Blobs atomically with the winning Commit. Missing/unavailable local material is bare failed_precondition without forwarding; a digest mismatch is digest_mismatch with zero writes. Candidate uploads retain the subject/episode private Blob ACL. See zh/crypto-media/encryption-and-audit.md section 5.1.2."
         },
+        "mls_add_claim_sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/mls_add_claim_source"
+          },
+          "description": "Only authority_forward mls_submission: exactly one immutable claim-time authority source per Welcome in mls_submission.welcomes whose recipient routing Station is not the governing Station, in the exact relative order of those remote Welcomes. Forbidden when welcomes is empty, when every Welcome recipient is hosted by the governing Station, or on any other peer_submit branch. Frozen before producer_device_evidence so forward_body_digest covers it; governance verifies each source offline, checks target_membership_commit_id (mandatory after any prior departure) and 2 MiB roster page fit, and freezes the complete historical roster Add record atomically with the winning Commit."
+        },
         "content_backup_sources": {
           "type": "array",
           "minItems": 1,
@@ -319,6 +329,11 @@
               {
                 "required": [
                   "mls_submission"
+                ]
+              },
+              {
+                "required": [
+                  "mls_add_claim_sources"
                 ]
               },
               {
@@ -480,6 +495,11 @@
               },
               {
                 "required": [
+                  "mls_add_claim_sources"
+                ]
+              },
+              {
+                "required": [
                   "replications"
                 ]
               },
@@ -553,6 +573,11 @@
               },
               {
                 "required": [
+                  "mls_add_claim_sources"
+                ]
+              },
+              {
+                "required": [
                   "producer_agent_evidence"
                 ]
               },
@@ -622,6 +647,11 @@
               {
                 "required": [
                   "mls_group_state_material"
+                ]
+              },
+              {
+                "required": [
+                  "mls_add_claim_sources"
                 ]
               },
               {
@@ -1111,6 +1141,23 @@
           "maxLength": 5592406,
           "pattern": "^[A-Za-z0-9_-]+$",
           "x-arkret-member-role": "binary_encoding"
+        }
+      },
+      "additionalProperties": false
+    },
+    "mls_add_claim_source": {
+      "type": "object",
+      "description": "Immutable claim-time recipient authority source for one cross-Station MLS Add in an authority_forward mls_submission. Carries only the single recipient Station's signed keypackage_claim_attestation and its complete method-native AuthenticatedServiceResolution at claimed_at; never carries sibling KeyPackages from the same claim batch.",
+      "required": [
+        "claim_attestation",
+        "claim_issuer_resolution"
+      ],
+      "properties": {
+        "claim_attestation": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/keypackage_claim_attestation"
+        },
+        "claim_issuer_resolution": {
+          "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
         }
       },
       "additionalProperties": false

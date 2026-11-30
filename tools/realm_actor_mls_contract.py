@@ -9,7 +9,8 @@ from tools.artifact_lint.mls_roster_client_roles import signing_bytes
 
 ART = Path(__file__).resolve().parents[1] / "spec/v1/artifacts"
 CLAIM_DOMAIN = "ak.peer-keypackage-claim-receipt-v1\n"
-ADD_DOMAIN = "ak.mls_add_authority_attestation.v1\n"
+CLAIM_ATTESTATION_DOMAIN = "ak.keypackage_claim_attestation.v1\n"
+MANIFEST_DOMAIN = "ak.mls_roster_authority_manifest.v1\n"
 
 def b64(value):
     return base64.urlsafe_b64encode(value).decode().rstrip("=")
@@ -23,19 +24,26 @@ def sign(value, seed, kid, domain):
 def handoff_fixture():
     template = json.loads((ART / "fixtures/mls-roster-client-roles-fixture.json").read_text(encoding="utf-8"))["signature_binding_kat"]
     claim = copy.deepcopy(template["claim_receipt"])
-    add = copy.deepcopy(template["attestation"])
-    actor = {"kind": "realm", "realm_actor_id": {"realm_id": add["realm_id"], "principal_id": "ak:did_core:webvh:zRealmActorFixture"}}
+    claim_attestation = copy.deepcopy(template["claim_attestation"])
+    manifest = copy.deepcopy(template["manifest"])
+    actor = {"kind": "realm", "realm_actor_id": {"realm_id": claim_attestation["intended_realm_id"], "principal_id": "ak:did_core:webvh:zRealmActorFixture"}}
     del claim["request"]["target_account_id"]
     claim["request"]["target_actor_id"] = actor
     claim["source_id"] = claim["destination_id"] = "ak:did_core:web:old-governor.example"
-    claim["claim_authority_ref"] = add["genesis_event_ref"]
+    claim["claim_authority_ref"] = manifest["genesis_event_ref"]
     claim_key = sign(claim, 71, "did:web:old-governor.example#claim", CLAIM_DOMAIN)
-    add.update(actor_id=actor, attestor_station_id="ak:did_core:web:new-governor.example", claim_receipt=claim,
-               claim_authority_ref=claim["claim_authority_ref"])
-    add_key = sign(add, 72, "did:web:new-governor.example#add", ADD_DOMAIN)
-    return {"description": "Independent real Ed25519 signatures over closed claim and Add hosts. Ledger digests and governance refs are synthetic; no native method history, live handoff, actual claim or RFC MLS admission is asserted.",
-            "claim_receipt": claim, "attestation": add,
-            "claim_receipt_signing_key": claim_key, "attestation_signing_key": add_key,
+    claim_attestation.update(
+        issuer_station_id="ak:did_core:web:old-governor.example",
+        source_station_id="ak:did_core:web:old-governor.example",
+        actor_id=actor,
+        claim_authority_ref=claim["claim_authority_ref"],
+    )
+    sign(claim_attestation, 71, "did:web:old-governor.example#claim", CLAIM_ATTESTATION_DOMAIN)
+    manifest["governance_station_id"] = "ak:did_core:web:new-governor.example"
+    manifest_key = sign(manifest, 72, "did:web:new-governor.example#manifest", MANIFEST_DOMAIN)
+    return {"description": "Independent real Ed25519 signatures over closed claim receipt, claim_attestation and successor-governor roster manifest hosts. Ledger digests and governance refs are synthetic; no native method history, live handoff, actual claim or RFC MLS admission is asserted.",
+            "claim_receipt": claim, "claim_attestation": claim_attestation, "manifest": manifest,
+            "claim_attestation_signing_key": claim_key, "manifest_signing_key": manifest_key,
             "required_scenarios": ["RA-CLAIM-1"] + [f"RA-HANDOFF-{i}" for i in range(1, 7)]}
 
 class ClaimContinuationModel:

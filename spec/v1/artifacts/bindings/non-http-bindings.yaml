@@ -163,7 +163,6 @@ grpc:
     PeerMls:
       ReconcileRecoveryScope: ak.peer.mls.command.reconcile_recovery_scope.v1
       GroupStateMaterial: ak.peer.mls.read.group_state_material.v1
-      AttestAdd: ak.peer.mls.command.attest_add.v1
       RosterAuthority: ak.peer.mls.read.roster_authority.v1
     PeerInvites:
       Submit: ak.peer.invites.command.submit.v1
@@ -357,7 +356,6 @@ mq:
     peer.streams.read.scan: ak.peer.committed_event.read.scan.v1
     peer.account_status.query.resolve: ak.peer.account_status.read.resolve.v1
     peer.mls.query.group_state_material: ak.peer.mls.read.group_state_material.v1
-    peer.mls.command.attest_add: ak.peer.mls.command.attest_add.v1
     peer.mls.query.roster_authority: ak.peer.mls.read.roster_authority.v1
     peer.invites.command.submit: ak.peer.invites.command.submit.v1
     peer.contacts.command.submit: ak.peer.contacts.command.submit.v1

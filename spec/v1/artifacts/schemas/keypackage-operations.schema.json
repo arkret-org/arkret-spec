@@ -51,6 +51,10 @@
     "digest": {
       "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
     },
+    "signature_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
@@ -204,6 +208,141 @@
       },
       "additionalProperties": false
     },
+    "keypackage_claim_attestation": {
+      "type": "object",
+      "description": "Per-claim portable authority proof signed by the destination claim issuer Station at claimed_at inside the atomic claim transaction. It binds one claimed KeyPackage leaf, its accepted endpoint authorization, the exact claim target scope/group, the requester Actor, and any accepted target_membership_commit_id without disclosing sibling KeyPackages from the same claim batch. For Realm actors, claim_authority_ref binds the issuer Station's governing tenure at claimed_at.",
+      "x-arkret-signature-domain": "ak.keypackage_claim_attestation.v1",
+      "required": [
+        "issuer_station_id",
+        "source_station_id",
+        "claim_request_id",
+        "request_digest",
+        "claim_id",
+        "intended_realm_id",
+        "effective_scope",
+        "mls_group_id",
+        "requester_actor_id",
+        "actor_id",
+        "endpoint",
+        "authorization_event_ref",
+        "keypackage_ref",
+        "leaf_signature_key_base64url",
+        "claimed_at",
+        "expires_at",
+        "signature"
+      ],
+      "properties": {
+        "issuer_station_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "source_station_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "claim_request_id": {
+          "$ref": "#/$defs/base64url",
+          "minLength": 22,
+          "maxLength": 128
+        },
+        "request_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "claim_id": {
+          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
+        },
+        "intended_realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "effective_scope": {
+          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+        },
+        "mls_group_id": {
+          "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
+        },
+        "target_membership_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+          "description": "Exact accepted join RealmCommitId copied verbatim from the original claim request when present. Required for an Add after any prior departure of actor_id in effective_scope."
+        },
+        "requester_actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "endpoint": {
+          "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint"
+        },
+        "authorization_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "keypackage_ref": {
+          "$ref": "#/$defs/object_ref"
+        },
+        "leaf_signature_key_base64url": {
+          "$ref": "#/$defs/signature_key",
+          "x-arkret-member-role": "binary_encoding"
+        },
+        "claim_authority_ref": {
+          "$ref": "./realm-commit.schema.json#/properties/authority_ref"
+        },
+        "claimed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "actor_id": {
+                "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+              }
+            },
+            "required": [
+              "actor_id"
+            ]
+          },
+          "then": {
+            "required": [
+              "claim_authority_ref"
+            ],
+            "properties": {
+              "endpoint": {
+                "properties": {
+                  "kind": {
+                    "const": "device",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "keypackage-operations.schema.json#/$defs/keypackage_claim_attestation/allOf/0/then/properties/endpoint/properties/kind",
+                      "owner": "keypackage-operations.schema.json#/$defs/keypackage_claim_attestation/allOf/0/then/properties/endpoint/properties/kind",
+                      "values": [
+                        "device"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "claim_authority_ref"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
     "keypackage_claim_record": {
       "type": "object",
       "required": [
@@ -212,7 +351,8 @@
         "actor_id",
         "keypackage",
         "capabilities",
-        "expires_at"
+        "expires_at",
+        "claim_attestation"
       ],
       "oneOf": [
         {
@@ -328,6 +468,10 @@
         "last_resort": {
           "type": "boolean",
           "description": "When true, this claim record returns a reusable last-resort KeyPackage (RFC 9420 Section 10) because the single-use pool was empty. The package may be reused within the same intended_realm_id and is not transitioned to consumed; the holder MUST rotate it and trigger group updates on next online. Optional capability gated by ak.feature.mls_last_resort_keypackage.v1. See encryption-and-audit.md section 2.6.2."
+        },
+        "claim_attestation": {
+          "$ref": "#/$defs/keypackage_claim_attestation",
+          "description": "Destination-signed per-claim portable authority proof for this exact KeyPackage leaf and endpoint authorization, issued atomically with claim_receipt."
         }
       },
       "additionalProperties": false,
@@ -717,6 +861,10 @@
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
         },
+        "target_membership_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+          "description": "Optional accepted RealmCommitId of the target member's current effective join Commit in intended_realm_id. Covered by requester_authorization, request_digest, claim_receipt.request and keypackage_claim_attestation. Mandatory for an Add after any prior departure of that member in effective_scope; whenever present it MUST match the member's current effective join Commit."
+        },
         "claim_purpose": {
           "type": "string",
           "enum": [
@@ -1082,6 +1230,10 @@
         },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
+        },
+        "target_membership_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+          "description": "Optional accepted RealmCommitId of the target member's current effective join Commit in intended_realm_id. Covered by requester_authorization, request_digest, claim_receipt.request and keypackage_claim_attestation. Mandatory for an Add after any prior departure of that member in effective_scope; whenever present it MUST match the member's current effective join Commit."
         },
         "claim_purpose": {
           "type": "string",

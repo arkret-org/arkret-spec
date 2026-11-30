@@ -1808,6 +1808,7 @@
           "intended_realm_id",
           "effective_scope",
           "mls_group_id",
+          "target_membership_commit_id",
           "claim_purpose",
           "required_capabilities",
           "expires_at",
@@ -2720,6 +2721,7 @@
           "intended_realm_id",
           "effective_scope",
           "mls_group_id",
+          "target_membership_commit_id",
           "claim_purpose",
           "required_capabilities",
           "expires_at",
@@ -2836,36 +2838,6 @@
             "closed": false
           }
         ]
-      }
-    },
-    {
-      "operation_id": "ak.peer.mls.command.attest_add.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_add_authority_attest_request_body",
-        "schema_kind": "object",
-        "required": [
-          "attestation",
-          "claim_outcome"
-        ],
-        "properties": [
-          "attestation",
-          "claim_outcome"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/attest_add_response_body",
-        "schema_kind": "object",
-        "required": [
-          "status",
-          "attestation_digest"
-        ],
-        "properties": [
-          "status",
-          "attestation_digest"
-        ],
-        "closed": true
       }
     },
     {
@@ -7240,6 +7212,7 @@
           "intended_realm_id",
           "effective_scope",
           "mls_group_id",
+          "target_membership_commit_id",
           "claim_purpose",
           "required_capabilities",
           "expires_at",

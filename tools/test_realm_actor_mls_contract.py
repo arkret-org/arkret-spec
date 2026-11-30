@@ -5,7 +5,7 @@ import unittest
 
 from tools.artifact_lint import core
 from tools.artifact_lint.mls_roster_client_roles import verify_signature
-from tools.realm_actor_mls_contract import ART, ADD_DOMAIN, CLAIM_DOMAIN, ClaimContinuationModel, handoff_fixture
+from tools.realm_actor_mls_contract import ART, CLAIM_ATTESTATION_DOMAIN, CLAIM_DOMAIN, MANIFEST_DOMAIN, ClaimContinuationModel, handoff_fixture
 
 class RealmActorMlsTests(unittest.TestCase):
     def validator(self, schema, definition):
@@ -51,7 +51,10 @@ class RealmActorMlsTests(unittest.TestCase):
 
     def test_claim_and_add_authority_fields_are_required_for_realm(self):
         f = handoff_fixture()
-        for field, definition, schema in (("claim_receipt", "peer_keypackage_claim_receipt", "keypackage-operations"), ("attestation", "mls_add_authority_attestation", "mls-roster-authority")):
+        for field, definition, schema in (
+            ("claim_receipt", "peer_keypackage_claim_receipt", "keypackage-operations"),
+            ("claim_attestation", "keypackage_claim_attestation", "keypackage-operations"),
+        ):
             value = copy.deepcopy(f[field]); validator = self.validator(schema, definition)
             validator.validate(value)
             del value["claim_authority_ref"]
@@ -59,16 +62,24 @@ class RealmActorMlsTests(unittest.TestCase):
 
     def test_ordinary_claim_and_add_forbid_realm_authority_fields(self):
         f = json.loads((ART / "fixtures/mls-roster-client-roles-fixture.json").read_text(encoding="utf-8"))["signature_binding_kat"]
-        for field, definition, schema in (("claim_receipt", "peer_keypackage_claim_receipt", "keypackage-operations"), ("attestation", "mls_add_authority_attestation", "mls-roster-authority")):
+        for field, definition, schema in (
+            ("claim_receipt", "peer_keypackage_claim_receipt", "keypackage-operations"),
+            ("claim_attestation", "keypackage_claim_attestation", "keypackage-operations"),
+        ):
             value = copy.deepcopy(f[field]); validator = self.validator(schema, definition)
             validator.validate(value)
-            value["claim_authority_ref"] = f["attestation"]["genesis_event_ref"]
+            value["claim_authority_ref"] = f["manifest"]["genesis_event_ref"]
             self.assertFalse(validator.is_valid(value))
 
-    def test_two_real_signatures_bind_each_issuer_and_every_field(self):
+    def test_independent_real_signatures_bind_predecessor_claim_and_successor_manifest(self):
         f = handoff_fixture()
-        self.assertNotEqual(f["claim_receipt"]["destination_id"], f["attestation"]["attestor_station_id"])
-        for name, key, other, domain in (("claim_receipt", "claim_receipt_signing_key", "attestation_signing_key", CLAIM_DOMAIN), ("attestation", "attestation_signing_key", "claim_receipt_signing_key", ADD_DOMAIN)):
+        self.assertEqual(f["claim_receipt"]["destination_id"], f["claim_attestation"]["issuer_station_id"])
+        self.assertNotEqual(f["claim_attestation"]["issuer_station_id"], f["manifest"]["governance_station_id"])
+        for name, key, other, domain in (
+            ("claim_receipt", "claim_attestation_signing_key", "manifest_signing_key", CLAIM_DOMAIN),
+            ("claim_attestation", "claim_attestation_signing_key", "manifest_signing_key", CLAIM_ATTESTATION_DOMAIN),
+            ("manifest", "manifest_signing_key", "claim_attestation_signing_key", MANIFEST_DOMAIN),
+        ):
             self.assertTrue(verify_signature(f[name], f[key], domain))
             self.assertFalse(verify_signature(f[name], f[other], domain))
             for field in f[name]:
@@ -76,14 +87,18 @@ class RealmActorMlsTests(unittest.TestCase):
                 bad = copy.deepcopy(f[name]); del bad[field]
                 self.assertFalse(verify_signature(bad, f[key], domain), field)
 
-    def test_nested_original_receipt_is_covered_by_add(self):
-        f = handoff_fixture(); bad = copy.deepcopy(f["attestation"])
-        bad["claim_receipt"]["destination_id"] = bad["attestor_station_id"]
-        self.assertFalse(verify_signature(bad, f["attestation_signing_key"], ADD_DOMAIN))
+    def test_claim_attestation_binds_authority_ref_and_membership_commit(self):
+        f = handoff_fixture()
+        bad = copy.deepcopy(f["claim_attestation"])
+        bad["claim_authority_ref"] = "ak:event:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+        self.assertFalse(verify_signature(bad, f["claim_attestation_signing_key"], CLAIM_ATTESTATION_DOMAIN))
+        bad_commit = copy.deepcopy(f["claim_attestation"])
+        bad_commit["target_membership_commit_id"] = "ak:realm_commit:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+        self.assertFalse(verify_signature(bad_commit, f["claim_attestation_signing_key"], CLAIM_ATTESTATION_DOMAIN))
 
     def model(self):
         f = handoff_fixture(); c = f["claim_receipt"]
-        return ClaimContinuationModel(f["attestation"]["actor_id"], c["destination_id"], c["claim_authority_ref"], 100)
+        return ClaimContinuationModel(f["claim_attestation"]["actor_id"], c["destination_id"], c["claim_authority_ref"], 100)
 
     def consume(self, model, **changes):
         args = dict(destination=model.governor, actor=model.actor, generation=1, historical_recipient=model.issuer, now=50, request=b"original request", receipt=b"original receipt")

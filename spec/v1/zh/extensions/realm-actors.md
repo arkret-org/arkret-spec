@@ -701,51 +701,44 @@ Realm requester 核验外站普通 Account Device 时，使用 device-lifecycle 
 `ak.mls.commit`、当前 membership 与 policy；MLS Add／Welcome 不替代成员准入或目标设备授权。
 
 Realm target 的领取 CAS 权威是该 Realm 当时的 current governor。它在领取成功事务中从已验证治理状态
-派生 `claim_authority_ref`，写入原 `peer_keypackage_claim_receipt` 并纳入现有 receipt 签名。
+派生 `claim_authority_ref`，同时写入原 `peer_keypackage_claim_receipt` 与每条 `keypackage_claim_record.claim_attestation` 并纳入各自签名。
 该引用复用 RealmCommit.authority_ref 类型，不由 requester 自报；必须能通过原 governance genesis／change
-和连续 handoff 证明在 claimed_at 确实由 receipt.destination_id 治理该 Realm。Account／Agent target 的
-receipt 不携该字段。首次领取必须将 exact request、receipt、claim records、当时的完整已验签发 Station
+和连续 handoff 证明在 claimed_at 确实由 `claim_attestation.issuer_station_id`（等于 `receipt.destination_id`）治理该 Realm。Account／Agent target 的
+receipt 与 `claim_attestation` 均不携该字段。首次领取必须将 exact request、receipt、claim records（含单条 `claim_attestation`）、当时的完整已验签发 Station
 方法历史与原治理来源同时耐久保存；只保存一个 authority ID 或未签名 verified 标记不够。
 
 ### 11.2 分别验证领取与入群证明
 
 Realm actor 的 Add 仍由有权 MLS 参与方生成并签署，治理 Station 不取得成员 secret 或代签。
-实际接受该 Add 的治理 Station 在原接受事务内核验 exact claim、原 receipt、授权实例、public MLS
-transition 和全部 Welcome，原子生成 `mls_add_authority_attestation`。其 attestor_station_id 必须是
-该 accepted Add Commit 的治理权威；新增受签的 claim_authority_ref 必须逐字等于原 claim receipt 的字段。
-不能由当下治理方重写领取日期、领取权威或原回执，也不能用当前允许代替 Add 接纳时的历史依据。
+实际接受该 Add 的治理 Station 在原接受事务内核验 exact claim、原 `claim_attestation`、原 receipt、授权实例、public MLS
+transition、全部 Welcome 与 2 MiB 名册页预算，在同一接受事务将 `proposal_wire_base64url`、原签 `claim_attestation`（含原 `claim_authority_ref`）与原领取时冻结的 `claim_issuer_resolution` 原子写入历史名册。
+不能由当下治理方重写领取日期、领取权威、`claim_attestation` 或原回执，也不能用当前允许代替 Add 接纳时的历史依据。
 
-realm 分支的 `roster_add_record` 必须分别保留：
+`roster_add_record` 统一保留原领取时签发的 `claim_attestation` 与完整验证并冻结的 `claim_issuer_resolution`（`service_id` 等于
+`claim_attestation.issuer_station_id`，在 `claimed_at` 验原 `claim_attestation` 签名）；Add Commit 的流位置、epoch、Proposal 与接受后治理署名由治理 Station 的 `roster_manifest` 签名绑定。
+正常 key 轮换不能以今日 DID key 替换原历史方法。Account／Agent
+record 同样携 `claim_attestation` 与 `claim_issuer_resolution`，但不得携 Realm 专用 `claim_authority_ref`。所有实际存在的 record 字段均进入原 ordered records_digest 和 manifest 签名。
 
-- `claim_issuer_resolution`：原领取时完整验证并冻结的 Station 方法历史，service_id 等于
-  claim_receipt.destination_id，在 claimed_at 验原领取回执。
-- `attestor_resolution`：Add attestation 签发时完整验证并冻结的 Station 方法历史，service_id 等于
-  attestation.attestor_station_id，在 attested_at 验原入群证明。
-
-两者即使同站也分别绑定其职责；正常 key 轮换不能以今日 DID key 替换原历史方法。Account／Agent
-record 仍只携 attestor_resolution，按固定 Station 合同验证双签；不得携 Realm 专用 claim_issuer_resolution
-或 claim_authority_ref。所有实际存在的 record 字段均进入原 ordered records_digest 和 manifest 签名。
-
-领取方与 Add 接受方不同，必须属于**同 Realm 已验证的连续治理历史**：原领取 ref 与 claimed_at 对应
-旧治理方；Add Commit 的 authority_ref／原签名与接受截点对应新治理方。治理方、own Station 和获准审计方
+领取方与 Add 接受方（或后续 roster 签发方）不同，必须属于**同 Realm 已验证的连续治理历史**：原领取 `claim_authority_ref` 与 `claimed_at` 对应
+旧治理方；Add Commit 的 `authority_ref` 及 `roster_manifest` 原签名与接受／签发截点对应当前治理方。治理方、own Station 和获准审计方
 必须验证原 authority bundle／完整交接链及 exact Add 来源，缺失／分叉／错误 Realm／时点不符均拒绝。
-新治理方还必须在激活前实际导入完整私有 claim ledger，接受 Add 时锁内核 exact claim 尚有效且未被消费、
+新治理方还必须在激活前实际导入完整私有 claim ledger 与 `claim_issuer_resolution`，接受 Add 时锁内核 exact claim 尚有效且未被消费、
 取消或绑定别的 Welcome。只验两份 Station 签名、只比较 ID、只持交接摘要，均不能代替这些检查。
 相同签发 Station 也必须检查原领取与 Add 的治理来源，不能靠 core 相等忽略中间换任或原件冲突。
 
 原领取完整历史随同私态交接，不能要求已退出的旧站在交接后再次在线签发新证明。受权 roster read 仅披露
-该 record 的必要历史 closure；不披露完整 claim batch、私有移交 manifest、nonce、其它主体库存或私钥。
+该 record 的必要历史 `claim_issuer_resolution`；不披露完整 claim batch、私有移交 manifest、nonce、其它主体库存或私钥。
 原 authority bundle 的签名承诺和来源验证不因此获得普通私态读取权。
 
 普通客户端仍从已绑定的自己 Station（Realm Device 为当前已验证治理站）的认证 self 结果消费
-claim_receipt_signing_key 与 attestation_signing_key，分别将原 kid 的无网络 core 投影绑定到
-claim_receipt.destination_id 与 attestation.attestor_station_id；不能再要求 realm 分支两个 core 相同。
-两份历史签名、完整记录摘要、原请求 selector、Add Proposal／完整 ActorId／Device／leaf key 和 RFC MLS
+`manifest_signing_key` 与 `claim_attestation_signing_key`，分别将原 kid 的无网络 core 投影绑定到
+`manifest.governance_station_id` 与 `claim_attestation.issuer_station_id`；realm 分支允许两者分属同 Realm 不同任期的治理站。
+两份历史签名、全名册 `claim_id` 唯一性、完整记录摘要、原请求 selector、Add Proposal／完整 ActorId／Device／`keypackage_ref`／leaf key 和 RFC MLS
 验证仍全部独立执行。客户端不执行方法历史 verifier，也不因本合同接受第三方自报公钥；Station 必须先完成
 上述历史治理验证。缺证时整份受权 roster 为 revision_unavailable，不能只返回容易验证的记录。
 
 已有 2 MiB peer／完整 self 页双预算、每页最多8条与不能拆单条 record 的规则保持；计算边界必须包含
-两份实际 closure、实际签名、所有引用及公钥投影。单条超限仍整体 revision_unavailable，不截断历史、
+完整 `claim_issuer_resolution`、实际签名、所有引用及公钥投影。单条超限在 Add 接纳时即零写入拒绝，已存缺损仍整体 revision_unavailable，不截断历史、
 不跳项或引入由 kid 猜路由的网络补证。realm record 的新增字段不得绕过 records_digest。
 
 ### 11.3 Consume、未知结果与连续交接

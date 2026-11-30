@@ -1078,6 +1078,7 @@
       "value": "did:webvh:z6mkfixturestationa:station.example#service-1",
       "role": "deployment_like_example",
       "sources": [
+        "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json",
         "spec/v1/artifacts/fixtures/mimi-key-material-claim-fixture.json"
       ]
     },

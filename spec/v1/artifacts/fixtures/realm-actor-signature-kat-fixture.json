@@ -1068,7 +1068,7 @@
     ]
   },
   "mls_claim_handoff": {
-    "description": "Independent real Ed25519 signatures over closed claim and Add hosts. Ledger digests and governance refs are synthetic; no native method history, live handoff, actual claim or RFC MLS admission is asserted.",
+    "description": "Independent real Ed25519 signatures over closed claim receipt, claim_attestation and successor-governor roster manifest hosts. Ledger digests and governance refs are synthetic; no native method history, live handoff, actual claim or RFC MLS admission is asserted.",
     "claim_receipt": {
       "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
       "request_digest": "sha256:5fb9860f798b77c2005d7075b09e242d465992bfb91ea9adc4fbe63f1ee56976",
@@ -1079,6 +1079,7 @@
         "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
         "intended_realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
+        "target_membership_commit_id": "ak:realm_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
         "claim_purpose": "realm_membership",
         "required_capabilities": [
           "ak.content.v1"
@@ -1104,24 +1105,30 @@
       "signature": {
         "kid": "did:web:old-governor.example#claim",
         "signature_algorithm": "Ed25519",
-        "signature": "iWk2OpAsQc-qwaaSBhFwNb5JUgdglZAzGDfKkjdV8kNosn_q5MjuZGfjCiONGoRyPeUCBZ97DxSt9Dsn1SUeAA"
+        "signature": "s3kTD9qSsrHYDuKjF7Bn9_q_UMXNlphYEbANM5Nx0mCCXKOXb3as0mQkLQMXv8pEFQFaz8pWTJzi5S4I6yC9Cw"
       },
       "claim_authority_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
     },
-    "attestation": {
-      "attestor_station_id": "ak:did_core:web:new-governor.example",
-      "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+    "claim_attestation": {
+      "issuer_station_id": "ak:did_core:web:old-governor.example",
+      "source_station_id": "ak:did_core:web:old-governor.example",
+      "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
+      "request_digest": "sha256:5fb9860f798b77c2005d7075b09e242d465992bfb91ea9adc4fbe63f1ee56976",
+      "claim_id": "ak:keypackage_claim:019a0000-0000-7000-8000-000000000003",
+      "intended_realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
       "effective_scope": {
         "kind": "realm",
         "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
       },
       "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
-      "genesis_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
-      "commit_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
-      "commit_stream_position": 2,
-      "epoch": "1",
-      "welcome_id": "ak:mls_welcome_delivery:019a0000-0000-7000-8000-000000000002",
-      "claim_id": "ak:keypackage_claim:019a0000-0000-7000-8000-000000000003",
+      "target_membership_commit_id": "ak:realm_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+      "requester_actor_id": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:web:alice.example",
+          "station_id": "ak:did_core:web:governance.example"
+        }
+      },
       "actor_id": {
         "kind": "realm",
         "realm_actor_id": {
@@ -1134,61 +1141,54 @@
         "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
       },
       "authorization_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+      "keypackage_ref": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
       "leaf_signature_key_base64url": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E",
-      "claim_record_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-      "claim_receipt": {
-        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
-        "request_digest": "sha256:5fb9860f798b77c2005d7075b09e242d465992bfb91ea9adc4fbe63f1ee56976",
-        "claims_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "source_id": "ak:did_core:web:old-governor.example",
-        "destination_id": "ak:did_core:web:old-governor.example",
-        "request": {
-          "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
-          "intended_realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-          "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
-          "claim_purpose": "realm_membership",
-          "required_capabilities": [
-            "ak.content.v1"
-          ],
-          "expires_at": "2026-09-29T00:01:00.000Z",
-          "target_device_ids": [
-            "ak:device:019a0000-0000-7000-8000-000000000001"
-          ],
-          "effective_scope": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-          },
-          "target_actor_id": {
-            "kind": "realm",
-            "realm_actor_id": {
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-              "principal_id": "ak:did_core:webvh:zRealmActorFixture"
-            }
-          }
-        },
-        "claimed_at": "2026-09-29T00:00:00.000Z",
-        "expires_at": "2026-09-29T00:01:00.000Z",
-        "signature": {
-          "kid": "did:web:old-governor.example#claim",
-          "signature_algorithm": "Ed25519",
-          "signature": "iWk2OpAsQc-qwaaSBhFwNb5JUgdglZAzGDfKkjdV8kNosn_q5MjuZGfjCiONGoRyPeUCBZ97DxSt9Dsn1SUeAA"
-        },
-        "claim_authority_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
-      },
-      "attested_at": "2026-09-29T00:00:30.000Z",
+      "claimed_at": "2026-09-29T00:00:00.000Z",
+      "expires_at": "2026-09-29T00:01:00.000Z",
       "signature": {
-        "kid": "did:web:new-governor.example#add",
+        "kid": "did:web:old-governor.example#claim",
         "signature_algorithm": "Ed25519",
-        "signature": "nZjTrggozgstMZtSDTzcn-zbZGTxo0RYh72s14vFTNcCUPbCWBrKkdp61Jj1tGHTBQ2UzcvIRKXd934Qjz84Cg"
+        "signature": "3TvDG_Oj8bpwp9A_n6vAONDS0OVp5mi3dvEvc4Id604mjq4b5EONfqlP7XY62qGvyReAlXjVSoqNJXXyU04rAg"
       },
       "claim_authority_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
     },
-    "claim_receipt_signing_key": {
+    "manifest": {
+      "governance_station_id": "ak:did_core:web:new-governor.example",
+      "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+      "effective_scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
+      "genesis_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+      "group_info_ref": "ak:blob:sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "ratchet_tree_ref": "ak:blob:sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "target_commit_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+      "target_epoch": "1",
+      "authority_head_commit_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+      "caller_actor_id": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:web:bob.example",
+          "station_id": "ak:did_core:web:bob-station.example"
+        }
+      },
+      "total_record_count": 2,
+      "page_count": 1,
+      "records_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "issued_at": "2026-09-29T00:00:30.000Z",
+      "signature": {
+        "kid": "did:web:new-governor.example#manifest",
+        "signature_algorithm": "Ed25519",
+        "signature": "bXMZ84ibKP0fGxVZjCLb3jYML2TJNj6C5wyRVNgh9b5kU2UKSBNfFDOLbfSlKy0rz9D9Nw7FzNAWG8Xe5JrmDQ"
+      }
+    },
+    "claim_attestation_signing_key": {
       "verification_method": "did:web:old-governor.example#claim",
       "public_key_base64url": "4oqJcHUzMr1y_vQT5rCy7xtKrdp6osFB8jNxKmh2s1E"
     },
-    "attestation_signing_key": {
-      "verification_method": "did:web:new-governor.example#add",
+    "manifest_signing_key": {
+      "verification_method": "did:web:new-governor.example#manifest",
       "public_key_base64url": "1O7Bhp-xuKToF1Fq1akxVXy1aAXD6xbo86gD1kffeGk"
     },
     "required_scenarios": [

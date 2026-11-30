@@ -235,6 +235,51 @@
       "spec_anchor": "spec/v1/zh/sync/authority-commit-log.md#81-pcr-治理归属与交接资格normative"
     },
     {
+      "exemption_id": "ak.exemption.sibling_digest.keypackage_claim_attestation_request_digest.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/keypackage-operations.schema.json",
+        "json_path": "$.$defs.keypackage_claim_attestation.properties",
+        "digest_field": "request_digest",
+        "content_addressed_refs": [
+          "target_membership_commit_id"
+        ]
+      },
+      "preimage": "SHA-256 of RFC 8785 JCS of the complete canonical claim command body including participant authorization; target_membership_commit_id addresses the accepted join RealmCommitId for the target member, a distinct object",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#923-原子幂等-ledger-与不确定结果"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.keypackage_claim_fields_pair_key.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/keypackage-operations.schema.json",
+        "json_path": "$.$defs.peer_keypackages_claim_fields.properties",
+        "digest_field": "pair_key",
+        "content_addressed_refs": [
+          "target_membership_commit_id"
+        ]
+      },
+      "preimage": "Direct-conversation canonical unordered account-pair SHA-256 commitment; target_membership_commit_id addresses the target member's accepted join RealmCommitId, a distinct object",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.keypackage_claim_request_body_pair_key.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/keypackage-operations.schema.json",
+        "json_path": "$.$defs.keypackages_claim_request_body.properties",
+        "digest_field": "pair_key",
+        "content_addressed_refs": [
+          "target_membership_commit_id"
+        ]
+      },
+      "preimage": "Direct-conversation canonical unordered account-pair SHA-256 commitment; target_membership_commit_id addresses the target member's accepted join RealmCommitId, a distinct object",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
+    },
+    {
       "exemption_id": "ak.exemption.sibling_digest.mls_roster_authority_manifest_records_digest.v1",
       "status": "active",
       "kind": "distinct_preimage",

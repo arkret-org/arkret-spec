@@ -26,18 +26,13 @@ class RosterClientRoleTests(unittest.TestCase):
     def test_committed_contract_and_signature_kat(self):
         self.assertEqual(self.run_gate(), [])
 
-    def test_valid_parent_signature_cannot_replace_original_claim_receipt(self):
+    def test_valid_manifest_cannot_replace_tampered_claim_attestation(self):
         def mutate(name, data):
             if name == "mls-roster-client-roles-fixture.json":
                 kat = data["signature_binding_kat"]
-                parent = kat["attestation"]
-                parent["claim_receipt"]["signature"]["signature"] = base64.urlsafe_b64encode(bytes(64)).decode().rstrip("=")
-                signed = Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64))).sign(
-                    gate.signing_bytes(parent, "ak.mls_add_authority_attestation.v1\n"))
-                parent["signature"]["signature"] = base64.urlsafe_b64encode(signed).decode().rstrip("=")
-                self.assertTrue(gate.verify_signature(parent, kat["attestation_signing_key"], "ak.mls_add_authority_attestation.v1\n"))
+                kat["claim_attestation"]["target_membership_commit_id"] = "ak:realm_commit:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         errors = self.run_gate(mutate)
-        self.assertTrue(any("byte-identical original signed claim receipt" in error for error in errors), errors)
+        self.assertTrue(any("target_membership_commit_id" in error or "claim_attestation original signature KAT failed" in error for error in errors), errors)
 
     def test_ordinary_profile_cannot_require_history_or_network(self):
         for field in ("method_history_verifier", "live_did_discovery"):
@@ -47,13 +42,19 @@ class RosterClientRoleTests(unittest.TestCase):
                         data["did_evidence_boundary_registry"]["mls_roster_verification_contract"]["roles"]["ordinary_client"][field] = True
                 self.assertTrue(self.run_gate(mutate))
 
-    def test_manifest_cannot_replace_recipient_signatures_or_leaf(self):
-        for field in ("recipient_claim_receipt_signature", "recipient_add_attestation_signature", "rfc9420_credential_leaf_and_proposal_binding"):
+    def test_manifest_cannot_replace_recipient_signature_uniqueness_or_leaf(self):
+        for field in ("recipient_claim_attestation_signature", "roster_claim_id_uniqueness", "rfc9420_credential_leaf_and_proposal_binding"):
             with self.subTest(field=field):
                 def mutate(name, data):
                     if name == "contract-registry.json":
                         data["did_evidence_boundary_registry"]["mls_roster_verification_contract"]["roles"]["ordinary_client"]["checks"].remove(field)
                 self.assertTrue(self.run_gate(mutate))
+
+    def test_retired_post_commit_attest_add_cannot_return(self):
+        def mutate(name, data):
+            if name == "contract-registry.json":
+                data["operation_registry"]["operations"].append({"operation_id": "ak.peer.mls.command.attest_add.v1"})
+        self.assertTrue(self.run_gate(mutate))
 
     def test_recovery_origin_and_original_endpoint_checks_cannot_disappear(self):
         for role, check in (("ordinary_client", "recovery_original_endpoint_signature_origin_binding_and_rfc_path_leaf"), ("account_station", "recovery_origin_station_exact_native_history_and_original_source_signature"), ("governance_station", "recovery_origin_station_exact_native_history_and_original_source_signature"), ("independent_auditor", "recovery_origin_station_exact_native_history_and_original_source_signature")):
@@ -97,7 +98,7 @@ class RosterClientRoleTests(unittest.TestCase):
         self.assertTrue(self.run_gate(mutate))
 
     def test_signature_tampering_and_wrong_historical_key_rejected(self):
-        for field in ("claim_receipt", "attestation"):
+        for field in ("claim_receipt", "claim_attestation", "manifest"):
             with self.subTest(field=field):
                 def mutate(name, data):
                     if name == "mls-roster-client-roles-fixture.json":

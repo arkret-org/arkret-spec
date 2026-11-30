@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:e68dfd17e7607904a1205b4614892648b777e4af710c0d489b6d2f038c0e9fb6",
+  "contract_digest": "sha256:21009f82fb4b233c8c30016fadc12550b40ad605d963ba711d3f25b232e7c4d7",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -20240,6 +20240,16 @@
                 "$ref": "#/$defs/mls_group_state_material",
                 "description": "Only authority_forward: required for an event_submission containing ak.mls.genesis and for every mls_submission containing ak.mls.commit, including approved External recovery. Forbidden on other Event kinds, atomic submissions and replication branches. The forwarding Actor's owning Station loads and freezes both raw Blob bytes from its own store before forwarding. The signed Event group_info_ref and ratchet_tree_ref are the only digest carriers. The governor checks canonical encoding, each embedded digest suite, RFC GroupInfo signature, external_pub, exact accepted-transition epoch, complete post-GroupContext and ratchet tree before any acceptance writes, then stores both Blobs atomically with the winning Commit. Missing/unavailable local material is bare failed_precondition without forwarding; a digest mismatch is digest_mismatch with zero writes. Candidate uploads retain the subject/episode private Blob ACL. See zh/crypto-media/encryption-and-audit.md section 5.1.2."
               },
+              "mls_add_claim_sources": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/mls_add_claim_source"
+                },
+                "description": "Only authority_forward mls_submission: exactly one immutable claim-time authority source per Welcome in mls_submission.welcomes whose recipient routing Station is not the governing Station, in the exact relative order of those remote Welcomes. Forbidden when welcomes is empty, when every Welcome recipient is hosted by the governing Station, or on any other peer_submit branch. Frozen before producer_device_evidence so forward_body_digest covers it; governance verifies each source offline, checks target_membership_commit_id (mandatory after any prior departure) and 2 MiB roster page fit, and freezes the complete historical roster Add record atomically with the winning Commit."
+              },
               "content_backup_sources": {
                 "type": "array",
                 "minItems": 1,
@@ -20304,6 +20314,11 @@
                     {
                       "required": [
                         "mls_submission"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "mls_add_claim_sources"
                       ]
                     },
                     {
@@ -20465,6 +20480,11 @@
                     },
                     {
                       "required": [
+                        "mls_add_claim_sources"
+                      ]
+                    },
+                    {
+                      "required": [
                         "replications"
                       ]
                     },
@@ -20538,6 +20558,11 @@
                     },
                     {
                       "required": [
+                        "mls_add_claim_sources"
+                      ]
+                    },
+                    {
+                      "required": [
                         "producer_agent_evidence"
                       ]
                     },
@@ -20607,6 +20632,11 @@
                     {
                       "required": [
                         "mls_group_state_material"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "mls_add_claim_sources"
                       ]
                     },
                     {
@@ -21096,6 +21126,23 @@
                 "maxLength": 5592406,
                 "pattern": "^[A-Za-z0-9_-]+$",
                 "x-arkret-member-role": "binary_encoding"
+              }
+            },
+            "additionalProperties": false
+          },
+          "mls_add_claim_source": {
+            "type": "object",
+            "description": "Immutable claim-time recipient authority source for one cross-Station MLS Add in an authority_forward mls_submission. Carries only the single recipient Station's signed keypackage_claim_attestation and its complete method-native AuthenticatedServiceResolution at claimed_at; never carries sibling KeyPackages from the same claim batch.",
+            "required": [
+              "claim_attestation",
+              "claim_issuer_resolution"
+            ],
+            "properties": {
+              "claim_attestation": {
+                "$ref": "./keypackage-operations.schema.json#/$defs/keypackage_claim_attestation"
+              },
+              "claim_issuer_resolution": {
+                "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
               }
             },
             "additionalProperties": false
@@ -78119,6 +78166,10 @@
           "digest": {
             "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
           },
+          "signature_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
           "timestamp": {
             "$ref": "./time.schema.json#/$defs/timestamp"
           },
@@ -78272,6 +78323,141 @@
             },
             "additionalProperties": false
           },
+          "keypackage_claim_attestation": {
+            "type": "object",
+            "description": "Per-claim portable authority proof signed by the destination claim issuer Station at claimed_at inside the atomic claim transaction. It binds one claimed KeyPackage leaf, its accepted endpoint authorization, the exact claim target scope/group, the requester Actor, and any accepted target_membership_commit_id without disclosing sibling KeyPackages from the same claim batch. For Realm actors, claim_authority_ref binds the issuer Station's governing tenure at claimed_at.",
+            "x-arkret-signature-domain": "ak.keypackage_claim_attestation.v1",
+            "required": [
+              "issuer_station_id",
+              "source_station_id",
+              "claim_request_id",
+              "request_digest",
+              "claim_id",
+              "intended_realm_id",
+              "effective_scope",
+              "mls_group_id",
+              "requester_actor_id",
+              "actor_id",
+              "endpoint",
+              "authorization_event_ref",
+              "keypackage_ref",
+              "leaf_signature_key_base64url",
+              "claimed_at",
+              "expires_at",
+              "signature"
+            ],
+            "properties": {
+              "issuer_station_id": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "source_station_id": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "claim_request_id": {
+                "$ref": "#/$defs/base64url",
+                "minLength": 22,
+                "maxLength": 128
+              },
+              "request_digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "claim_id": {
+                "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
+              },
+              "intended_realm_id": {
+                "$ref": "./common-ids.schema.json#/$defs/realm_id"
+              },
+              "effective_scope": {
+                "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+              },
+              "mls_group_id": {
+                "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
+              },
+              "target_membership_commit_id": {
+                "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+                "description": "Exact accepted join RealmCommitId copied verbatim from the original claim request when present. Required for an Add after any prior departure of actor_id in effective_scope."
+              },
+              "requester_actor_id": {
+                "$ref": "./common-ids.schema.json#/$defs/actor_id"
+              },
+              "actor_id": {
+                "$ref": "./common-ids.schema.json#/$defs/actor_id"
+              },
+              "endpoint": {
+                "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint"
+              },
+              "authorization_event_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/event_id"
+              },
+              "keypackage_ref": {
+                "$ref": "#/$defs/object_ref"
+              },
+              "leaf_signature_key_base64url": {
+                "$ref": "#/$defs/signature_key",
+                "x-arkret-member-role": "binary_encoding"
+              },
+              "claim_authority_ref": {
+                "$ref": "./realm-commit.schema.json#/properties/authority_ref"
+              },
+              "claimed_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "expires_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "signature": {
+                "$ref": "#/$defs/signature"
+              }
+            },
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "actor_id": {
+                      "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+                    }
+                  },
+                  "required": [
+                    "actor_id"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "claim_authority_ref"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "properties": {
+                        "kind": {
+                          "const": "device",
+                          "x-arkret-value-ownership": {
+                            "class": "owned_symbol",
+                            "authority": "keypackage-operations.schema.json#/$defs/keypackage_claim_attestation/allOf/0/then/properties/endpoint/properties/kind",
+                            "owner": "keypackage-operations.schema.json#/$defs/keypackage_claim_attestation/allOf/0/then/properties/endpoint/properties/kind",
+                            "values": [
+                              "device"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "claim_authority_ref"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
           "keypackage_claim_record": {
             "type": "object",
             "required": [
@@ -78280,7 +78466,8 @@
               "actor_id",
               "keypackage",
               "capabilities",
-              "expires_at"
+              "expires_at",
+              "claim_attestation"
             ],
             "oneOf": [
               {
@@ -78396,6 +78583,10 @@
               "last_resort": {
                 "type": "boolean",
                 "description": "When true, this claim record returns a reusable last-resort KeyPackage (RFC 9420 Section 10) because the single-use pool was empty. The package may be reused within the same intended_realm_id and is not transitioned to consumed; the holder MUST rotate it and trigger group updates on next online. Optional capability gated by ak.feature.mls_last_resort_keypackage.v1. See encryption-and-audit.md section 2.6.2."
+              },
+              "claim_attestation": {
+                "$ref": "#/$defs/keypackage_claim_attestation",
+                "description": "Destination-signed per-claim portable authority proof for this exact KeyPackage leaf and endpoint authorization, issued atomically with claim_receipt."
               }
             },
             "additionalProperties": false,
@@ -78785,6 +78976,10 @@
               "mls_group_id": {
                 "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
               },
+              "target_membership_commit_id": {
+                "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+                "description": "Optional accepted RealmCommitId of the target member's current effective join Commit in intended_realm_id. Covered by requester_authorization, request_digest, claim_receipt.request and keypackage_claim_attestation. Mandatory for an Add after any prior departure of that member in effective_scope; whenever present it MUST match the member's current effective join Commit."
+              },
               "claim_purpose": {
                 "type": "string",
                 "enum": [
@@ -79150,6 +79345,10 @@
               },
               "mls_group_id": {
                 "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
+              },
+              "target_membership_commit_id": {
+                "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+                "description": "Optional accepted RealmCommitId of the target member's current effective join Commit in intended_realm_id. Covered by requester_authorization, request_digest, claim_receipt.request and keypackage_claim_attestation. Mandatory for an Add after any prior departure of that member in effective_scope; whenever present it MUST match the member's current effective join Commit."
               },
               "claim_purpose": {
                 "type": "string",
@@ -87501,225 +87700,6 @@
             "additionalProperties": false,
             "x-arkret-name-role": "request_body"
           },
-          "mls_add_authority_attestation": {
-            "type": "object",
-            "description": "For Account/Agent recipients, signed by the owning Account Station. For Realm actors, signed by the governance Station that actually accepts the Add; claim_authority_ref equals the original receipt's signed claim authority. Different claim and Add issuers require verified same-Realm authority succession and complete exact ledger import.",
-            "required": [
-              "attestor_station_id",
-              "realm_id",
-              "effective_scope",
-              "mls_group_id",
-              "genesis_event_ref",
-              "commit_event_ref",
-              "commit_stream_position",
-              "epoch",
-              "welcome_id",
-              "claim_id",
-              "actor_id",
-              "endpoint",
-              "authorization_event_ref",
-              "leaf_signature_key_base64url",
-              "claim_record_digest",
-              "claim_receipt",
-              "attested_at",
-              "signature"
-            ],
-            "properties": {
-              "attestor_station_id": {
-                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-              },
-              "realm_id": {
-                "$ref": "./common-ids.schema.json#/$defs/realm_id"
-              },
-              "effective_scope": {
-                "$ref": "./event-payload.schema.json#/$defs/effective_scope"
-              },
-              "mls_group_id": {
-                "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
-              },
-              "genesis_event_ref": {
-                "$ref": "./common-ids.schema.json#/$defs/event_id"
-              },
-              "commit_event_ref": {
-                "$ref": "./common-ids.schema.json#/$defs/event_id"
-              },
-              "commit_stream_position": {
-                "type": "integer",
-                "minimum": 1
-              },
-              "epoch": {
-                "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-                "not": {
-                  "enum": [
-                    "0"
-                  ],
-                  "x-arkret-value-ownership": {
-                    "class": "decimal_text",
-                    "authority": "mls-roster-authority.schema.json#/$defs/mls_add_authority_attestation/properties/epoch/not",
-                    "owner": "mls-roster-authority.schema.json#/$defs/mls_add_authority_attestation/properties/epoch/not",
-                    "values": [
-                      "0"
-                    ]
-                  }
-                }
-              },
-              "welcome_id": {
-                "$ref": "./common-ids.schema.json#/$defs/mls_welcome_delivery_id"
-              },
-              "claim_id": {
-                "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
-              },
-              "actor_id": {
-                "$ref": "./common-ids.schema.json#/$defs/actor_id"
-              },
-              "endpoint": {
-                "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint"
-              },
-              "authorization_event_ref": {
-                "$ref": "./common-ids.schema.json#/$defs/event_id"
-              },
-              "leaf_signature_key_base64url": {
-                "$ref": "#/$defs/signature_key",
-                "x-arkret-member-role": "binary_encoding"
-              },
-              "claim_record_digest": {
-                "$ref": "#/$defs/digest"
-              },
-              "claim_receipt": {
-                "$ref": "./keypackage-operations.schema.json#/$defs/peer_keypackage_claim_receipt"
-              },
-              "claim_authority_ref": {
-                "$ref": "./realm-commit.schema.json#/properties/authority_ref"
-              },
-              "attested_at": {
-                "$ref": "./event-payload.schema.json#/$defs/timestamp"
-              },
-              "signature": {
-                "$ref": "./keypackage-operations.schema.json#/$defs/signature"
-              }
-            },
-            "additionalProperties": false,
-            "allOf": [
-              {
-                "if": {
-                  "properties": {
-                    "actor_id": {
-                      "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-                    }
-                  },
-                  "required": [
-                    "actor_id"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "claim_authority_ref"
-                  ],
-                  "properties": {
-                    "endpoint": {
-                      "properties": {
-                        "kind": {
-                          "const": "device",
-                          "x-arkret-value-ownership": {
-                            "class": "owned_symbol",
-                            "authority": "mls-roster-authority.schema.json#/$defs/mls_add_authority_attestation/allOf/0/then/properties/endpoint/properties/kind",
-                            "owner": "mls-roster-authority.schema.json#/$defs/mls_add_authority_attestation/allOf/0/then/properties/endpoint/properties/kind",
-                            "values": [
-                              "device"
-                            ]
-                          }
-                        }
-                      }
-                    },
-                    "claim_receipt": {
-                      "required": [
-                        "claim_authority_ref"
-                      ],
-                      "properties": {
-                        "request": {
-                          "required": [
-                            "target_actor_id"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                },
-                "else": {
-                  "not": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "claim_authority_ref"
-                        ]
-                      }
-                    ]
-                  },
-                  "properties": {
-                    "claim_receipt": {
-                      "properties": {
-                        "request": {
-                          "not": {
-                            "required": [
-                              "target_actor_id"
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          },
-          "mls_add_authority_attest_request_body": {
-            "type": "object",
-            "description": "Transport-only full claim outcome lets governance verify the destination receipt's claims_digest before retaining only the signed minimal attestation. It is never returned by roster read.",
-            "required": [
-              "attestation",
-              "claim_outcome"
-            ],
-            "properties": {
-              "attestation": {
-                "$ref": "#/$defs/mls_add_authority_attestation"
-              },
-              "claim_outcome": {
-                "$ref": "./keypackage-operations.schema.json#/$defs/keypackages_claim_response_body",
-                "x-arkret-outcome-scope": "origin_keypackage_claim_attempt"
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-name-role": "request_body"
-          },
-          "attest_add_response_body": {
-            "type": "object",
-            "required": [
-              "status",
-              "attestation_digest"
-            ],
-            "properties": {
-              "status": {
-                "enum": [
-                  "installed",
-                  "duplicate"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "mls-roster-authority.schema.json#/$defs/attest_add_response_body/properties/status",
-                  "owner": "mls-roster-authority.schema.json#/$defs/attest_add_response_body/properties/status",
-                  "values": [
-                    "installed",
-                    "duplicate"
-                  ]
-                }
-              },
-              "attestation_digest": {
-                "$ref": "#/$defs/digest"
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-name-role": "response_body"
-          },
           "mls_member_roster_authority_read_request_body": {
             "type": "object",
             "required": [
@@ -87844,14 +87824,17 @@
           },
           "roster_add_record": {
             "type": "object",
+            "description": "Historical MLS Add frozen atomically with the winning Commit at admission time. Governance commits commit_event_ref, commit_stream_position, epoch, consumed_proposal_ordinal, sender_actor_id and proposal_wire_base64url via roster_manifest; the recipient claim issuer Station independently signs claim_attestation at claimed_at, backed by the frozen method-native claim_issuer_resolution. No post-commit recipient round trip is required.",
             "required": [
               "kind",
               "commit_event_ref",
+              "commit_stream_position",
+              "epoch",
               "consumed_proposal_ordinal",
               "sender_actor_id",
               "proposal_wire_base64url",
-              "attestation",
-              "attestor_resolution"
+              "claim_attestation",
+              "claim_issuer_resolution"
             ],
             "properties": {
               "kind": {
@@ -87868,6 +87851,26 @@
               "commit_event_ref": {
                 "$ref": "./common-ids.schema.json#/$defs/event_id"
               },
+              "commit_stream_position": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "epoch": {
+                "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
+                "not": {
+                  "enum": [
+                    "0"
+                  ],
+                  "x-arkret-value-ownership": {
+                    "class": "decimal_text",
+                    "authority": "mls-roster-authority.schema.json#/$defs/roster_add_record/properties/epoch/not",
+                    "owner": "mls-roster-authority.schema.json#/$defs/roster_add_record/properties/epoch/not",
+                    "values": [
+                      "0"
+                    ]
+                  }
+                }
+              },
               "consumed_proposal_ordinal": {
                 "type": "integer",
                 "minimum": 0,
@@ -87883,56 +87886,15 @@
                 "description": "Canonical unpadded base64url of the exact TLS-serialized RFC 9420 Proposal body at consumed_proposal_ordinal in the accepted, signed Commit PublicMessage. It is never an independent Proposal handshake input or a synthetic ProposalRef.",
                 "x-arkret-member-role": "binary_encoding"
               },
-              "attestation": {
-                "$ref": "#/$defs/mls_add_authority_attestation"
+              "claim_attestation": {
+                "$ref": "./keypackage-operations.schema.json#/$defs/keypackage_claim_attestation"
               },
               "claim_issuer_resolution": {
                 "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution",
-                "description": "Required only for Realm actor Add records, even when both issuers are equal. Immutable complete Station method history frozen from the actual claim; service_id equals claim_receipt.destination_id and validates its signature at claimed_at. Not a current route."
-              },
-              "attestor_resolution": {
-                "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution",
-                "description": "Immutable complete Station method history frozen with the Add. service_id equals attestation.attestor_station_id and validates its signature at attested_at. Account/Agent also verifies the same Station claim signature using this closure; Realm actor uses its separate claim_issuer_resolution. Not a current route."
+                "description": "Immutable complete Station method history frozen atomically when the Add Commit is accepted; service_id equals claim_attestation.issuer_station_id and validates its signature at claimed_at. Never a current route."
               }
             },
-            "additionalProperties": false,
-            "allOf": [
-              {
-                "if": {
-                  "properties": {
-                    "attestation": {
-                      "properties": {
-                        "actor_id": {
-                          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-                        }
-                      },
-                      "required": [
-                        "actor_id"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "attestation"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "claim_issuer_resolution"
-                  ]
-                },
-                "else": {
-                  "not": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "claim_issuer_resolution"
-                        ]
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
+            "additionalProperties": false
           },
           "roster_record": {
             "oneOf": [
@@ -88108,18 +88070,14 @@
             "type": "object",
             "required": [
               "record_digest",
-              "claim_receipt_signing_key",
-              "attestation_signing_key"
+              "claim_attestation_signing_key"
             ],
             "properties": {
               "record_digest": {
                 "$ref": "#/$defs/digest",
-                "description": "SHA-256 of RFC 8785 JCS of the exact complete Add record on this page, including frozen closure."
+                "description": "SHA-256 of RFC 8785 JCS of the exact complete Add record on this page, including frozen claim_issuer_resolution."
               },
-              "claim_receipt_signing_key": {
-                "$ref": "#/$defs/roster_signing_key"
-              },
-              "attestation_signing_key": {
+              "claim_attestation_signing_key": {
                 "$ref": "#/$defs/roster_signing_key"
               }
             },
@@ -117663,7 +117621,7 @@
     },
     {
       "file": "content-addressed-ref-digest-exemption-registry.json",
-      "digest": "sha256:ca62a6d917f357174cadb5ae79bffd17b1754c86501fea45059a7e3af4baa3c6"
+      "digest": "sha256:e3dcb1af17dd6f00c0609ce8326817ef467525c9a38821d5833149d9d10df63a"
     },
     {
       "file": "content-encryption-registry.json",
@@ -117671,7 +117629,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:948a77d9aa2365bfe249e8dcd6d55efe9e1d97fa24943e0623fb1f9aec82cb60"
+      "digest": "sha256:f938fba7005419d6017403ba878e40cbf2c2057a2eb0636d9a150e0b170d24fc"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -117731,7 +117689,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:24a905264024c1395ddc8cdecb98cad0b4d5544fd2eebc28183ccc3dddefc135"
+      "digest": "sha256:e5cd876720ec7384f964ad60ae02201d5392d0cb1771918e934a3780e933f6e1"
     },
     {
       "file": "operation-clause-registry.json",
@@ -117739,7 +117697,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:9f8d857a07dc3583c55d0fdde98d8e04120fbac375acbcc2a910de8017558a67"
+      "digest": "sha256:82ffb7f5391bc90fae1cf4d2e2a11bd38264222b73dacfca99844d8054aca0f3"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -117811,7 +117769,7 @@
     },
     {
       "file": "test-material-registry.json",
-      "digest": "sha256:b933afac9b4ba69aed9d133d1d4c579bebb0570b6df1fc979399216d9d24a92d"
+      "digest": "sha256:c1310fa0dbc15c75bd4eb1b894e838d530f203990eecb8e0cd56479068d07db0"
     },
     {
       "file": "vector-registry.json",
@@ -118548,12 +118506,6 @@
         },
         "MimiUpdateConsentResponseBody": {
           "$ref": "../schemas/mimi-operations.schema.json#/$defs/mimi_update_consent_response_body"
-        },
-        "MlsAddAuthorityAttestRequestBody": {
-          "$ref": "../schemas/mls-roster-authority.schema.json#/$defs/mls_add_authority_attest_request_body"
-        },
-        "MlsAddAuthorityAttestResponseBody": {
-          "$ref": "../schemas/mls-roster-authority.schema.json#/$defs/attest_add_response_body"
         },
         "MlsGroupStateMaterialRequestBody": {
           "$ref": "../schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody"
@@ -120974,74 +120926,6 @@
             },
             "409": {
               "description": "Idempotency-Key conflict or invalid account-status transition.",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/Problem"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "/_arkret/peer/mls/add-authority-attestations": {
-        "post": {
-          "operationId": "ak.peer.mls.command.attest_add",
-          "parameters": [
-            {
-              "name": "Arkret-Operation",
-              "in": "header",
-              "required": true,
-              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
-              "schema": {
-                "type": "string",
-                "const": "ak.peer.mls.command.attest_add.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1mls~1add-authority-attestations/post/parameters/0/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1mls~1add-authority-attestations/post/parameters/0/schema",
-                  "values": [
-                    "ak.peer.mls.command.attest_add.v1"
-                  ]
-                }
-              }
-            }
-          ],
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "SourceTrustDomain": [],
-              "DestinationTrustDomain": [],
-              "ContentDigest": []
-            }
-          ],
-          "summary": "Install a recipient Station's signed historical MLS Add authority.",
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MlsAddAuthorityAttestRequestBody"
-                }
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": "Exact attestation installed or replayed.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/MlsAddAuthorityAttestResponseBody"
-                  }
-                }
-              }
-            },
-            "409": {
-              "description": "The attestation conflicts with accepted provenance or an installed proof.",
               "content": {
                 "application/problem+json": {
                   "schema": {

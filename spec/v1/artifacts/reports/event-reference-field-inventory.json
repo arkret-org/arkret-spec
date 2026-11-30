@@ -1003,6 +1003,12 @@
     },
     {
       "schema": "keypackage-operations.schema.json",
+      "json_pointer": "/$defs/keypackage_claim_attestation/properties/authorization_event_ref",
+      "field": "authorization_event_ref",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "keypackage-operations.schema.json",
       "json_pointer": "/$defs/keypackage_claim_record/properties/agent_key_authorize_event_id",
       "field": "agent_key_authorize_event_id",
       "classification": "complete_event_id"
@@ -1095,24 +1101,6 @@
       "schema": "mimi-interop.schema.json",
       "json_pointer": "/$defs/content_mapping_receipt/properties/arkret_event_id",
       "field": "arkret_event_id",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "mls-roster-authority.schema.json",
-      "json_pointer": "/$defs/mls_add_authority_attestation/properties/authorization_event_ref",
-      "field": "authorization_event_ref",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "mls-roster-authority.schema.json",
-      "json_pointer": "/$defs/mls_add_authority_attestation/properties/commit_event_ref",
-      "field": "commit_event_ref",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "mls-roster-authority.schema.json",
-      "json_pointer": "/$defs/mls_add_authority_attestation/properties/genesis_event_ref",
-      "field": "genesis_event_ref",
       "classification": "complete_event_id"
     },
     {

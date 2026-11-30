@@ -54,6 +54,30 @@ def build():
     participant_input = b'ak.peer-keypackage-claim-authorization-v1\n' + jcs({
         'authorization': authorization, 'request': unsigned, 'service_binding': request['service_binding']})
     request['requester_authorization']['signature']['signature'] = b64(participant.sign(participant_input))
+    request_digest = digest(request)
+    claim_attestation = {
+        'issuer_station_id': request['service_binding']['destination_id'],
+        'source_station_id': request['service_binding']['source_id'],
+        'claim_request_id': request['claim_request_id'],
+        'request_digest': request_digest,
+        'claim_id': 'ak:keypackage_claim:0199eeee-eeee-7eee-8eee-eeeeeeeeeeee',
+        'intended_realm_id': request['intended_realm_id'],
+        'effective_scope': request['effective_scope'],
+        'mls_group_id': request['mls_group_id'],
+        'requester_actor_id': {'kind': 'account', 'account_id': request['requester_account_id']},
+        'actor_id': kat['endpoint']['actor_id'],
+        'endpoint': {'kind': 'device', 'device_id': kat['endpoint']['device_id']},
+        'authorization_event_ref': request['requester_authorization']['device_authorize_event_id'],
+        'keypackage_ref': kat['keypackage_ref'],
+        'leaf_signature_key_base64url': kat['leaf_signature_key'],
+        'claimed_at': signed_at,
+        'expires_at': request['expires_at'],
+    }
+    claim_attestation['signature'] = {
+        'kid': 'did:webvh:z6mkfixturestationa:station.example#service-1',
+        'signature_algorithm': 'Ed25519',
+        'signature': b64(destination.sign(b'ak.keypackage_claim_attestation.v1\n' + jcs(claim_attestation))),
+    }
     claim = {
         'claim_id': 'ak:keypackage_claim:0199eeee-eeee-7eee-8eee-eeeeeeeeeeee',
         'keypackage_ref': kat['keypackage_ref'],
@@ -64,9 +88,10 @@ def build():
         'keypackage': kat['keypackage'],
         'capabilities': ['ak.content.v1', 'mimi.content.v1'],
         'expires_at': request['expires_at'],
+        'claim_attestation': claim_attestation,
     }
     receipt = {
-        'claim_request_id': request['claim_request_id'], 'request_digest': digest(request),
+        'claim_request_id': request['claim_request_id'], 'request_digest': request_digest,
         'claims_digest': digest([claim]), **request['service_binding'], 'request': unsigned,
         'claimed_at': signed_at, 'expires_at': request['expires_at'],
     }

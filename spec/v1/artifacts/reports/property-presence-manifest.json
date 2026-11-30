@@ -13,19 +13,19 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10897,
+    "total_properties": 10893,
     "total_schema_documents": 174,
     "by_presence_class": {
-      "optional": 2513,
+      "optional": 2515,
       "optional_defaulted": 46,
-      "required": 7709,
-      "required_nullable": 376,
-      "tristate": 253
+      "required": 7707,
+      "required_nullable": 375,
+      "tristate": 250
     },
-    "tristate_occurrences": 253,
-    "tristate_audit_targets": 193,
+    "tristate_occurrences": 250,
+    "tristate_audit_targets": 191,
     "tristate_sdk_dispositions": {
-      "absent_null_equivalent": 182,
+      "absent_null_equivalent": 180,
       "condition_guarded": 11
     }
   },
@@ -178,6 +178,7 @@
     "key-backup.schema.json/properties/expires_at",
     "key-backup.schema.json/properties/retention/properties/deletion_eligible_at",
     "key-backup.schema.json/properties/supersedes_id",
+    "keypackage-operations.schema.json/$defs/keypackage_claim_attestation/allOf/0/then/properties/endpoint",
     "keypackage-operations.schema.json/$defs/keypackages_claim_request_body/allOf/2/then/properties/target_device_ids",
     "keypackage-operations.schema.json/$defs/peer_keypackages_claim_fields/allOf/2/then/properties/target_device_ids",
     "keys-operations.schema.json/$defs/backup_metadata/properties/expires_at",
@@ -199,10 +200,6 @@
     "management-review-operations.schema.json/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event/properties/payload",
     "message.schema.json/$defs/content_block/allOf/2/then/properties/body",
     "mimi-operations.schema.json/$defs/mimi_update_consent_request_body/allOf/0/properties/consent_event",
-    "mls-roster-authority.schema.json/$defs/mls_add_authority_attestation/allOf/0/else/properties/claim_receipt",
-    "mls-roster-authority.schema.json/$defs/mls_add_authority_attestation/allOf/0/then/properties/claim_receipt",
-    "mls-roster-authority.schema.json/$defs/mls_add_authority_attestation/allOf/0/then/properties/claim_receipt/properties/request",
-    "mls-roster-authority.schema.json/$defs/mls_add_authority_attestation/allOf/0/then/properties/endpoint",
     "mls-roster-authority.schema.json/$defs/roster_manifest/allOf/0/if/properties/effective_scope",
     "mls-roster-authority.schema.json/$defs/roster_recovery_record/properties/commit_event/allOf/1/properties/payload",
     "mls-roster-authority.schema.json/$defs/self_roster_read_response_body/allOf/0/if/properties/roster",
@@ -1371,6 +1368,16 @@
     },
     {
       "schema_file": "keypackage-operations.schema.json",
+      "shape": "/$defs/keypackage_claim_attestation",
+      "instance_path": "/endpoint",
+      "occurrences": [
+        "/$defs/keypackage_claim_attestation/allOf/0/then/properties/endpoint"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "keypackage-operations.schema.json",
       "shape": "/$defs/keypackages_claim_request_body",
       "instance_path": "/target_device_ids",
       "occurrences": [
@@ -1503,37 +1510,6 @@
       "instance_path": "/consent_event",
       "occurrences": [
         "/$defs/mimi_update_consent_request_body/allOf/0/properties/consent_event"
-      ],
-      "sdk_disposition": "absent_null_equivalent",
-      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
-    },
-    {
-      "schema_file": "mls-roster-authority.schema.json",
-      "shape": "/$defs/mls_add_authority_attestation",
-      "instance_path": "/claim_receipt",
-      "occurrences": [
-        "/$defs/mls_add_authority_attestation/allOf/0/else/properties/claim_receipt",
-        "/$defs/mls_add_authority_attestation/allOf/0/then/properties/claim_receipt"
-      ],
-      "sdk_disposition": "absent_null_equivalent",
-      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
-    },
-    {
-      "schema_file": "mls-roster-authority.schema.json",
-      "shape": "/$defs/mls_add_authority_attestation",
-      "instance_path": "/claim_receipt/request",
-      "occurrences": [
-        "/$defs/mls_add_authority_attestation/allOf/0/then/properties/claim_receipt/properties/request"
-      ],
-      "sdk_disposition": "absent_null_equivalent",
-      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
-    },
-    {
-      "schema_file": "mls-roster-authority.schema.json",
-      "shape": "/$defs/mls_add_authority_attestation",
-      "instance_path": "/endpoint",
-      "occurrences": [
-        "/$defs/mls_add_authority_attestation/allOf/0/then/properties/endpoint"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -4650,6 +4626,8 @@
         "/$defs/membership_compensation_unit_submission/properties/event_submission": "required",
         "/$defs/membership_compensation_unit_submission/properties/membership_compensation_evidence": "required",
         "/$defs/membership_compensation_unit_submission/properties/unit_kind": "required",
+        "/$defs/mls_add_claim_source/properties/claim_attestation": "required",
+        "/$defs/mls_add_claim_source/properties/claim_issuer_resolution": "required",
         "/$defs/mls_group_state_material/properties/group_info_base64url": "required",
         "/$defs/mls_group_state_material/properties/ratchet_tree_base64url": "required",
         "/$defs/ordinary_realm_bootstrap_acceptance_outcome/properties/commits": "required",
@@ -4744,6 +4722,7 @@
         "/$defs/peer_submit_request_body/properties/event_submission": "optional",
         "/$defs/peer_submit_request_body/properties/event_submission/allOf/1/properties/event": "tristate",
         "/$defs/peer_submit_request_body/properties/event_submission/allOf/1/properties/event/properties/kind": "tristate",
+        "/$defs/peer_submit_request_body/properties/mls_add_claim_sources": "optional",
         "/$defs/peer_submit_request_body/properties/mls_group_state_material": "optional",
         "/$defs/peer_submit_request_body/properties/mls_submission": "optional",
         "/$defs/peer_submit_request_body/properties/producer_agent_evidence": "optional",
@@ -10353,12 +10332,35 @@
         "/$defs/failure/properties/keypackage_ref": "optional",
         "/$defs/failure/properties/reason_code": "required",
         "/$defs/failure/properties/retry_after_ms": "optional",
+        "/$defs/keypackage_claim_attestation/allOf/0/if/properties/actor_id": "required",
+        "/$defs/keypackage_claim_attestation/allOf/0/then/properties/endpoint": "tristate",
+        "/$defs/keypackage_claim_attestation/allOf/0/then/properties/endpoint/properties/kind": "optional",
+        "/$defs/keypackage_claim_attestation/properties/actor_id": "required",
+        "/$defs/keypackage_claim_attestation/properties/authorization_event_ref": "required",
+        "/$defs/keypackage_claim_attestation/properties/claim_authority_ref": "optional",
+        "/$defs/keypackage_claim_attestation/properties/claim_id": "required",
+        "/$defs/keypackage_claim_attestation/properties/claim_request_id": "required",
+        "/$defs/keypackage_claim_attestation/properties/claimed_at": "required",
+        "/$defs/keypackage_claim_attestation/properties/effective_scope": "required",
+        "/$defs/keypackage_claim_attestation/properties/endpoint": "required",
+        "/$defs/keypackage_claim_attestation/properties/expires_at": "required",
+        "/$defs/keypackage_claim_attestation/properties/intended_realm_id": "required",
+        "/$defs/keypackage_claim_attestation/properties/issuer_station_id": "required",
+        "/$defs/keypackage_claim_attestation/properties/keypackage_ref": "required",
+        "/$defs/keypackage_claim_attestation/properties/leaf_signature_key_base64url": "required",
+        "/$defs/keypackage_claim_attestation/properties/mls_group_id": "required",
+        "/$defs/keypackage_claim_attestation/properties/request_digest": "required",
+        "/$defs/keypackage_claim_attestation/properties/requester_actor_id": "required",
+        "/$defs/keypackage_claim_attestation/properties/signature": "required",
+        "/$defs/keypackage_claim_attestation/properties/source_station_id": "required",
+        "/$defs/keypackage_claim_attestation/properties/target_membership_commit_id": "optional",
         "/$defs/keypackage_claim_record/allOf/0/if/properties/actor_id": "required",
         "/$defs/keypackage_claim_record/properties/actor_id": "required",
         "/$defs/keypackage_claim_record/properties/agent_id": "optional",
         "/$defs/keypackage_claim_record/properties/agent_key_authorize_event_id": "optional",
         "/$defs/keypackage_claim_record/properties/agent_verification_method": "optional",
         "/$defs/keypackage_claim_record/properties/capabilities": "required",
+        "/$defs/keypackage_claim_record/properties/claim_attestation": "required",
         "/$defs/keypackage_claim_record/properties/claim_id": "required",
         "/$defs/keypackage_claim_record/properties/device_authorize_event_id": "optional",
         "/$defs/keypackage_claim_record/properties/device_id": "optional",
@@ -10421,6 +10423,7 @@
         "/$defs/keypackages_claim_request_body/properties/target_agent_verification_method": "optional",
         "/$defs/keypackages_claim_request_body/properties/target_device_ids": "optional",
         "/$defs/keypackages_claim_request_body/properties/target_keypackage_ref": "optional",
+        "/$defs/keypackages_claim_request_body/properties/target_membership_commit_id": "optional",
         "/$defs/keypackages_claim_request_body/properties/timeout_ms": "optional",
         "/$defs/keypackages_claim_response_body/properties/claim_receipt": "required",
         "/$defs/keypackages_claim_response_body/properties/claim_request_id": "required",
@@ -10491,6 +10494,7 @@
         "/$defs/peer_keypackages_claim_fields/properties/target_agent_verification_method": "optional",
         "/$defs/peer_keypackages_claim_fields/properties/target_device_ids": "optional",
         "/$defs/peer_keypackages_claim_fields/properties/target_keypackage_ref": "optional",
+        "/$defs/peer_keypackages_claim_fields/properties/target_membership_commit_id": "optional",
         "/$defs/peer_keypackages_claim_fields/properties/timeout_ms": "optional",
         "/$defs/peer_keypackages_claim_query_request_body/properties/claim_request_id": "required",
         "/$defs/peer_keypackages_claim_query_request_body/properties/request_digest": "required",
@@ -10547,6 +10551,7 @@
         "/$defs/signature/properties/signature_algorithm": "optional"
       },
       "conditionally_required": [
+        "/$defs/keypackage_claim_attestation/properties/claim_authority_ref",
         "/$defs/keypackage_claim_record/properties/agent_id",
         "/$defs/keypackage_claim_record/properties/agent_key_authorize_event_id",
         "/$defs/keypackage_claim_record/properties/agent_verification_method",
@@ -11455,36 +11460,6 @@
         "ak.schema.mls_roster_authority.v1"
       ],
       "properties": {
-        "/$defs/attest_add_response_body/properties/attestation_digest": "required",
-        "/$defs/attest_add_response_body/properties/status": "required",
-        "/$defs/mls_add_authority_attest_request_body/properties/attestation": "required",
-        "/$defs/mls_add_authority_attest_request_body/properties/claim_outcome": "required",
-        "/$defs/mls_add_authority_attestation/allOf/0/else/properties/claim_receipt": "tristate",
-        "/$defs/mls_add_authority_attestation/allOf/0/else/properties/claim_receipt/properties/request": "optional",
-        "/$defs/mls_add_authority_attestation/allOf/0/if/properties/actor_id": "required",
-        "/$defs/mls_add_authority_attestation/allOf/0/then/properties/claim_receipt": "tristate",
-        "/$defs/mls_add_authority_attestation/allOf/0/then/properties/claim_receipt/properties/request": "tristate",
-        "/$defs/mls_add_authority_attestation/allOf/0/then/properties/endpoint": "tristate",
-        "/$defs/mls_add_authority_attestation/allOf/0/then/properties/endpoint/properties/kind": "optional",
-        "/$defs/mls_add_authority_attestation/properties/actor_id": "required",
-        "/$defs/mls_add_authority_attestation/properties/attested_at": "required",
-        "/$defs/mls_add_authority_attestation/properties/attestor_station_id": "required",
-        "/$defs/mls_add_authority_attestation/properties/authorization_event_ref": "required",
-        "/$defs/mls_add_authority_attestation/properties/claim_authority_ref": "optional",
-        "/$defs/mls_add_authority_attestation/properties/claim_id": "required",
-        "/$defs/mls_add_authority_attestation/properties/claim_receipt": "required",
-        "/$defs/mls_add_authority_attestation/properties/claim_record_digest": "required",
-        "/$defs/mls_add_authority_attestation/properties/commit_event_ref": "required",
-        "/$defs/mls_add_authority_attestation/properties/commit_stream_position": "required",
-        "/$defs/mls_add_authority_attestation/properties/effective_scope": "required",
-        "/$defs/mls_add_authority_attestation/properties/endpoint": "required",
-        "/$defs/mls_add_authority_attestation/properties/epoch": "required",
-        "/$defs/mls_add_authority_attestation/properties/genesis_event_ref": "required",
-        "/$defs/mls_add_authority_attestation/properties/leaf_signature_key_base64url": "required",
-        "/$defs/mls_add_authority_attestation/properties/mls_group_id": "required",
-        "/$defs/mls_add_authority_attestation/properties/realm_id": "required",
-        "/$defs/mls_add_authority_attestation/properties/signature": "required",
-        "/$defs/mls_add_authority_attestation/properties/welcome_id": "required",
         "/$defs/mls_member_group_state_material_read_request_body/properties/caller_actor_id": "required",
         "/$defs/mls_member_group_state_material_read_request_body/properties/effective_scope": "required",
         "/$defs/mls_member_group_state_material_read_request_body/properties/epoch": "required",
@@ -11511,18 +11486,16 @@
         "/$defs/mls_roster_authority_read_request_body/properties/realm_id": "required",
         "/$defs/mls_roster_authority_read_request_body/properties/target_commit_event_ref": "required",
         "/$defs/mls_roster_authority_read_request_body/properties/target_epoch": "required",
-        "/$defs/roster_add_record/allOf/0/if/properties/attestation": "required_nullable",
-        "/$defs/roster_add_record/allOf/0/if/properties/attestation/properties/actor_id": "required",
-        "/$defs/roster_add_record/properties/attestation": "required",
-        "/$defs/roster_add_record/properties/attestor_resolution": "required",
-        "/$defs/roster_add_record/properties/claim_issuer_resolution": "optional",
+        "/$defs/roster_add_record/properties/claim_attestation": "required",
+        "/$defs/roster_add_record/properties/claim_issuer_resolution": "required",
         "/$defs/roster_add_record/properties/commit_event_ref": "required",
+        "/$defs/roster_add_record/properties/commit_stream_position": "required",
         "/$defs/roster_add_record/properties/consumed_proposal_ordinal": "required",
+        "/$defs/roster_add_record/properties/epoch": "required",
         "/$defs/roster_add_record/properties/kind": "required",
         "/$defs/roster_add_record/properties/proposal_wire_base64url": "required",
         "/$defs/roster_add_record/properties/sender_actor_id": "required",
-        "/$defs/roster_add_signing_keys/properties/attestation_signing_key": "required",
-        "/$defs/roster_add_signing_keys/properties/claim_receipt_signing_key": "required",
+        "/$defs/roster_add_signing_keys/properties/claim_attestation_signing_key": "required",
         "/$defs/roster_add_signing_keys/properties/record_digest": "required",
         "/$defs/roster_genesis_record/properties/actor_id": "required",
         "/$defs/roster_genesis_record/properties/authorization_event_ref": "required",
@@ -11574,8 +11547,6 @@
         "/$defs/self_roster_read_response_body/properties/roster": "required"
       },
       "conditionally_required": [
-        "/$defs/mls_add_authority_attestation/properties/claim_authority_ref",
-        "/$defs/roster_add_record/properties/claim_issuer_resolution",
         "/$defs/roster_manifest/properties/sidecar_backup_strategy",
         "/$defs/self_roster_read_response_body/properties/recovery_signing_keys"
       ]

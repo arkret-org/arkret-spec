@@ -521,11 +521,15 @@
                 },
                 {
                   "fixture_ref": "fixtures/mls-roster-authority-fixture.json",
-                  "case_id": "remote_add_before_attestation_unavailable"
+                  "case_id": "remote_add_frozen_at_admission_survives_recipient_station_outage"
                 },
                 {
                   "fixture_ref": "fixtures/mls-roster-authority-fixture.json",
-                  "case_id": "forged_or_mismatched_attestation_reject"
+                  "case_id": "rejoin_three_station_claim_attestation_causal_binding"
+                },
+                {
+                  "fixture_ref": "fixtures/mls-roster-authority-fixture.json",
+                  "case_id": "forged_or_mismatched_claim_attestation_reject"
                 },
                 {
                   "fixture_ref": "fixtures/mls-roster-authority-fixture.json",
@@ -2885,8 +2889,8 @@
           "exact_account_actor_and_selectors",
           "governance_manifest_signature",
           "complete_ordered_records_digest",
-          "recipient_claim_receipt_signature",
-          "recipient_add_attestation_signature",
+          "recipient_claim_attestation_signature",
+          "roster_claim_id_uniqueness",
           "rfc9420_credential_leaf_and_proposal_binding",
           "recovery_original_endpoint_signature_origin_binding_and_rfc_path_leaf"
         ]
@@ -3025,8 +3029,8 @@
           "exact_account_actor_and_selectors",
           "governance_manifest_signature",
           "complete_ordered_records_digest",
-          "recipient_claim_receipt_signature",
-          "recipient_add_attestation_signature",
+          "recipient_claim_attestation_signature",
+          "roster_claim_id_uniqueness",
           "rfc9420_credential_leaf_and_proposal_binding",
           "recovery_original_endpoint_signature_origin_binding_and_rfc_path_leaf"
         ]
@@ -3387,14 +3391,14 @@
       },
       "mls_roster_verification": {
         "method_history_verifier": true,
-        "history_source": "inline_frozen_attestor_resolution_and_realm_claim_issuer_resolution",
+        "history_source": "inline_frozen_claim_issuer_resolution",
         "checks": [
           "governance_authority_generation_and_manifest",
           "dual_cut_scope_membership_history_policy",
           "method_native_history_and_station_role_core",
-          "assertion_method_at_claimed_at_and_attested_at",
-          "original_recipient_signatures",
-          "realm_claim_authority_and_add_authority_same_realm_verified_succession",
+          "assertion_method_at_claimed_at",
+          "original_recipient_claim_attestation_signature",
+          "realm_claim_authority_and_manifest_same_realm_verified_succession",
           "recovery_origin_station_exact_native_history_and_original_source_signature"
         ],
         "output": "self_roster_read_response_body",

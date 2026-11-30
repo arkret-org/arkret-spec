@@ -104,6 +104,26 @@ class KeypackageClaimScopeBindingTest(unittest.TestCase):
         with self.assertRaises(InvalidSignature):
             key.verify(signature, domain + jcs(changed))
 
+    def test_target_membership_commit_id_and_claim_attestation_binding(self):
+        commit_id = "ak:realm_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+        for name, body in [
+            ("keypackages_claim_request_body", self.request()),
+            ("peer_keypackages_claim_fields", deepcopy(self.lifecycle["unsigned_selector_transcripts"][0]["unsigned_request"])),
+        ]:
+            body["target_membership_commit_id"] = commit_id
+            self.assertEqual(list(self.validator(name).iter_errors(body)), [], name)
+            bad = deepcopy(body)
+            bad["target_membership_commit_id"] = "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+            self.assertTrue(list(self.validator(name).iter_errors(bad)), name)
+
+        roster_fixture = json.loads((ARTIFACTS / "fixtures/mls-roster-client-roles-fixture.json").read_text(encoding="utf-8"))
+        attestation = deepcopy(roster_fixture["signature_binding_kat"]["claim_attestation"])
+        self.assertEqual(list(self.validator("keypackage_claim_attestation").iter_errors(attestation)), [])
+        del attestation["target_membership_commit_id"]
+        self.assertEqual(list(self.validator("keypackage_claim_attestation").iter_errors(attestation)), [])
+        attestation["target_membership_commit_id"] = "not-a-realm-commit"
+        self.assertTrue(list(self.validator("keypackage_claim_attestation").iter_errors(attestation)))
+
 
 if __name__ == "__main__":
     unittest.main()

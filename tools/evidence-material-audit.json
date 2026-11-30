@@ -519,7 +519,7 @@
     {
       "file": "contract-registry.json",
       "key": "route_evidence",
-      "occurrences": 10,
+      "occurrences": 9,
       "disposition": "registry_contract",
       "reason": "Names the already-authenticated carrier or route coordinate required before a stable core may enter a registered resolution boundary; it carries no evidence instance."
     },
@@ -583,7 +583,7 @@
     {
       "file": "did-evidence-boundary-registry.json",
       "key": "route_evidence",
-      "occurrences": 10,
+      "occurrences": 9,
       "disposition": "registry_contract",
       "reason": "Generated view of the closed route-coordinate requirement for each DID evidence boundary; it carries no evidence instance."
     },

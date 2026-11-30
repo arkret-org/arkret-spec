@@ -136,6 +136,7 @@ Event forwarding 始终保留 exact producer bytes，并只将 current authority
 治理Station核对内容寻址、RFC签名／external_pub及exact post-context／tree后与winning Commit原子保存；
 其它Event、atomic和replication分支禁带（规则见
 [`../crypto-media/encryption-and-audit.md` §5.1.2](../crypto-media/encryption-and-audit.md)）。
+转发 `ak.mls.commit` 的 `mls_submission` 且 `welcomes[]` 中包含跨站 recipient（其权威路由站不是当前治理 Station）时，`authority_forward` 另 MUST 携带 `mls_add_claim_sources[]`，按这些跨站 Welcome 在 `welcomes[]` 中的精确相对顺序一对一提供 `{claim_attestation, claim_issuer_resolution}`；无跨站 Welcome、纯 Remove／Update 或其它分支均 MUST 省略。来源在构造 `producer_device_evidence` 之前冻结并纳入既有 `forward_body_digest`；治理 Station 在接纳事务内离线验签、核对 `target_membership_commit_id`（重入成员必带）与 2 MiB 名册页预算，并与获胜 Commit 原子冻结完整历史名册原件（[`../crypto-media/encryption-and-audit.md` §2.2.2](../crypto-media/encryption-and-audit.md)）。
 
 **跨站真实 Account Device producer（normative）**：transport 认证不证明 producer 设备授权，治理 Station 也没有 producer
 account Station 的 PCR。因此 producer 是 Human Account Device 且其 `account_id.station_id` 不是治理 Station 时，
@@ -186,11 +187,9 @@ provenance 冻结；其它 kind 禁带。该字段在 canonical peer body 中被
 outbox 重试只能逐字重发。recipient 在同一 replica transaction 核对来源、Commit 的 scope／group／epoch、
 已持有的 immutable group provenance（若有）与该 ref 一致，保存为该 group 的 immutable ref；缺失、
 错误、与已持有 ref 冲突或重复投递改变 ref 时失败关闭并零写，不能从 Commit 的
-`base_group_state_ref`、当前 tree 或 group id 推断 Genesis。recipient 的签名 Add attestation 只能引用
-这个已验、已保存的 ref；治理 Station 安装时仍须对照自身 exact accepted Genesis，peer 签名不能单独
-替代治理 provenance。source Event 是 `ak.mls.commit` 且目标 service 托管该
+`base_group_state_ref`、当前 tree 或 group id 推断 Genesis。source Event 是 `ak.mls.commit` 且目标 service 托管该
 Commit 的 Welcome recipient 时，另携这些 recipient 的全部 exact `MlsWelcomeDelivery`（`welcomes[]`，由治理 Station 在
-接纳事务内写入该 intent；其它 kind 禁带），成员站在同一 replica 事务内按本地 claim ledger 复核并入队
+接纳事务内写入该 intent；其它 kind 禁带），成员站在同一 replica 事务内按本地 claim ledger 复核（含 `target_membership_commit_id` 若存在）并入队
 （[`../crypto-media/encryption-and-audit.md` §2.2](../crypto-media/encryption-and-audit.md)）。`fanout_authorization_basis`
 是发送方投递义务状态，**不得进入 peer body**。接收方只从 authenticated source/destination、source Event／Commit、已验证 committed
 membership history 与 typed current projection重新验证 commit/event/ref、source authority generation、连续性、

@@ -12895,7 +12895,6 @@
           "ak.peer.consent.command.proxy.v1",
           "ak.peer.consent.command.publish_effects.v1",
           "ak.peer.keys.read.lookup.v1",
-          "ak.peer.mls.command.attest_add.v1",
           "ak.peer.mls.read.roster_authority.v1",
           "ak.peer.strand.watch.command.audit_read.v1",
           "ak.peer.strand.watch.read.current.v1",
@@ -13574,7 +13573,6 @@
           "ak.peer.erasure_receipt.command.submit.v1",
           "ak.peer.erasure_receipt.resource.get.v1",
           "ak.peer.mls.read.group_state_material.v1",
-          "ak.peer.mls.command.attest_add.v1",
           "ak.peer.mls.read.roster_authority.v1",
           "ak.peer.committed_event.read.scan.v1",
           "ak.peer.invites.command.submit.v1",
@@ -15079,37 +15077,6 @@
         }
       },
       {
-        "operation_id": "ak.peer.mls.command.attest_add.v1",
-        "http": "POST /_arkret/peer/mls/add-authority-attestations",
-        "grpc": "PeerMls/AttestAdd",
-        "mq": "peer.mls.command.attest_add",
-        "notes": "Recipient Account Station submits its durable signed exact-Commit Add authority attestation after existing committed-replication claim verification. Governance Station installs it only against frozen accepted Proposal provenance; identical replay returns duplicate, conflicting bytes fail closed. This is not Commit admission and creates no Event.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "full_body",
-        "retry_safe": true,
-        "uncertain_outcome": {
-          "strategy": "replay_same_operation",
-          "operation_id": "ak.peer.mls.command.attest_add.v1",
-          "requires_same_request_identity_and_canonical_intent": true
-        },
-        "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_add_authority_attest_request_body",
-        "response_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/attest_add_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "service_local_verified_historical_mls_provenance_only"
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
-          }
-        }
-      },
-      {
         "operation_id": "ak.peer.mls.read.group_state_material.v1",
         "http": "POST /_arkret/peer/mls/group-state-material",
         "grpc": "PeerMls/GroupStateMaterial",
@@ -15125,7 +15092,7 @@
         "http": "POST /_arkret/peer/mls/roster-authority/query",
         "grpc": "PeerMls/RosterAuthority",
         "mq": "peer.mls.query.roster_authority",
-        "notes": "Current governance Station returns one signed page of a complete historical MLS roster only to the caller Actor's authenticated Account Station, after both current-head and target-cut member/history gates. Every signed page manifest carries the two immutable public Blob refs from the exact accepted Genesis so a later-joined member can construct the separate material read without crossing its history floor. Each Add record carries the exact attestor Station's complete historical authenticated service resolution frozen with its verified receipt and attestation; the signed full-record digest binds that closure. Pages hold the longest continuous prefix of 1..8 complete records fitting the 2 MiB canonical response limit, with a cut-bound cursor naming the next record. Missing Genesis refs, Add attestation, attestor resolution or changing cut, and a single record that cannot fit, are uniformly unavailable, never a partial list. The peer service signature is mandatory and each page repeats the same signed manifest. Governance budgets both this page and its exact self_roster_read_response_body key projection within 2 MiB; the Account Station must verify inline method history itself, not blindly proxy a verified label. A retained Commit signer never authorizes first live discovery.",
+        "notes": "Current governance Station returns one signed page of a complete historical MLS roster only to the caller Actor's authenticated Account Station, after both current-head and target-cut member/history gates. Every signed page manifest carries the two immutable public Blob refs from the exact accepted Genesis so a later-joined member can construct the separate material read without crossing its history floor. Each Add record carries the recipient claim issuer Station's signed claim_attestation and its complete historical authenticated service resolution frozen atomically when the Add Commit was accepted; the signed full-record digest binds that closure. Pages hold the longest continuous prefix of 1..8 complete records fitting the 2 MiB canonical response limit, with a cut-bound cursor naming the next record. Missing Genesis refs, Add claim attestation, claim issuer resolution or changing cut, and a single record that cannot fit, are uniformly unavailable, never a partial list. The peer service signature is mandatory and each page repeats the same signed manifest. Governance budgets both this page and its exact self_roster_read_response_body key projection within 2 MiB; the Account Station must verify inline method history itself, not blindly proxy a verified label. A retained Commit signer never authorizes first live discovery.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
@@ -17063,7 +17030,7 @@
         "http": "POST /_arkret/self/mls/roster-authority/query",
         "grpc": "SelfMls/RosterAuthority",
         "mq": "self.mls.query.roster_authority",
-        "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and the complete frozen method-native attestor closures and both original historical signatures, then returns the unchanged governance roster page plus purpose-bound public keys. Ordinary clients independently verify manifest, recipient double signatures, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 2 MiB canonical response limit; governance computes the longest continuous 1..8-record prefix fitting both. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+        "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and each Add record's frozen method-native claim_issuer_resolution and original claim_attestation signature at claimed_at, then returns the unchanged governance roster page plus purpose-bound public keys. Ordinary clients independently verify manifest, each recipient claim_attestation signature, claim_id uniqueness across the roster, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 2 MiB canonical response limit; governance computes the longest continuous 1..8-record prefix fitting both. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
@@ -18908,10 +18875,6 @@
           },
           {
             "operation_id": "ak.peer.keys.read.lookup.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.peer.mls.command.attest_add.v1",
             "binding_kind": "http_json"
           },
           {
@@ -22189,26 +22152,12 @@
         "route_evidence": "none; an isolated core is not resolvable"
       },
       {
-        "boundary_id": "mls_roster_retained_attestor_history",
-        "responsibility": "method_evidence",
-        "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/roster_add_record",
-        "did_path": "attestor_resolution.normalized_did_document.did",
-        "did_requirement": "required",
-        "expected_core_path": "attestation.attestor_station_id",
-        "route_evidence": "authorized inline frozen closure only; no network request",
-        "verification_roles": [
-          "account_station",
-          "governance_station",
-          "independent_auditor"
-        ]
-      },
-      {
         "boundary_id": "mls_roster_retained_claim_issuer_history",
         "responsibility": "method_evidence",
         "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/roster_add_record",
         "did_path": "claim_issuer_resolution.normalized_did_document.did",
         "did_requirement": "required",
-        "expected_core_path": "attestation.claim_receipt.destination_id",
+        "expected_core_path": "claim_attestation.issuer_station_id",
         "route_evidence": "authorized inline frozen closure only; no network request",
         "verification_roles": [
           "account_station",
@@ -22227,22 +22176,22 @@
             "exact_account_actor_and_selectors",
             "governance_manifest_signature",
             "complete_ordered_records_digest",
-            "recipient_claim_receipt_signature",
-            "recipient_add_attestation_signature",
+            "recipient_claim_attestation_signature",
+            "roster_claim_id_uniqueness",
             "rfc9420_credential_leaf_and_proposal_binding",
             "recovery_original_endpoint_signature_origin_binding_and_rfc_path_leaf"
           ]
         },
         "account_station": {
           "method_history_verifier": true,
-          "history_source": "inline_frozen_attestor_resolution_and_realm_claim_issuer_resolution",
+          "history_source": "inline_frozen_claim_issuer_resolution",
           "checks": [
             "governance_authority_generation_and_manifest",
             "dual_cut_scope_membership_history_policy",
             "method_native_history_and_station_role_core",
-            "assertion_method_at_claimed_at_and_attested_at",
-            "original_recipient_signatures",
-            "realm_claim_authority_and_add_authority_same_realm_verified_succession",
+            "assertion_method_at_claimed_at",
+            "original_recipient_claim_attestation_signature",
+            "realm_claim_authority_and_manifest_same_realm_verified_succession",
             "recovery_origin_station_exact_native_history_and_original_source_signature"
           ],
           "output": "self_roster_read_response_body",
@@ -22250,8 +22199,8 @@
         },
         "governance_station": {
           "method_history_verifier": true,
-          "initial_history_source": "already_verified_same_core_route",
-          "freeze": "exact_add_attestation_acceptance_transaction",
+          "initial_history_source": "carried_or_local_verified_method_native_claim_issuer_resolution",
+          "freeze": "exact_add_commit_acceptance_transaction",
           "replay": "immutable_original_closure",
           "checks": [
             "recovery_origin_station_exact_native_history_and_original_source_signature"
@@ -22269,7 +22218,7 @@
       "self_result_portable": false,
       "network_from_retained_commit_signer": false,
       "historical_closure_is_current_route": false,
-      "historical_currentness": "claimed_at_and_attested_at_not_current_did_head",
+      "historical_currentness": "claimed_at_not_current_did_head",
       "self_key_binding": "exact_manifest_and_page_record_digest_no_reusable_authorization",
       "pagination_budget": "both_peer_page_and_exact_self_projection_at_most_2097152_bytes",
       "member_selector": {
@@ -22281,8 +22230,8 @@
         "conflicting_or_missing_authorized_provenance": "revision_unavailable"
       },
       "realm_actor_claim_handoff": {
-        "claim_key_core": "claim_receipt.destination_id",
-        "attestation_key_core": "attestation.attestor_station_id",
+        "claim_key_core": "claim_attestation.issuer_station_id",
+        "manifest_key_core": "manifest.governance_station_id",
         "same_issuer_required": false,
         "authority_check": "verified_same_realm_chain_and_frozen_original_claim_authority_ref",
         "private_ledger_disclosure": false
@@ -24431,9 +24380,8 @@
       "request_target": "target_actor_id",
       "requester": "requester_actor_id",
       "requester_authorization_kind": "realm_device",
-      "claim_authority": "original_receipt_signed_claim_authority_ref",
+      "claim_authority": "original_claim_attestation_and_receipt_signed_claim_authority_ref",
       "claim_resolution": "roster_add_record.claim_issuer_resolution",
-      "add_resolution": "roster_add_record.attestor_resolution",
       "add_authority": "exact_accepted_add_commit_authority_ref",
       "required_binding": "same_realm_verified_authority_chain_and_complete_exact_imported_claim_ledger",
       "historical_recipient_id": "original_claim_receipt.destination_id",

@@ -119,7 +119,6 @@
         "ak.peer.erasure_receipt.command.submit.v1",
         "ak.peer.erasure_receipt.resource.get.v1",
         "ak.peer.mls.read.group_state_material.v1",
-        "ak.peer.mls.command.attest_add.v1",
         "ak.peer.mls.read.roster_authority.v1",
         "ak.peer.committed_event.read.scan.v1",
         "ak.peer.invites.command.submit.v1",
@@ -1624,37 +1623,6 @@
       }
     },
     {
-      "operation_id": "ak.peer.mls.command.attest_add.v1",
-      "http": "POST /_arkret/peer/mls/add-authority-attestations",
-      "grpc": "PeerMls/AttestAdd",
-      "mq": "peer.mls.command.attest_add",
-      "notes": "Recipient Account Station submits its durable signed exact-Commit Add authority attestation after existing committed-replication claim verification. Governance Station installs it only against frozen accepted Proposal provenance; identical replay returns duplicate, conflicting bytes fail closed. This is not Commit admission and creates no Event.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "canonical_hash",
-      "canonical_hash_input": "full_body",
-      "retry_safe": true,
-      "uncertain_outcome": {
-        "strategy": "replay_same_operation",
-        "operation_id": "ak.peer.mls.command.attest_add.v1",
-        "requires_same_request_identity_and_canonical_intent": true
-      },
-      "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_add_authority_attest_request_body",
-      "response_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/attest_add_response_body",
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "service_local_verified_historical_mls_provenance_only"
-      },
-      "auth_requirements": {
-        "service_signature": {
-          "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-          "standard": "RFC 9421 HTTP Message Signature",
-          "bearer_only_allowed": false,
-          "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
-        }
-      }
-    },
-    {
       "operation_id": "ak.peer.mls.read.group_state_material.v1",
       "http": "POST /_arkret/peer/mls/group-state-material",
       "grpc": "PeerMls/GroupStateMaterial",
@@ -1670,7 +1638,7 @@
       "http": "POST /_arkret/peer/mls/roster-authority/query",
       "grpc": "PeerMls/RosterAuthority",
       "mq": "peer.mls.query.roster_authority",
-      "notes": "Current governance Station returns one signed page of a complete historical MLS roster only to the caller Actor's authenticated Account Station, after both current-head and target-cut member/history gates. Every signed page manifest carries the two immutable public Blob refs from the exact accepted Genesis so a later-joined member can construct the separate material read without crossing its history floor. Each Add record carries the exact attestor Station's complete historical authenticated service resolution frozen with its verified receipt and attestation; the signed full-record digest binds that closure. Pages hold the longest continuous prefix of 1..8 complete records fitting the 2 MiB canonical response limit, with a cut-bound cursor naming the next record. Missing Genesis refs, Add attestation, attestor resolution or changing cut, and a single record that cannot fit, are uniformly unavailable, never a partial list. The peer service signature is mandatory and each page repeats the same signed manifest. Governance budgets both this page and its exact self_roster_read_response_body key projection within 2 MiB; the Account Station must verify inline method history itself, not blindly proxy a verified label. A retained Commit signer never authorizes first live discovery.",
+      "notes": "Current governance Station returns one signed page of a complete historical MLS roster only to the caller Actor's authenticated Account Station, after both current-head and target-cut member/history gates. Every signed page manifest carries the two immutable public Blob refs from the exact accepted Genesis so a later-joined member can construct the separate material read without crossing its history floor. Each Add record carries the recipient claim issuer Station's signed claim_attestation and its complete historical authenticated service resolution frozen atomically when the Add Commit was accepted; the signed full-record digest binds that closure. Pages hold the longest continuous prefix of 1..8 complete records fitting the 2 MiB canonical response limit, with a cut-bound cursor naming the next record. Missing Genesis refs, Add claim attestation, claim issuer resolution or changing cut, and a single record that cannot fit, are uniformly unavailable, never a partial list. The peer service signature is mandatory and each page repeats the same signed manifest. Governance budgets both this page and its exact self_roster_read_response_body key projection within 2 MiB; the Account Station must verify inline method history itself, not blindly proxy a verified label. A retained Commit signer never authorizes first live discovery.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
@@ -3608,7 +3576,7 @@
       "http": "POST /_arkret/self/mls/roster-authority/query",
       "grpc": "SelfMls/RosterAuthority",
       "mq": "self.mls.query.roster_authority",
-      "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and the complete frozen method-native attestor closures and both original historical signatures, then returns the unchanged governance roster page plus purpose-bound public keys. Ordinary clients independently verify manifest, recipient double signatures, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 2 MiB canonical response limit; governance computes the longest continuous 1..8-record prefix fitting both. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+      "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and each Add record's frozen method-native claim_issuer_resolution and original claim_attestation signature at claimed_at, then returns the unchanged governance roster page plus purpose-bound public keys. Ordinary clients independently verify manifest, each recipient claim_attestation signature, claim_id uniqueness across the roster, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 2 MiB canonical response limit; governance computes the longest continuous 1..8-record prefix fitting both. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
@@ -5453,10 +5421,6 @@
         },
         {
           "operation_id": "ak.peer.keys.read.lookup.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.mls.command.attest_add.v1",
           "binding_kind": "http_json"
         },
         {

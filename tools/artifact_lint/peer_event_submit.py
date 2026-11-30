@@ -217,12 +217,12 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             _fail(lint, SCHEMA, "peer_submit_request_body alternatives drift from the registered branch partition")
         allowed_fields = (
             {"branch", "event_submission", "mls_group_state_material", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence", "successor_device_evidence"},
-            {"branch", "mls_submission", "mls_group_state_material", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence"},
+            {"branch", "mls_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence"},
             {"branch", "atomic_submission", "content_backup_sources", "atomic_producer_evidence"},
             {"branch", "replications"},
             {"branch", "unit"},
         )
-        all_branch_fields = {"event_submission", "mls_group_state_material", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "atomic_producer_evidence", "successor_device_evidence"}
+        all_branch_fields = {"event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "atomic_producer_evidence", "successor_device_evidence"}
         for index, (item, allowed) in enumerate(zip(branches, allowed_fields, strict=True)):
             forbidden = {
                 next(iter(_required(candidate)))
@@ -233,8 +233,20 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
                 _fail(lint, SCHEMA, f"peer_submit_request_body alternative {index} must reject every cross-branch field")
 
     peer_properties = peer.get("properties", {})
-    if set(peer_properties) != {"branch", "event_submission", "mls_group_state_material", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "atomic_producer_evidence", "successor_device_evidence"}:
+    if set(peer_properties) != {"branch", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "atomic_producer_evidence", "successor_device_evidence"}:
         _fail(lint, SCHEMA, "peer_submit_request_body properties must be the exact branch field set")
+    add_claim_sources = peer_properties.get("mls_add_claim_sources", {})
+    if add_claim_sources.get("minItems") != 1 or add_claim_sources.get("maxItems") != 64 or add_claim_sources.get("uniqueItems") is not True or _ref_name(add_claim_sources.get("items")) != "#/$defs/mls_add_claim_source":
+        _fail(lint, SCHEMA, "authority_forward mls_add_claim_sources must be a bounded unique array of closed mls_add_claim_source objects")
+    add_claim_source = defs.get("mls_add_claim_source", {})
+    if (
+        add_claim_source.get("additionalProperties") is not False
+        or _required(add_claim_source) != {"claim_attestation", "claim_issuer_resolution"}
+        or set(add_claim_source.get("properties", {})) != {"claim_attestation", "claim_issuer_resolution"}
+        or _ref_name(add_claim_source.get("properties", {}).get("claim_attestation")) != "./keypackage-operations.schema.json#/$defs/keypackage_claim_attestation"
+        or _ref_name(add_claim_source.get("properties", {}).get("claim_issuer_resolution")) != "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
+    ):
+        _fail(lint, SCHEMA, "mls_add_claim_source must bind only claim_attestation and claim_issuer_resolution")
     if _ref_name(peer_properties.get("successor_device_evidence")) != "./account-device-signer-evidence.schema.json":
         _fail(lint, SCHEMA, "successor_device_evidence must reuse the closed independent Account Device evidence")
     successor_rules=[rule for rule in peer.get("allOf",[]) if _required(rule.get("then",{}))=={"successor_device_evidence"}]

@@ -15,10 +15,10 @@
     "schema_missing": "OpenAPI declares a typed request/response component not yet mirrored to an artifact schema ref."
   },
   "summary": {
-    "total_operations": 216,
+    "total_operations": 215,
     "by_completeness_class": {
       "binary_or_redirect": 2,
-      "typed_schema": 214
+      "typed_schema": 213
     },
     "by_surface_class_and_completeness_class": {
       "core": {
@@ -29,7 +29,7 @@
       },
       "extension": {
         "binary_or_redirect": 2,
-        "typed_schema": 132
+        "typed_schema": 131
       },
       "interop_bridge": {
         "typed_schema": 21
@@ -999,20 +999,6 @@
       "openapi_component_refs": {
         "request": "#/components/schemas/PeerKeysQueryRequestBody",
         "response": "#/components/schemas/PeerKeysQueryResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
-      "operation_id": "ak.peer.mls.command.attest_add.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/peer/mls/add-authority-attestations",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_add_authority_attest_request_body",
-      "response_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/attest_add_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/MlsAddAuthorityAttestRequestBody",
-        "response": "#/components/schemas/MlsAddAuthorityAttestResponseBody"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for request, response."

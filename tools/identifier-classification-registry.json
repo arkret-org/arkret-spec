@@ -117,7 +117,7 @@
       "name": "claim_request_id",
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]+$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 8,
+      "occurrences": 9,
       "example_path": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/properties/claim_request_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },

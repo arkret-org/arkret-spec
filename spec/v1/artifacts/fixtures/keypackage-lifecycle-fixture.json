@@ -115,6 +115,47 @@
           "ak.content.v1"
         ],
         "expires_at": "2026-08-24T00:05:00.000Z",
+        "claim_attestation": {
+          "issuer_station_id": "ak:did_core:webvh:z6mkfixturepsexample",
+          "source_station_id": "ak:did_core:webvh:z6mkfixturegovernanceexample",
+          "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
+          "request_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "claim_id": "ak:keypackage_claim:0199eeee-eeee-7eee-8eee-eeeeeeeeeeee",
+          "intended_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+          "effective_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+          },
+          "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
+          "requester_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixturealiceexample",
+              "station_id": "ak:did_core:webvh:z6mkfixturegovernanceexample"
+            }
+          },
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
+              "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
+            }
+          },
+          "endpoint": {
+            "kind": "device",
+            "device_id": "ak:device:0199d0a6-0000-7000-8000-00000000d001"
+          },
+          "authorization_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+          "keypackage_ref": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "leaf_signature_key_base64url": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E",
+          "claimed_at": "2026-08-24T00:00:00.000Z",
+          "expires_at": "2026-08-24T00:05:00.000Z",
+          "signature": {
+            "kid": "did:webvh:z6mkfixturestationa:station.example#service-1",
+            "signature_algorithm": "Ed25519",
+            "signature": "AA"
+          }
+        },
         "endpoint_signature": {
           "kid": "did:key:z6MkhY7Wy7A25S8kBn4VxVZPSJb6kWZgVvr1e8QZweU5X4hE#z6MkhY7Wy7A25S8kBn4VxVZPSJb6kWZgVvr1e8QZweU5X4hE",
           "signature": "AA"

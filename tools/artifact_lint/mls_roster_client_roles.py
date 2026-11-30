@@ -45,9 +45,9 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     client = roles.get("ordinary_client", {})
     if client.get("method_history_verifier") is not False or client.get("live_did_discovery") is not False:
         lint.fail(path, "ordinary MLS client must have neither method history nor live discovery")
-    required = {"recipient_claim_receipt_signature", "recipient_add_attestation_signature", "rfc9420_credential_leaf_and_proposal_binding", "recovery_original_endpoint_signature_origin_binding_and_rfc_path_leaf"}
+    required = {"recipient_claim_attestation_signature", "roster_claim_id_uniqueness", "rfc9420_credential_leaf_and_proposal_binding", "recovery_original_endpoint_signature_origin_binding_and_rfc_path_leaf"}
     if not required <= set(client.get("checks", [])):
-        lint.fail(path, "ordinary client must independently verify both original signatures and RFC leaf")
+        lint.fail(path, "ordinary client must independently verify claim attestation signature, claim_id uniqueness and RFC leaf")
     for role in ("account_station", "governance_station", "independent_auditor"):
         if roles.get(role, {}).get("method_history_verifier") is not True:
             lint.fail(path, f"{role} must verify native historical authority")
@@ -56,10 +56,12 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     for name in ("self_result_portable", "network_from_retained_commit_signer", "historical_closure_is_current_route"):
         if rules.get(name) is not False:
             lint.fail(path, f"roster boundary cannot enable {name}")
-    retained = next((row for row in boundary["boundaries"] if row["boundary_id"] == "mls_roster_retained_attestor_history"), {})
+    retained = next((row for row in boundary["boundaries"] if row["boundary_id"] == "mls_roster_retained_claim_issuer_history"), {})
     if retained.get("route_evidence") != "authorized inline frozen closure only; no network request":
         lint.fail(path, "retained roster closure must not authorize network discovery")
     operations = {row["operation_id"]: row for row in contract["operation_registry"]["operations"]}
+    if "ak.peer.mls.command.attest_add.v1" in operations:
+        lint.fail(path, "retired post-commit attest_add operation must not remain registered")
     for surface, definition in (("self", "self_roster_read_response_body"), ("peer", "roster_read_response_body")):
         operation = operations[f"ak.{surface}.mls.read.roster_authority.v1"]
         if operation["response_schema_ref"] != f"schemas/mls-roster-authority.schema.json#/$defs/{definition}":
@@ -82,8 +84,9 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     definitions = load_json(lint, schema_path)["$defs"]
     for name, fields in (
         ("mls_member_roster_authority_read_request_body", ["realm_id", "effective_scope", "mls_group_id", "target_commit_event_ref", "target_epoch", "caller_actor_id", "cursor"]),
+        ("roster_add_record", ["kind", "commit_event_ref", "commit_stream_position", "epoch", "consumed_proposal_ordinal", "sender_actor_id", "proposal_wire_base64url", "claim_attestation", "claim_issuer_resolution"]),
         ("self_roster_read_response_body", ["roster", "manifest_signing_key", "add_signing_keys", "recovery_signing_keys"]),
-        ("roster_add_signing_keys", ["record_digest", "claim_receipt_signing_key", "attestation_signing_key"]),
+        ("roster_add_signing_keys", ["record_digest", "claim_attestation_signing_key"]),
         ("roster_signing_key", ["verification_method", "public_key_base64url"]),
         ("roster_recovery_signing_key", ["record_digest", "public_key_base64url"]),
         ("roster_recovery_record", ["kind", "commit_event", "covering_commit", "producer_signer_fact", "recovery_source", "base_group_info_ref", "base_ratchet_tree_ref"]),
@@ -112,7 +115,8 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         "wrong_service_role", "truncated_or_tampered_native_history", "unknown_method_version",
         "historically_revoked_assertion_method", "retained_commit_signer_discovery_without_source",
         "inline_history_as_current_endpoint", "remote_self_shaped_keys", "boolean_only_result",
-        "ordinary_profile_forced_native_verifier", "original_double_signature_missing",
+        "ordinary_profile_forced_native_verifier", "original_claim_attestation_signature_missing",
+        "duplicate_claim_id_across_roster_rejected", "rejoin_add_requires_matching_membership_commit",
         "leaf_credential_or_proposal_mismatch", "self_projection_over_response_limit",
         "missing_registered_governance_locator",
     }
@@ -120,30 +124,38 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     if not required_cases <= names:
         lint.fail(fixture_path, "required native/role/network/MLS named-suite cases missing")
     kat = fixture["signature_binding_kat"]
-    nested_receipt = kat["attestation"]["claim_receipt"]
-    if (nested_receipt != kat["claim_receipt"] or not verify_signature(
-            nested_receipt, kat["claim_receipt_signing_key"], "ak.peer-keypackage-claim-receipt-v1\n")):
-        lint.fail(fixture_path, "Add must embed the byte-identical original signed claim receipt")
+    claim_attestation = kat["claim_attestation"]
+    claim_receipt = kat["claim_receipt"]
+    if (
+        claim_attestation["issuer_station_id"] != claim_receipt["destination_id"]
+        or claim_attestation["source_station_id"] != claim_receipt["source_id"]
+        or claim_attestation["claim_request_id"] != claim_receipt["claim_request_id"]
+        or claim_attestation["request_digest"] != claim_receipt["request_digest"]
+        or claim_attestation["claimed_at"] != claim_receipt["claimed_at"]
+        or claim_attestation.get("target_membership_commit_id") != claim_receipt["request"].get("target_membership_commit_id")
+    ):
+        lint.fail(fixture_path, "claim_attestation must bind the exact original claim receipt coordinates and target_membership_commit_id")
     try:
-        verify_claim_scope(kat["claim_receipt"]["request"])
-        if kat["claim_receipt"]["request"]["effective_scope"] != kat["attestation"]["effective_scope"]:
-            raise ValueError("claim and Add target scopes differ")
+        verify_claim_scope(claim_receipt["request"])
+        if claim_receipt["request"]["effective_scope"] != claim_attestation["effective_scope"]:
+            raise ValueError("claim and claim_attestation target scopes differ")
     except ValueError as error:
         lint.fail(fixture_path, f"claim target scope: {error}")
     for object_name, key_name, domain in (
-        ("claim_receipt", "claim_receipt_signing_key", "ak.peer-keypackage-claim-receipt-v1\n"),
-        ("attestation", "attestation_signing_key", "ak.mls_add_authority_attestation.v1\n"),
+        ("claim_receipt", "claim_attestation_signing_key", "ak.peer-keypackage-claim-receipt-v1\n"),
+        ("claim_attestation", "claim_attestation_signing_key", "ak.keypackage_claim_attestation.v1\n"),
+        ("manifest", "manifest_signing_key", "ak.mls_roster_authority_manifest.v1\n"),
     ):
         value, key = kat[object_name], kat[key_name]
         if not verify_signature(value, key, domain):
             lint.fail(fixture_path, f"{object_name} original signature KAT failed")
         wrong = copy.deepcopy(key)
-        other = "attestation_signing_key" if key_name == "claim_receipt_signing_key" else "claim_receipt_signing_key"
+        other = "manifest_signing_key" if key_name == "claim_attestation_signing_key" else "claim_attestation_signing_key"
         wrong["public_key_base64url"] = kat[other]["public_key_base64url"]
         if verify_signature(value, wrong, domain):
             lint.fail(fixture_path, f"{object_name} wrongly accepts the other historical key")
         tampered = copy.deepcopy(value)
-        tampered["claimed_at" if object_name == "claim_receipt" else "attested_at"] = "2026-09-29T00:00:01.000Z"
+        tampered["issued_at" if object_name == "manifest" else "claimed_at"] = "2026-09-29T00:00:01.000Z"
         if verify_signature(tampered, key, domain):
             lint.fail(fixture_path, f"{object_name} wrongly accepts tampered signed time")
         wrong["verification_method"] = "did:web:other.example#key1"

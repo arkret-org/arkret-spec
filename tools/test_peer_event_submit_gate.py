@@ -648,6 +648,19 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "only owner-transfer")
 
+    def test_mls_add_claim_sources_only_allowed_on_mls_forward_and_closed(self) -> None:
+        def drop_from_cross_branch_forbid(docs):
+            branch = self.defs(docs)["peer_submit_request_body"]["oneOf"][0]
+            branch["not"]["anyOf"] = [
+                item for item in branch["not"]["anyOf"] if item["required"] != ["mls_add_claim_sources"]
+            ]
+
+        def widen_source(docs):
+            self.defs(docs)["mls_add_claim_source"]["additionalProperties"] = True
+
+        self.assert_red(drop_from_cross_branch_forbid, "reject every cross-branch field")
+        self.assert_red(widen_source, "mls_add_claim_source must bind only")
+
 
 if __name__ == "__main__":
     unittest.main()
