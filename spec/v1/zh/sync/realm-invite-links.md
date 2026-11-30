@@ -58,6 +58,8 @@ public_key是原创建Event冻结的32-byte Ed25519公钥；不是DID verificati
 
 接受者必须尚未join；已经是成员的打开或重复尝试不产生新Commit、使用记录或成员写入。`realm_invite_link_use` 的身份是(link ID,canonical_json(完整subject_account_id))，create-locked、不可删除或复用，记录必须引用本次真实接受Event／Commit。同一账号每链接至多一次；退出后不得再凭同链接入组，同principal在另一Station是另一个账号。次数以完整账号而非自然人为单位。
 
+普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)为本次接受 Event 取得私有签名回执，治理站原子消费回执并接纳同一 Event。精确重试恢复该 Event 的原始 Commit。
+
 使用记录、成员leave→join、原Event、RealmCommit、必要outbox与索引 MUST 同事务提交。max_use_count前态在该事务内求值，MUST NOT 让producer签某个head或旧计数来模拟排序。最后一次额度并发只能一个成功；全部拒绝零共享写入。计数规范来源为已接纳使用事实的唯一集合基数；物化counter只是可重建索引，MUST NOT 独立修改、因退群返还、因GC或交接清零。集合完整性与基数约束必须登记为security admission合同。
 
 精确Event重试先恢复原accepted结果，不重复扣次或重新入组；创建、撤销、过期、耗尽和后续退群均不改写历史Commit。新Event不得凭旧成功回复重新入组。旧事件在到期后首次送达，或仅把created_at回填到到期前，MUST 拒绝。历史验证使用原Commit的接纳时点与冻结前态，不用backfill墙钟。

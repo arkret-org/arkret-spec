@@ -2865,22 +2865,91 @@
       "x-arkret-name-role": "response_body"
     },
     "mls_join_member_event": {
+      "description": "Exact membership-producing original in an ordinary MLS Realm: member join, directed invitation acceptance, or invitation link acceptance. Payload and producer proof are those of the selected Event.",
       "allOf": [
         {
           "$ref": "./event-envelope.schema.json"
         },
         {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event"
-        },
-        {
-          "properties": {
-            "payload": {
-              "$ref": "./event-payload.schema.json#/$defs/membership_payload"
+          "oneOf": [
+            {
+              "required": [
+                "kind",
+                "payload"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "ak.member.state",
+                  "x-arkret-value-ownership": {
+                    "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/46/if/properties/kind",
+                    "values": [
+                      "ak.member.state"
+                    ],
+                    "class": "namespaced_symbol"
+                  }
+                },
+                "payload": {
+                  "required": [
+                    "membership"
+                  ],
+                  "properties": {
+                    "membership": {
+                      "const": "join",
+                      "x-arkret-value-ownership": {
+                        "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/payload/properties/membership",
+                        "authority": "event-payload.schema.json#/$defs/membership_state",
+                        "values": [
+                          "join"
+                        ],
+                        "class": "owned_symbol"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "kind",
+                "payload"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "ak.invite.accept",
+                  "x-arkret-value-ownership": {
+                    "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/1/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/40/if/properties/kind",
+                    "values": [
+                      "ak.invite.accept"
+                    ],
+                    "class": "namespaced_symbol"
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "kind",
+                "payload"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "ak.realm_invite_link.accept",
+                  "x-arkret-value-ownership": {
+                    "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/2/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/146/if/properties/kind",
+                    "values": [
+                      "ak.realm_invite_link.accept"
+                    ],
+                    "class": "namespaced_symbol"
+                  }
+                }
+              }
             }
-          }
+          ]
         }
-      ],
-      "description": "The exact signed ordinary member join draft. Recompute its content-addressed Event ID before any claim or issuance."
+      ]
     }
   }
 }

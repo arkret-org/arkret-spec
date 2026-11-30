@@ -199,7 +199,7 @@ membership history 与 typed current projection重新验证 commit/event/ref、s
 authority chain、predecessor 或 history floor 缺失时 MUST `dependency_missing` 并零写该项。
 
 **成员站 bootstrap（normative）**：唯一例外是本项本身就是本机托管成员自己的有效 join（Realm stream 的 `ak.member.state{join}`
-或定向 invite 的 `ak.invite.accept`），且事件前本 Station 在该 stream 上没有 joined 托管成员：本 Station 尚未持有该
+、定向 invite 的 `ak.invite.accept` 或链接的 `ak.realm_invite_link.accept`），且事件前本 Station 在该 stream 上没有 joined 托管成员：本 Station 尚未持有该
 stream，或持有的 stream 止于其最后一名托管成员的终止 Commit（上文「终止托管成员资格的 membership Event」）。接收方只验证
 source Commit 签名、authority generation 与 Event 绑定（不要求前驱连续，也不按事件前状态重验本机托管成员资格），原子保存 Event、Commit 与派生 membership，并把该 stream 标为**待锚定**：待锚定期间
 本地对该 stream 的读取 MUST `temporarily_unavailable`，后续 replica 的可见性重验 MUST `dependency_missing`。

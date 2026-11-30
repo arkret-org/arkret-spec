@@ -2127,6 +2127,23 @@
       "prefix_bytes_hex": "616b2e6d6c735f726f737465725f617574686f726974795f6d616e69666573742e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
       "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.mls_join_device_check.v1",
+      "object_family": "mls_join_device_check",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "issuer_station_id",
+        "request_digest",
+        "checked_at",
+        "public_key_base64url"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keys-operations.schema.json#/$defs/mls_join_device_check",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f6465766963655f636865636b2e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519"
     }
   ]
 }

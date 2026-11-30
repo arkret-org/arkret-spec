@@ -117,6 +117,88 @@ class AdmissionAndFinalityTests(unittest.TestCase):
             event['payload']=payload
             self.assertFalse(forward.is_valid(submission))
 
+    def test_invitation_receipts_bind_the_actual_membership_event(self):
+        def accepts(doc, definition, instance):
+            ref = f'https://arkret.org/v1/schemas/{doc}.schema.json#/$defs/{definition}'
+            return Draft202012Validator({'$ref': ref}, registry=self.registry).is_valid(instance)
+
+        cases = fixture('mls-roster-authority')['invite_admissions']
+        self.assertEqual({(c['entry'], c['phase']) for c in cases},
+                         {(kind, phase) for kind in ('link', 'directed') for phase in ('first', 'rejoin')})
+        for case in cases:
+            event, receipt = case['event'], case['receipt']
+            commitment = receipt['commitment']
+            reservation = commitment['reservation']
+            unsigned = {k: v for k, v in event.items() if k not in {'event_id', 'producer_proof'}}
+            event_id, digest, _ = event_identity(canonical(unsigned), 1)
+            self.assertEqual(event_id, reservation['join_event_ref'])
+            self.assertEqual(event['event_id'], event_id)
+            self.assertEqual(event['producer_proof']['event_digest'], digest)
+            proof = event['producer_proof']
+            transcript = dict(context='ak.event_proof.v1', actor_id=event['actor_id'],
+                              created_at=proof['created_at'], event_digest=digest,
+                              verification_method=reservation['target']['verification_method'])
+            self.assertEqual(proof['jws'], detached_jws(bytes(range(32)), transcript)['jws'])
+            if case['entry'] == 'link':
+                payload = event['payload']
+                binding = dict(realm_id=event['realm_id'], audience='arkret.realm_invite_link.accept',
+                               **{k:payload[k] for k in ('realm_invite_link_id','request_id','subject_account_id')})
+                data = b'ak.realm_invite_link.accept_proof.v1\n' + jcs(binding)
+                self.assertEqual(payload['link_proof']['transcript_digest'], 'sha256:' + hashlib.sha256(data).hexdigest())
+                raw_key = fixture('realm-invite-link-proof-kat')['public_key']
+                from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+                Ed25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(raw_key+'==')).verify(
+                    base64.urlsafe_b64decode(payload['link_proof']['signature']+'=='), data)
+            self.assertEqual('claim_attestation' in commitment, case['phase'] == 'first')
+            for obj, seed, domain in [(reservation, bytes(range(32)), 'mls_join_reservation'),
+                                      (commitment, bytes([2])*32, 'mls_join_commitment'),
+                                      (receipt, bytes([3])*32, 'mls_join_admission_receipt')]:
+                self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['kid'], seed),
+                                                 'ak.' + domain + '.v1\n'))
+            self.assertTrue(accepts('keypackage-operations', 'mls_join_receipt_issue_request_body',
+                                    dict(event=event, commitment=commitment)))
+            self.assertTrue(accepts('keypackage-operations', 'mls_join_receipt_issue_request_body',
+                                    dict(event=event, reservation=reservation,
+                                         claim_request_id=self.claims['request']['claim_request_id'])))
+            submission = dict(event=event, mls_join_admission_receipt=receipt)
+            for branch in ('self_submit_request_body', 'peer_submit_request_body/properties/event_submission'):
+                self.assertTrue(accepts('authority-commit-operations', branch, submission))
+                mixed = deepcopy(submission)
+                mixed['event']['payload'] = {'membership': 'join'}
+                self.assertFalse(accepts('authority-commit-operations', branch, mixed))
+            self.assertNotEqual(reservation['join_event_ref'], next(
+                c['event']['event_id'] for c in cases if c['entry'] != case['entry']))
+
+    def test_one_reservation_device_check(self):
+        case = fixture('mls-roster-authority')['reservation_lookup']
+        request, response = case['request'], case['response']
+        def accepts(which, body):
+            url = f'https://arkret.org/v1/schemas/keys-operations.schema.json#/$defs/peer_keys_query_{which}_body'
+            return Draft202012Validator({'$ref': url}, registry=self.registry).is_valid(body)
+
+        self.assertTrue(accepts('request', request))
+        self.assertTrue(accepts('response', response))
+        proof = response['reservation_check']
+        key = verifier_key(proof['signature']['kid'], bytes(range(32, 64)))
+        self.assertTrue(verify_signature(proof, key, 'ak.mls_join_device_check.v1\n'))
+        self.assertEqual(proof['request_digest'], 'sha256:' + hashlib.sha256(jcs(request)).hexdigest())
+        reservation = request['relationship_basis']['reservation']
+        target = reservation['target']
+        self.assertEqual(request['device_keys'], [dict(account_id=target['actor_id']['account_id'],
+                                                       device_ids=[target['endpoint']['device_id']])])
+        self.assertEqual(request['requester_account_id']['station_id'], reservation['issuer_station_id'])
+        self.assertEqual(proof['issuer_station_id'], target['actor_id']['account_id']['station_id'])
+        self.assertTrue(verify_signature(reservation, dict(verification_method=target['verification_method'],
+                                                          public_key_base64url=proof['public_key_base64url']),
+                                         'ak.mls_join_reservation.v1\n'))
+        altered = dict(request, request_id=request['request_id'][:-1] + '9')
+        self.assertNotEqual(proof['request_digest'], 'sha256:' + hashlib.sha256(jcs(altered)).hexdigest())
+        for bad in [dict(request, purpose='call_media'), dict(request, device_keys=request['device_keys'] * 2)]:
+            self.assertFalse(accepts('request', bad))
+        self.assertFalse(accepts('response', dict(response, failures=[])))
+        self.assertFalse(verify_signature(dict(proof, checked_at=reservation['expires_at']), key,
+                                          'ak.mls_join_device_check.v1\n'))
+
     def test_correctly_signed_wrong_target_rejected(self):
         record = self.claims['outcome']['claim_outcome']['claims'][0]
         projection = self.claims['world']['target_device_projection']

@@ -904,6 +904,58 @@
             }
           },
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "reservation"
+          ],
+          "properties": {
+            "kind": {
+              "const": "mls_join_reservation",
+              "x-arkret-value-ownership": {
+                "owner": "keys-operations.schema.json#/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind",
+                "authority": "keys-operations.schema.json#/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind",
+                "values": [
+                  "mls_join_reservation"
+                ],
+                "class": "owned_symbol"
+              }
+            },
+            "reservation": {
+              "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_reservation",
+              "properties": {
+                "target": {
+                  "properties": {
+                    "actor_id": {
+                      "$ref": "./common-ids.schema.json#/$defs/actor_id",
+                      "required": [
+                        "account_id"
+                      ]
+                    },
+                    "endpoint": {
+                      "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/0"
+                    }
+                  }
+                },
+                "committer": {
+                  "properties": {
+                    "actor_id": {
+                      "$ref": "./common-ids.schema.json#/$defs/actor_id",
+                      "required": [
+                        "account_id"
+                      ]
+                    },
+                    "endpoint": {
+                      "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/0"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "additionalProperties": false
         }
       ]
     },
@@ -1083,12 +1135,67 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "relationship_basis": {
+                "properties": {
+                  "kind": {
+                    "const": "mls_join_reservation",
+                    "x-arkret-value-ownership": {
+                      "owner": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/if/properties/relationship_basis/properties/kind",
+                      "authority": "keys-operations.schema.json#/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind",
+                      "values": [
+                        "mls_join_reservation"
+                      ],
+                      "class": "owned_symbol"
+                    }
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "requester_account_id"
+            ],
+            "properties": {
+              "purpose": {
+                "const": "mls_group_admission",
+                "x-arkret-value-ownership": {
+                  "owner": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/then/properties/purpose",
+                  "authority": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/0/then/properties/purpose",
+                  "values": [
+                    "mls_group_admission"
+                  ],
+                  "class": "owned_symbol"
+                }
+              },
+              "device_keys": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "properties": {
+                    "device_ids": {
+                      "minItems": 1,
+                      "maxItems": 1,
+                      "$ref": "#/$defs/query_account_device_selectors/items/properties/device_ids"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
     "peer_keys_query_response_body": {
       "type": "object",
-      "description": "Verbatim origin-signed rows plus the closed non-enumerating failure shape. The destination does not add a response signature layer: every row carries the origin's own device_projection_attestation and signer_evidence_ref, and the requesting Station MUST verify them before projecting the restricted client-facing device_key_view. Echo request_id and the complete mutually exclusive requester branch exactly.",
+      "description": "Echo the exact request identity. Directory lookups return signed origin rows. A successful single-reservation check returns only its signed decision and an empty device_keys array.",
       "required": [
         "request_id",
         "device_keys"
@@ -1117,6 +1224,9 @@
           "items": {
             "$ref": "#/$defs/query_failure"
           }
+        },
+        "reservation_check": {
+          "$ref": "#/$defs/mls_join_device_check"
         }
       },
       "additionalProperties": false,
@@ -1142,7 +1252,33 @@
           }
         }
       ],
-      "x-arkret-name-role": "response_body"
+      "x-arkret-name-role": "response_body",
+      "dependentSchemas": {
+        "reservation_check": {
+          "required": [
+            "requester_account_id"
+          ],
+          "properties": {
+            "device_keys": {
+              "maxItems": 0
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "device_generations"
+                ]
+              },
+              {
+                "required": [
+                  "failures"
+                ]
+              }
+            ]
+          }
+        }
+      }
     },
     "keys_claim_request_body": {
       "type": "object",
@@ -3608,6 +3744,36 @@
           "supersedes_digest"
         ]
       }
+    },
+    "mls_join_device_check": {
+      "type": "object",
+      "required": [
+        "issuer_station_id",
+        "request_digest",
+        "checked_at",
+        "public_key_base64url",
+        "signature"
+      ],
+      "properties": {
+        "issuer_station_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "request_digest": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/digest"
+        },
+        "checked_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "public_key_base64url": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/signature_key",
+          "x-arkret-member-role": "binary_encoding"
+        },
+        "signature": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/signature"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.mls_join_device_check.v1"
     }
   }
 }

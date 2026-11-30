@@ -821,10 +821,10 @@ peer 读取面交付。因此 v1 的
 | `requester_account_id` | `AccountId` | conditional | 与 `requester_actor_id` 恰选一项；本分支为发起查询的 exact 完整账号，其 `station_id` MUST 逐字等于已认证 `Source-Service-ID`。destination MUST NOT 从 principal 分量、路由或会话推断它。 |
 | `requester_actor_id` | `ActorId(kind=realm)` | conditional | 与 `requester_account_id` 恰选一项，只允许完整 Realm ActorId。仅用于 `mls_group_admission`，且 relationship 必须是该 actor 所属 Realm 的 `realm_membership`。 |
 | `purpose` | `enum(e2ee_message_encryption, mls_group_admission, call_media, realm_owner_transfer_acceptance)` | required | 本次取材的用途；destination 按用途独立判定授权，不得按最宽用途一次性放行。 |
-| `relationship_basis` | closed XOR | required | `{kind:"realm_membership", realm_id}` 或 `{kind:"contact"}`。 |
+| `relationship_basis` | closed XOR | required | `{kind:"realm_membership", realm_id}`、`{kind:"contact"}` 或本节单次验权的 `{kind:"mls_join_reservation", reservation}`。 |
 | `device_keys` | `array` | required | closed `{account_id: AccountId, device_ids: device_id[]}` entries，1..16 项、每项 1..32 个 device；每个 `account_id.station_id` MUST 逐字等于已认证 `Destination-Service-ID`。 |
 
-完整 canonical 请求上限 64 KiB，完整响应上限 512 KiB；超界整体失败，不得截断或分页。响应为 closed
+完整 canonical 请求上限 64 KiB，完整响应上限 512 KiB；超界整体失败，不得截断或分页。常规目录响应为 closed
 `{request_id, requester_account_id?, requester_actor_id?, device_keys[], device_generations[]?, failures[]?}`，
 请求与响应的两个 requester 字段均必须恰选一项，显式 null、双填、漏填一律拒绝；响应逐字回显请求的
 `request_id` 与完整 requester 分支。本面的 device row 类型是 `peer_device_key_view`——origin 自签的
@@ -840,6 +840,12 @@ MUST NOT 采信调用方自报的关系：
   `purpose`——`e2ee_message_encryption` 需 `direct_message`，`mls_group_admission` 需 `invite`，`call_media` 需
   `voice_call` 或 `video_call`。该分支 MUST NOT 要求存在共同 Realm；反过来，requester 单方面的 Contact 事实、
   历史成员身份、目录命中或 Consent quarantine 都不构成授权。
+
+**普通 Human 预约的单设备验权。** 目标设备签发 §9.3 预约即明确授权其归属站 H 仅向预约指定的 committer 站 C 披露本次验签所需的目标公钥。C 使用既有 `ak.peer.keys.read.lookup.v1`，purpose 为 `mls_group_admission`，relationship_basis 为 `{kind:"mls_join_reservation",reservation}`，携带完整原签预约。请求者必须是预约中的 Human committer 账号，选择器必须恰为预约中的一个 Human 目标账号和一个 Device。H 先认证 C 并核对 Source-Service-ID、requester 的 station_id 和预约 issuer_station_id 相等，再核目标归属、预约时间、Account 与端点、原方法及授权实例，在本地受限切面读取目标 PCR 并验证预约签名。该签名覆盖实际成员事件的内容地址、群、任期与确切提交者。私有核验可读取验证该设备签名所需的本地事实，对外披露以全部条件通过为前提。其它 requester／target 种类沿各自已登记的授权路径。此单次授权独立于共同成员或 Contact，不授予目录枚举、领取 KeyPackage 或接纳成员的权限。
+
+H 将验权与撤销、换代及账号状态变更串行化。目标实例必须在预约签发时有权且到本次 H 的 `checked_at` 仍连续有效，方法对应同一原设备 Ed25519 公钥。此时刻是本次验权的裁决点；在此前已生效的撤销导致拒绝，此后发生的撤销由后续操作各自的当前授权门处理。H 回显 request_id、requester_account_id，device_keys 为空数组，另携 `reservation_check`。本分支的肯定响应只能用于同一预约的本次调用；任何通用目录响应用在本分支，或该证明用在其它关系分支，均拒绝。证明含 H 的 service ID、完整本次请求的 SHA-256 RFC 8785 JCS 摘要、checked_at 和该公钥，按 keys-operations Schema 的签名域 + LF + 移除顶层 signature 后的 JCS UTF-8，以 H 当时获准的 assertion method 签发。不得附其它目录行、generation、历史材料或同账号设备数量。隐藏目标、无资格、过期、错误实例等沿现有不透明失败边界，不提供肯定证明。无证明不能推进私有预约阶段。
+
+C 在预登记和首次签发两个阶段各自发起独立在线核验（同站执行同一判定）。每次新核验均用新 request_id，绑定本地待决调用、阶段及确切预约；过时、超时或已放弃的调用不得用于新尝试。即使 H 收到重试也重新核当前切面。C 只在该次调用的有效传输时限和预约有效期内接收原响应，核 H 历史方法、签名、request_id、完整请求摘要、原目标授权实例、checked_at 与预约有效期，并以返回公钥核原预约签名。旧阶段的材料不能替代新阶段验权。H 不可达时保留原 journal 等待恢复；已持久签发的确切回执按 §9.3 幂等恢复。proof 仅随本尝试的私有 journal 保留，不进入目录缓存、共享复制、名册或 Welcome。采用该预约作为披露授权时，C 每次签发均执行上述核验。采用其它已登记关系时，原有设备目录的披露限制与签发阶段的当前授权门同时适用。
 
 Realm requester 分支的来源必须是该 Realm 经完整 authority bundle／连续交接链及 fresh current assertion
 验证的当前治理 Station；不能仅比较 RealmId、AppletId 或相信来源自报。来源治理方在发起前验证真实
@@ -872,7 +878,7 @@ first acceptance 必须在原事务把本次 C 原签／Service resolution 的�
 超出预算时，MUST 就该 `(account_id, device_id)` 写入 `reason_code=device_directory_unavailable`，MUST NOT
 省略成空结果、MUST NOT 沿用过期缓存、MUST NOT 延长任何 attestation 的 `expires_at`，也 MUST NOT 用裸缓存
 公钥补位。结果只按 `(requester AccountId, 自己 Station 会话)` 缓存，账号或 Station 切换、已知撤销与 generation
-变化立即失效；迟到响应不得安装到另一个会话。destination 不对结果重新签名；调用方 Station 验签 origin 自己签的
+变化立即失效；迟到响应不得安装到另一个会话。常规目录查询的 destination 不对结果重新签名；调用方 Station 验签 origin 自己签的
 `device_projection_attestation` 之后，按 §8.2 第 2 条把它逐字投影成客户端面的 `device_projection`，并原样转交
 同一个 `signer_evidence_ref`，不得代签、重建或补造证据闭包，也不得把 attestation 或其 proof 交给客户端。
 
@@ -1282,6 +1288,8 @@ Welcome 成功处理且 group state durable 保存后，才可生成 recipient d
 ### 9.3 普通 MLS join admission 与补偿（normative）
 
 普通 Realm 的 public/invite/closed/knock/admin-add 按目标完整 Actor 在本 scope 的已接纳离群历史选择准入顺序。两支都核原有成员资格依据、目标设备签名的单次预约、成员 Event 草案 ID 和摘要、scope／group、治理任期、base epoch、key-access revision、提交者及接手资格、suite、签发者、期限和 reservation ID。G 在接纳成员 Event 的同一切面复核分支和预约，失效即拒绝。Direct 沿用其专用重入条款。
+
+普通加密 Realm 的成员草案须为实际产生本次成员资格的完整已签 Event：`ak.member.state` 的 join、定向 `ak.invite.accept` 或链接 `ak.realm_invite_link.accept`。预约、预登记、承诺、签发、self／peer 提交、补偿委托及 J 始终绑定该原件；J 即其获胜 RealmCommitId。三个入口各自验证原有 payload 和主体。G 将单次回执消费和成员接纳置于同一事务；定向接受还在该事务推进邀请生命周期，链接接受同时检查并占用名额、登记该账号的使用事实。任一门失败整笔零写入，精确重放恢复唯一原结果。实际入群事件的内容地址不可与另一事件或另一接受分支互换。邀请接受者本人签署的补偿委托沿 self join 的 leave 分支；补偿只作用于原 J，已接受邀请和链接已使用事实均保留。prepare／preview 只准备原草案，不消耗回执、邀请或名额。
 
 首次加入：目标设备先耐久预约，随后领取 KeyPackage。未过期、single-use 的签名 `MlsJoinAdmissionReceipt`、committer journal genesis 与承诺逐字绑定确切 claim 和 KeyPackage ref，之后接纳成员 Event 并追加其 RealmCommit、获胜 Add 和 Welcome。领取前拒绝零消耗。
 

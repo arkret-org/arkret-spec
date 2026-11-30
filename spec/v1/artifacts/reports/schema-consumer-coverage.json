@@ -3049,11 +3049,13 @@
         "owners": [
           "ak.schema.account_subscribe_frame.v1",
           "ak.schema.authority_commit_operations.v1",
+          "ak.schema.backup_series_erase_confirmation.v1",
           "ak.schema.content_encryption.v1",
           "ak.schema.content_encryption_context.v1",
           "ak.schema.content_recovery_preparation.v1",
           "ak.schema.event_payload.v1",
           "ak.schema.keypackage_operations.v1",
+          "ak.schema.keys_operations.v1",
           "ak.schema.mls_commit_submission.v1",
           "ak.schema.mls_roster_authority.v1",
           "ak.schema.recovery_scope_cleanup_request_body.v1",

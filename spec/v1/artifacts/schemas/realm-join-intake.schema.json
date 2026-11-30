@@ -338,7 +338,7 @@
         },
         "membership_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
-          "description": "RealmCommit of the member's own join that opened the caller's held stream, or re-anchored it after the caller had no joined hosted member left: ak.member.state{join} or ak.invite.accept for a directed Invite on the exact Realm stream. For the narrow Sidecar history_stream_ref use, this is the exact Agent current parent-Realm join Commit; it need not be the first hosted member that originally opened H's Realm replica. G verifies that original and current join generation directly."
+          "description": "RealmCommit of the member's own join that opened the caller's held stream, or re-anchored it after the caller had no joined hosted member left: ak.member.state{join}, ak.invite.accept for a directed Invite, or ak.realm_invite_link.accept for an invite link on the exact Realm stream. For the narrow Sidecar history_stream_ref use, this is the exact Agent current parent-Realm join Commit; it need not be the first hosted member that originally opened H's Realm replica. G verifies that original and current join generation directly."
         },
         "history_stream_ref": {
           "$ref": "./realm-commit.schema.json#/$defs/stream_ref",

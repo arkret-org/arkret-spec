@@ -1443,37 +1443,7 @@
         "mls_join_admission_receipt": {
           "properties": {
             "event": {
-              "properties": {
-                "kind": {
-                  "const": "ak.member.state",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event/properties/kind",
-                    "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_member_join_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.member.state"
-                    ]
-                  }
-                },
-                "payload": {
-                  "required": [
-                    "membership"
-                  ],
-                  "properties": {
-                    "membership": {
-                      "const": "join",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event/properties/payload/properties/membership",
-                        "authority": "event-payload.schema.json#/$defs/membership_state",
-                        "values": [
-                          "join"
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
+              "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_member_event"
             }
           }
         }

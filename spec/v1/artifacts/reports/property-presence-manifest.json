@@ -13,16 +13,16 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10950,
+    "total_properties": 10973,
     "total_schema_documents": 174,
     "by_presence_class": {
-      "optional": 2520,
+      "optional": 2526,
       "optional_defaulted": 46,
-      "required": 7758,
-      "required_nullable": 376,
-      "tristate": 250
+      "required": 7770,
+      "required_nullable": 379,
+      "tristate": 252
     },
-    "tristate_occurrences": 250,
+    "tristate_occurrences": 252,
     "tristate_audit_targets": 191,
     "tristate_sdk_dispositions": {
       "absent_null_equivalent": 180,
@@ -186,6 +186,8 @@
     "keys-operations.schema.json/$defs/peer_keys_query_request_body/allOf/0/then/properties/relationship_basis",
     "keys-operations.schema.json/$defs/peer_keys_query_request_body/allOf/1/then/properties/device_keys",
     "keys-operations.schema.json/$defs/peer_keys_query_request_body/allOf/1/then/properties/relationship_basis",
+    "keys-operations.schema.json/$defs/peer_keys_query_request_body/allOf/2/if/properties/relationship_basis",
+    "keys-operations.schema.json/$defs/peer_keys_query_request_body/allOf/2/then/properties/device_keys",
     "keys-operations.schema.json/$defs/realm_actor_backup_metadata/properties/supersedes_id",
     "keys-operations.schema.json/$defs/sidecar_backup_prepare_response_body/if/properties/series_sequence",
     "management-review-operations.schema.json/$defs/management_review_request_body/allOf/0/then/properties/target",
@@ -1421,7 +1423,8 @@
       "shape": "/$defs/peer_keys_query_request_body",
       "instance_path": "/device_keys",
       "occurrences": [
-        "/$defs/peer_keys_query_request_body/allOf/1/then/properties/device_keys"
+        "/$defs/peer_keys_query_request_body/allOf/1/then/properties/device_keys",
+        "/$defs/peer_keys_query_request_body/allOf/2/then/properties/device_keys"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -1432,7 +1435,8 @@
       "instance_path": "/relationship_basis",
       "occurrences": [
         "/$defs/peer_keys_query_request_body/allOf/0/then/properties/relationship_basis",
-        "/$defs/peer_keys_query_request_body/allOf/1/then/properties/relationship_basis"
+        "/$defs/peer_keys_query_request_body/allOf/1/then/properties/relationship_basis",
+        "/$defs/peer_keys_query_request_body/allOf/2/if/properties/relationship_basis"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -10478,7 +10482,11 @@
         "/$defs/mls_join_commitment/properties/claim_attestation": "optional",
         "/$defs/mls_join_commitment/properties/reservation": "required",
         "/$defs/mls_join_commitment/properties/signature": "required",
-        "/$defs/mls_join_member_event/allOf/2/properties/payload": "optional",
+        "/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/kind": "required",
+        "/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/payload": "required_nullable",
+        "/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/payload/properties/membership": "required",
+        "/$defs/mls_join_member_event/allOf/1/oneOf/1/properties/kind": "required",
+        "/$defs/mls_join_member_event/allOf/1/oneOf/2/properties/kind": "required",
         "/$defs/mls_join_receipt_issue_request_body/oneOf/0/properties/claim_request_id": "required",
         "/$defs/mls_join_receipt_issue_request_body/oneOf/0/properties/event": "required",
         "/$defs/mls_join_receipt_issue_request_body/oneOf/0/properties/reservation": "required",
@@ -10822,6 +10830,11 @@
         "/$defs/keys_upload_request_body/properties/one_time_keys": "optional",
         "/$defs/keys_upload_response_body/properties/fallback_keys": "optional",
         "/$defs/keys_upload_response_body/properties/one_time_key_counts": "required",
+        "/$defs/mls_join_device_check/properties/checked_at": "required",
+        "/$defs/mls_join_device_check/properties/issuer_station_id": "required",
+        "/$defs/mls_join_device_check/properties/public_key_base64url": "required",
+        "/$defs/mls_join_device_check/properties/request_digest": "required",
+        "/$defs/mls_join_device_check/properties/signature": "required",
         "/$defs/peer_device_key_view/properties/algorithms": "required",
         "/$defs/peer_device_key_view/properties/device_projection_attestation": "required",
         "/$defs/peer_device_key_view/properties/signer_evidence_ref": "required",
@@ -10834,6 +10847,11 @@
         "/$defs/peer_keys_query_request_body/allOf/1/then/properties/device_keys/items/properties/device_ids": "optional",
         "/$defs/peer_keys_query_request_body/allOf/1/then/properties/relationship_basis": "tristate",
         "/$defs/peer_keys_query_request_body/allOf/1/then/properties/relationship_basis/properties/kind": "required",
+        "/$defs/peer_keys_query_request_body/allOf/2/if/properties/relationship_basis": "tristate",
+        "/$defs/peer_keys_query_request_body/allOf/2/if/properties/relationship_basis/properties/kind": "required",
+        "/$defs/peer_keys_query_request_body/allOf/2/then/properties/device_keys": "tristate",
+        "/$defs/peer_keys_query_request_body/allOf/2/then/properties/device_keys/items/properties/device_ids": "optional",
+        "/$defs/peer_keys_query_request_body/allOf/2/then/properties/purpose": "optional",
         "/$defs/peer_keys_query_request_body/properties/device_keys": "required",
         "/$defs/peer_keys_query_request_body/properties/owner_transfer_acceptance": "optional",
         "/$defs/peer_keys_query_request_body/properties/owner_transfer_acceptance/properties/acceptance": "required",
@@ -10849,9 +10867,18 @@
         "/$defs/peer_keys_query_response_body/properties/request_id": "required",
         "/$defs/peer_keys_query_response_body/properties/requester_account_id": "optional",
         "/$defs/peer_keys_query_response_body/properties/requester_actor_id": "optional",
+        "/$defs/peer_keys_query_response_body/properties/reservation_check": "optional",
         "/$defs/peer_keys_relationship_basis/oneOf/0/properties/kind": "required",
         "/$defs/peer_keys_relationship_basis/oneOf/0/properties/realm_id": "required",
         "/$defs/peer_keys_relationship_basis/oneOf/1/properties/kind": "required",
+        "/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind": "required",
+        "/$defs/peer_keys_relationship_basis/oneOf/2/properties/reservation": "required",
+        "/$defs/peer_keys_relationship_basis/oneOf/2/properties/reservation/properties/committer": "required_nullable",
+        "/$defs/peer_keys_relationship_basis/oneOf/2/properties/reservation/properties/committer/properties/actor_id": "optional",
+        "/$defs/peer_keys_relationship_basis/oneOf/2/properties/reservation/properties/committer/properties/endpoint": "optional",
+        "/$defs/peer_keys_relationship_basis/oneOf/2/properties/reservation/properties/target": "required_nullable",
+        "/$defs/peer_keys_relationship_basis/oneOf/2/properties/reservation/properties/target/properties/actor_id": "optional",
+        "/$defs/peer_keys_relationship_basis/oneOf/2/properties/reservation/properties/target/properties/endpoint": "optional",
         "/$defs/peer_query_account_device_entries/items/properties/account_id": "required",
         "/$defs/peer_query_account_device_entries/items/properties/device_keys": "required",
         "/$defs/query_account_device_entries/items/properties/account_id": "required",

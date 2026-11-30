@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:e080f1a89e5a1ffbeea3b3583a9a6d42444b45255dc505eb5fe3578c770388e1",
+  "contract_digest": "sha256:8016249446ba3bfeb2e10a8158e60390e387884c701ef38a0b845bfebb61f7e6",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -80995,22 +80995,91 @@
             "x-arkret-name-role": "response_body"
           },
           "mls_join_member_event": {
+            "description": "Exact membership-producing original in an ordinary MLS Realm: member join, directed invitation acceptance, or invitation link acceptance. Payload and producer proof are those of the selected Event.",
             "allOf": [
               {
                 "$ref": "./event-envelope.schema.json"
               },
               {
-                "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event"
-              },
-              {
-                "properties": {
-                  "payload": {
-                    "$ref": "./event-payload.schema.json#/$defs/membership_payload"
+                "oneOf": [
+                  {
+                    "required": [
+                      "kind",
+                      "payload"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "ak.member.state",
+                        "x-arkret-value-ownership": {
+                          "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/kind",
+                          "authority": "event-envelope.schema.json#/allOf/46/if/properties/kind",
+                          "values": [
+                            "ak.member.state"
+                          ],
+                          "class": "namespaced_symbol"
+                        }
+                      },
+                      "payload": {
+                        "required": [
+                          "membership"
+                        ],
+                        "properties": {
+                          "membership": {
+                            "const": "join",
+                            "x-arkret-value-ownership": {
+                              "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/payload/properties/membership",
+                              "authority": "event-payload.schema.json#/$defs/membership_state",
+                              "values": [
+                                "join"
+                              ],
+                              "class": "owned_symbol"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "required": [
+                      "kind",
+                      "payload"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "ak.invite.accept",
+                        "x-arkret-value-ownership": {
+                          "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/1/properties/kind",
+                          "authority": "event-envelope.schema.json#/allOf/40/if/properties/kind",
+                          "values": [
+                            "ak.invite.accept"
+                          ],
+                          "class": "namespaced_symbol"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "required": [
+                      "kind",
+                      "payload"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "ak.realm_invite_link.accept",
+                        "x-arkret-value-ownership": {
+                          "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/2/properties/kind",
+                          "authority": "event-envelope.schema.json#/allOf/146/if/properties/kind",
+                          "values": [
+                            "ak.realm_invite_link.accept"
+                          ],
+                          "class": "namespaced_symbol"
+                        }
+                      }
+                    }
                   }
-                }
+                ]
               }
-            ],
-            "description": "The exact signed ordinary member join draft. Recompute its content-addressed Event ID before any claim or issuance."
+            ]
           }
         }
       }
@@ -81922,6 +81991,58 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "reservation"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "mls_join_reservation",
+                    "x-arkret-value-ownership": {
+                      "owner": "keys-operations.schema.json#/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind",
+                      "authority": "keys-operations.schema.json#/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind",
+                      "values": [
+                        "mls_join_reservation"
+                      ],
+                      "class": "owned_symbol"
+                    }
+                  },
+                  "reservation": {
+                    "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_reservation",
+                    "properties": {
+                      "target": {
+                        "properties": {
+                          "actor_id": {
+                            "$ref": "./common-ids.schema.json#/$defs/actor_id",
+                            "required": [
+                              "account_id"
+                            ]
+                          },
+                          "endpoint": {
+                            "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/0"
+                          }
+                        }
+                      },
+                      "committer": {
+                        "properties": {
+                          "actor_id": {
+                            "$ref": "./common-ids.schema.json#/$defs/actor_id",
+                            "required": [
+                              "account_id"
+                            ]
+                          },
+                          "endpoint": {
+                            "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
               }
             ]
           },
@@ -82101,12 +82222,67 @@
                     ]
                   }
                 }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "relationship_basis": {
+                      "properties": {
+                        "kind": {
+                          "const": "mls_join_reservation",
+                          "x-arkret-value-ownership": {
+                            "owner": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/if/properties/relationship_basis/properties/kind",
+                            "authority": "keys-operations.schema.json#/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind",
+                            "values": [
+                              "mls_join_reservation"
+                            ],
+                            "class": "owned_symbol"
+                          }
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "requester_account_id"
+                  ],
+                  "properties": {
+                    "purpose": {
+                      "const": "mls_group_admission",
+                      "x-arkret-value-ownership": {
+                        "owner": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/then/properties/purpose",
+                        "authority": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/0/then/properties/purpose",
+                        "values": [
+                          "mls_group_admission"
+                        ],
+                        "class": "owned_symbol"
+                      }
+                    },
+                    "device_keys": {
+                      "minItems": 1,
+                      "maxItems": 1,
+                      "items": {
+                        "properties": {
+                          "device_ids": {
+                            "minItems": 1,
+                            "maxItems": 1,
+                            "$ref": "#/$defs/query_account_device_selectors/items/properties/device_ids"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             ]
           },
           "peer_keys_query_response_body": {
             "type": "object",
-            "description": "Verbatim origin-signed rows plus the closed non-enumerating failure shape. The destination does not add a response signature layer: every row carries the origin's own device_projection_attestation and signer_evidence_ref, and the requesting Station MUST verify them before projecting the restricted client-facing device_key_view. Echo request_id and the complete mutually exclusive requester branch exactly.",
+            "description": "Echo the exact request identity. Directory lookups return signed origin rows. A successful single-reservation check returns only its signed decision and an empty device_keys array.",
             "required": [
               "request_id",
               "device_keys"
@@ -82135,6 +82311,9 @@
                 "items": {
                   "$ref": "#/$defs/query_failure"
                 }
+              },
+              "reservation_check": {
+                "$ref": "#/$defs/mls_join_device_check"
               }
             },
             "additionalProperties": false,
@@ -82160,7 +82339,33 @@
                 }
               }
             ],
-            "x-arkret-name-role": "response_body"
+            "x-arkret-name-role": "response_body",
+            "dependentSchemas": {
+              "reservation_check": {
+                "required": [
+                  "requester_account_id"
+                ],
+                "properties": {
+                  "device_keys": {
+                    "maxItems": 0
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "device_generations"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "failures"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
           },
           "keys_claim_request_body": {
             "type": "object",
@@ -84626,6 +84831,36 @@
                 "supersedes_digest"
               ]
             }
+          },
+          "mls_join_device_check": {
+            "type": "object",
+            "required": [
+              "issuer_station_id",
+              "request_digest",
+              "checked_at",
+              "public_key_base64url",
+              "signature"
+            ],
+            "properties": {
+              "issuer_station_id": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "request_digest": {
+                "$ref": "./keypackage-operations.schema.json#/$defs/digest"
+              },
+              "checked_at": {
+                "$ref": "./time.schema.json#/$defs/timestamp"
+              },
+              "public_key_base64url": {
+                "$ref": "./keypackage-operations.schema.json#/$defs/signature_key",
+                "x-arkret-member-role": "binary_encoding"
+              },
+              "signature": {
+                "$ref": "./keypackage-operations.schema.json#/$defs/signature"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-signature-domain": "ak.mls_join_device_check.v1"
           }
         }
       }
@@ -99089,7 +99324,7 @@
               },
               "membership_commit_id": {
                 "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
-                "description": "RealmCommit of the member's own join that opened the caller's held stream, or re-anchored it after the caller had no joined hosted member left: ak.member.state{join} or ak.invite.accept for a directed Invite on the exact Realm stream. For the narrow Sidecar history_stream_ref use, this is the exact Agent current parent-Realm join Commit; it need not be the first hosted member that originally opened H's Realm replica. G verifies that original and current join generation directly."
+                "description": "RealmCommit of the member's own join that opened the caller's held stream, or re-anchored it after the caller had no joined hosted member left: ak.member.state{join}, ak.invite.accept for a directed Invite, or ak.realm_invite_link.accept for an invite link on the exact Realm stream. For the narrow Sidecar history_stream_ref use, this is the exact Agent current parent-Realm join Commit; it need not be the first hosted member that originally opened H's Realm replica. G verifies that original and current join generation directly."
               },
               "history_stream_ref": {
                 "$ref": "./realm-commit.schema.json#/$defs/stream_ref",
@@ -108362,37 +108597,7 @@
               "mls_join_admission_receipt": {
                 "properties": {
                   "event": {
-                    "properties": {
-                      "kind": {
-                        "const": "ak.member.state",
-                        "x-arkret-value-ownership": {
-                          "class": "namespaced_symbol",
-                          "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event/properties/kind",
-                          "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_member_join_submission/allOf/1/properties/event/properties/kind",
-                          "values": [
-                            "ak.member.state"
-                          ]
-                        }
-                      },
-                      "payload": {
-                        "required": [
-                          "membership"
-                        ],
-                        "properties": {
-                          "membership": {
-                            "const": "join",
-                            "x-arkret-value-ownership": {
-                              "class": "owned_symbol",
-                              "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_join_admission_receipt/properties/event/properties/payload/properties/membership",
-                              "authority": "event-payload.schema.json#/$defs/membership_state",
-                              "values": [
-                                "join"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    }
+                    "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_member_event"
                   }
                 }
               }
@@ -118170,7 +118375,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:032c40ef3e6cb30f1c610625aabf67415167fb15a6b28719a80b65b7f388a879"
+      "digest": "sha256:98346b97459c77ae6e175fea11340ba7464418497207ab76c20202317f3d9078"
     },
     {
       "file": "operation-clause-registry.json",
@@ -118202,7 +118407,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:307a9831fa420f887b8df44bd4a4eba8a28f14891d5e198f8a98ddd7661a5328"
+      "digest": "sha256:1cb736f4425df37f8e400e867b43c388e04500b154218a94b76fca085a7a6ff3"
     },
     {
       "file": "protocol-layer-registry.json",
