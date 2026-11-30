@@ -2285,6 +2285,15 @@
       ],
       "description": "Issue the committer Station receipt after verifying the original device reservation, commitment and exact join draft and durably freezing the private journal.",
       "codes": []
+    },
+    {
+      "operation_id": "ak.peer.mls.read.first_join_claim.v1",
+      "http_alias": "POST /_arkret/peer/mls/first-join-claim/query",
+      "operation_specific": [
+        "claim_failed"
+      ],
+      "description": "The verified current governor checks one first-join allocation for the authenticated target Station. An affirmative grant binds the original peer claim and fresh caller request ID. Denials share the opaque claim_failed outcome.",
+      "codes": []
     }
   ],
   "cross_links": {

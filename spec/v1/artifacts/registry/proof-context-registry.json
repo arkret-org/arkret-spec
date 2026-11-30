@@ -2144,6 +2144,40 @@
       "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f6465766963655f636865636b2e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
       "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.mls_first_join_claim_consent.v1",
+      "object_family": "mls_first_join_claim_consent",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "reservation_digest",
+        "claim_request_id",
+        "claim_fields_digest"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_consent",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f66697273745f6a6f696e5f636c61696d5f636f6e73656e742e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.mls_first_join_claim_grant.v1",
+      "object_family": "mls_first_join_claim_grant",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "request_id",
+        "request_digest",
+        "issuer_station_id",
+        "checked_at",
+        "expires_at"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_grant",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f66697273745f6a6f696e5f636c61696d5f6772616e742e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519"
     }
   ]
 }

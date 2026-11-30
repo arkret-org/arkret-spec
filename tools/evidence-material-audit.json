@@ -894,6 +894,35 @@
       "reason": "Names a digest of the heterogeneous introduction evidence container, not a material instance."
     },
     {
+      "file": "keypackage-operations.schema.json",
+      "key": "first_join_evidence",
+      "occurrences": 2,
+      "disposition": "polymorphic_container",
+      "reason": "Private first-join claim input binds the actual Event, signed reservation and single-allocation consent. Its digest is the participant-signed commitment to the complete private input.",
+      "material_families": [
+        "proof",
+        "commitment"
+      ]
+    },
+    {
+      "file": "keypackage-operations.schema.json",
+      "key": "first_join_evidence_digest",
+      "occurrences": 5,
+      "disposition": "qualifier",
+      "reason": "Private first-join claim input binds the actual Event, signed reservation and single-allocation consent. Its digest is the participant-signed commitment to the complete private input."
+    },
+    {
+      "file": "keypackage-operations.schema.json",
+      "key": "mls_first_join_claim_evidence",
+      "occurrences": 1,
+      "disposition": "polymorphic_container",
+      "reason": "Private first-join claim input binds the actual Event, signed reservation and single-allocation consent. Its digest is the participant-signed commitment to the complete private input.",
+      "material_families": [
+        "proof",
+        "commitment"
+      ]
+    },
+    {
       "file": "keys-operations.schema.json",
       "key": "signer_evidence_ref",
       "occurrences": 2,

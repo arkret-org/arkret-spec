@@ -15,10 +15,10 @@
     "schema_missing": "OpenAPI declares a typed request/response component not yet mirrored to an artifact schema ref."
   },
   "summary": {
-    "total_operations": 218,
+    "total_operations": 219,
     "by_completeness_class": {
       "binary_or_redirect": 2,
-      "typed_schema": 216
+      "typed_schema": 217
     },
     "by_surface_class_and_completeness_class": {
       "core": {
@@ -29,7 +29,7 @@
       },
       "extension": {
         "binary_or_redirect": 2,
-        "typed_schema": 134
+        "typed_schema": 135
       },
       "interop_bridge": {
         "typed_schema": 21
@@ -1027,6 +1027,20 @@
       "openapi_component_refs": {
         "request": "#/components/schemas/MlsClaimFinalityRequestBody",
         "response": "#/components/schemas/MlsClaimFinalityResponseBody"
+      },
+      "completeness_class": "typed_schema",
+      "reason": "registry declares artifact schema ref(s) for request, response."
+    },
+    {
+      "operation_id": "ak.peer.mls.read.first_join_claim.v1",
+      "surface_class": "extension",
+      "http": "POST /_arkret/peer/mls/first-join-claim/query",
+      "success_shape_kind": "typed_response",
+      "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_request_body",
+      "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_response_body",
+      "openapi_component_refs": {
+        "request": "#/components/schemas/MlsFirstJoinClaimRequestBody",
+        "response": "#/components/schemas/MlsFirstJoinClaimResponseBody"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for request, response."

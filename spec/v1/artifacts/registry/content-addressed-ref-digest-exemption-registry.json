@@ -470,6 +470,36 @@
       },
       "preimage": "SHA-256 of JCS of the exact initiating request intent. The membership Commit identifies an accepted join, not that live request.",
       "spec_anchor": "spec/v1/zh/authz/owned-agent-authority.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.keypackages_claim_request_body_first_join_evidence_digest.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/keypackage-operations.schema.json",
+        "json_path": "$.$defs.keypackages_claim_request_body.properties",
+        "digest_field": "first_join_evidence_digest",
+        "content_addressed_refs": [
+          "target_membership_commit_id"
+        ]
+      },
+      "preimage": "SHA-256 of the private first_join_evidence object including consent, original Event, signed reservation and routing hints. It is mutually exclusive with the rejoin Commit identifier.",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.peer_keypackages_claim_fields_first_join_evidence_digest.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/keypackage-operations.schema.json",
+        "json_path": "$.$defs.peer_keypackages_claim_fields.properties",
+        "digest_field": "first_join_evidence_digest",
+        "content_addressed_refs": [
+          "target_membership_commit_id"
+        ]
+      },
+      "preimage": "SHA-256 of the private first_join_evidence object including consent, original Event, signed reservation and routing hints. It is mutually exclusive with the rejoin Commit identifier.",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
     }
   ]
 }

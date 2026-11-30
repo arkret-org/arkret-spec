@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:8016249446ba3bfeb2e10a8158e60390e387884c701ef38a0b845bfebb61f7e6",
+  "contract_digest": "sha256:f10cb5b4a6ad7bd43acd5d3e2b87929b8483c5b3c8aec4f64a9fbc104d049100",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -79055,6 +79055,9 @@
                 "type": "boolean",
                 "default": false,
                 "x-arkret-member-role": "permission"
+              },
+              "first_join_evidence_digest": {
+                "$ref": "#/$defs/digest"
               }
             },
             "allOf": [
@@ -79300,7 +79303,94 @@
             ],
             "additionalProperties": false,
             "description": "Server-prepared immutable peer claim request fields before requester_authorization is attached. claim_request_id carries at least 128 bits of entropy and equals the Idempotency-Key value on the peer command.",
-            "x-arkret-name-role": "shared_fields"
+            "x-arkret-name-role": "shared_fields",
+            "dependentSchemas": {
+              "first_join_evidence_digest": {
+                "required": [
+                  "target_account_id",
+                  "target_device_ids",
+                  "requester_account_id"
+                ],
+                "properties": {
+                  "claim_purpose": {
+                    "const": "realm_membership",
+                    "x-arkret-value-ownership": {
+                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/first_join_evidence_digest/properties/claim_purpose",
+                      "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/properties/claim_purpose",
+                      "values": [
+                        "realm_membership"
+                      ],
+                      "class": "owned_symbol"
+                    }
+                  },
+                  "target_device_ids": {
+                    "maxItems": 1
+                  },
+                  "effective_scope": {
+                    "properties": {
+                      "kind": {
+                        "const": "realm",
+                        "x-arkret-value-ownership": {
+                          "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/first_join_evidence_digest/properties/effective_scope/properties/kind",
+                          "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/0/then/properties/effective_scope/properties/kind",
+                          "values": [
+                            "realm"
+                          ],
+                          "class": "owned_symbol"
+                        }
+                      }
+                    }
+                  },
+                  "last_resort_allowed": {
+                    "$ref": "#/$defs/peer_keypackages_claim_fields/allOf/2/then/properties/last_resort_allowed"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "target_membership_commit_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "requester_actor_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_actor_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_agent_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_agent_verification_method"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_agent_key_authorize_event_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "strand_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "pair_key"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
           },
           "keypackages_claim_service_binding": {
             "type": "object",
@@ -79431,6 +79521,12 @@
               },
               "requester_authorization": {
                 "$ref": "#/$defs/requester_authorization"
+              },
+              "first_join_evidence_digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "first_join_evidence": {
+                "$ref": "#/$defs/mls_first_join_claim_evidence"
               }
             },
             "allOf": [
@@ -79773,9 +79869,102 @@
                     }
                   }
                 ]
+              },
+              "first_join_evidence_digest": {
+                "required": [
+                  "target_account_id",
+                  "target_device_ids",
+                  "requester_account_id"
+                ],
+                "properties": {
+                  "claim_purpose": {
+                    "const": "realm_membership",
+                    "x-arkret-value-ownership": {
+                      "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/first_join_evidence_digest/properties/claim_purpose",
+                      "authority": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/properties/claim_purpose",
+                      "values": [
+                        "realm_membership"
+                      ],
+                      "class": "owned_symbol"
+                    }
+                  },
+                  "target_device_ids": {
+                    "maxItems": 1
+                  },
+                  "effective_scope": {
+                    "properties": {
+                      "kind": {
+                        "const": "realm",
+                        "x-arkret-value-ownership": {
+                          "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/first_join_evidence_digest/properties/effective_scope/properties/kind",
+                          "authority": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/0/then/properties/effective_scope/properties/kind",
+                          "values": [
+                            "realm"
+                          ],
+                          "class": "owned_symbol"
+                        }
+                      }
+                    }
+                  },
+                  "last_resort_allowed": {
+                    "$ref": "#/$defs/keypackages_claim_request_body/allOf/2/then/properties/last_resort_allowed"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "target_membership_commit_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "requester_actor_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_actor_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_agent_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_agent_verification_method"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_agent_key_authorize_event_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "strand_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "pair_key"
+                      ]
+                    }
+                  ]
+                }
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "dependentRequired": {
+              "first_join_evidence": [
+                "first_join_evidence_digest"
+              ],
+              "first_join_evidence_digest": [
+                "first_join_evidence"
+              ]
+            }
           },
           "peer_keypackage_claim_receipt": {
             "type": "object",
@@ -81080,6 +81269,121 @@
                 ]
               }
             ]
+          },
+          "mls_first_join_claim_consent": {
+            "type": "object",
+            "required": [
+              "reservation_digest",
+              "claim_request_id",
+              "claim_fields_digest",
+              "signature"
+            ],
+            "properties": {
+              "reservation_digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "claim_request_id": {
+                "$ref": "#/$defs/keypackages_claim_request_body/properties/claim_request_id"
+              },
+              "claim_fields_digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "signature": {
+                "$ref": "#/$defs/signature"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-signature-domain": "ak.mls_first_join_claim_consent.v1"
+          },
+          "mls_first_join_claim_grant": {
+            "type": "object",
+            "required": [
+              "request_id",
+              "request_digest",
+              "issuer_station_id",
+              "checked_at",
+              "expires_at",
+              "signature"
+            ],
+            "properties": {
+              "request_id": {
+                "$ref": "./account-operations.schema.json#/$defs/request_id"
+              },
+              "request_digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "issuer_station_id": {
+                "$ref": "#/$defs/did_core_id"
+              },
+              "checked_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "expires_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "signature": {
+                "$ref": "#/$defs/signature"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-signature-domain": "ak.mls_first_join_claim_grant.v1"
+          },
+          "mls_first_join_claim_evidence": {
+            "type": "object",
+            "required": [
+              "event",
+              "reservation",
+              "consent",
+              "authority_locator_hints"
+            ],
+            "properties": {
+              "event": {
+                "$ref": "#/$defs/mls_join_member_event"
+              },
+              "reservation": {
+                "$ref": "#/$defs/mls_join_reservation"
+              },
+              "consent": {
+                "$ref": "#/$defs/mls_first_join_claim_consent"
+              },
+              "authority_locator_hints": {
+                "$ref": "./realm-join-intake.schema.json#/$defs/join_target/properties/authority_locator_hints"
+              }
+            },
+            "additionalProperties": false
+          },
+          "mls_first_join_claim_request_body": {
+            "type": "object",
+            "required": [
+              "request_id",
+              "claim"
+            ],
+            "properties": {
+              "request_id": {
+                "$ref": "./account-operations.schema.json#/$defs/request_id"
+              },
+              "claim": {
+                "$ref": "#/$defs/keypackages_claim_request_body",
+                "required": [
+                  "first_join_evidence"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-name-role": "request_body"
+          },
+          "mls_first_join_claim_response_body": {
+            "type": "object",
+            "required": [
+              "grant"
+            ],
+            "properties": {
+              "grant": {
+                "$ref": "#/$defs/mls_first_join_claim_grant"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-name-role": "response_body"
           }
         }
       }
@@ -118307,7 +118611,7 @@
     },
     {
       "file": "content-addressed-ref-digest-exemption-registry.json",
-      "digest": "sha256:e3dcb1af17dd6f00c0609ce8326817ef467525c9a38821d5833149d9d10df63a"
+      "digest": "sha256:e6d545190b55108e4f2a5667d51f9c76ed2650777ed25bb0d4bdc2e1d0ce3587"
     },
     {
       "file": "content-encryption-registry.json",
@@ -118315,7 +118619,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:77d5bad707d2c97f12cacdd7497f819559d7bed36ec6e661428c5b5495b433ed"
+      "digest": "sha256:80508b2ced2eb7f8a86eb430181636520e2ef5a4f705026722e77cf37060025b"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -118375,7 +118679,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:98346b97459c77ae6e175fea11340ba7464418497207ab76c20202317f3d9078"
+      "digest": "sha256:cc78284951b320e7ca7a2c44ada20d3125d7459bbd0b646934cdecf753bf4d48"
     },
     {
       "file": "operation-clause-registry.json",
@@ -118383,7 +118687,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:eade220c148abf4c5388ba4b5b18ba0187b60a8f2f8aca65929d2dadfbe4d38e"
+      "digest": "sha256:016a18d31a1d85c7841108c8922706ce7eba70de0dc83b94cb25956fe1d24495"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -118407,7 +118711,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:1cb736f4425df37f8e400e867b43c388e04500b154218a94b76fca085a7a6ff3"
+      "digest": "sha256:a2ae8650bb6df8f2e066611eac6b52c1ca6bdef612c1f6178eeefed0dfc1572c"
     },
     {
       "file": "protocol-layer-registry.json",
@@ -119204,6 +119508,12 @@
         },
         "MlsClaimFinalityResponseBody": {
           "$ref": "../schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body"
+        },
+        "MlsFirstJoinClaimRequestBody": {
+          "$ref": "../schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_request_body"
+        },
+        "MlsFirstJoinClaimResponseBody": {
+          "$ref": "../schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_response_body"
         },
         "MlsGroupStateMaterialRequestBody": {
           "$ref": "../schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody"
@@ -121630,6 +121940,74 @@
             },
             "409": {
               "description": "Idempotency-Key conflict or invalid account-status transition.",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/_arkret/peer/mls/first-join-claim/query": {
+        "post": {
+          "operationId": "ak.peer.mls.read.first_join_claim",
+          "parameters": [
+            {
+              "name": "Arkret-Operation",
+              "in": "header",
+              "required": true,
+              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
+              "schema": {
+                "type": "string",
+                "const": "ak.peer.mls.read.first_join_claim.v1",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1mls~1first-join-claim~1query/post/parameters/0/schema",
+                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1mls~1first-join-claim~1query/post/parameters/0/schema",
+                  "values": [
+                    "ak.peer.mls.read.first_join_claim.v1"
+                  ]
+                }
+              }
+            }
+          ],
+          "security": [
+            {
+              "HttpMessageSignature": [],
+              "SourceServiceId": [],
+              "DestinationServiceId": [],
+              "SourceTrustDomain": [],
+              "DestinationTrustDomain": [],
+              "ContentDigest": []
+            }
+          ],
+          "summary": "The verified current governor checks one first-join allocation for the authenticated target Station. An affirmative grant binds the original peer claim and fresh caller request ID. Denials share the opaque claim_failed outcome.",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MlsFirstJoinClaimRequestBody"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "The verified current governor checks one first-join allocation for the authenticated target Station. An affirmative grant binds the original peer claim and fresh caller request ID. Denials share the opaque claim_failed outcome.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/MlsFirstJoinClaimResponseBody"
+                  }
+                }
+              }
+            },
+            "default": {
+              "description": "Protocol error.",
               "content": {
                 "application/problem+json": {
                   "schema": {

@@ -162,6 +162,7 @@ grpc:
       Get: ak.peer.erasure_receipt.resource.get.v1
       Submit: ak.peer.erasure_receipt.command.submit.v1
     PeerMls:
+      FirstJoinClaim: ak.peer.mls.read.first_join_claim.v1
       ClaimFinality: ak.peer.mls.read.claim_finality.v1
       ReconcileRecoveryScope: ak.peer.mls.command.reconcile_recovery_scope.v1
       GroupStateMaterial: ak.peer.mls.read.group_state_material.v1
@@ -359,6 +360,7 @@ mq:
     peer.streams.read.scan: ak.peer.committed_event.read.scan.v1
     peer.account_status.query.resolve: ak.peer.account_status.read.resolve.v1
     peer.mls.query.group_state_material: ak.peer.mls.read.group_state_material.v1
+    peer.mls.query.first_join_claim: ak.peer.mls.read.first_join_claim.v1
     peer.mls.query.claim_finality: ak.peer.mls.read.claim_finality.v1
     peer.mls.query.roster_authority: ak.peer.mls.read.roster_authority.v1
     peer.invites.command.submit: ak.peer.invites.command.submit.v1

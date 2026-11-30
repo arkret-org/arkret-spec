@@ -12912,7 +12912,8 @@
           "ak.self.keys.backups.read.list.v1",
           "ak.self.keys.backups.command.issue_unlock_challenge.v1",
           "ak.self.keys.backups.command.unlock.v1",
-          "ak.peer.mls.read.claim_finality.v1"
+          "ak.peer.mls.read.claim_finality.v1",
+          "ak.peer.mls.read.first_join_claim.v1"
         ],
         "vectors": [],
         "error_codes": [
@@ -13587,7 +13588,8 @@
           "ak.peer.strand.watch.read.current.v1",
           "ak.peer.strand.watch.command.audit_read.v1",
           "ak.peer.mls.command.reconcile_recovery_scope.v1",
-          "ak.peer.mls.read.claim_finality.v1"
+          "ak.peer.mls.read.claim_finality.v1",
+          "ak.peer.mls.read.first_join_claim.v1"
         ],
         "surface_class": "extension"
       },
@@ -14032,6 +14034,30 @@
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
         },
         "notes": "Exact Applet/Service registration, current epoch and HTTP proof authenticate transport; original Event producers are verified independently. Authoring context carries accepted Service material and exact Realm actor material, never foreign PCR roots. Account Device committed delivery retains original account-device evidence. Realm Device delivery instead carries its immutable Commit-bound realm_device fact. Control material is only disclosed by the dedicated exact material operation; no general private stream delivery. Historical creation completion is independent of current business installation, subject to exact private material eligibility; continuing business requires current installation and action authorization. Recovery follows its independent authority. Refreshed material/new governor uses a new delivery identity while original creation Event/Commit/fact remains immutable. Only native payload.actor_id.kind=realm ak.key_backup.active_series has the disjoint realm_actor_backup standing manager-maintenance branch: no executed_by/authorization_ref or business active-install/grant gate. Actual HTTP/producer/record Ed, accepted registration/current manager, known exact scope, original recipient/recovery refs, pending=null, both statuses non-retired, Realm nonterminal and CAS remain mandatory; owner/governance paused and recovery disabled do not deny this maintenance. All ordinary business Event and Device PUT gates are unchanged. Managed terminal Grant/original-issuer child Revoke use Realm governance Event/Commit source and the accepted-parent/child-derived exact Realm installation tuple. Current HTTP pair and stable delivery identity remain independent. An accepted Event may recover its immutable outcome under a new authorized delivery identity without re-admission or quota; same delivery identity with changed stable authentication record remains duplicate_conflict."
+      },
+      {
+        "operation_id": "ak.edge.applet.configuration.command.execute.v1",
+        "http": "POST /_arkret/edge/applet/configuration",
+        "grpc": "EdgeApplet/AppletConfigurationExecute",
+        "mq": "edge.applet.configuration.command.execute",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "idempotency_mechanism": "canonical_hash",
+        "canonical_hash_input": "full_body",
+        "retry_safe": true,
+        "request_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_request_body",
+        "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/execution_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "Private bounded configuration intent, result and delivery state only; no Event, account, membership or business grant is implicitly accepted."
+        },
+        "notes": "Normative: zh/extensions/applet-management-source.md. Immutable intent survives proof refresh and response loss. The Realm governor authorizes the administrator configuration request; Applet runtime creates and signs its candidate, and the same governor independently admits it. A Service transport response is not creation acceptance. Authenticated exact recovery returns the original frozen outcome without another execution; revoked authority cannot start new work.",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "bearer_only_allowed": false
+          }
+        }
       },
       {
         "operation_id": "ak.edge.applet.managed_actor.command.author.v1",
@@ -14906,6 +14932,208 @@
         "response_schema_ref": "schemas/account-operations.schema.json#/$defs/account_status_resolve_response_body"
       },
       {
+        "operation_id": "ak.peer.applet.configuration.command.submit.v1",
+        "http": "POST /_arkret/peer/applets/{applet_id}/configuration",
+        "grpc": "PeerManagement/AppletConfigurationSubmit",
+        "mq": "peer.applet.configuration.command.submit",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "idempotency_mechanism": "canonical_hash",
+        "canonical_hash_input": "full_body",
+        "retry_safe": true,
+        "request_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/peer_applet_configuration_request_body",
+        "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "Private bounded configuration intent, result and delivery state only; no Event, account, membership or business grant is implicitly accepted."
+        },
+        "notes": "Normative: zh/extensions/applet-management-source.md section 2.1. The Account Station authenticates the full requester_account_id and forwards the original typed request under S2S signature. The current Realm governor verifies Source-Service-ID equals requester_account_id.station_id and independently applies existing administration, installation, scope and Policy gates. It alone retains immutable intent and exact result; no login credential forwarding or implicit authority. The Account Station revalidates local session/device before result delivery. Recovery follows the verified current governance chain without changing the original intent or executing another identity creation.",
+        "max_canonical_body_bytes": 262144,
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false
+          }
+        }
+      },
+      {
+        "operation_id": "ak.peer.call.invitation.command.relay.v1",
+        "http": "POST /_arkret/peer/rtc/invitation",
+        "grpc": "PeerCallInvitation/Relay",
+        "mq": "peer.call.invitation.command.relay",
+        "notes": "See zh/crypto-media/webrtc-signaling.md section 3b. Producer-signed exact invitation; sender responses are always deferred. Admission is an authorized consumer-only current holder PCR verdict, never public Consent lookup or a reusable capability.",
+        "body_class": "non_streaming_json",
+        "max_canonical_body_bytes": 131072,
+        "success_shape_kind": "schema_resource",
+        "idempotency_mechanism": "none",
+        "retry_safe": false,
+        "uncertain_outcome": {
+          "strategy": "drop_unconfirmed"
+        },
+        "request_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/send_request_body",
+        "response_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/send_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "ephemeral_invitation_is_not_a_consent_ledger_or_durable_participant"
+        },
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.call_invitation.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        }
+      },
+      {
+        "operation_id": "ak.peer.call.invitation.read.admission.v1",
+        "http": "POST /_arkret/peer/rtc/invitation-admission",
+        "grpc": "PeerCallInvitation/Admission",
+        "mq": "peer.call.invitation.read.admission",
+        "notes": "See zh/crypto-media/webrtc-signaling.md section 3b. Producer-signed exact invitation; sender responses are always deferred. Admission is an authorized consumer-only current holder PCR verdict, never public Consent lookup or a reusable capability.",
+        "body_class": "non_streaming_json",
+        "max_canonical_body_bytes": 131072,
+        "success_shape_kind": "schema_resource",
+        "uncertain_outcome": {
+          "strategy": "drop_unconfirmed"
+        },
+        "request_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/admission_request_body",
+        "response_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/admission_decision",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "ephemeral_invitation_is_not_a_consent_ledger_or_durable_participant"
+        },
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.call_invitation.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        }
+      },
+      {
+        "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+        "http": "POST /_arkret/peer/rtc/token",
+        "grpc": "PeerCallMedia/TokenExchange",
+        "mq": "peer.call.media.exchange.issue_token",
+        "notes": "Only the subject Account home Station may request this exchange from the current assigned issuer. The signed request binds the exact destination and operation, complete device request and fresh nonce. The issuer applies all local release checks.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "idempotency_mechanism": "none",
+        "retry_safe": false,
+        "uncertain_outcome": {
+          "strategy": "reissue_material",
+          "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+          "requires_fresh_request_identity": true
+        },
+        "request_schema_ref": "schemas/media-operations.schema.json#/$defs/peer_call_media_token_request_body",
+        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        },
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.call_invitation.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        }
+      },
+      {
+        "operation_id": "ak.peer.committed_event.read.scan.v1",
+        "http": "POST /_arkret/peer/streams/scan",
+        "grpc": "PeerStreams/Scan",
+        "mq": "peer.streams.read.scan",
+        "notes": "Project replication and project Agent content require the governing Station and the actual current membership. Personal Sidecar scopes are excluded from every peer scan.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_request_body",
+        "response_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_response_body"
+      },
+      {
+        "operation_id": "ak.peer.consent.command.proxy.v1",
+        "http": "POST /_arkret/peer/consent/proxy",
+        "grpc": "PeerConsent/Proxy",
+        "mq": "peer.consent.command.proxy",
+        "notes": "Separated-governor branch only for verified transferable Organization PCR provenance under pcr_governance_policy. Human uses owning-Station native acceptance/read/notification. Human and user-managed Agent cross-Station proxy/publication/current reads reject without effects; this does not grant Agent Consent or Human Device capabilities. No new holder_session authority is implied for other subjects. Only the exact holder hosting Station proxies the six closed private commands to its independently verified current PCR authority. Holder-session list/version/effects/policy commands require the exact holder Account and a currently active holder device rechecked in the same PCR lock. Station-context invite/request commands preserve the complete authenticated original source and original canonical evidence, use the original opaque result, and never return private values. Current, queue, quota, deduplication and final delivery CAS have one authority-local transaction; a remote verdict never authorizes a hosting-local CAS. Authority generation, nonce/request digest, exact result branch and the 30-second outstanding delivery window are mandatory. See identity/consent-model section 6.3.2. The closed nonce is the request id scoped by exact holder and governance_generation; the complete request digest fences byte-identical writes within the original outstanding window. Reads always reevaluate the current cut and do not replay authority.",
+        "body_class": "non_streaming_json",
+        "max_canonical_body_bytes": 65536,
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/consent-private-operations.schema.json#/$defs/proxy_request_body",
+        "response_schema_ref": "schemas/consent-private-operations.schema.json#/$defs/proxy_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "read_or_authority_local_private_queue_policy_and_delivery_effects_no_synthetic_event"
+        },
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
+        "idempotency_mechanism": "request_id",
+        "retry_safe": true
+      },
+      {
+        "operation_id": "ak.peer.consent.command.publish_effects.v1",
+        "http": "POST /_arkret/peer/consent/effects",
+        "grpc": "PeerConsent/PublishEffects",
+        "mq": "peer.consent.command.publish_effects",
+        "notes": "Separated-governor branch only for verified transferable Organization PCR provenance under pcr_governance_policy. Human uses owning-Station native acceptance/read/notification. Human and user-managed Agent cross-Station proxy/publication/current reads reject without effects; this does not grant Agent Consent or Human Device capabilities. No new holder_session authority is implied for other subjects. Only the independently verified current holder PCR authority is the RFC9421 Source; Destination is the exact holder hosting Station. Publish the three closed private cells at the actual current cut, with a CSPRNG nonce and a 30-second outstanding window. Authority-local acceptance and the durable publication intent commit atomically. Hosting only materializes original revisions and cursor-covered Station-CAS display, never accepts a second business CAS. Same revision with changed content, stale tenure/head/cell, an unknown source or an incomplete cut is rejected. Duplicate delivery does not change the business revision or repeat fanout. Hosting wakes devices under its own real Service identity. Pending intents migrate, and only the new authority may recover them. See identity/consent-model section 6.3.3.",
+        "body_class": "non_streaming_json",
+        "max_canonical_body_bytes": 1048576,
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/consent-private-operations.schema.json#/$defs/effects_publish_request_body",
+        "response_schema_ref": "schemas/consent-private-operations.schema.json#/$defs/effects_publish_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "projects_existing_authority_accepted_private_cells_and_station_cas_cursor_without_new_business_cas_or_synthetic_event"
+        },
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
+        "idempotency_mechanism": "request_id",
+        "retry_safe": true
+      },
+      {
+        "operation_id": "ak.peer.consent.read.current.v1",
+        "http": "POST /_arkret/peer/consent/current",
+        "grpc": "PeerConsent/ReadCurrent",
+        "mq": "peer.consent.read.current",
+        "notes": "Holder/controller-authorized exact-peer complete present or explicit never_written at one PCR serialized cut. No scope filter. Includes all expired, future and unevaluable entries. Existing audience/nonce/request digest/authority proof/30-second/generation/head fences apply. Peer access is only the verified transferable Organization holder hosting Station proxy; Human reads remain at the owning Station; requester and media issuer cannot read this value.",
+        "body_class": "non_streaming_json",
+        "max_canonical_body_bytes": 65536,
+        "success_shape_kind": "schema_resource",
+        "uncertain_outcome": {
+          "strategy": "requery"
+        },
+        "request_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_request_body",
+        "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "holder_private_current_read_only"
+        },
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.consent_current_read.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        }
+      },
+      {
         "operation_id": "ak.peer.contacts.command.submit.v1",
         "http": "POST /_arkret/peer/contacts",
         "grpc": "PeerContacts/Submit",
@@ -14999,17 +15227,6 @@
         }
       },
       {
-        "operation_id": "ak.peer.committed_event.read.scan.v1",
-        "http": "POST /_arkret/peer/streams/scan",
-        "grpc": "PeerStreams/Scan",
-        "mq": "peer.streams.read.scan",
-        "notes": "Project replication and project Agent content require the governing Station and the actual current membership. Personal Sidecar scopes are excluded from every peer scan.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_request_body",
-        "response_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_response_body"
-      },
-      {
         "operation_id": "ak.peer.invites.command.submit.v1",
         "http": "POST /_arkret/peer/invites",
         "grpc": "PeerInvites/Submit",
@@ -15083,6 +15300,64 @@
         }
       },
       {
+        "operation_id": "ak.peer.mls.command.reconcile_recovery_scope.v1",
+        "http": "POST /_arkret/peer/mls/recovery-scope-cleanup",
+        "grpc": "PeerMls/ReconcileRecoveryScope",
+        "mq": "peer.mls.command.reconcile_recovery_scope",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_source",
+        "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body",
+        "notes": "content-history.md section 10.1. Full-body outer request idempotency plus durable native subject/episode/nonce intent settlement. Stable I excludes signed current destination and fresh delivery challenge. Authenticate the current subject/custodian and origin first; use an existing removed/terminated terminal before any first-finalization membership gate. New terminal requires lost eligibility and actual absence or irreversible termination. The current governor verifies native proof/fence retention or lawful handoff import and signs a short-lived delivery attestation binding the original proof, fresh authorization and challenge. Historical proof, current reader and current delivery have separate verification inputs. Missing import/fence fails closed; a valid signature or a caller boolean does not establish native facts. The pending observation is immutable for its full-body retry and challenge, but native intent settlement may progress; observe again with a fresh challenge. No rejoin, private PCR coordinates, roots, new identity or ordinary group-chat archive guarantee. Same-body outer replay rechecks current authorization and returns the stored still-valid response or deterministic failed_precondition, never updates its bytes. Deterministic first domain failures bind the full-body and challenge outcome; current authentication and source windows precede replay, while temporary native unavailability does not finalize the intent. A pending retirement followed by renewed participation converges only through the normal verified rekeyed path. One durable scope/episode terminal excludes a second retirement after rekeyed and directly releases its own temporary blocker, preserving old observations and the permanent endpoint fence. A protected durable acceptance retains its exact transcript, keys, acceptance time and qualified source/route context; restart rechecks the current reader and episode without imposing a new delivery lease. Unknown scope origins never fall back to ordinary Realm handoff eligibility; fixed Human/managed-Agent PCR and Direct origins remain nonmigratable. Sidecar authority follows its exact native governing Realm. The proof cut is target-local, while a registered cascade may commit an actual upstream terminal source from a different private stream; native causal qualification remains mandatory and no upstream coordinates are disclosed. A qualified request durably reserves subject/episode/nonce to exact I before first domain rejection; the origin enforces this across all governors before signing any source. Reservation alone creates no scope fence or blocker. Fresh challenge cannot change I; a different business intent needs a fresh nonce. Accepted predecessor safety obligations survive replacement loss and source expiry. Only a private native audit CAS with a qualified same-Actor/scope/genesis successor chain, exact safe terminal source, complete predecessor endpoint/admission coverage and retained permanent fences releases that predecessor blocker. It never rewrites old proofs/observations, grants old reader authority, substitutes an old cleanup result or creates a fourth cleanup state. Successor preparation includes all unresolved predecessor scopes and ready checks their settlement. Lawful handoff imports rejected reservations, obligations and satisfaction records as well as terminals. Outward current-scope completion is withheld until all related predecessor obligations are durably settled; use the existing typed response, not a private cross-service boolean receipt. A predecessor native terminal that won first remains immutable and needs no synthetic satisfaction record. The source includes required canonical predecessor_authorization_event_refs: origin attests complete native supersedes/generation causality for these prior same-scope authorizations, frozen with I even after a first domain rejection. The governor verifies the signed statement and its own retained obligations, not private account PCR originals. Changed association under the same I conflicts; unknown or omitted unresolved local predecessors fail closed. No extra endpoint or ordinary-reader disclosure. A predecessor already fulfilled by another episode is verified and reused as its original immutable audit, not rewritten for this successor. Recheck exact intent, signed original causal source, historical method, safe terminal/cut and full coverage, plus current native keeper authority, actual complete retention/import and permanent fences. A map key or old verified flag is insufficient. Missing sources remain unavailable; an explicit different audit candidate still conflicts. Ready and completion share this read predicate, while a terminated source forbids post-terminal rekeying and preserves already lawful earlier history; it never restores present write authority. Exact committed references match independently qualified native originals in all four members; changing Event/stream/position under one Commit ID is invalid. Advertise only when the authenticated route and durable cleanup are operational.",
+        "idempotency_mechanism": "canonical_hash",
+        "retry_safe": true,
+        "canonical_hash_input": "full_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "No Arkret Event or RealmCommit is admitted. Persist the native per-episode fence, exact intent, original source, private proof and current-authorized replay state atomically; no membership or secret is created."
+        }
+      },
+      {
+        "operation_id": "ak.peer.mls.read.claim_finality.v1",
+        "http": "POST /_arkret/peer/mls/claim-finality/query",
+        "grpc": "PeerMls/ClaimFinality",
+        "mq": "peer.mls.query.claim_finality",
+        "notes": "Read the current governor proof for the authenticated issuer’s exact signed claim. An opaque pending result never authorizes deletion.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_request_body",
+        "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
+        "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1"
+      },
+      {
+        "operation_id": "ak.peer.mls.read.first_join_claim.v1",
+        "http": "POST /_arkret/peer/mls/first-join-claim/query",
+        "grpc": "PeerMls/FirstJoinClaim",
+        "mq": "peer.mls.query.first_join_claim",
+        "notes": "The verified current governor checks one first-join allocation for the authenticated target Station. An affirmative grant binds the original peer claim and fresh caller request ID. Denials share the opaque claim_failed outcome.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_request_body",
+        "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_response_body",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
+        "outward_disclosure_policy_id": "ak.outward_disclosure.target_private_claim.v1"
+      },
+      {
         "operation_id": "ak.peer.mls.read.group_state_material.v1",
         "http": "POST /_arkret/peer/mls/group-state-material",
         "grpc": "PeerMls/GroupStateMaterial",
@@ -15113,24 +15388,27 @@
         }
       },
       {
-        "operation_id": "ak.peer.mls.read.claim_finality.v1",
-        "http": "POST /_arkret/peer/mls/claim-finality/query",
-        "grpc": "PeerMls/ClaimFinality",
-        "mq": "peer.mls.query.claim_finality",
-        "notes": "Read the current governor proof for the authenticated issuer’s exact signed claim. An opaque pending result never authorizes deletion.",
+        "operation_id": "ak.peer.realm_actor.read.material.v1",
+        "http": "POST /_arkret/peer/realm-actors/material",
+        "grpc": "PeerRealmActor/ReadMaterial",
+        "mq": "peer.realm_actor.read.material",
         "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_request_body",
-        "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body",
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/realm-actor-material.schema.json#/$defs/peer_realm_actor_material_request_body",
+        "response_schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "Read-only authorized exact material."
+        },
+        "notes": "Account Station authenticates the real local Account and signs the closed requester_account_id/request wrapper. The current governor verifies source Station ownership and exact realm_actor audit authority at one cut. Response binds the inner request digest and authenticated Account audience. Source verifies governance/signature/request/result/freshness and final local session/device delivery; known newer tenure or revocation discards delivery. No forwarded credentials, enumeration, implicit manage-to-audit authority or private keys. See extensions/realm-actors.md section 8.1.",
         "auth_requirements": {
           "service_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
             "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+            "bearer_only_allowed": false
           }
         },
-        "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1"
+        "max_canonical_body_bytes": 4194304
       },
       {
         "operation_id": "ak.peer.realm_authority.command.handoff.v1",
@@ -15198,6 +15476,59 @@
         "auth_requirements": {
           "service_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.signal_relay.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        }
+      },
+      {
+        "operation_id": "ak.peer.strand.watch.command.audit_read.v1",
+        "http": "POST /_arkret/peer/strands/watch/audit-read",
+        "grpc": "PeerStrandWatch/AuditRead",
+        "mq": "peer.strand.watch.command.audit_read",
+        "notes": "Side-effecting exact Watch audit read. One caller-signed watch_audit_read Event binds complete auditor, target Strand/watcher and effective scope. The governor checks both read and audit-write capabilities, Realm/Agent/current producer/approval gates, accepts the audit and freezes one exact observation atomically; no preaccepted audit ticket or caller state head. Full canonical self request and audit Event ID bind durable original-result replay. Current disclosure and final Account/session/device/Agent delivery fences remain required; no receipt means no inferred read effect. Handoff, missing replay material or known conflicting later cut cannot be used to read a new value under this audit. The self Account Station validates fresh nonce current governor and uses only the peer broker without forwarding user credentials. See authority-commit-log sections 5.1-5.3.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/peer_watch_audit_read_request_body",
+        "response_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_response_body",
+        "max_canonical_body_bytes": 1048576,
+        "idempotency_mechanism": "canonical_hash",
+        "canonical_hash_input": "full_body",
+        "retry_safe": true,
+        "durable_effect": {
+          "kind": "event_log",
+          "event_kinds": [
+            "ak.audit.accessed"
+          ]
+        },
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Canonical S2S scenario, fresh actual-producer device/Agent evidence and exact authenticated auditor Account Station are required. No transported user credential."
+          }
+        }
+      },
+      {
+        "operation_id": "ak.peer.strand.watch.read.current.v1",
+        "http": "POST /_arkret/peer/strands/watch/current",
+        "grpc": "PeerStrandWatch/Current",
+        "mq": "peer.strand.watch.query.current",
+        "notes": "Exact own-account watch read served only by the verified current governing Station. Reuses the closed self selector/outcome; watcher_actor_id must be the account Actor asserted by its authenticated Account Station, with account_id.station_id equal to Source-Service-ID and the current governor equal to Destination-Service-ID. No requester session credential is forwarded. The governor independently checks current Realm/effective-scope read authority and durable watch state at one cut. Complete accepted watch provenance and retained cleared rows establish affirmative never_written, including after fully verified handoff import; generation zero or snapshot omission alone does not. The Account Station verifies the authenticated response, exact selector, generation/head/source/revision and its local session/device delivery fence; it must not require a local governing tenure or infer absence from its replica. Known authorization loss or newer governance invalidates pending delivery. Invisible/foreign/unknown selectors use not_found; unconfirmed authority, incomplete provenance or handoff use revision_unavailable. No enumeration, audit or others-read authority, write lease or durable Event. See strand-and-message section 8.3.1.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentRequestBody",
+        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
+        "max_canonical_body_bytes": 16384,
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "read_only_exact_current_projection_no_event_or_durable_mutation"
+        },
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
             "standard": "RFC 9421 HTTP Message Signature",
             "bearer_only_allowed": false,
             "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
@@ -15878,6 +16209,53 @@
         "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_sidecar_view"
       },
       {
+        "operation_id": "ak.self.applet.authority.read.material.v1",
+        "http": "POST /_arkret/self/applets/{applet_id}/authority/material",
+        "grpc": "SelfManagement/AppletAuthorityReadMaterial",
+        "mq": "self.applet.authority.read.material",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_request_body",
+        "response_schema_ref": "schemas/applet-authority-material.schema.json#/$defs/response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "Read-only authorized exact material."
+        },
+        "notes": "Exact authorized installation/registration/grant material for the Service. Realm actor private current/Event/outcome reads use ak.self.realm_actor.read.material.v1 exclusively. Required current_binding reports the requesting Service effective installation at the same cut as current_states: active carries registration_ref, registration_epoch and service_id; inactive carries only status. Unknown dependencies fail closed. Original registration/grants remain historical; their authorized read requires no active installation and never exposes a replacement Service. Original Grant Event/Commit/current source/effective governance head always bind the owning Realm; request effective_scope independently binds the exact original resource/installation source. Historical registration instance is immutable and cannot be replaced by the latest same-epoch registration.",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false
+          }
+        }
+      },
+      {
+        "operation_id": "ak.self.applet.bot.command.preview.v1",
+        "http": "POST /_arkret/self/applets/{applet_id}/bots/provision/preview",
+        "grpc": "SelfApplet/BotPreview",
+        "mq": "self.applet.bot.command.preview",
+        "notes": "Prepare a scoped Bot creation authoring request; creates no identity, Device or membership. The runtime returns one signed Realm actor create Event, submitted through self Event admission.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "idempotency_mechanism": "canonical_hash",
+        "canonical_hash_input": "/",
+        "retry_safe": true,
+        "request_schema_ref": "schemas/applet-bot-operations.schema.json#/$defs/bot_preview_request_body",
+        "response_schema_ref": "schemas/applet-bot-operations.schema.json#/$defs/bot_preview_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "No Event is admitted, but the Station durably records the current subject generation and exact signed request before returning"
+        },
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false
+          }
+        }
+      },
+      {
         "operation_id": "ak.self.applet.command.install.v1",
         "http": "POST /_arkret/self/applets/install",
         "grpc": "SelfApplet/Install",
@@ -15932,6 +16310,24 @@
           "first_revoke_acceptance_fences_future_writes": true
         },
         "notes": "Before the first domain effect, the Station recomputes the canonical AppletRevokePlan and verifies every caller-signed capability revoke against the plan's grant_id, expected_commit_id, registration_epoch and reason_code. A plan mismatch or stale capability CAS produces no new domain effect and requires a new preview, user confirmation and signature. Exact response-loss retries replay the persisted signed bytes; neither client nor Station rewrites expected_commit_id."
+      },
+      {
+        "operation_id": "ak.self.applet.configuration.command.submit.v1",
+        "http": "POST /_arkret/self/applets/{applet_id}/configuration",
+        "grpc": "SelfManagement/AppletConfigurationSubmit",
+        "mq": "self.applet.configuration.command.submit",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "idempotency_mechanism": "canonical_hash",
+        "canonical_hash_input": "full_body",
+        "retry_safe": true,
+        "request_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_request_body",
+        "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "Private bounded configuration intent, result and delivery state only; no Event, account, membership or business grant is implicitly accepted."
+        },
+        "notes": "Normative: zh/extensions/applet-management-source.md. Immutable intent survives proof refresh and response loss. The Realm governor authorizes the administrator configuration request; Applet runtime creates and signs its candidate, and the same governor independently admits it. A Service transport response is not creation acceptance. Authenticated exact recovery returns the original frozen outcome without another execution; revoked authority cannot start new work."
       },
       {
         "operation_id": "ak.self.applet.ghost.command.preview.v1",
@@ -16110,6 +16506,27 @@
         }
       },
       {
+        "operation_id": "ak.self.call.invitation.command.send.v1",
+        "http": "POST /_arkret/self/rtc/invitation",
+        "grpc": "SelfCallInvitation/Send",
+        "mq": "self.call.invitation.command.send",
+        "notes": "See zh/crypto-media/webrtc-signaling.md section 3b. Producer-signed exact invitation; sender responses are always deferred. Admission is an authorized consumer-only current holder PCR verdict, never public Consent lookup or a reusable capability.",
+        "body_class": "non_streaming_json",
+        "max_canonical_body_bytes": 131072,
+        "success_shape_kind": "schema_resource",
+        "idempotency_mechanism": "none",
+        "retry_safe": false,
+        "uncertain_outcome": {
+          "strategy": "drop_unconfirmed"
+        },
+        "request_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/send_request_body",
+        "response_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/send_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "ephemeral_invitation_is_not_a_consent_ledger_or_durable_participant"
+        }
+      },
+      {
         "operation_id": "ak.self.call.media.exchange.issue_token.v1",
         "http": "POST /_arkret/self/rtc/token",
         "grpc": "SelfCallMedia/TokenExchange",
@@ -16129,6 +16546,58 @@
         "durable_effect": {
           "kind": "none",
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        }
+      },
+      {
+        "operation_id": "ak.self.committed_event.read.scan.v1",
+        "http": "POST /_arkret/self/streams/scan",
+        "grpc": "SelfStreams/Scan",
+        "mq": "self.streams.read.scan",
+        "notes": "Read one authorized Realm or Sidecar stream by continuous stream_position. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_history_custodian policy and the exact accepted immutable provision; no other cross-principal scope is authorized.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_request_body",
+        "response_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+        "auth_requirements": {
+          "managed_device_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
+            "alternative_to_session_grant": true,
+            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
+          }
+        }
+      },
+      {
+        "operation_id": "ak.self.committed_event.resource.get.v1",
+        "http": "GET /_arkret/self/committed-events/{event_id}",
+        "grpc": "SelfCommittedEvent/Get",
+        "mq": "self.committed_event.resource.get",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+        "notes": "Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_history_custodian policy and the exact accepted immutable provision; no other cross-principal scope is authorized. Exact member Realm Genesis is the narrow bound Full original source defined in server-trusted-results section 5.6; require current membership/Device disclosure and original producer verification, without changing ordinary history floors or permitting arbitrary GET, PCR or public-bundle-only historical sources.",
+        "auth_requirements": {
+          "managed_device_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
+            "alternative_to_session_grant": true,
+            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
+          }
+        }
+      },
+      {
+        "operation_id": "ak.self.committed_event.stream.subscribe.v1",
+        "http": "GET /_arkret/self/committed-events/subscribe",
+        "grpc": "SelfCommittedEvent/Subscribe",
+        "mq": "self.committed_event.stream.subscribe",
+        "notes": "Long-lived per-Realm / actor event stream with optional bounded catch-up replay. `dropped` and `resync_required` control frames MAY carry `reconnect_after_ms`, a server-directed minimum delay before opening another subscription for the same caller/selector scope; early reconnects are rejected with rate_limited / Retry-After. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+        "body_class": "streaming_ndjson",
+        "success_shape_kind": "event_stream",
+        "response_schema_ref": "schemas/committed-event-subscribe-frame.schema.json",
+        "auth_requirements": {
+          "managed_device_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
+            "alternative_to_session_grant": true,
+            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
+          }
         }
       },
       {
@@ -16174,6 +16643,25 @@
         "durable_effect": {
           "kind": "none",
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        }
+      },
+      {
+        "operation_id": "ak.self.consent.read.current.v1",
+        "http": "POST /_arkret/self/consent/current",
+        "grpc": "SelfConsent/ReadCurrent",
+        "mq": "self.consent.read.current",
+        "notes": "Holder/controller-authorized exact-peer complete present or explicit never_written at one PCR serialized cut. No scope filter. Includes all expired, future and unevaluable entries. Existing audience/nonce/request digest/authority proof/30-second/generation/head fences apply. Peer access is only the verified transferable Organization holder hosting Station proxy; Human reads remain at the owning Station; requester and media issuer cannot read this value.",
+        "body_class": "non_streaming_json",
+        "max_canonical_body_bytes": 65536,
+        "success_shape_kind": "schema_resource",
+        "uncertain_outcome": {
+          "strategy": "requery"
+        },
+        "request_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_request_body",
+        "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "holder_private_current_read_only"
         }
       },
       {
@@ -16456,58 +16944,6 @@
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusRequestBody",
         "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusResponseBody"
-      },
-      {
-        "operation_id": "ak.self.committed_event.read.scan.v1",
-        "http": "POST /_arkret/self/streams/scan",
-        "grpc": "SelfStreams/Scan",
-        "mq": "self.streams.read.scan",
-        "notes": "Read one authorized Realm or Sidecar stream by continuous stream_position. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_history_custodian policy and the exact accepted immutable provision; no other cross-principal scope is authorized.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_request_body",
-        "response_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-        "auth_requirements": {
-          "managed_device_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
-            "alternative_to_session_grant": true,
-            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.committed_event.resource.get.v1",
-        "http": "GET /_arkret/self/committed-events/{event_id}",
-        "grpc": "SelfCommittedEvent/Get",
-        "mq": "self.committed_event.resource.get",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-        "notes": "Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_history_custodian policy and the exact accepted immutable provision; no other cross-principal scope is authorized. Exact member Realm Genesis is the narrow bound Full original source defined in server-trusted-results section 5.6; require current membership/Device disclosure and original producer verification, without changing ordinary history floors or permitting arbitrary GET, PCR or public-bundle-only historical sources.",
-        "auth_requirements": {
-          "managed_device_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
-            "alternative_to_session_grant": true,
-            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.committed_event.stream.subscribe.v1",
-        "http": "GET /_arkret/self/committed-events/subscribe",
-        "grpc": "SelfCommittedEvent/Subscribe",
-        "mq": "self.committed_event.stream.subscribe",
-        "notes": "Long-lived per-Realm / actor event stream with optional bounded catch-up replay. `dropped` and `resync_required` control frames MAY carry `reconnect_after_ms`, a server-directed minimum delay before opening another subscription for the same caller/selector scope; early reconnects are rejected with rate_limited / Retry-After. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
-        "body_class": "streaming_ndjson",
-        "success_shape_kind": "event_stream",
-        "response_schema_ref": "schemas/committed-event-subscribe-frame.schema.json",
-        "auth_requirements": {
-          "managed_device_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
-            "alternative_to_session_grant": true,
-            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
-          }
-        }
       },
       {
         "operation_id": "ak.self.identity.read.resolution_audit.v1",
@@ -16822,36 +17258,6 @@
         }
       },
       {
-        "operation_id": "ak.self.mls.command.issue_join_receipt.v1",
-        "http": "POST /_arkret/self/mls/join-receipts/issue",
-        "grpc": "SelfMls/IssueJoinReceipt",
-        "mq": "self.mls.command.issue_join_receipt",
-        "notes": "Issue the committer Station receipt after verifying the original device reservation, commitment and exact join draft and durably freezing the private journal.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "object_id",
-        "retry_safe": true,
-        "uncertain_outcome": {
-          "strategy": "replay_same_operation",
-          "operation_id": "ak.self.mls.command.issue_join_receipt.v1",
-          "requires_same_request_identity_and_canonical_intent": true
-        },
-        "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_request_body",
-        "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-        },
-        "auth_requirements": {
-          "managed_device_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
-            "alternative_to_session_grant": true,
-            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
-          }
-        },
-        "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1"
-      },
-      {
         "operation_id": "ak.self.keys.keypackages.command.consume.v1",
         "http": "POST /_arkret/self/keys/keypackages/consume",
         "grpc": "SelfKeys/KeyPackagesConsume",
@@ -17012,6 +17418,72 @@
         "notes": ""
       },
       {
+        "operation_id": "ak.self.management_review.command.decide.v1",
+        "http": "POST /_arkret/self/management-reviews/decisions",
+        "grpc": "SelfManagement/ManagementReviewCommandDecide",
+        "mq": "self.management_review.command.decide",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "idempotency_mechanism": "canonical_hash",
+        "canonical_hash_input": "/",
+        "retry_safe": true,
+        "request_schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_decision_request_body",
+        "response_schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "Private durable review state only; no Event, grant or membership is created."
+        },
+        "notes": "Exact operation/event-bound governance review in the target Realm. The authenticated Account approver needs the actual scoped capability; Realm actors are not approvers. Realm actor source material comes from the current owning governor, without cross-PCR scope confirmation. Unknown current fails closed; pending state never creates an identity or grant.",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
+          }
+        }
+      },
+      {
+        "operation_id": "ak.self.management_review.command.request.v1",
+        "http": "POST /_arkret/self/management-reviews/requests",
+        "grpc": "SelfManagement/ManagementReviewCommandRequest",
+        "mq": "self.management_review.command.request",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "idempotency_mechanism": "canonical_hash",
+        "canonical_hash_input": "/",
+        "retry_safe": true,
+        "request_schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_request_body",
+        "response_schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "Private durable review state only; no Event, grant or membership is created."
+        },
+        "notes": "Exact operation/event-bound governance review in the target Realm. The authenticated Account approver needs the actual scoped capability; Realm actors are not approvers. Realm actor source material comes from the current owning governor, without cross-PCR scope confirmation. Unknown current fails closed; pending state never creates an identity or grant.",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
+          }
+        }
+      },
+      {
+        "operation_id": "ak.self.management_review.read.status.v1",
+        "http": "POST /_arkret/self/management-reviews/status",
+        "grpc": "SelfManagement/ManagementReviewReadStatus",
+        "mq": "self.management_review.read.status",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_status_request_body",
+        "response_schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "Read-only authorized exact material."
+        },
+        "notes": "Exact operation/event-bound governance review in the target Realm. The authenticated Account approver needs the actual scoped capability; Realm actors are not approvers. Realm actor source material comes from the current owning governor, without cross-PCR scope confirmation. Unknown current fails closed; pending state never creates an identity or grant.",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
+          }
+        }
+      },
+      {
         "operation_id": "ak.self.media.read.ice_config.v1",
         "http": "POST /_arkret/self/rtc/ice-config",
         "grpc": "SelfMedia/IceConfig",
@@ -17034,6 +17506,104 @@
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/media-service-binding-operations.schema.json#/$defs/media_service_binding_request_body",
         "response_schema_ref": "schemas/media-service-binding-operations.schema.json#/$defs/media_service_binding_response_body"
+      },
+      {
+        "operation_id": "ak.self.mls.command.issue_join_receipt.v1",
+        "http": "POST /_arkret/self/mls/join-receipts/issue",
+        "grpc": "SelfMls/IssueJoinReceipt",
+        "mq": "self.mls.command.issue_join_receipt",
+        "notes": "Issue the committer Station receipt after verifying the original device reservation, commitment and exact join draft and durably freezing the private journal.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "idempotency_mechanism": "object_id",
+        "retry_safe": true,
+        "uncertain_outcome": {
+          "strategy": "replay_same_operation",
+          "operation_id": "ak.self.mls.command.issue_join_receipt.v1",
+          "requires_same_request_identity_and_canonical_intent": true
+        },
+        "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_request_body",
+        "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        },
+        "auth_requirements": {
+          "managed_device_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
+            "alternative_to_session_grant": true,
+            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
+          }
+        },
+        "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1"
+      },
+      {
+        "operation_id": "ak.self.mls.command.reconcile_recovery_scope.v1",
+        "http": "POST /_arkret/self/mls/recovery-scope-cleanup",
+        "grpc": "SelfMls/ReconcileRecoveryScope",
+        "mq": "self.mls.command.reconcile_recovery_scope",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_request_body",
+        "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body",
+        "notes": "content-history.md section 10.1. Full-body outer request idempotency plus durable native subject/episode/nonce intent settlement. Stable I excludes signed current destination and fresh delivery challenge. Authenticate the current subject/custodian and origin first; use an existing removed/terminated terminal before any first-finalization membership gate. New terminal requires lost eligibility and actual absence or irreversible termination. The current governor verifies native proof/fence retention or lawful handoff import and signs a short-lived delivery attestation binding the original proof, fresh authorization and challenge. Historical proof, current reader and current delivery have separate verification inputs. Missing import/fence fails closed; a valid signature or a caller boolean does not establish native facts. The pending observation is immutable for its full-body retry and challenge, but native intent settlement may progress; observe again with a fresh challenge. No rejoin, private PCR coordinates, roots, new identity or ordinary group-chat archive guarantee. Same-body outer replay rechecks current authorization and returns the stored still-valid response or deterministic failed_precondition, never updates its bytes. Self wraps the unchanged peer delivery and separately projects proof-digest-bound historical and delivery-digest-bound current governor keys. Bare cached proof is not a fresh response. Deterministic first domain failures bind the full-body and challenge outcome; current authentication and source windows precede replay, while temporary native unavailability does not finalize the intent. A pending retirement followed by renewed participation converges only through the normal verified rekeyed path. One durable scope/episode terminal excludes a second retirement after rekeyed and directly releases its own temporary blocker, preserving old observations and the permanent endpoint fence. A protected durable acceptance retains its exact transcript, keys, acceptance time and qualified source/route context; restart rechecks the current reader and episode without imposing a new delivery lease. Unknown scope origins never fall back to ordinary Realm handoff eligibility; fixed Human/managed-Agent PCR and Direct origins remain nonmigratable. Sidecar authority follows its exact native governing Realm. The proof cut is target-local, while a registered cascade may commit an actual upstream terminal source from a different private stream; native causal qualification remains mandatory and no upstream coordinates are disclosed. A qualified request durably reserves subject/episode/nonce to exact I before first domain rejection; the origin enforces this across all governors before signing any source. Reservation alone creates no scope fence or blocker. Fresh challenge cannot change I; a different business intent needs a fresh nonce. Accepted predecessor safety obligations survive replacement loss and source expiry. Only a private native audit CAS with a qualified same-Actor/scope/genesis successor chain, exact safe terminal source, complete predecessor endpoint/admission coverage and retained permanent fences releases that predecessor blocker. It never rewrites old proofs/observations, grants old reader authority, substitutes an old cleanup result or creates a fourth cleanup state. Successor preparation includes all unresolved predecessor scopes and ready checks their settlement. Lawful handoff imports rejected reservations, obligations and satisfaction records as well as terminals. Outward current-scope completion is withheld until all related predecessor obligations are durably settled; use the existing typed response, not a private cross-service boolean receipt. A predecessor native terminal that won first remains immutable and needs no synthetic satisfaction record. The source includes required canonical predecessor_authorization_event_refs: origin attests complete native supersedes/generation causality for these prior same-scope authorizations, frozen with I even after a first domain rejection. The governor verifies the signed statement and its own retained obligations, not private account PCR originals. Changed association under the same I conflicts; unknown or omitted unresolved local predecessors fail closed. No extra endpoint or ordinary-reader disclosure. A predecessor already fulfilled by another episode is verified and reused as its original immutable audit, not rewritten for this successor. Recheck exact intent, signed original causal source, historical method, safe terminal/cut and full coverage, plus current native keeper authority, actual complete retention/import and permanent fences. A map key or old verified flag is insufficient. Missing sources remain unavailable; an explicit different audit candidate still conflicts. Ready and completion share this read predicate, while a terminated source forbids post-terminal rekeying and preserves already lawful earlier history; it never restores present write authority. Exact committed references match independently qualified native originals in all four members; changing Event/stream/position under one Commit ID is invalid. Advertise only when the authenticated route and durable cleanup are operational.",
+        "idempotency_mechanism": "canonical_hash",
+        "retry_safe": true,
+        "canonical_hash_input": "full_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "No Arkret Event or RealmCommit is admitted. Persist the native per-episode fence, exact intent, original source, private proof and current-authorized replay state atomically; no membership or secret is created.",
+          "cross_service_effects": [
+            "ak.peer.mls.command.reconcile_recovery_scope.v1"
+          ],
+          "irreversibility_note": "An accepted native displaced-endpoint fence remains monotone even if the self response is lost; reconcile the same nonce intent without rollback or rejoin."
+        }
+      },
+      {
+        "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
+        "http": "GET /_arkret/self/mls/content-recoveries/{authorization_event_ref}",
+        "grpc": "SelfMls/ContentRecoveryGet",
+        "mq": "self.mls.content_recovery.resource.get",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_preparation",
+        "notes": "Read the current private content-recovery preparation by the original accepted replacement authorization Event. Human recovery terminal admission atomically records the episode/fence intent and fixes its PCR cut; Agent preparation uses the actual native supersedes pairing/activation result, reconciled through registered interfaces. Background preparation freezes the complete native admission/claim/consume/outgoing-intent census. This GET neither creates an episode nor selects a replacement key. pending never returns an inventory ref; prepared returns the immutable private canonical inventory Blob, not client plaintext/history-ready evidence. Verify the current native endpoint-bound subject SessionGrant or current explicit Agent history custodian, accepted original identity/pairing source, same episode and private ACL on resource and every Blob read. Unknown, foreign, old endpoint or old episode selectors are indistinguishable not_found. No identity receipt mutation, recovery-session lifetime dependency, peer/open access or new signing/prepare command. Complete preparation includes all unresolved predecessor scopes and their private obligation associations across successive recoveries, even with no current leaf or membership; already prepared bytes remain immutable and no old reader authority is restored."
+      },
+      {
+        "operation_id": "ak.self.mls.read.group_state_material.v1",
+        "http": "POST /_arkret/self/mls/group-state-material/query",
+        "grpc": "SelfMls/GroupStateMaterial",
+        "mq": "self.mls.query.group_state_material",
+        "notes": "Authenticated member's Account Station binds caller_actor_id to the exact session Actor, checks current and target-cut scope/membership/history/policy, and forwards the same selectors to governance over the existing peer material read. Governance independently checks the named Actor's current and target-cut authority and the caller Station's replication right at the target accepted Commit cut; response contains only digest-verified accepted Genesis/Commit GroupInfo and ratchet-tree public bytes, never a leaf index, private tree or secret. Unknown and unauthorized selectors are indistinguishable. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Nonzero accepted Commit material is subject to content-history.md recovery/current authorization; never anonymous PCR disclosure.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_group_state_material_read_request_body",
+        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialResponseBody",
+        "auth_requirements": {
+          "managed_device_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
+            "alternative_to_session_grant": true,
+            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
+          }
+        }
+      },
+      {
+        "operation_id": "ak.self.mls.read.roster_authority.v1",
+        "http": "POST /_arkret/self/mls/roster-authority/query",
+        "grpc": "SelfMls/RosterAuthority",
+        "mq": "self.mls.query.roster_authority",
+        "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and each Add record's frozen method-native claim_issuer_resolution and original claim_attestation signature at claimed_at, then returns the unchanged governance roster page plus purpose-bound public keys. Ordinary clients independently verify manifest, each recipient claim_attestation signature, claim_id uniqueness across the roster, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 2 MiB canonical response limit; governance computes the longest continuous 1..8-record prefix fitting both. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
+        "response_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/self_roster_read_response_body",
+        "auth_requirements": {
+          "managed_device_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
+            "alternative_to_session_grant": true,
+            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
+          }
+        }
       },
       {
         "operation_id": "ak.self.morph.read.list.v1",
@@ -17083,42 +17653,6 @@
         "response_schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_cursor_list"
       },
       {
-        "operation_id": "ak.self.mls.read.group_state_material.v1",
-        "http": "POST /_arkret/self/mls/group-state-material/query",
-        "grpc": "SelfMls/GroupStateMaterial",
-        "mq": "self.mls.query.group_state_material",
-        "notes": "Authenticated member's Account Station binds caller_actor_id to the exact session Actor, checks current and target-cut scope/membership/history/policy, and forwards the same selectors to governance over the existing peer material read. Governance independently checks the named Actor's current and target-cut authority and the caller Station's replication right at the target accepted Commit cut; response contains only digest-verified accepted Genesis/Commit GroupInfo and ratchet-tree public bytes, never a leaf index, private tree or secret. Unknown and unauthorized selectors are indistinguishable. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Nonzero accepted Commit material is subject to content-history.md recovery/current authorization; never anonymous PCR disclosure.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_group_state_material_read_request_body",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialResponseBody",
-        "auth_requirements": {
-          "managed_device_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
-            "alternative_to_session_grant": true,
-            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.mls.read.roster_authority.v1",
-        "http": "POST /_arkret/self/mls/roster-authority/query",
-        "grpc": "SelfMls/RosterAuthority",
-        "mq": "self.mls.query.roster_authority",
-        "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and each Add record's frozen method-native claim_issuer_resolution and original claim_attestation signature at claimed_at, then returns the unchanged governance roster page plus purpose-bound public keys. Ordinary clients independently verify manifest, each recipient claim_attestation signature, claim_id uniqueness across the roster, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 2 MiB canonical response limit; governance computes the longest continuous 1..8-record prefix fitting both. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
-        "response_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/self_roster_read_response_body",
-        "auth_requirements": {
-          "managed_device_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
-            "alternative_to_session_grant": true,
-            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
-          }
-        }
-      },
-      {
         "operation_id": "ak.self.realm.read.export.v1",
         "http": "GET /_arkret/self/realms/{realm_id}/export",
         "grpc": "SelfRealm/Export",
@@ -17147,6 +17681,53 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/realm-read-operations.schema.json#/$defs/realm_lifecycle_view"
+      },
+      {
+        "operation_id": "ak.self.realm_actor.read.material.v1",
+        "http": "POST /_arkret/self/realm-actors/material",
+        "grpc": "SelfManagement/RealmActorReadMaterial",
+        "mq": "self.realm_actor.read.material",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_request_body",
+        "response_schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "Read-only authorized exact material."
+        },
+        "notes": "Exact target-only private Realm actor current/Event/original outcome material. Same-cut values are signed with request digest, nonce, authenticated audience and current governance tenure. See extensions/realm-actors.md section 8. No list, wildcard or business permission is granted. Managed Device authentication is restricted to its own full actor and exact signed metadata scope. For purpose=current it may request only public realm_actor_recovery and exact-scope realm_actor_key_backup_active_series selectors together, with pending=null and current original Device authorization/generation; only a complete same-cut qualified result may carry non-null next_prepare_input{authorization_binding,content_backup_recipient,active_series_id} for exact echo. For purpose=event it may read only its own exact Device authorization original, preserving the old narrow permission. Current recipient declarations (including creation_scope/external_ref), series Event originals and their DID/governance sources are not Device-readable. Station independently validates them before supplying bound typed next_prepare_input; Device has no need to read/replay them. Station internally verifies reset-to-exact-accepted-begin closure without disclosing begin or requiring Device control-history replay. No other current/history/control enumeration, arbitrary recipient/series, sibling authorization original or private archive source is granted. Controller authentication requires a current accepted method. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. Real Accounts use their own Account Station, with exact audit authority; foreign governance is reached only through ak.peer.realm_actor.read.material.v1 and final local credential delivery validation. Unknown or invisible targets and authenticated callers without exact disclosure/audit rights return uniform not_found. Credential and signature failures retain their universal errors; missing native originals remain unavailable rather than an empty success.",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false
+          },
+          "realm_actor_control_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.realm_actor_control.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false
+          },
+          "managed_device_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "metadata_binding": "exact_current_full_RealmActor_Device_authorization_instance_generation_and_exact_scope",
+            "current_selectors": [
+              "realm_actor_recovery",
+              "realm_actor_key_backup_active_series"
+            ],
+            "current_requires_same_cut_complete_pair_and_pending_null": true,
+            "event_targets": [
+              "own_exact_Device_authorization_original"
+            ],
+            "station_internal_begin_closure_disclosed": false,
+            "all_other_private_or_general_control_reads_allowed": false,
+            "recipient_or_series_event_original_disclosed": false,
+            "control_rule": "own_exact_device_authorization_or_native_backup_current_material_read",
+            "control_rule_source": "registry/applet-managed-authority-registry.json#/device_authentication/operation_scope_rules"
+          }
+        },
+        "max_canonical_body_bytes": 4194304
       },
       {
         "operation_id": "ak.self.realm_join.command.prepare.v1",
@@ -17348,6 +17929,27 @@
         "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandPage"
       },
       {
+        "operation_id": "ak.self.strand.watch.command.audit_read.v1",
+        "http": "POST /_arkret/self/strands/watch/audit-read",
+        "grpc": "SelfStrandWatch/AuditRead",
+        "mq": "self.strand.watch.command.audit_read",
+        "notes": "Side-effecting exact Watch audit read. One caller-signed watch_audit_read Event binds complete auditor, target Strand/watcher and effective scope. The governor checks both read and audit-write capabilities, Realm/Agent/current producer/approval gates, accepts the audit and freezes one exact observation atomically; no preaccepted audit ticket or caller state head. Full canonical self request and audit Event ID bind durable original-result replay. Current disclosure and final Account/session/device/Agent delivery fences remain required; no receipt means no inferred read effect. Handoff, missing replay material or known conflicting later cut cannot be used to read a new value under this audit. The self Account Station validates fresh nonce current governor and uses only the peer broker without forwarding user credentials. See authority-commit-log sections 5.1-5.3.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_request_body",
+        "response_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_response_body",
+        "max_canonical_body_bytes": 1048576,
+        "idempotency_mechanism": "canonical_hash",
+        "canonical_hash_input": "full_body",
+        "retry_safe": true,
+        "durable_effect": {
+          "kind": "event_log",
+          "event_kinds": [
+            "ak.audit.accessed"
+          ]
+        }
+      },
+      {
         "operation_id": "ak.self.strand.watch.read.current.v1",
         "http": "POST /_arkret/self/strands/watch/current",
         "grpc": "SelfStrandWatch/Current",
@@ -17372,586 +17974,6 @@
         "success_shape_kind": "service_describe",
         "response_schema_ref": "schemas/service-describe.schema.json",
         "notes": ""
-      },
-      {
-        "operation_id": "ak.self.applet.bot.command.preview.v1",
-        "http": "POST /_arkret/self/applets/{applet_id}/bots/provision/preview",
-        "grpc": "SelfApplet/BotPreview",
-        "mq": "self.applet.bot.command.preview",
-        "notes": "Prepare a scoped Bot creation authoring request; creates no identity, Device or membership. The runtime returns one signed Realm actor create Event, submitted through self Event admission.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "/",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/applet-bot-operations.schema.json#/$defs/bot_preview_request_body",
-        "response_schema_ref": "schemas/applet-bot-operations.schema.json#/$defs/bot_preview_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "No Event is admitted, but the Station durably records the current subject generation and exact signed request before returning"
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.applet.authority.read.material.v1",
-        "http": "POST /_arkret/self/applets/{applet_id}/authority/material",
-        "grpc": "SelfManagement/AppletAuthorityReadMaterial",
-        "mq": "self.applet.authority.read.material",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "request_schema_ref": "schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_request_body",
-        "response_schema_ref": "schemas/applet-authority-material.schema.json#/$defs/response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Read-only authorized exact material."
-        },
-        "notes": "Exact authorized installation/registration/grant material for the Service. Realm actor private current/Event/outcome reads use ak.self.realm_actor.read.material.v1 exclusively. Required current_binding reports the requesting Service effective installation at the same cut as current_states: active carries registration_ref, registration_epoch and service_id; inactive carries only status. Unknown dependencies fail closed. Original registration/grants remain historical; their authorized read requires no active installation and never exposes a replacement Service. Original Grant Event/Commit/current source/effective governance head always bind the owning Realm; request effective_scope independently binds the exact original resource/installation source. Historical registration instance is immutable and cannot be replaced by the latest same-epoch registration.",
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.management_review.command.request.v1",
-        "http": "POST /_arkret/self/management-reviews/requests",
-        "grpc": "SelfManagement/ManagementReviewCommandRequest",
-        "mq": "self.management_review.command.request",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "/",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_request_body",
-        "response_schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Private durable review state only; no Event, grant or membership is created."
-        },
-        "notes": "Exact operation/event-bound governance review in the target Realm. The authenticated Account approver needs the actual scoped capability; Realm actors are not approvers. Realm actor source material comes from the current owning governor, without cross-PCR scope confirmation. Unknown current fails closed; pending state never creates an identity or grant.",
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.management_review.command.decide.v1",
-        "http": "POST /_arkret/self/management-reviews/decisions",
-        "grpc": "SelfManagement/ManagementReviewCommandDecide",
-        "mq": "self.management_review.command.decide",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "/",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_decision_request_body",
-        "response_schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Private durable review state only; no Event, grant or membership is created."
-        },
-        "notes": "Exact operation/event-bound governance review in the target Realm. The authenticated Account approver needs the actual scoped capability; Realm actors are not approvers. Realm actor source material comes from the current owning governor, without cross-PCR scope confirmation. Unknown current fails closed; pending state never creates an identity or grant.",
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.management_review.read.status.v1",
-        "http": "POST /_arkret/self/management-reviews/status",
-        "grpc": "SelfManagement/ManagementReviewReadStatus",
-        "mq": "self.management_review.read.status",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "request_schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_status_request_body",
-        "response_schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Read-only authorized exact material."
-        },
-        "notes": "Exact operation/event-bound governance review in the target Realm. The authenticated Account approver needs the actual scoped capability; Realm actors are not approvers. Realm actor source material comes from the current owning governor, without cross-PCR scope confirmation. Unknown current fails closed; pending state never creates an identity or grant.",
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.call.invitation.command.send.v1",
-        "http": "POST /_arkret/self/rtc/invitation",
-        "grpc": "SelfCallInvitation/Send",
-        "mq": "self.call.invitation.command.send",
-        "notes": "See zh/crypto-media/webrtc-signaling.md section 3b. Producer-signed exact invitation; sender responses are always deferred. Admission is an authorized consumer-only current holder PCR verdict, never public Consent lookup or a reusable capability.",
-        "body_class": "non_streaming_json",
-        "max_canonical_body_bytes": 131072,
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "none",
-        "retry_safe": false,
-        "uncertain_outcome": {
-          "strategy": "drop_unconfirmed"
-        },
-        "request_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/send_request_body",
-        "response_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/send_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "ephemeral_invitation_is_not_a_consent_ledger_or_durable_participant"
-        }
-      },
-      {
-        "operation_id": "ak.peer.call.invitation.command.relay.v1",
-        "http": "POST /_arkret/peer/rtc/invitation",
-        "grpc": "PeerCallInvitation/Relay",
-        "mq": "peer.call.invitation.command.relay",
-        "notes": "See zh/crypto-media/webrtc-signaling.md section 3b. Producer-signed exact invitation; sender responses are always deferred. Admission is an authorized consumer-only current holder PCR verdict, never public Consent lookup or a reusable capability.",
-        "body_class": "non_streaming_json",
-        "max_canonical_body_bytes": 131072,
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "none",
-        "retry_safe": false,
-        "uncertain_outcome": {
-          "strategy": "drop_unconfirmed"
-        },
-        "request_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/send_request_body",
-        "response_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/send_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "ephemeral_invitation_is_not_a_consent_ledger_or_durable_participant"
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.call_invitation.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
-          }
-        }
-      },
-      {
-        "operation_id": "ak.peer.call.invitation.read.admission.v1",
-        "http": "POST /_arkret/peer/rtc/invitation-admission",
-        "grpc": "PeerCallInvitation/Admission",
-        "mq": "peer.call.invitation.read.admission",
-        "notes": "See zh/crypto-media/webrtc-signaling.md section 3b. Producer-signed exact invitation; sender responses are always deferred. Admission is an authorized consumer-only current holder PCR verdict, never public Consent lookup or a reusable capability.",
-        "body_class": "non_streaming_json",
-        "max_canonical_body_bytes": 131072,
-        "success_shape_kind": "schema_resource",
-        "uncertain_outcome": {
-          "strategy": "drop_unconfirmed"
-        },
-        "request_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/admission_request_body",
-        "response_schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/admission_decision",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "ephemeral_invitation_is_not_a_consent_ledger_or_durable_participant"
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.call_invitation.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
-          }
-        }
-      },
-      {
-        "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
-        "http": "POST /_arkret/peer/rtc/token",
-        "grpc": "PeerCallMedia/TokenExchange",
-        "mq": "peer.call.media.exchange.issue_token",
-        "notes": "Only the subject Account home Station may request this exchange from the current assigned issuer. The signed request binds the exact destination and operation, complete device request and fresh nonce. The issuer applies all local release checks.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "none",
-        "retry_safe": false,
-        "uncertain_outcome": {
-          "strategy": "reissue_material",
-          "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
-          "requires_fresh_request_identity": true
-        },
-        "request_schema_ref": "schemas/media-operations.schema.json#/$defs/peer_call_media_token_request_body",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.call_invitation.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
-          }
-        }
-      },
-      {
-        "operation_id": "ak.peer.strand.watch.read.current.v1",
-        "http": "POST /_arkret/peer/strands/watch/current",
-        "grpc": "PeerStrandWatch/Current",
-        "mq": "peer.strand.watch.query.current",
-        "notes": "Exact own-account watch read served only by the verified current governing Station. Reuses the closed self selector/outcome; watcher_actor_id must be the account Actor asserted by its authenticated Account Station, with account_id.station_id equal to Source-Service-ID and the current governor equal to Destination-Service-ID. No requester session credential is forwarded. The governor independently checks current Realm/effective-scope read authority and durable watch state at one cut. Complete accepted watch provenance and retained cleared rows establish affirmative never_written, including after fully verified handoff import; generation zero or snapshot omission alone does not. The Account Station verifies the authenticated response, exact selector, generation/head/source/revision and its local session/device delivery fence; it must not require a local governing tenure or infer absence from its replica. Known authorization loss or newer governance invalidates pending delivery. Invisible/foreign/unknown selectors use not_found; unconfirmed authority, incomplete provenance or handoff use revision_unavailable. No enumeration, audit or others-read authority, write lease or durable Event. See strand-and-message section 8.3.1.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentRequestBody",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
-        "max_canonical_body_bytes": 16384,
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "read_only_exact_current_projection_no_event_or_durable_mutation"
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.consent.read.current.v1",
-        "http": "POST /_arkret/self/consent/current",
-        "grpc": "SelfConsent/ReadCurrent",
-        "mq": "self.consent.read.current",
-        "notes": "Holder/controller-authorized exact-peer complete present or explicit never_written at one PCR serialized cut. No scope filter. Includes all expired, future and unevaluable entries. Existing audience/nonce/request digest/authority proof/30-second/generation/head fences apply. Peer access is only the verified transferable Organization holder hosting Station proxy; Human reads remain at the owning Station; requester and media issuer cannot read this value.",
-        "body_class": "non_streaming_json",
-        "max_canonical_body_bytes": 65536,
-        "success_shape_kind": "schema_resource",
-        "uncertain_outcome": {
-          "strategy": "requery"
-        },
-        "request_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_request_body",
-        "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "holder_private_current_read_only"
-        }
-      },
-      {
-        "operation_id": "ak.peer.consent.read.current.v1",
-        "http": "POST /_arkret/peer/consent/current",
-        "grpc": "PeerConsent/ReadCurrent",
-        "mq": "peer.consent.read.current",
-        "notes": "Holder/controller-authorized exact-peer complete present or explicit never_written at one PCR serialized cut. No scope filter. Includes all expired, future and unevaluable entries. Existing audience/nonce/request digest/authority proof/30-second/generation/head fences apply. Peer access is only the verified transferable Organization holder hosting Station proxy; Human reads remain at the owning Station; requester and media issuer cannot read this value.",
-        "body_class": "non_streaming_json",
-        "max_canonical_body_bytes": 65536,
-        "success_shape_kind": "schema_resource",
-        "uncertain_outcome": {
-          "strategy": "requery"
-        },
-        "request_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_request_body",
-        "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "holder_private_current_read_only"
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.consent_current_read.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.strand.watch.command.audit_read.v1",
-        "http": "POST /_arkret/self/strands/watch/audit-read",
-        "grpc": "SelfStrandWatch/AuditRead",
-        "mq": "self.strand.watch.command.audit_read",
-        "notes": "Side-effecting exact Watch audit read. One caller-signed watch_audit_read Event binds complete auditor, target Strand/watcher and effective scope. The governor checks both read and audit-write capabilities, Realm/Agent/current producer/approval gates, accepts the audit and freezes one exact observation atomically; no preaccepted audit ticket or caller state head. Full canonical self request and audit Event ID bind durable original-result replay. Current disclosure and final Account/session/device/Agent delivery fences remain required; no receipt means no inferred read effect. Handoff, missing replay material or known conflicting later cut cannot be used to read a new value under this audit. The self Account Station validates fresh nonce current governor and uses only the peer broker without forwarding user credentials. See authority-commit-log sections 5.1-5.3.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_request_body",
-        "response_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_response_body",
-        "max_canonical_body_bytes": 1048576,
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "full_body",
-        "retry_safe": true,
-        "durable_effect": {
-          "kind": "event_log",
-          "event_kinds": [
-            "ak.audit.accessed"
-          ]
-        }
-      },
-      {
-        "operation_id": "ak.peer.strand.watch.command.audit_read.v1",
-        "http": "POST /_arkret/peer/strands/watch/audit-read",
-        "grpc": "PeerStrandWatch/AuditRead",
-        "mq": "peer.strand.watch.command.audit_read",
-        "notes": "Side-effecting exact Watch audit read. One caller-signed watch_audit_read Event binds complete auditor, target Strand/watcher and effective scope. The governor checks both read and audit-write capabilities, Realm/Agent/current producer/approval gates, accepts the audit and freezes one exact observation atomically; no preaccepted audit ticket or caller state head. Full canonical self request and audit Event ID bind durable original-result replay. Current disclosure and final Account/session/device/Agent delivery fences remain required; no receipt means no inferred read effect. Handoff, missing replay material or known conflicting later cut cannot be used to read a new value under this audit. The self Account Station validates fresh nonce current governor and uses only the peer broker without forwarding user credentials. See authority-commit-log sections 5.1-5.3.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/peer_watch_audit_read_request_body",
-        "response_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_response_body",
-        "max_canonical_body_bytes": 1048576,
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "full_body",
-        "retry_safe": true,
-        "durable_effect": {
-          "kind": "event_log",
-          "event_kinds": [
-            "ak.audit.accessed"
-          ]
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "contract": "Canonical S2S scenario, fresh actual-producer device/Agent evidence and exact authenticated auditor Account Station are required. No transported user credential."
-          }
-        }
-      },
-      {
-        "operation_id": "ak.peer.consent.command.proxy.v1",
-        "http": "POST /_arkret/peer/consent/proxy",
-        "grpc": "PeerConsent/Proxy",
-        "mq": "peer.consent.command.proxy",
-        "notes": "Separated-governor branch only for verified transferable Organization PCR provenance under pcr_governance_policy. Human uses owning-Station native acceptance/read/notification. Human and user-managed Agent cross-Station proxy/publication/current reads reject without effects; this does not grant Agent Consent or Human Device capabilities. No new holder_session authority is implied for other subjects. Only the exact holder hosting Station proxies the six closed private commands to its independently verified current PCR authority. Holder-session list/version/effects/policy commands require the exact holder Account and a currently active holder device rechecked in the same PCR lock. Station-context invite/request commands preserve the complete authenticated original source and original canonical evidence, use the original opaque result, and never return private values. Current, queue, quota, deduplication and final delivery CAS have one authority-local transaction; a remote verdict never authorizes a hosting-local CAS. Authority generation, nonce/request digest, exact result branch and the 30-second outstanding delivery window are mandatory. See identity/consent-model section 6.3.2. The closed nonce is the request id scoped by exact holder and governance_generation; the complete request digest fences byte-identical writes within the original outstanding window. Reads always reevaluate the current cut and do not replay authority.",
-        "body_class": "non_streaming_json",
-        "max_canonical_body_bytes": 65536,
-        "success_shape_kind": "schema_resource",
-        "request_schema_ref": "schemas/consent-private-operations.schema.json#/$defs/proxy_request_body",
-        "response_schema_ref": "schemas/consent-private-operations.schema.json#/$defs/proxy_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "read_or_authority_local_private_queue_policy_and_delivery_effects_no_synthetic_event"
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
-          }
-        },
-        "idempotency_mechanism": "request_id",
-        "retry_safe": true
-      },
-      {
-        "operation_id": "ak.peer.consent.command.publish_effects.v1",
-        "http": "POST /_arkret/peer/consent/effects",
-        "grpc": "PeerConsent/PublishEffects",
-        "mq": "peer.consent.command.publish_effects",
-        "notes": "Separated-governor branch only for verified transferable Organization PCR provenance under pcr_governance_policy. Human uses owning-Station native acceptance/read/notification. Human and user-managed Agent cross-Station proxy/publication/current reads reject without effects; this does not grant Agent Consent or Human Device capabilities. No new holder_session authority is implied for other subjects. Only the independently verified current holder PCR authority is the RFC9421 Source; Destination is the exact holder hosting Station. Publish the three closed private cells at the actual current cut, with a CSPRNG nonce and a 30-second outstanding window. Authority-local acceptance and the durable publication intent commit atomically. Hosting only materializes original revisions and cursor-covered Station-CAS display, never accepts a second business CAS. Same revision with changed content, stale tenure/head/cell, an unknown source or an incomplete cut is rejected. Duplicate delivery does not change the business revision or repeat fanout. Hosting wakes devices under its own real Service identity. Pending intents migrate, and only the new authority may recover them. See identity/consent-model section 6.3.3.",
-        "body_class": "non_streaming_json",
-        "max_canonical_body_bytes": 1048576,
-        "success_shape_kind": "schema_resource",
-        "request_schema_ref": "schemas/consent-private-operations.schema.json#/$defs/effects_publish_request_body",
-        "response_schema_ref": "schemas/consent-private-operations.schema.json#/$defs/effects_publish_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "projects_existing_authority_accepted_private_cells_and_station_cas_cursor_without_new_business_cas_or_synthetic_event"
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
-          }
-        },
-        "idempotency_mechanism": "request_id",
-        "retry_safe": true
-      },
-      {
-        "operation_id": "ak.self.applet.configuration.command.submit.v1",
-        "http": "POST /_arkret/self/applets/{applet_id}/configuration",
-        "grpc": "SelfManagement/AppletConfigurationSubmit",
-        "mq": "self.applet.configuration.command.submit",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "full_body",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_request_body",
-        "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Private bounded configuration intent, result and delivery state only; no Event, account, membership or business grant is implicitly accepted."
-        },
-        "notes": "Normative: zh/extensions/applet-management-source.md. Immutable intent survives proof refresh and response loss. The Realm governor authorizes the administrator configuration request; Applet runtime creates and signs its candidate, and the same governor independently admits it. A Service transport response is not creation acceptance. Authenticated exact recovery returns the original frozen outcome without another execution; revoked authority cannot start new work."
-      },
-      {
-        "operation_id": "ak.peer.applet.configuration.command.submit.v1",
-        "http": "POST /_arkret/peer/applets/{applet_id}/configuration",
-        "grpc": "PeerManagement/AppletConfigurationSubmit",
-        "mq": "peer.applet.configuration.command.submit",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "full_body",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/peer_applet_configuration_request_body",
-        "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Private bounded configuration intent, result and delivery state only; no Event, account, membership or business grant is implicitly accepted."
-        },
-        "notes": "Normative: zh/extensions/applet-management-source.md section 2.1. The Account Station authenticates the full requester_account_id and forwards the original typed request under S2S signature. The current Realm governor verifies Source-Service-ID equals requester_account_id.station_id and independently applies existing administration, installation, scope and Policy gates. It alone retains immutable intent and exact result; no login credential forwarding or implicit authority. The Account Station revalidates local session/device before result delivery. Recovery follows the verified current governance chain without changing the original intent or executing another identity creation.",
-        "max_canonical_body_bytes": 262144,
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false
-          }
-        }
-      },
-      {
-        "operation_id": "ak.edge.applet.configuration.command.execute.v1",
-        "http": "POST /_arkret/edge/applet/configuration",
-        "grpc": "EdgeApplet/AppletConfigurationExecute",
-        "mq": "edge.applet.configuration.command.execute",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "full_body",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_request_body",
-        "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/execution_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Private bounded configuration intent, result and delivery state only; no Event, account, membership or business grant is implicitly accepted."
-        },
-        "notes": "Normative: zh/extensions/applet-management-source.md. Immutable intent survives proof refresh and response loss. The Realm governor authorizes the administrator configuration request; Applet runtime creates and signs its candidate, and the same governor independently admits it. A Service transport response is not creation acceptance. Authenticated exact recovery returns the original frozen outcome without another execution; revoked authority cannot start new work.",
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "bearer_only_allowed": false
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.realm_actor.read.material.v1",
-        "http": "POST /_arkret/self/realm-actors/material",
-        "grpc": "SelfManagement/RealmActorReadMaterial",
-        "mq": "self.realm_actor.read.material",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "request_schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_request_body",
-        "response_schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Read-only authorized exact material."
-        },
-        "notes": "Exact target-only private Realm actor current/Event/original outcome material. Same-cut values are signed with request digest, nonce, authenticated audience and current governance tenure. See extensions/realm-actors.md section 8. No list, wildcard or business permission is granted. Managed Device authentication is restricted to its own full actor and exact signed metadata scope. For purpose=current it may request only public realm_actor_recovery and exact-scope realm_actor_key_backup_active_series selectors together, with pending=null and current original Device authorization/generation; only a complete same-cut qualified result may carry non-null next_prepare_input{authorization_binding,content_backup_recipient,active_series_id} for exact echo. For purpose=event it may read only its own exact Device authorization original, preserving the old narrow permission. Current recipient declarations (including creation_scope/external_ref), series Event originals and their DID/governance sources are not Device-readable. Station independently validates them before supplying bound typed next_prepare_input; Device has no need to read/replay them. Station internally verifies reset-to-exact-accepted-begin closure without disclosing begin or requiring Device control-history replay. No other current/history/control enumeration, arbitrary recipient/series, sibling authorization original or private archive source is granted. Controller authentication requires a current accepted method. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. Real Accounts use their own Account Station, with exact audit authority; foreign governance is reached only through ak.peer.realm_actor.read.material.v1 and final local credential delivery validation. Unknown or invisible targets and authenticated callers without exact disclosure/audit rights return uniform not_found. Credential and signature failures retain their universal errors; missing native originals remain unavailable rather than an empty success.",
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false
-          },
-          "realm_actor_control_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.realm_actor_control.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false
-          },
-          "managed_device_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "metadata_binding": "exact_current_full_RealmActor_Device_authorization_instance_generation_and_exact_scope",
-            "current_selectors": [
-              "realm_actor_recovery",
-              "realm_actor_key_backup_active_series"
-            ],
-            "current_requires_same_cut_complete_pair_and_pending_null": true,
-            "event_targets": [
-              "own_exact_Device_authorization_original"
-            ],
-            "station_internal_begin_closure_disclosed": false,
-            "all_other_private_or_general_control_reads_allowed": false,
-            "recipient_or_series_event_original_disclosed": false,
-            "control_rule": "own_exact_device_authorization_or_native_backup_current_material_read",
-            "control_rule_source": "registry/applet-managed-authority-registry.json#/device_authentication/operation_scope_rules"
-          }
-        },
-        "max_canonical_body_bytes": 4194304
-      },
-      {
-        "operation_id": "ak.peer.realm_actor.read.material.v1",
-        "http": "POST /_arkret/peer/realm-actors/material",
-        "grpc": "PeerRealmActor/ReadMaterial",
-        "mq": "peer.realm_actor.read.material",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "request_schema_ref": "schemas/realm-actor-material.schema.json#/$defs/peer_realm_actor_material_request_body",
-        "response_schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Read-only authorized exact material."
-        },
-        "notes": "Account Station authenticates the real local Account and signs the closed requester_account_id/request wrapper. The current governor verifies source Station ownership and exact realm_actor audit authority at one cut. Response binds the inner request digest and authenticated Account audience. Source verifies governance/signature/request/result/freshness and final local session/device delivery; known newer tenure or revocation discards delivery. No forwarded credentials, enumeration, implicit manage-to-audit authority or private keys. See extensions/realm-actors.md section 8.1.",
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false
-          }
-        },
-        "max_canonical_body_bytes": 4194304
-      },
-      {
-        "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
-        "http": "GET /_arkret/self/mls/content-recoveries/{authorization_event_ref}",
-        "grpc": "SelfMls/ContentRecoveryGet",
-        "mq": "self.mls.content_recovery.resource.get",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_preparation",
-        "notes": "Read the current private content-recovery preparation by the original accepted replacement authorization Event. Human recovery terminal admission atomically records the episode/fence intent and fixes its PCR cut; Agent preparation uses the actual native supersedes pairing/activation result, reconciled through registered interfaces. Background preparation freezes the complete native admission/claim/consume/outgoing-intent census. This GET neither creates an episode nor selects a replacement key. pending never returns an inventory ref; prepared returns the immutable private canonical inventory Blob, not client plaintext/history-ready evidence. Verify the current native endpoint-bound subject SessionGrant or current explicit Agent history custodian, accepted original identity/pairing source, same episode and private ACL on resource and every Blob read. Unknown, foreign, old endpoint or old episode selectors are indistinguishable not_found. No identity receipt mutation, recovery-session lifetime dependency, peer/open access or new signing/prepare command. Complete preparation includes all unresolved predecessor scopes and their private obligation associations across successive recoveries, even with no current leaf or membership; already prepared bytes remain immutable and no old reader authority is restored."
-      },
-      {
-        "operation_id": "ak.peer.mls.command.reconcile_recovery_scope.v1",
-        "http": "POST /_arkret/peer/mls/recovery-scope-cleanup",
-        "grpc": "PeerMls/ReconcileRecoveryScope",
-        "mq": "peer.mls.command.reconcile_recovery_scope",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_source",
-        "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body",
-        "notes": "content-history.md section 10.1. Full-body outer request idempotency plus durable native subject/episode/nonce intent settlement. Stable I excludes signed current destination and fresh delivery challenge. Authenticate the current subject/custodian and origin first; use an existing removed/terminated terminal before any first-finalization membership gate. New terminal requires lost eligibility and actual absence or irreversible termination. The current governor verifies native proof/fence retention or lawful handoff import and signs a short-lived delivery attestation binding the original proof, fresh authorization and challenge. Historical proof, current reader and current delivery have separate verification inputs. Missing import/fence fails closed; a valid signature or a caller boolean does not establish native facts. The pending observation is immutable for its full-body retry and challenge, but native intent settlement may progress; observe again with a fresh challenge. No rejoin, private PCR coordinates, roots, new identity or ordinary group-chat archive guarantee. Same-body outer replay rechecks current authorization and returns the stored still-valid response or deterministic failed_precondition, never updates its bytes. Deterministic first domain failures bind the full-body and challenge outcome; current authentication and source windows precede replay, while temporary native unavailability does not finalize the intent. A pending retirement followed by renewed participation converges only through the normal verified rekeyed path. One durable scope/episode terminal excludes a second retirement after rekeyed and directly releases its own temporary blocker, preserving old observations and the permanent endpoint fence. A protected durable acceptance retains its exact transcript, keys, acceptance time and qualified source/route context; restart rechecks the current reader and episode without imposing a new delivery lease. Unknown scope origins never fall back to ordinary Realm handoff eligibility; fixed Human/managed-Agent PCR and Direct origins remain nonmigratable. Sidecar authority follows its exact native governing Realm. The proof cut is target-local, while a registered cascade may commit an actual upstream terminal source from a different private stream; native causal qualification remains mandatory and no upstream coordinates are disclosed. A qualified request durably reserves subject/episode/nonce to exact I before first domain rejection; the origin enforces this across all governors before signing any source. Reservation alone creates no scope fence or blocker. Fresh challenge cannot change I; a different business intent needs a fresh nonce. Accepted predecessor safety obligations survive replacement loss and source expiry. Only a private native audit CAS with a qualified same-Actor/scope/genesis successor chain, exact safe terminal source, complete predecessor endpoint/admission coverage and retained permanent fences releases that predecessor blocker. It never rewrites old proofs/observations, grants old reader authority, substitutes an old cleanup result or creates a fourth cleanup state. Successor preparation includes all unresolved predecessor scopes and ready checks their settlement. Lawful handoff imports rejected reservations, obligations and satisfaction records as well as terminals. Outward current-scope completion is withheld until all related predecessor obligations are durably settled; use the existing typed response, not a private cross-service boolean receipt. A predecessor native terminal that won first remains immutable and needs no synthetic satisfaction record. The source includes required canonical predecessor_authorization_event_refs: origin attests complete native supersedes/generation causality for these prior same-scope authorizations, frozen with I even after a first domain rejection. The governor verifies the signed statement and its own retained obligations, not private account PCR originals. Changed association under the same I conflicts; unknown or omitted unresolved local predecessors fail closed. No extra endpoint or ordinary-reader disclosure. A predecessor already fulfilled by another episode is verified and reused as its original immutable audit, not rewritten for this successor. Recheck exact intent, signed original causal source, historical method, safe terminal/cut and full coverage, plus current native keeper authority, actual complete retention/import and permanent fences. A map key or old verified flag is insufficient. Missing sources remain unavailable; an explicit different audit candidate still conflicts. Ready and completion share this read predicate, while a terminated source forbids post-terminal rekeying and preserves already lawful earlier history; it never restores present write authority. Exact committed references match independently qualified native originals in all four members; changing Event/stream/position under one Commit ID is invalid. Advertise only when the authenticated route and durable cleanup are operational.",
-        "idempotency_mechanism": "canonical_hash",
-        "retry_safe": true,
-        "canonical_hash_input": "full_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "No Arkret Event or RealmCommit is admitted. Persist the native per-episode fence, exact intent, original source, private proof and current-authorized replay state atomically; no membership or secret is created."
-        }
-      },
-      {
-        "operation_id": "ak.self.mls.command.reconcile_recovery_scope.v1",
-        "http": "POST /_arkret/self/mls/recovery-scope-cleanup",
-        "grpc": "SelfMls/ReconcileRecoveryScope",
-        "mq": "self.mls.command.reconcile_recovery_scope",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_request_body",
-        "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body",
-        "notes": "content-history.md section 10.1. Full-body outer request idempotency plus durable native subject/episode/nonce intent settlement. Stable I excludes signed current destination and fresh delivery challenge. Authenticate the current subject/custodian and origin first; use an existing removed/terminated terminal before any first-finalization membership gate. New terminal requires lost eligibility and actual absence or irreversible termination. The current governor verifies native proof/fence retention or lawful handoff import and signs a short-lived delivery attestation binding the original proof, fresh authorization and challenge. Historical proof, current reader and current delivery have separate verification inputs. Missing import/fence fails closed; a valid signature or a caller boolean does not establish native facts. The pending observation is immutable for its full-body retry and challenge, but native intent settlement may progress; observe again with a fresh challenge. No rejoin, private PCR coordinates, roots, new identity or ordinary group-chat archive guarantee. Same-body outer replay rechecks current authorization and returns the stored still-valid response or deterministic failed_precondition, never updates its bytes. Self wraps the unchanged peer delivery and separately projects proof-digest-bound historical and delivery-digest-bound current governor keys. Bare cached proof is not a fresh response. Deterministic first domain failures bind the full-body and challenge outcome; current authentication and source windows precede replay, while temporary native unavailability does not finalize the intent. A pending retirement followed by renewed participation converges only through the normal verified rekeyed path. One durable scope/episode terminal excludes a second retirement after rekeyed and directly releases its own temporary blocker, preserving old observations and the permanent endpoint fence. A protected durable acceptance retains its exact transcript, keys, acceptance time and qualified source/route context; restart rechecks the current reader and episode without imposing a new delivery lease. Unknown scope origins never fall back to ordinary Realm handoff eligibility; fixed Human/managed-Agent PCR and Direct origins remain nonmigratable. Sidecar authority follows its exact native governing Realm. The proof cut is target-local, while a registered cascade may commit an actual upstream terminal source from a different private stream; native causal qualification remains mandatory and no upstream coordinates are disclosed. A qualified request durably reserves subject/episode/nonce to exact I before first domain rejection; the origin enforces this across all governors before signing any source. Reservation alone creates no scope fence or blocker. Fresh challenge cannot change I; a different business intent needs a fresh nonce. Accepted predecessor safety obligations survive replacement loss and source expiry. Only a private native audit CAS with a qualified same-Actor/scope/genesis successor chain, exact safe terminal source, complete predecessor endpoint/admission coverage and retained permanent fences releases that predecessor blocker. It never rewrites old proofs/observations, grants old reader authority, substitutes an old cleanup result or creates a fourth cleanup state. Successor preparation includes all unresolved predecessor scopes and ready checks their settlement. Lawful handoff imports rejected reservations, obligations and satisfaction records as well as terminals. Outward current-scope completion is withheld until all related predecessor obligations are durably settled; use the existing typed response, not a private cross-service boolean receipt. A predecessor native terminal that won first remains immutable and needs no synthetic satisfaction record. The source includes required canonical predecessor_authorization_event_refs: origin attests complete native supersedes/generation causality for these prior same-scope authorizations, frozen with I even after a first domain rejection. The governor verifies the signed statement and its own retained obligations, not private account PCR originals. Changed association under the same I conflicts; unknown or omitted unresolved local predecessors fail closed. No extra endpoint or ordinary-reader disclosure. A predecessor already fulfilled by another episode is verified and reused as its original immutable audit, not rewritten for this successor. Recheck exact intent, signed original causal source, historical method, safe terminal/cut and full coverage, plus current native keeper authority, actual complete retention/import and permanent fences. A map key or old verified flag is insufficient. Missing sources remain unavailable; an explicit different audit candidate still conflicts. Ready and completion share this read predicate, while a terminated source forbids post-terminal rekeying and preserves already lawful earlier history; it never restores present write authority. Exact committed references match independently qualified native originals in all four members; changing Event/stream/position under one Commit ID is invalid. Advertise only when the authenticated route and durable cleanup are operational.",
-        "idempotency_mechanism": "canonical_hash",
-        "retry_safe": true,
-        "canonical_hash_input": "full_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "No Arkret Event or RealmCommit is admitted. Persist the native per-episode fence, exact intent, original source, private proof and current-authorized replay state atomically; no membership or secret is created.",
-          "cross_service_effects": [
-            "ak.peer.mls.command.reconcile_recovery_scope.v1"
-          ],
-          "irreversibility_note": "An accepted native displaced-endpoint fence remains monotone even if the self response is lost; reconcile the same nonce intent without rollback or rejoin."
-        }
       }
     ],
     "direct_conversation_admission_mappings": {
@@ -18958,6 +18980,10 @@
           },
           {
             "operation_id": "ak.peer.mls.read.claim_finality.v1",
+            "binding_kind": "http_json"
+          },
+          {
+            "operation_id": "ak.peer.mls.read.first_join_claim.v1",
             "binding_kind": "http_json"
           },
           {

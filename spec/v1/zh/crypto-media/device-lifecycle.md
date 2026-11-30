@@ -1020,7 +1020,7 @@ upload、consume、revoke 的 byte-exact正向与负向向量由 `ak.vector.cryp
 `ak.self.keys.keypackages.command.claim.v1` 与 `ak.peer.keys.keypackages.command.claim.v1` MUST 消费同一个
 `keypackages_claim_request_body`。requester 必须携带 §9.2.1 定义的 closed
 `device | agent` `requester_authorization`，并签名 exact unsigned request 与
-`service_binding`；不得携带 holder-only proof、额外 proof 容器或平行 transcript。
+`service_binding`；只有 §9.2.2 登记的普通首次领取分支在完整请求中附 first_join_evidence，其摘要进入同一 participant transcript。其它领取继续使用原封闭字段。
 
 **完整目标scope（normative）**：所有Human／Agent／Realm Actor、self／peer及MIMI复用的claim，
 原意图MUST显式携带`effective_scope`，仅可为Realm或Sidecar的closed ScopeRef；
@@ -1163,7 +1163,7 @@ peer claim MUST 同时满足两层授权，任一层缺失或失效都 MUST fail
 
    上例是 `kind=device` 分支。`service_binding` 是闭合的 `{source_id, destination_id}`；客户端从业务已钉的 target ActorId routing projection 取得 destination DID，不得从 endpoint URL 或 DID 字符串猜测。部署态 trust domain 只由 source Station 验证 ServiceResolution + ServiceDescribe 后写入外层已签 HTTP headers，peer receiver 逐字复核。`signature.kid` MUST 等于 `verification_method`。`requester_authorization` 是 closed XOR：human principal 必须且只能携带 `kind=device + requester_device_id + device_authorize_event_id`，并由该 accepted、未撤销设备的 `device_public_key_did` 签名；Agent 必须且只能携带 `kind=agent + requester_agent_id + agent_key_authorize_event_id`，并由 accepted current Agent runtime method 签名。Agent id、verification method 与 authorization Event 必须逐字绑定 current AgentSignerEvidence、claim requester、repair author actor 与随后生成的 MLS Event/KeyPackage signer，且不得借用 `ak:device` 身份。来源 Station MUST 独立解析本地 exact requester Account 的对应 authority chain；目标服务 MUST 验证下述来源 Station 的完整 service attestation，不得把未认证的 participant key 裸断言作为授权。
 
-   客户端/Agent runtime 签名后，来源 Station MUST 在本地验证 account pair、当前 device/runtime authorization、generation 与 revoke/pending 状态，再签发 peer command。body 不携带 PCR/device/Agent signer history sidecar；目标服务验证 authenticated source service、request transcript 与来源服务签名。该 service attestation 提供可验证归责，不声称在密码学上阻止恶意 Station 作恶。目标服务 MUST NOT 以本机同 principal 的 Account、设备目录或 Agent signer 状态替代来源 Station 的 requester authority；也不得从 DID 或 endpoint 猜测其 Station。来源服务的 authority 必须由 §9.2.2 的当前 Realm membership routing 或精确 Contact/account pair 独立约束；仅有有效服务签名而没有该业务范围授权仍 MUST 拒绝。
+   客户端/Agent runtime 签名后，来源 Station MUST 在本地验证 account pair、当前 device/runtime authorization、generation 与 revoke/pending 状态，再签发 peer command。body 不携带 PCR/device/Agent signer history sidecar；目标服务验证 authenticated source service、request transcript 与来源服务签名。该 service attestation 提供可验证归责，不声称在密码学上阻止恶意 Station 作恶。目标服务 MUST NOT 以本机同 principal 的 Account、设备目录或 Agent signer 状态替代来源 Station 的 requester authority；也不得从 DID 或 endpoint 猜测其 Station。来源服务的 authority 必须由 §9.2.2 的当前 Realm membership routing、精确 Contact/account pair 或该节的普通首次领取专用授权独立约束；仅有有效服务签名而没有该业务范围授权仍 MUST 拒绝。
 2. **service authorization**：外层请求 MUST 使用 RFC 9421 HTTP Message Signature。跨部署 KeyPackage
    claim 是 [`../sync/service-http-binding.md` §8.1](../sync/service-http-binding.md) 一般 service-to-service
    场景的一个实例，且其三个条件项同时成立（带 body、跨 trust domain、参与幂等），因此本次适用的
@@ -1180,7 +1180,7 @@ peer claim MUST 同时满足两层授权，任一层缺失或失效都 MUST fail
 
    `Idempotency-Key` MUST 逐字等于 body `claim_request_id`。
 
-成功响应的反方向也必须闭合。每条 `keypackage_claim_record` MUST 携带与分支一致的 principal/device 或 Agent endpoint、authorization Event id、完整 KeyPackage bytes 与 capabilities；目标 Station 的签名 `claim_receipt` 覆盖 exact claim bytes，可验证归责。requester MUST 从完整 bytes 重算 digest，核对 claim receipt、KeyPackage 签名、signed LeafNode capabilities 与所有 selector，并核对签名方授权：device 分支下，requester Station MUST 按 §8.2.1 以既有 `purpose=mls_group_admission` 经 `ak.peer.keys.read.lookup.v1` 取得目标设备的已签 `peer_device_key_view`，按 §8.2 的四条规则验证，并要求 attestation 的 `device_authorize_event_id` 逐字等于 claim record 的 `device_authorize_event_id`、`device_signing_key_did` 正是验过 KeyPackage／LeafNode 签名的 key；Agent 分支维持现行 Agent signer evidence 规则不变。任一不匹配或取材失败都不得安装 KeyPackage 或 author Welcome。wire 不得携 PCR/control-history/device/Agent signer-evidence sidecar，外部 verifier 不重放 PCR genesis、RealmCommit 或完整控制历史。
+成功响应的反方向也必须闭合。每条 `keypackage_claim_record` MUST 携带与分支一致的 principal/device 或 Agent endpoint、authorization Event id、完整 KeyPackage bytes 与 capabilities；目标 Station 的签名 `claim_receipt` 覆盖 exact claim bytes，可验证归责。requester MUST 从完整 bytes 重算 digest，核对 claim receipt、KeyPackage 签名、signed LeafNode capabilities 与所有 selector，并核对签名方授权：普通首次领取的原包按下文专用验包规则验证；其它 device 分支下，requester Station MUST 按 §8.2.1 以既有 `purpose=mls_group_admission` 经 `ak.peer.keys.read.lookup.v1` 取得目标设备的已签 `peer_device_key_view`，按 §8.2 的四条规则验证，并要求 attestation 的 `device_authorize_event_id` 逐字等于 claim record 的 `device_authorize_event_id`、`device_signing_key_did` 正是验过 KeyPackage／LeafNode 签名的 key；Agent 分支维持现行 Agent signer evidence 规则不变。任一不匹配或取材失败都不得安装 KeyPackage 或 author Welcome。wire 不得携 PCR/control-history/device/Agent signer-evidence sidecar，外部 verifier 不重放 PCR genesis、RealmCommit 或完整控制历史。
 
 H 在领取事务内从被选中的目标 Device 或 Agent 当前授权实例取得授权事件，同时写入 claim record 与单条证明的 `authorization_event_ref`。C 从 peer 状态响应的 `claim_outcome` 核验原请求、批次回执与每条原签证明，逐项比对目标端点、原授权事件、KeyPackage 与 leaf key。C 在允许生成 Welcome 前耐久保存适用的单条证明和 H 在 `claimed_at` 的已验证签名方法材料，精确重放或结果查询恢复的是同一原件。单条证明签名正确但引用请求者而非收件端点授权时，C 拒绝采用该包。
 
@@ -1222,6 +1222,20 @@ H 在领取事务内从被选中的目标 Device 或 Agent 当前授权实例取
 目标服务 MUST NOT 返回 last-resort KeyPackage。一般 `realm_membership` claim 只有在双方 feature negotiation
 均声明 `ak.feature.mls_last_resort_keypackage.v1` 且请求显式 `last_resort_allowed=true` 时才可返回 last-resort
 record；否则 single-use pool 耗尽即失败。
+
+**普通首次入群的单次领取。** 对 §9.3 的普通 Human Device 首加入群（目标及 committer 均为 Human Device），C 先登记原签预约与实际成员 Event，为一台目标 Device 预分配一个 `claim_request_id`。在目标未取得成员 Commit J 时使用本分支，包括 C、G、H 同站的情形。C 把确切 unsigned 领取字段与 service_binding 经预约的私有通道交给原端点。端点核对已持久预约、群、C、H、请求者、目标账号与唯一设备、期限、套件和 capabilities，明确同意为这个请求分配一个 single-use 包，并持久签署 `mls_first_join_claim_consent`。预约本身只允许验权。一次尝试仅能登记一个首次领取号。consent 的 kid 须等于预约 target.verification_method。
+
+`first_join_evidence` 由完整原签预约、实际成员 Event、该 consent 和 current G 的不可信定位线索组成。unsigned request（含批次回执的 request 和 participant 签名输入）包含 `first_join_evidence_digest=SHA256(JCS(first_join_evidence))`，不复制私有原件。完整 self/peer claim 请求另携原件，两个字段成对出现。`reservation_digest=SHA256(JCS(完整已签预约))`；`claim_fields_digest=SHA256(JCS({request,service_binding}))`，此处 request 是 unsigned request 唯一移除 first_join_evidence_digest 后的对象。先签 consent，再冻结证据摘要并签 participant transcript，最后计算整个已签请求的 request_digest。consent 与下述 grant 的签名均为各自 Schema 注册域、LF 与去掉顶层 signature 后完整对象的 RFC 8785 JCS 字节。H、G、C 各自重算其所依赖的摘要与跨对象绑定。
+
+H 首先核 C 的认证服务身份、原签请求及 service_binding，匹配本地目标、C 与预约中的 committer、请求号、realm scope 和群、预约任期与有效时间，确认原签 Event ID 等于预约 join_event_ref。请求只能选同一 Human 账号的一台确切 Device，禁止 J、Direct、Sidecar、Agent、Realm actor 和 last-resort。H 在本地 PCR 验目标对预约和 consent 的两份签名，要求同一实例与方法从签署时到当前均获授权。H 先核可见的原 ledger，精确成功重放直接恢复原件。新分配前，H 按 service-surface §2.6 以自己的新 nonce 验证治理 bundle、连续性、最高已知任期与当前 G，即使尚未托管该群任何成员。只向已独立验证的 G 发送完整私有请求；locator 本身没有披露权限。
+
+H 通过 `ak.peer.mls.read.first_join_claim.v1` 发送新的 request_id 和收到的原 claim，G 核认证调用者恰为目标 H、C 为指定 committer 的来源、原事件与预约及该请求相互绑定。H 的认证请求证明 H 已验两份目标签名和 C 的原生命令；G 独立从当前治理切面判定普通首次加入、真实邀请或其它准入依据、目标、当前 committer 成员资格及合法 MLS 叶、可用名额、群头与任期。G 核邀请接受原件、链接 possession 或所选入口的相应 gate，执行该入口在此阶段的验权，不得把 C 自报、预约或一次普通 preview 当作治理授权。任一业务门失败按 target_private_claim 的统一 claim_failed 对外处理。来源不明、隐藏或撤销均不披露群状态。本次只读观察不消费邀请、链接名额或成员回执。
+
+G 的肯定响应仅携 `mls_first_join_claim_grant`，绑定新 request_id、完整原 claim 的 request_digest、G、checked_at 和 expires_at；由该任期在 checked_at 获准的 assertionMethod 签发。expires_at 取 checked_at 加 30 秒、原预约、原 claim、当前权威断言及可用授权的较早到期值。H 核新 nonce 对应的在途调用、摘要、签名、任期、时限及目标归属；暂停或超时后重新取证。G 的裁决点为 checked_at，在此之前生效的撤销必须拒绝；其后成员事务仍重新核邀请和名额。治理观察不能预占成员资格。G 或 H 缺证时不得分配。
+
+H 在领取 CAS 同一事务锁内复核本地目标签名 key、授权 Event、当前 generation、状态、期限和 grant 有效期，按 (C, admission_id) 与 (C, claim_request_id) 锁定唯一尝试。匹配一个 single-use 包、核其实际签名与叶、为它签 claim_attestation、冻结批次回执及原结果，并把一次性授权标记已用于这个确切请求。竞争、更换请求号、摘要、包或目标一律不得再次分配；失败与已证零分配按原 ledger 规则，重启复用原件。H 私有保留原验证材料供幂等、审计与获准交接，期限按 §9.2.5，外发的单条证明仍只携正式领取字段。
+
+**C 的首次验包规则。** C 在签发首次回执前重新按 §8.2.1 用新 request_id 取得 H 对原预约的 reservation_check，并验 H 当时授权方法、签名、摘要、时间和原设备实例。C 核 H 在领取时的批次回执与单条 claim_attestation 的原签、确切请求号、请求与证据摘要、唯一 claim、有效期和原预约。C 从实际 RFC KeyPackage 字节重算包摘要，检查签名、LeafNode 签名及凭据中的完整 Actor、suite、生命周期和 signed capabilities；要求原预约设备、授权 Event、H 验权公钥、领取证明的 leaf key 与实际叶公钥逐字相符。在这个分支，肯定的预约证明就是该设备公钥的授权来源，device_keys 按 §8.2.1 保持空数组。换代、错误包或未知签名不签回执。新核验与签发遵守 §8.2.1 的裁决点。G 最终接纳成员时重新核真实 Event 和邀请，Add 仍核原获胜 claim，各自继续适用已有原子性与迟到履行规则。
 
 #### 9.2.3 原子幂等 ledger 与不确定结果
 
