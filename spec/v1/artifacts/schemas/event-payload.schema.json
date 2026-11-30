@@ -4895,6 +4895,9 @@
         "invitee_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
           "description": "Exact directed invite account; MUST equal stored invite_directed_invitee. Acceptance also MUST equal the Event account actor."
+        },
+        "gate_proofs": {
+          "$ref": "#/$defs/membership_payload/properties/gate_proofs"
         }
       },
       "patternProperties": {

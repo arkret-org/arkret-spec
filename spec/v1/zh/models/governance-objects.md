@@ -380,7 +380,7 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 
 唯一非终态是 pending；四个终态为 accepted、rejected、revoked、expired。允许边仅为 pending 到上述四种终态。后续任何状态变更 MUST 以 `invite_already_terminal` 拒绝；精确已接纳 Event 的重试只返回原结果，不重复写入。
 
-- `ak.invite.accept`：仅被邀请完整账号本人接受，payload.invitee_account_id MUST 等于 envelope.actor_id 的 account 分量，并等于 stored target。接受时必须尚未过期、成员前态为 leave，ban 不可绕过。普通 Realm、当前 join-policy、主体资格及 MLS 等独立边界继续适用。Applet-managed Bot／Ghost 按现有 Applet 规则验证精确执行者及目标，不扩大账号授权。
+- `ak.invite.accept`：仅被邀请完整账号本人接受，payload.invitee_account_id MUST 等于 envelope.actor_id 的 account 分量，并等于 stored target。接受时必须尚未过期、成员前态为 leave，ban 不可绕过。普通 Realm、当前 join-policy、主体资格及 MLS 等独立边界继续适用。定向接受入口需要申请人证明时，被邀请账号在签署实际接受 Event 前于 payload 中附同一成员 join 定义的 `gate_proofs[]`；每项的完整申请人是该 Event.actor_id。首次领包只读核验，最终成员事务重新验证原 Event、当前策略和邀请，成功时才推进邀请生命周期。Applet-managed Bot／Ghost 按现有 Applet 规则验证精确执行者及目标，不扩大账号授权。
 - `ak.invite.cancel`：target_state 为 rejected 时只有被邀请人可拒绝；target_state 为 revoked 时由当前仍有相应资格的创建者或有权管理者撤销。invitee_account_id 与 previous_state 均必填。
 - `ak.invite.revoke`：由当前具备该操作权限的 producer 执行，target_state 只为 revoked／expired。invitee_account_id 与 previous_state 均必填。
 - `previous_state` 必须为 pending，接纳时与锁定的 lifecycle 精确比较。过期的准入拒绝不能凭空生成 expired Event；状态推进仍需要合法原签 Event 与 RealmCommit。

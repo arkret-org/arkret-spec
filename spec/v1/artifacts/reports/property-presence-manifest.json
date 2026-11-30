@@ -13,10 +13,10 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 11000,
+    "total_properties": 11002,
     "total_schema_documents": 174,
     "by_presence_class": {
-      "optional": 2532,
+      "optional": 2534,
       "optional_defaulted": 46,
       "required": 7788,
       "required_nullable": 380,
@@ -8707,6 +8707,7 @@
         "/$defs/history_access_payload/properties/from": "required_nullable",
         "/$defs/history_access_payload/properties/reason": "optional",
         "/$defs/history_access_payload/properties/to": "required",
+        "/$defs/invite_accept_payload/properties/gate_proofs": "optional",
         "/$defs/invite_accept_payload/properties/invite_id": "required",
         "/$defs/invite_accept_payload/properties/invitee_account_id": "required",
         "/$defs/invite_accept_payload/properties/previous_state": "required",
@@ -12839,6 +12840,7 @@
         "ak.schema.realm_invite_link.v1"
       ],
       "properties": {
+        "/$defs/accept_payload/properties/gate_proofs": "optional",
         "/$defs/accept_payload/properties/link_proof": "required",
         "/$defs/accept_payload/properties/realm_invite_link_id": "required",
         "/$defs/accept_payload/properties/request_id": "required",

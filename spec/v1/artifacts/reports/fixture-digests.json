@@ -442,7 +442,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-invite-link-proof-kat-fixture.json",
-      "sha256": "25ed66aff800b80b1a12a2f35457bf9a10669e2e5cfea8216664457c2ca8d9c7"
+      "sha256": "f4f5272540582d4e15c0d05f4b39bcb9f1903d232ef9497eb9bcd8eb3ba15a40"
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-join-candidate-locator-fixture.json",

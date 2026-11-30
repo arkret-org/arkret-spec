@@ -1231,6 +1231,8 @@ H 首先核 C 的认证服务身份、原签请求及 service_binding，匹配�
 
 H 通过 `ak.peer.mls.read.first_join_claim.v1` 发送新的 request_id 和收到的原 claim，G 核认证调用者恰为目标 H、C 为指定 committer 的来源、原事件与预约及该请求相互绑定。H 的认证请求证明 H 已验两份目标签名和 C 的原生命令；G 独立从当前治理切面判定普通首次加入、真实邀请或其它准入依据、目标、当前 committer 成员资格及合法 MLS 叶、可用名额、群头与任期。G 核邀请接受原件、链接 possession 或所选入口的相应 gate，执行该入口在此阶段的验权，不得把 C 自报、预约或一次普通 preview 当作治理授权。任一业务门失败按 target_private_claim 的统一 claim_failed 对外处理。来源不明、隐藏或撤销均不披露群状态。本次只读观察不消费邀请、链接名额或成员回执。
 
+定向和链接入口的原签接受 Event 在其 payload 内携带申请人提供的 `gate_proofs[]`。定向入口在两次核查时均核原定向邀请、确切账号及本入口要求的证明，接纳前保留 pending。链接入口的 G 同时验证链接持有证明和该治理切面要求的入群证明，按 join-policy §4 以原 Event.created_at 核证明的时间绑定。只读检查不得占用链接名额或消费入群资格。最终成员事务重新读取当前策略、撤销和名额并验证原件，随成员接纳一次性计次。若需更换证明，须按 §9.3 重新签署 Event 并预约。
+
 G 的肯定响应仅携 `mls_first_join_claim_grant`，绑定新 request_id、完整原 claim 的 request_digest、G、checked_at 和 expires_at；由该任期在 checked_at 获准的 assertionMethod 签发。G 将 expires_at 签为 checked_at 加 30 秒、原预约、原 claim 及 G 已核准入依据中所有适用期限的最早值。H 将本次在途 request_id、完整原 claim 摘要与此次独立验过的 nonce-bound current_assertion、Realm、任期及治理站身份关联，并据此核对返回的原签 grant。G 的裁决点为 checked_at，在此之前生效的撤销必须拒绝；其后成员事务仍重新核邀请和名额。治理观察不能预占成员资格。G 或 H 缺证时不得分配。
 
 H 在领取 CAS 的同一事务锁内取当前时刻，要求该时刻严格早于 grant.expires_at 与上述确切 current_assertion.expires_at 的较早者，同时复核本地目标签名 key、授权 Event、当前 generation、状态和期限。到点或逾期均拒绝本次分配，包和成功槽均零写入。若原领取和预约仍有效且原请求未终结，H 重新以新 nonce 验治理权威，再以新 request_id 为同一原签 claim 获取 grant；缺失在途关联、重启或超时后的新分配也须重新取证。精确成功重放先恢复原账本结果。H 按 (C, admission_id) 与 (C, claim_request_id) 锁定唯一尝试。匹配一个 single-use 包、核其实际签名与叶、为它签 claim_attestation、冻结批次回执及原结果，并把一次性授权标记已用于这个确切请求。竞争、更换请求号、摘要、包或目标一律不得再次分配；失败与已证零分配按原 ledger 规则，重启复用原件。H 私有保留原验证材料供幂等、审计与获准交接，期限按 §9.2.5，外发的单条证明仍只携正式领取字段。

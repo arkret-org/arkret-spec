@@ -25,6 +25,110 @@ def decode(value):
     assert b64(raw)==value,'noncanonical base64url'
     return raw
 
+def sha256(value):
+    return 'sha256:' + hashlib.sha256(jcs(value)).hexdigest()
+
+
+def verify_binding(proof, public_key, binding):
+    header, empty, signature = proof['jws'].split('.')
+    assert decode(header) == jcs({'alg': 'Ed25519'}) and empty == ''
+    public_key.verify(decode(signature), (header + '.' + b64(jcs(binding))).encode())
+
+
+def matches_claim_gate(policy, event, gates):
+    rule, = policy['gates']
+    return (len(gates) == 1 and gates[0]['gate_id'] == rule['gate_id']
+            and gates[0]['kind'] == rule['kind'] and gates[0]['realm_id'] == event['realm_id']
+            and gates[0]['policy_digest'] == sha256(policy)
+            and gates[0]['applicant_actor_id'] == event['actor_id']
+            and gates[0]['issuer_id'] in rule['trusted_issuer_ids']
+            and set(rule['required_claims']) <= set(gates[0]['claims']))
+
+
+def check_restricted_acceptance(case, registry, link_key):
+    event = case['event']
+    payload = event['payload']
+    validator = Draft202012Validator(
+        {'$ref': 'https://arkret.org/v1/schemas/realm-invite-link.schema.json#/$defs/accept_payload'},
+        registry=registry)
+    validator.validate(payload)
+    for proofs in (None, [{}], payload['gate_proofs'] * 17):
+        assert not validator.is_valid(dict(payload, gate_proofs=proofs))
+    validator.validate({k: v for k, v in payload.items() if k != 'gate_proofs'})
+
+    link_binding = {k: payload[k] for k in ('realm_invite_link_id', 'request_id', 'subject_account_id')}
+    link_binding.update(realm_id=event['realm_id'], audience='arkret.realm_invite_link.accept')
+    link_bytes = b'ak.realm_invite_link.accept_proof.v1\n' + jcs(link_binding)
+    assert 'sha256:' + hashlib.sha256(link_bytes).hexdigest() == payload['link_proof']['transcript_digest']
+    link_key.verify(decode(payload['link_proof']['signature']), link_bytes)
+
+    gate, = payload['gate_proofs']
+    rule, = case['policy']['gates']
+    assert gate['gate_id'] == rule['gate_id'] and gate['kind'] == rule['kind']
+    assert set(rule['required_claims']) <= set(gate['claims'])
+    assert gate['issuer_id'] in rule['trusted_issuer_ids']
+    assert gate['policy_digest'] == sha256(case['policy']) and gate['realm_id'] == event['realm_id']
+    assert gate['applicant_actor_id'] == event['actor_id'] == dict(kind='account', account_id=payload['subject_account_id'])
+    variants = {
+        'original': [gate], 'missing': [], 'duplicate_gate_id': [gate, gate],
+        'wrong_realm': [dict(gate, realm_id='ak:realm:' + 'B' * 44)],
+        'wrong_applicant_station': [dict(gate, applicant_actor_id=dict(
+            kind='account', account_id=dict(payload['subject_account_id'], station_id=gate['issuer_id'])))],
+        'wrong_policy': [dict(gate, policy_digest=sha256({}))],
+        'wrong_issuer': [dict(gate, issuer_id=payload['subject_account_id']['principal_id'])],
+        'missing_claim': [dict(gate, claims=['guest'])],
+    }
+    assert set(variants) == {c['mutation'] for c in case['binding_cases']}
+    for item in case['binding_cases']:
+        assert matches_claim_gate(case['policy'], event, variants[item['mutation']]) == item['valid']
+    proof, = gate['proofs']
+    assert proof['verification_method'] == case['issuer_verification_method']
+    assert proof['payload_digest'] == sha256({k: v for k, v in gate.items() if k != 'proofs'})
+    gate_binding = {k: gate[k] for k in ('gate_id', 'realm_id', 'applicant_actor_id', 'policy_digest')}
+    gate_binding.update(context='ak.join_gate_proof.v1', **{k: proof[k] for k in
+                        ('payload_digest', 'verification_method', 'created_at')})
+    verify_binding(proof, Ed25519PublicKey.from_public_bytes(decode(case['issuer_public_key'])), gate_binding)
+
+    body = {k: v for k, v in event.items() if k not in ('event_id', 'producer_proof')}
+    digest = hashlib.sha256(jcs(body)).digest()
+    assert event['event_id'] == 'ak:event:' + b64(bytes([1]) + digest)
+    producer = event['producer_proof']
+    assert producer['event_digest'] == 'sha256:' + digest.hex()
+    event_binding = {k: producer[k] for k in ('event_digest', 'created_at', 'verification_method')}
+    event_binding.update(context='ak.event_proof.v1', actor_id=event['actor_id'])
+    verify_binding(producer, Ed25519PublicKey.from_public_bytes(decode(case['applicant_public_key'])), event_binding)
+    assert sha256(event) == case['reservation_event_digest']
+    changed = copy.deepcopy(event)
+    del changed['payload']['gate_proofs']
+    assert sha256(changed) != case['reservation_event_digest']
+
+    directed = case['directed_event']
+    directed_validator = Draft202012Validator(
+        {'$ref': 'https://arkret.org/v1/schemas/event-payload.schema.json#/$defs/invite_accept_payload'},
+        registry=registry)
+    directed_validator.validate(directed['payload'])
+    assert directed['payload']['gate_proofs'] == payload['gate_proofs']
+    assert directed['payload']['invitee_account_id'] == event['actor_id']['account_id']
+    assert matches_claim_gate(case['policy'], directed, directed['payload']['gate_proofs'])
+    assert not directed_validator.is_valid(dict(directed['payload'], gate_proofs=None))
+    directed_body = {k: v for k, v in directed.items() if k not in ('event_id', 'producer_proof')}
+    directed_proof = directed['producer_proof']
+    directed_hash = hashlib.sha256(jcs(directed_body)).digest()
+    assert directed['event_id'] == 'ak:event:' + b64(bytes([1]) + directed_hash)
+    assert directed_proof['event_digest'] == 'sha256:' + directed_hash.hex()
+    fields = {k: directed_proof[k] for k in ('event_digest', 'created_at', 'verification_method')}
+    verify_binding(directed_proof, Ed25519PublicKey.from_public_bytes(decode(case['applicant_public_key'])),
+                   dict(context='ak.event_proof.v1', actor_id=directed['actor_id'], **fields))
+
+    for cut in case['cuts']:
+        used = cut['prior_uses']
+        admitted = cut['replay']
+        if not admitted and cut['claim_check'] == 'valid' and cut['member_check'] == 'valid' and used < 1:
+            used += 1
+            admitted = True
+        assert (admitted, used) == (cut['expected_join'], cut['expected_uses']), cut['name']
+
+
 def main():
     fixture=read(ART/'fixtures/realm-invite-link-proof-kat-fixture.json')
     schemas={p.name:read(p) for p in (ART/'schemas').glob('*.json')}
@@ -88,6 +192,7 @@ def main():
     key=Ed25519PrivateKey.from_private_bytes(decode(fixture['private_key_seed']))
     public=Ed25519PublicKey.from_public_bytes(decode(fixture['public_key']))
     assert b64(key.public_key().public_bytes(Encoding.Raw,PublicFormat.Raw))==fixture['public_key']
+    check_restricted_acceptance(fixture["restricted_link_acceptance"], resources, public)
     bindings=[]
     for case in fixture['accepted_proof_cases']:
         body=case['binding'];proof=case['proof'];bindings.append(body)

@@ -157,6 +157,9 @@
         },
         "link_proof": {
           "$ref": "#/$defs/proof"
+        },
+        "gate_proofs": {
+          "$ref": "./event-payload.schema.json#/$defs/membership_payload/properties/gate_proofs"
         }
       },
       "additionalProperties": false

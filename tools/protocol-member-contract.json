@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:084e688f131b1a0db62898922bc873dee6f2ded1640f023745e77b3f03231137",
+  "contract_digest": "sha256:620df6a6ea7c40955fdcb1093a5417aa82a9933a9435f6d0985ad3ccd1f292f8",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -62724,6 +62724,9 @@
               "invitee_account_id": {
                 "$ref": "./common-ids.schema.json#/$defs/account_id",
                 "description": "Exact directed invite account; MUST equal stored invite_directed_invitee. Acceptance also MUST equal the Event account actor."
+              },
+              "gate_proofs": {
+                "$ref": "#/$defs/membership_payload/properties/gate_proofs"
               }
             },
             "patternProperties": {
@@ -99181,6 +99184,9 @@
               },
               "link_proof": {
                 "$ref": "#/$defs/proof"
+              },
+              "gate_proofs": {
+                "$ref": "./event-payload.schema.json#/$defs/membership_payload/properties/gate_proofs"
               }
             },
             "additionalProperties": false
@@ -118817,7 +118823,7 @@
     },
     {
       "file": "test-material-registry.json",
-      "digest": "sha256:ccc6c9183875af7a7dc4d42d8c259c911d1f764fa3fced8bfa587cf87747e630"
+      "digest": "sha256:9606691e254bcaf3316db423282e345976c5dfd2ecc023b1bb4945faf0e8fb39"
     },
     {
       "file": "vector-registry.json",

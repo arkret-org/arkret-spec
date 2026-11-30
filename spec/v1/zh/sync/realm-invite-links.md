@@ -50,6 +50,12 @@ public_key是原创建Event冻结的32-byte Ed25519公钥；不是DID verificati
 
 `ak.realm_invite_link.accept` payload必须携realm_invite_link_id、subject_account_id、request_id、link_proof。subject_account_id MUST 逐字等于envelope.actor_id的完整account分量，普通账号producer proof覆盖包含link_proof的完整Event。持有证明不能转移至另一账号、另一Station、另一链接、另一Realm或另一用途。仅持有账号签名或仅持有链接证明都不足。
 
+策略要求申请人出示入群证明时，申请人 MUST 在签署接受 Event 前把 `gate_proofs[]` 放在
+`link_proof` 同级。它复用普通成员 join 的数组、上限与逐 gate 校验规则，申请人签名覆盖完整 payload。
+每项的 `applicant_actor_id` 必须是该 Event 的完整账号 Actor。链接持有证明仍按本节固定 transcript 验证。
+无需申请人证明时可以省略数组。客户端应在签名和预约前告知申请人，原件包含提交的证明，
+普通加密群的 C、H、G 可在相应的预约、领取和治理步骤取得它，接纳后按成员 Event 的原有可见范围披露。
+
 客户端只向自己的Station调用正式Realm preview／prepare／Event submit。既有RealmJoinIntent和目标合同增加闭合、互斥的链接来源分支；MUST NOT 用InviteId、裸URL、未登记resolve_target或x_*承载新授权。自己的Station独立验证nonce-bound RealmAuthorityBundle及当前治理身份，peer请求使用普通服务间认证，不转发用户bearer。
 
 ## 5. 接受、计次与成员原子性
@@ -58,7 +64,7 @@ public_key是原创建Event冻结的32-byte Ed25519公钥；不是DID verificati
 
 接受者必须尚未join；已经是成员的打开或重复尝试不产生新Commit、使用记录或成员写入。`realm_invite_link_use` 的身份是(link ID,canonical_json(完整subject_account_id))，create-locked、不可删除或复用，记录必须引用本次真实接受Event／Commit。同一账号每链接至多一次；退出后不得再凭同链接入组，同principal在另一Station是另一个账号。次数以完整账号而非自然人为单位。
 
-普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)为本次接受 Event 取得私有签名回执，治理站原子消费回执并接纳同一 Event。精确重试恢复该 Event 的原始 Commit。
+普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)为本次接受 Event 取得私有签名回执，治理站原子消费回执并接纳同一 Event。G 在普通首次领包的只读核查及最终成员事务分别按各自的当前治理切面验证同一已签 Event 的链接和 Join Policy。首次核查不占名额。链接撤销、过期、名额耗尽、资格丧失或策略变化致使原证明不再匹配时，最终接纳拒绝，使用次数及成员状态均无写入。精确重试恢复该 Event 的原始 Commit。
 
 使用记录、成员leave→join、原Event、RealmCommit、必要outbox与索引 MUST 同事务提交。max_use_count前态在该事务内求值，MUST NOT 让producer签某个head或旧计数来模拟排序。最后一次额度并发只能一个成功；全部拒绝零共享写入。计数规范来源为已接纳使用事实的唯一集合基数；物化counter只是可重建索引，MUST NOT 独立修改、因退群返还、因GC或交接清零。集合完整性与基数约束必须登记为security admission合同。
 

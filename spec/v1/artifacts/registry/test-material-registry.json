@@ -1160,7 +1160,8 @@
       "value": "did:webvh:z6mkkatordinary:target.example#ak:device:01904100-0000-7000-8000-00000000aa11",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"
+        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json",
+        "spec/v1/artifacts/fixtures/realm-invite-link-proof-kat-fixture.json"
       ]
     },
     {
