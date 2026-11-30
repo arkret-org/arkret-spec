@@ -215,12 +215,12 @@ attestation 保留至同一历史 cut 不再可读；重放同一 attestation �
 | 实际作者的native资格 | 作者owning Station，沿原author/forward证据和完整原body | G重放H私PCR，或把实际producer证据泛化为任意recipient census |
 | author Welcome前的selected包 | 实际requester Station按原claim/receipt及有权使用的lookup/evidence | 当前G自动取得requester或Agent查询角色 |
 | Realm MLS接纳 | G核自己的成员/policy/base/RFC与本地scope fence，提交Commit/outbox | G实时核所有外站claim或所有历史retained端的H-current |
-| 远端claim/Welcome/consume与新材料供给 | recipient H在原复制/交付及实际供给截点核本地ledger、endpoint和权限 | G已accepted意味着H必须投递，或H拒投递可回滚该Commit |
+| 远端claim/Welcome/consume与新材料供给 | recipient H在原复制/入队及每次实际输出Welcome密文前核本地真实会话、当前原生端点授权与本地已验证Realm副本的当前成员世代及适用策略；同站H=G时天然实时，跨站服从§2.4.1对称传播边界 | G已accepted意味着H必须投递、H拒投递可回滚该Commit，或H读取私有队列时必须同步轮询外站G |
 | 历史叶来源 | 原Genesis/Add/恢复原件、历史签名与target cut | 以今日key替旧实例，或仅因历史作者今日失效否定合法历史 |
 
 Sidecar仅含同H的本人/自有Agent，H检查其native参与意图，G检查自己的成员/RFC/fence，唯一按
 [`sidecar.md` §5–§6](../models/sidecar.md)。Genesis只有controller一个leaf，不以全部desired先effective为前提。
-普通 Realm 的治理站取得本群可信排除依据前存在 §2.4.1 的传播窗口；不得把Sidecar的H端native/readiness门推广为普通全叶G-current。
+普通 Realm 的治理站取得本群可信排除依据前存在 §2.4.1 的传播窗口；不得把Sidecar的H端native/readiness门推广为普通全叶G-current。同理，G 上的退群、移除、重入或群策略变更经既有有序 `committed_replication` 到达 H 之前，H 本地队列中的跨站 Welcome 交付同样存在 §2.4.1 的对称传播窗口；群密码学排除边界唯一锚定于 G 的 `key_access_revision` 与安全换钥，不要求为私有队列交付新增跨站实时许可接口。
 各方职责内所需来源缺失时拒绝对应新业务/供给；不能将本不负责的H私有事实未知当作G必须新增查询的理由。
 服务角色或HTTP签名不授予额外lookup/内容披露权限。已披露secret无法追溯召回，恶意获权成员主动泄密也不在本合同保证内。
 
@@ -405,7 +405,7 @@ encrypted Event 与 recipient delivery 可以晚于对应 Commit 被客户端观
 
 revision 未被获胜的安全 Commit 覆盖时，G MUST 拒绝该范围新的 encrypted application Event 与普通 Add submission，允许获权客户端提交清理旧叶的握手。端点授权、普通政策与个人恢复自身不推进该计数器。已撤权端点的新写按实际签名者拒绝；若 G 已取得本群适用的、经原权威验证的旧端排除依据，还要按 §2.5.2 核对当前树和永久禁入，不能只拒绝旧端自己发送。
 
-**撤权的传播边界。** 当撤权只在归属站生效且 G 尚未取得本群适用的可信排除事实时，G 不能声称已隔离旧叶；持旧周期密钥者若另行取得该周期密文，仍可能解密。禁止逐消息轮询所有归属站。获得适用于本群的有效排除事实后，必须在同一治理切面禁止旧准入并核对所有匹配叶子，安全性未恢复时暂停该范围新密文。
+**撤权的传播边界。** 当撤权只在归属站生效且 G 尚未取得本群适用的可信排除事实时，G 不能声称已隔离旧叶；持旧周期密钥者若另行取得该周期密文，仍可能解密。禁止逐消息轮询所有归属站。获得适用于本群的有效排除事实后，必须在同一治理切面禁止旧准入并核对所有匹配叶子，安全性未恢复时暂停该范围新密文。对称地，当退群、移除、重入或群策略撤权已在 G 生效但对应有序 `committed_replication` 尚未到达成员归属站 H 时，H 本地队列中此前因已接纳 Add 入队的跨站 Welcome 仍处于 G 到 H 的异步传播窗口内；禁止为读取私有队列逐项实时轮询外站 G。该窗口的群密码学排除仍由 G 在撤权同一事务推进的 `key_access_revision` 与安全换钥兜底；H 安装终止 membership Commit 或新 join Commit 的同一事务 MUST 立即永久失效该成员早于当前成员世代的未交付 Welcome，防止退群重入复活旧交付，且核验与实际输出响应字节之间的撤权竞争不宣称收回已披露密钥。
 
 不存在 advisory 降级窗口。remove先 commit时旧 epoch新消息立即失败；消息先 commit时它是 remove前合法历史。
 

@@ -287,6 +287,19 @@ class AgentSessionContentTest(unittest.TestCase):
                 doc['$defs']['SessionGrantScope']['properties']['capability_grant_refs']['minItems'] = 1
         self.assertTrue(self.run_gate(mutate_refs))
 
+    def test_cross_station_queued_welcome_delivery_contract_cannot_drift(self):
+        for field, value in (
+            ('cross_station_realtime_rpc', True),
+            ('ack_and_consume_return_new_welcome', True),
+            ('invalidation_on_leave_or_rejoin', 'lazy_skip'),
+            ('replica_realm_checks', ['anchored_verified_replica']),
+        ):
+            with self.subTest(field=field):
+                def mutate(name, doc):
+                    if name == 'owned-agent-authority-registry.json':
+                        doc['foreign_realm_content_authority']['queued_welcome_delivery'][field] = value
+                self.assertTrue(self.run_gate(mutate))
+
 
 if __name__ == '__main__':
     unittest.main()

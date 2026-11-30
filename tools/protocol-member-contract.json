@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:df4b62dddbc9bccc22e917c797c50eca7dfe64d0b1cea185d4012e6f68efb85f",
+  "contract_digest": "sha256:e68dfd17e7607904a1205b4614892648b777e4af710c0d489b6d2f038c0e9fb6",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -117671,7 +117671,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:7bf3ae9b5bfcea8884b09870863043bbbaa4ebd8020c2eaab1ca9a6e86f9f149"
+      "digest": "sha256:948a77d9aa2365bfe249e8dcd6d55efe9e1d97fa24943e0623fb1f9aec82cb60"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -117731,7 +117731,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:565b448783903f0bc54c623ddb7236d35b49c7d7db7ce3ce13e2f594fc108013"
+      "digest": "sha256:24a905264024c1395ddc8cdecb98cad0b4d5544fd2eebc28183ccc3dddefc135"
     },
     {
       "file": "operation-clause-registry.json",
@@ -117747,7 +117747,7 @@
     },
     {
       "file": "owned-agent-authority-registry.json",
-      "digest": "sha256:ef3eb7adc23de713af1fca5467526638435f4c8fe503d287b70826e6513e1001"
+      "digest": "sha256:d1914c531923ab3a8ca22365e363efa767ffeb512dca241a4997cc817edf0be0"
     },
     {
       "file": "payload-validator-profile-registry.json",
@@ -117815,7 +117815,7 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:a77c6167c676fea52f7aa42143944ed2a009a9c68bc4e3b7415e11b2a41c3fb4"
+      "digest": "sha256:5edea835e7678519d6b9091d22d06550a06ab0b31bd437915ebe327edfe10422"
     }
   ],
   "openapi": {

@@ -221,6 +221,30 @@
       ],
       "disclosure_recipient": "home_only",
       "reusable": false
+    },
+    "queued_welcome_delivery": {
+      "surfaces": [
+        "ak.self.account.stream.subscribe.v1",
+        "ak.self.device_messages.read.list.v1"
+      ],
+      "decision_authority": "home_station_local_endpoint_and_verified_realm_replica",
+      "home_endpoint_checks": [
+        "authenticated_session",
+        "exact_recipient_actor_and_endpoint",
+        "current_native_authorization",
+        "active_ownership_and_ceilings"
+      ],
+      "replica_realm_checks": [
+        "anchored_verified_replica",
+        "current_effective_membership",
+        "welcome_commit_in_current_join_generation",
+        "controller_joined_and_agent_delivery_policy"
+      ],
+      "invalidation_on_leave_or_rejoin": "same_replica_transaction_terminal",
+      "cross_station_realtime_rpc": false,
+      "propagation_boundary": "symmetric_governor_to_home_replication",
+      "cryptographic_exclusion_anchor": "governor_key_access_revision_and_rekey",
+      "ack_and_consume_return_new_welcome": false
     }
   }
 }

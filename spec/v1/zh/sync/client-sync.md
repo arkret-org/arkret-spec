@@ -284,6 +284,36 @@ cursor 与累计 ACK 均按队列位置计算，不按分支分别推进。Agent
 operation 读取其 Agent endpoint 队列；service MUST 以当前 Agent session 与 accepted key authorization
 精确选择该队列，不可把 human device 的 account delta 暴露给 Agent。
 
+**Welcome 实际交付的统一资格门（normative）**：`ak.self.account.stream.subscribe.v1` 的 `to_device`
+增量与 `ak.self.device_messages.read.list.v1` 的队列补拉、分页续读及断连重拉，在每次实际输出
+`delivery_kind="mls_welcome"` 密文字节之前，MUST 由收件人归属站 H 执行同一本地交付资格门，覆盖普通
+Human device 与 Agent runtime，不因请求入口不同而豁免：
+
+1. **原生端点与会话强一致校验（H 唯一权威）**：绑定真实当前会话、完整收件人 `ActorId`、目标
+   scope／group、原 `keypackage_claim_ref`、获胜 `ak.mls.commit` 与队列中该份原签
+   `MlsWelcomeDelivery`。Human 分支 MUST 核验有效 Human account、exact
+   `(device_id, device_generation, authorization_event_ref)` 且非 revoked／非 `revocation_pending`；
+   同账号多台合法设备各自持有独立队列与 Welcome，新增设备不得挤掉原设备，旧会话、旧恢复世代或同账号另一设备均不得代领。Agent
+   分支 MUST 核验 exact `(agent_id, verification_method, current agent_key_authorize_event_id)`、active
+   provision／ownership／accountability 与 provision／key／session 上界；旧 runtime、同 key 重新授权前的旧授权记录或授权替换后的旧会话均
+   MUST 拒绝，不得回退到 Human／controller 设备队列。
+2. **群资格与当前成员世代校验（本地已验证 Realm 副本）**：同站治理（H=G）时在本地治理切面天然实时校验；跨站治理时由
+   H 依据本地已验证的 Realm 副本切面校验，服从
+   [`../crypto-media/encryption-and-audit.md` §2.4.1](../crypto-media/encryption-and-audit.md#241-membership-与-epoch-不一致窗口)
+   的 G 到 H 对称异步传播边界，MUST NOT 为读取私有队列新增对远端治理站 G 的同步轮询。H MUST 核验目标
+   Realm 副本非`待锚定`状态、收件人当前仍为 `effective joined`、且该 Welcome 所属已接纳
+   `ak.mls.commit` 属于当前有效成员世代（其 `stream_position` 不早于当前有效 join Commit 位置，退群重入不得复活旧成员世代的
+   Welcome）；普通协作 Realm 内的自有 Agent 还 MUST 核验 controller 在本地副本中仍为 `effective joined`
+   且已复制的当前 `policy_kind="agent"` 不禁止 `deliver`／`read`。个人 Sidecar 保持同 H 本地治理合同
+   （[`../models/sidecar.md` §6.1](../models/sidecar.md#61-私有握手历史与排队投递normative)），不引入外站依赖；Realm
+   Bot／Ghost 保持 [`../extensions/realm-actors.md` §5](../extensions/realm-actors.md#5-devicehttp-与业务身份) 原生分支。
+3. **确定性终态失效与故障隔离**：H 在安装或接纳托管成员的终止 membership Commit（`leave`／`ban`）或新
+   join Commit 的同一耐久事务内，MUST 将该成员在该 Realm 下早于当前有效成员世代的未交付
+   `MlsWelcomeDelivery` 置为永久不可交付终态；终态项不再输出，也不破坏既有单调位置、游标与累计 ACK
+   语义。若目标 Realm 副本本地尚处`待锚定`或必需本地原件缺损，仅暂缓受影响项并 fail closed，不得静默越过该位置签发累计
+   ACK 或游标，不得误记为已交付、重生成新 Add／claim／Welcome，也不得回滚 G 已接纳 Commit。外站 G
+   断连期间仅延迟尚未到达的新副本同步，不阻塞 H 本地队列中其他健康群与 `DeviceMessage` 的正常交付。核验与实际发送响应字节之间的撤权竞争不宣称收回已披露密钥。
+
 ### 10.1 显式投递确认 (normative)
 
 只有 durable processing 后才能 ACK。队列删除**只**由显式 ACK 驱动：account stream cursor 推进 MUST NOT 删除
@@ -295,6 +325,8 @@ endpoint 绑定校验并执行累计删除。human device token 绑定完整 `(a
 绑定 `(agent_id, verification_method, accepted authorization Event id)`，current authorization 被替换或撤销后
 旧 Agent token 不可被新 session 用于读、ACK 或清除新 endpoint 的队列。任一 token 覆盖的两类 delivery
 只要尚有一项未 durable processing，客户端 MUST NOT ACK 到该位置。
+
+**重新输出密文与确认重试的区分（normative）**：任何重新输出未确认 Welcome 密文字节的读取（含补拉、续页、丢响应重试与重启后重拉）MUST 再次通过 §10.0 的统一交付资格门；获准时原样返回同一原签 `MlsWelcomeDelivery` 字节，拒绝时不输出密文。`ak.self.device_messages.command.ack.v1` 与 `ak.self.keys.keypackages.command.consume.v1` 仅确认此前合法交付或耐久接收的既有记录，MUST NOT 借确认重试返回任何新 Welcome 密文或绕过交付资格门；丢回执重试沿各自既有 token／claim ledger 的幂等终态语义恢复。
 
 未确认的 `DeviceMessageEnvelope` 与 `MlsWelcomeDelivery` MUST 持久保留，不得因入队后的
 `expires_at`、默认 TTL 或队列容量而删除。`expires_at` 限制发送／业务处理有效性，不能充当

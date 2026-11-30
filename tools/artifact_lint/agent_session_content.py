@@ -184,6 +184,21 @@ def check_agent_session_content(lint: Lint) -> None:
             or mode.get('reuse_first_join_assertion') is not False
             or mode.get('grants_message_write') is not False):
         lint.fail(registry_path, 'Public Agent mode must recheck both Station authorities on the original forward')
+    welcome = foreign.get('queued_welcome_delivery', {})
+    if (welcome.get('surfaces') != ['ak.self.account.stream.subscribe.v1', 'ak.self.device_messages.read.list.v1']
+            or welcome.get('decision_authority') != 'home_station_local_endpoint_and_verified_realm_replica'
+            or set(welcome.get('home_endpoint_checks', [])) != {
+                'authenticated_session', 'exact_recipient_actor_and_endpoint',
+                'current_native_authorization', 'active_ownership_and_ceilings'}
+            or set(welcome.get('replica_realm_checks', [])) != {
+                'anchored_verified_replica', 'current_effective_membership',
+                'welcome_commit_in_current_join_generation', 'controller_joined_and_agent_delivery_policy'}
+            or welcome.get('invalidation_on_leave_or_rejoin') != 'same_replica_transaction_terminal'
+            or welcome.get('cross_station_realtime_rpc') is not False
+            or welcome.get('propagation_boundary') != 'symmetric_governor_to_home_replication'
+            or welcome.get('cryptographic_exclusion_anchor') != 'governor_key_access_revision_and_rekey'
+            or welcome.get('ack_and_consume_return_new_welcome') is not False):
+        lint.fail(registry_path, 'Cross-station queued Welcome delivery must keep home endpoint + verified replica gate without remote RPC')
     approval_error = authority.get('session_human_approval_contract', {}).get('error')
     if approval_error != {'status': 403, 'code': 'claim_required',
                           'reason_code': 'human_approval_required',
