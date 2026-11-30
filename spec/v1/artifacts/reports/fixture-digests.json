@@ -398,7 +398,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
-      "sha256": "3b671eee7b472af0e507242e9efd2be9b7b33c86e4f124cb1ecd0675b495a8f5"
+      "sha256": "ab0b41a410a89ef181885885069b7288aa76c685e1fe5aca43645a4ad368bdf0"
     },
     {
       "path": "spec/v1/artifacts/fixtures/protocol-simplification-fixture.json",
@@ -442,7 +442,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-invite-link-proof-kat-fixture.json",
-      "sha256": "f4f5272540582d4e15c0d05f4b39bcb9f1903d232ef9497eb9bcd8eb3ba15a40"
+      "sha256": "0ab724d16fe10070013f67a5a96e59f27f8ba5779cfd6973929a0a8d4407734f"
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-join-candidate-locator-fixture.json",

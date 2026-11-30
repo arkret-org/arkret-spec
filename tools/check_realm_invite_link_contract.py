@@ -129,6 +129,55 @@ def check_restricted_acceptance(case, registry, link_key):
         assert (admitted, used) == (cut['expected_join'], cut['expected_uses']), cut['name']
 
 
+def check_invitation_membership(case):
+    def eligible(event, rule, state):
+        actor = event['actor_id']
+        realm = event['realm_id']
+        row_actor = copy.deepcopy(actor)
+        row_realm = realm
+        if state == 'foreign_account':
+            row_actor['account_id']['station_id'] = case['issuer_verification_method']
+        if state == 'foreign_realm':
+            row_realm = 'other'
+        rows = {}
+        if state != 'uncommitted':
+            rows[(row_realm, jcs(row_actor))] = state if state in ('leave', 'ban') else 'knock'
+        current = rows.get((realm, jcs(actor)), 'leave')
+        required = 'knock' if rule == 'knock_restricted' else 'leave'
+        return current == required and state not in ('revoked', 'proof_no_longer_valid')
+
+    assert case['directed_event']['payload']['previous_state'] == 'pending'
+    for event in (case['event'], case['directed_event']):
+        link = event['kind'] == PREFIX + 'accept'
+        for row in case['membership_cases']:
+            grant = eligible(event, row['rule'], row['grant_cut'])
+            assert grant == row['expected_grant'], row['name']
+            accepted = {}
+            uses = set()
+            writes = []
+
+            def submit(state):
+                key = sha256(event)
+                if key in accepted:
+                    return 'restore'
+                if not grant or not eligible(event, row['rule'], state):
+                    return 'reject'
+                accepted[key] = event['event_id']
+                writes.append('join')
+                if link:
+                    uses.add(jcs(event['actor_id']))
+                else:
+                    writes.extend(('accepted', 'release_slot'))
+                return 'accept'
+
+            if row['expected_result'] == 'restore':
+                assert submit(row['grant_cut']) == 'accept'
+            assert submit(row['member_cut']) == row['expected_result'], row['name']
+            success = row['expected_result'] != 'reject'
+            assert writes == ((['join'] if link else ['join', 'accepted', 'release_slot']) if success else [])
+            assert len(uses) == int(link and success)
+
+
 def main():
     fixture=read(ART/'fixtures/realm-invite-link-proof-kat-fixture.json')
     schemas={p.name:read(p) for p in (ART/'schemas').glob('*.json')}
@@ -193,6 +242,7 @@ def main():
     public=Ed25519PublicKey.from_public_bytes(decode(fixture['public_key']))
     assert b64(key.public_key().public_bytes(Encoding.Raw,PublicFormat.Raw))==fixture['public_key']
     check_restricted_acceptance(fixture["restricted_link_acceptance"], resources, public)
+    check_invitation_membership(fixture["restricted_link_acceptance"])
     bindings=[]
     for case in fixture['accepted_proof_cases']:
         body=case['binding'];proof=case['proof'];bindings.append(body)

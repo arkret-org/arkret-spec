@@ -4903,7 +4903,8 @@
       "patternProperties": {
         "^x_[a-z][a-z0-9_]{0,63}$": true
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "At the first KeyPackage grant check and again at new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. previous_state is the pending invitation lifecycle."
     },
     "invite_cancel_payload": {
       "type": "object",

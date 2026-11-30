@@ -2964,7 +2964,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Only the stored exact invitee may accept pending. The required invitee_account_id equals the account actor and frozen direct target. Lifecycle accepted, live slot null and member leave-to-join commit atomically.",
+        "payload": "Only the stored exact invitee may accept pending. The required invitee_account_id equals the account actor and frozen direct target. Lifecycle accepted, live slot null and member transition to join commit atomically. At the first KeyPackage grant check and again at new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/invite_accept_payload",
         "id_source": "reference",
         "state_writes": [
@@ -6767,7 +6767,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Realm invitation link accept; exact rules in zh/sync/realm-invite-links.md. All shared effects commit on the Realm stream in one authority transaction.",
+        "payload": "Realm invitation link accept; exact rules in zh/sync/realm-invite-links.md. All shared effects commit on the Realm stream in one authority transaction. At the first KeyPackage grant check and again at new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule.",
         "payload_schema_ref": "schemas/realm-invite-link.schema.json#/$defs/accept_payload",
         "id_source": "reference",
         "state_writes": [
@@ -9799,7 +9799,7 @@
       "accept_atomicity": [
         "exact producer Event",
         "link use record",
-        "member_state leave to join",
+        "member_state knock to join under knock_restricted, otherwise leave to join under an eligible rule",
         "RealmCommit",
         "required outbox"
       ],

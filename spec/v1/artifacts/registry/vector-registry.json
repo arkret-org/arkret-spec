@@ -3087,7 +3087,7 @@
       "applies_to_fixtures": [
         "protocol-edge-cases-fixture.json"
       ],
-      "description": "Invite create atomically writes the lifecycle row and the live_target slot and accept atomically writes lifecycle, member.state join and the slot release; the membership FSM has no invite state, acceptance uses the registered leave-to-join edge, and a rejected, revoked or expired invite touches only the lifecycle row.",
+      "description": "Invite create atomically writes the lifecycle row and the live_target slot and accept atomically writes lifecycle, member.state join and the slot release; the membership FSM has no invite state, acceptance uses the registered membership edge for the current join rule, and a rejected, revoked or expired invite touches only the lifecycle row.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json"
       ]

@@ -337,7 +337,7 @@ selector——响应可见范围仍由 [§3](#3-当前结果响应) 决定。
 
 - `realm_invite_link_definition`：以 RealmInviteLinkId 选择已接纳创建原件冻结的公钥、有效期、次数及创建者。
 - `realm_invite_link_lifecycle`：同链接的 active／revoked 寄存器，撤销不可恢复。
-- `realm_invite_link_use`：以链接与完整 subject_account_id 选择 create-locked 接受事实；不可删除或因退群返还。完整集合基数是已使用次数，同事务成员 leave→join，详见 [Realm 邀请链接](./realm-invite-links.md)。
+- `realm_invite_link_use`：以链接与完整 subject_account_id 选择 create-locked 接受事实；不可删除或因退群返还。完整集合基数是已使用次数，同事务按当前规则完成成员 knock→join 或 leave→join，详见 [Realm 邀请链接](./realm-invite-links.md)。
 
 ## 3. 当前结果响应
 

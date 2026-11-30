@@ -640,7 +640,7 @@
       },
       "assertions": [
         "ak.invite.create atomically writes invite_lifecycle and the invite_live_target slot while ak.invite.accept atomically writes invite_lifecycle, member_state join and the invite_live_target release",
-        "the membership FSM has no invite state and exact invite acceptance uses the registered leave to join edge",
+        "the membership FSM has no invite state and exact invite acceptance uses the registered membership edge for the current join rule",
         "a rejected or revoked or expired invite changes only invite_lifecycle and leaves the member current state byte-identical",
         "the 3PID create and revoke branches produce no member_state projection; claim produces only a subject-bound membership proposal",
         "a direct member ban from leave is evaluated independently by the membership FSM",

@@ -26,7 +26,7 @@ Join Policy 定义加入 Realm 前由当前治理 Station在 commit admission �
 | `invite` | 必须有有效 invite | invite 之外仍评估 hard/deny gate |
 | `knock` | 可先提交无正文 knock | knock 不产生加入授权；后续 join 仍需有效授权并通过 gate |
 | `restricted` | 必须携带满足 policy 的自动证明 | 评估 applicant 可选自动 gate |
-| `knock_restricted` | 无正文 knock + 自动证明 | 不存在额外人工审核支线 |
+| `knock_restricted` | 先由治理站接纳本人的无正文 knock，再按当前策略通过自动 gate | 不存在额外人工审核支线 |
 | `closed` | 不接受新的普通 join | hard/deny gate 仍不得被绕过 |
 
 `principal_admission` 与 `cooldown` 对所有入口模式生效。切换 `join_rule` 不得绕过 DID allow/deny 约束或离开冷却期。
@@ -111,6 +111,8 @@ AND，任一失败即拒绝，不受 component `combinator` 影响；其它 gate
 `directory_hint` 是公开发现提示，不是授权证据。它 MAY 包含 `summary` 与 `challenge_kinds_displayed[]`；接收方不得从 hint 推导 policy，也不得因 hint 缺失而放宽 gate。
 
 ## 4. 评估规则
+
+对于本人签署的定向或链接接受，当前规则为 `knock_restricted` 时，G MUST 在首次领包授权前和最终成员接纳事务中分别确认同一 Realm 内该完整 Actor 的权威成员前态为 `knock`。只签署、发送或暂存的敲门不能满足此条件。其它允许邀请接受的模式要求前态为 `leave`。两次均须核实原邀请、主体资格、当前策略要求的证明及适用额度。两次之间撤回敲门、被封禁或原授权失效时，最终接纳拒绝。已接纳的同一 Event 按原始 Commit 恢复。
 
 1. 当前治理 Station先验证 Event envelope、producer proof、capability、目标 Realm及本次 Event 的目标 stream；Event 不携带 authority-commit basis、RealmCommit basis或 predecessor。
 2. 先评估全部 `principal_admission` 和 `cooldown` gate；任一失败即拒绝。

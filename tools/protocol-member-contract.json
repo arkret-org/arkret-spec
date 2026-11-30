@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:620df6a6ea7c40955fdcb1093a5417aa82a9933a9435f6d0985ad3ccd1f292f8",
+  "contract_digest": "sha256:d582b73eaa9a628f8f81f65d39db5e104f9b6748401d82ef8a4cf9f34cef1c11",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -62732,7 +62732,8 @@
             "patternProperties": {
               "^x_[a-z][a-z0-9_]{0,63}$": true
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "At the first KeyPackage grant check and again at new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. previous_state is the pending invitation lifecycle."
           },
           "invite_cancel_payload": {
             "type": "object",
@@ -99189,7 +99190,8 @@
                 "$ref": "./event-payload.schema.json#/$defs/membership_payload/properties/gate_proofs"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "At the first KeyPackage grant check and again at new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. The link use is recorded only upon successful member admission."
           },
           "definition_value": {
             "type": "object",
@@ -118683,7 +118685,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:066db9c27989f9716fb9df956513459d3e5d0075bf5cf165b74214079c7fa2e4"
+      "digest": "sha256:be43d7c804bc3bb275d9e42a20ac7395b460b4458e1b5e551d18bbfcdcb239b9"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -118827,7 +118829,7 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:b1f8e4028bc2c3a6c110edf167b8de1e8b64d2feb769e951a045abd06d7b1b02"
+      "digest": "sha256:2b7deb345d01154752f8004f7396e6507a0c49ad433a7ea8e11c0c526557e4ea"
     }
   ],
   "openapi": {
