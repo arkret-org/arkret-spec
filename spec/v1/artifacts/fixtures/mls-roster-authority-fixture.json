@@ -2258,6 +2258,32 @@
           }
         }
       }
+    },
+    "private_delegation_delivery": {
+      "admission_id": "019aa000-0000-7000-8000-000000000002",
+      "signed_original_digest": "sha256:492c3d2df35aadeaaf035b2d522bcda88a9f2faf287080ac9394b3214911e230",
+      "cases": [
+        {
+          "issuer_durable": false,
+          "executor_durable": false,
+          "may_submit": false
+        },
+        {
+          "issuer_durable": false,
+          "executor_durable": true,
+          "may_submit": false
+        },
+        {
+          "issuer_durable": true,
+          "executor_durable": false,
+          "may_submit": false
+        },
+        {
+          "issuer_durable": true,
+          "executor_durable": true,
+          "may_submit": true
+        }
+      ]
     }
   },
   "reserved_member_delegation": {

@@ -354,7 +354,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json",
-      "sha256": "d6cb54b638ac86fd23091ab40c9473b3a5e6369b6618fd603655e7e9adc37ab8"
+      "sha256": "c90b8a630c807a6de7da1e62dd6ac744d62e71f393ee1f8bf8e2f5640683cb0f"
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-client-roles-fixture.json",

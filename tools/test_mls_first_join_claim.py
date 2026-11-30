@@ -67,6 +67,11 @@ class PostJoinAllocationTests(unittest.TestCase):
     def test_conditional_delegation_and_member_carrier(self):
         v = self.vector
         delegation = v['delegation']
+        delivery = v['private_delegation_delivery']
+        self.assertEqual(delivery['signed_original_digest'], digest(delegation))
+        self.assertEqual(delivery['admission_id'], delegation['core']['admission_id'])
+        for case in delivery['cases']:
+            self.assertEqual(case['may_submit'], case['issuer_durable'] and case['executor_durable'])
         core, proof = delegation['core'], delegation['proof']
         self.assertTrue(self.accepts('authority-commit-operations', 'membership_compensation_delegation', delegation))
         self.assertNotIn('join_commit_ref', core)

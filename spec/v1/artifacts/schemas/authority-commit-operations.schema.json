@@ -2318,7 +2318,8 @@
           "$ref": "./principal-operations.schema.json#/$defs/signature"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": " Before the first conditional membership submission the author durably stages the identical signed original with C and the designated executor over the private reservation channel. This does not activate the delegation."
     },
     "membership_compensation_delegation_core": {
       "type": "object",

@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:e577c1992b45e88a2e22ee44549a195f2b39cdfdb1e06fdab46784a4cb21f8e6",
+  "contract_digest": "sha256:852716c529eac2a3a8f90d60caf2b43469656c5d3a627023a3c7b70e5b7db975",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -22303,7 +22303,8 @@
                 "$ref": "./principal-operations.schema.json#/$defs/signature"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": " Before the first conditional membership submission the author durably stages the identical signed original with C and the designated executor over the private reservation channel. This does not activate the delegation."
           },
           "membership_compensation_delegation_core": {
             "type": "object",
@@ -118833,7 +118834,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:48c99eacf7cbdc2a8aab43865bb909965f23bd0d5a4ad638b397719617897855"
+      "digest": "sha256:f34fe1c290fec4309084febd465d925d75c6d4b76b2a582e1e40d9477ca5f5bc"
     },
     {
       "file": "operation-clause-registry.json",
