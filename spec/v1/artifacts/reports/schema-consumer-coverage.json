@@ -2737,7 +2737,6 @@
           "ak.peer.keys.keypackages.command.claim.v1",
           "ak.peer.keys.keypackages.read.claim.v1",
           "ak.peer.mls.read.claim_finality.v1",
-          "ak.peer.mls.read.first_join_claim.v1",
           "ak.self.keys.keypackages.command.claim.v1",
           "ak.self.keys.keypackages.command.consume.v1",
           "ak.self.keys.keypackages.command.revoke.v1",

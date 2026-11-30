@@ -218,7 +218,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         allowed_fields = (
             {"branch", "event_submission", "mls_group_state_material", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence", "successor_device_evidence"},
             {"branch", "mls_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence"},
-            {"branch", "atomic_submission", "content_backup_sources", "atomic_producer_evidence"},
+            {"branch", "atomic_submission", "content_backup_sources", "atomic_producer_evidence", "producer_device_evidence"},
             {"branch", "replications"},
             {"branch", "unit"},
         )
@@ -292,7 +292,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     committed = defs["committed_event_submission"]
     if _required(committed) != {"event_submission", "source_commit"} or committed.get("additionalProperties") is not False:
         _fail(lint, SCHEMA, "committed_event_submission must be closed EventAdmissionSubmission + source_commit")
-    if set(committed.get("properties", {})) != {"event_submission", "source_commit", "genesis_event_ref", "welcomes", "producer_signer_fact"}:
+    if set(committed.get("properties", {})) != {"event_submission", "source_commit", "genesis_event_ref", "welcomes", "producer_signer_fact", "join_admission_receipt_digest"}:
         _fail(lint, SCHEMA, "committed_event_submission properties must be the Event pair plus the MLS Commit Genesis ref, welcomes and original Human fact carriers, with no echoes or hints")
     if _ref_name(committed.get("properties", {}).get("genesis_event_ref")) != "./common-ids.schema.json#/$defs/event_id":
         _fail(lint, SCHEMA, "committed_event_submission.genesis_event_ref must be a canonical EventId")

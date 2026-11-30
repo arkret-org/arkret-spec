@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:d582b73eaa9a628f8f81f65d39db5e104f9b6748401d82ef8a4cf9f34cef1c11",
+  "contract_digest": "sha256:e577c1992b45e88a2e22ee44549a195f2b39cdfdb1e06fdab46784a4cb21f8e6",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -20280,7 +20280,14 @@
                 "$ref": "#/$defs/peer_registered_atomic_unit"
               },
               "atomic_submission": {
-                "$ref": "#/$defs/audit_paired_event_unit_submission"
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/audit_paired_event_unit_submission"
+                  },
+                  {
+                    "$ref": "#/$defs/membership_compensation_unit_submission"
+                  }
+                ]
               },
               "atomic_producer_evidence": {
                 "$ref": "#/$defs/audit_pair_producer_evidence"
@@ -20445,8 +20452,7 @@
               {
                 "required": [
                   "branch",
-                  "atomic_submission",
-                  "atomic_producer_evidence"
+                  "atomic_submission"
                 ],
                 "properties": {
                   "branch": {
@@ -20495,11 +20501,6 @@
                     },
                     {
                       "required": [
-                        "producer_device_evidence"
-                      ]
-                    },
-                    {
-                      "required": [
                         "producer_agent_evidence"
                       ]
                     },
@@ -20509,7 +20510,60 @@
                       ]
                     }
                   ]
-                }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "atomic_producer_evidence"
+                    ],
+                    "properties": {
+                      "atomic_submission": {
+                        "$ref": "#/$defs/audit_paired_event_unit_submission"
+                      }
+                    },
+                    "not": {
+                      "required": [
+                        "producer_device_evidence"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "atomic_producer_evidence"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "content_backup_sources"
+                          ]
+                        }
+                      ]
+                    },
+                    "properties": {
+                      "atomic_submission": {
+                        "$ref": "#/$defs/membership_compensation_unit_submission",
+                        "properties": {
+                          "membership_compensation_evidence": {
+                            "properties": {
+                              "delegation": {
+                                "properties": {
+                                  "core": {
+                                    "required": [
+                                      "reservation_digest"
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "required": [
@@ -20940,6 +20994,9 @@
                   },
                   {
                     "$ref": "#/$defs/audit_paired_event_acceptance_outcome"
+                  },
+                  {
+                    "$ref": "#/$defs/membership_compensation_acceptance_outcome"
                   }
                 ]
               }
@@ -20982,6 +21039,10 @@
               },
               "producer_signer_fact": {
                 "$ref": "#/$defs/historical_producer_signer_fact"
+              },
+              "join_admission_receipt_digest": {
+                "$ref": "./keypackage-operations.schema.json#/$defs/digest",
+                "description": "SHA-256 of the complete original signed MLS join admission receipt, encoded with RFC 8785 JCS."
               }
             },
             "allOf": [
@@ -21108,7 +21169,20 @@
                 }
               }
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "dependentSchemas": {
+              "join_admission_receipt_digest": {
+                "properties": {
+                  "event_submission": {
+                    "properties": {
+                      "event": {
+                        "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_member_event"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "mls_group_state_material": {
             "type": "object",
@@ -22108,7 +22182,7 @@
           },
           "membership_compensation_unit_submission": {
             "type": "object",
-            "description": "Self-only membership compensation aggregate. The enclosed Event is an ak.member.state leave/remove whose authorization_ref equals evidence.delegation.delegation_id. Evidence is transport-only and excluded from Event canonical bytes. The destination authority claims (admission_id, delegation_id) once in the same transaction as Event acceptance; mismatch, already absent, prior use or a superseding J2/new join is membership_compensation_conflict with zero writes.",
+            "description": "Self or authenticated executor authority-forward first-admission membership compensation aggregate. The enclosed Event is an ak.member.state leave/remove whose authorization_ref equals evidence.delegation.delegation_id. Evidence is transport-only and excluded from Event canonical bytes. The destination authority claims (admission_id, delegation_id) once in the same transaction as Event acceptance; mismatch, already absent, prior use or a superseding J2/new join is membership_compensation_conflict with zero writes.",
             "required": [
               "unit_kind",
               "event_submission",
@@ -22183,7 +22257,33 @@
                 "$ref": "#/$defs/membership_compensation_single_use_binding"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "delegation": {
+                      "properties": {
+                        "core": {
+                          "required": [
+                            "reservation_digest"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "terminal_certificate": {
+                      "required": [
+                        "join_commit_ref"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           },
           "membership_compensation_delegation": {
             "type": "object",
@@ -22210,7 +22310,6 @@
             "required": [
               "admission_id",
               "join_event_ref",
-              "join_commit_ref",
               "subject_id",
               "executor_id",
               "executor_service_id",
@@ -22226,6 +22325,10 @@
               },
               "join_event_ref": {
                 "$ref": "./common-ids.schema.json#/$defs/event_id"
+              },
+              "reservation_digest": {
+                "$ref": "./keypackage-operations.schema.json#/$defs/digest",
+                "description": "SHA-256 of the target-signed reservation, including the complete signed member Event commitment."
               },
               "join_commit_ref": {
                 "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
@@ -22266,7 +22369,19 @@
                 }
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "reservation_digest"
+                ]
+              },
+              {
+                "required": [
+                  "join_commit_ref"
+                ]
+              }
+            ]
           },
           "membership_compensation_terminal_certificate": {
             "type": "object",
@@ -22285,6 +22400,9 @@
               },
               "delegation_id": {
                 "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
+              },
+              "join_commit_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
               },
               "status": {
                 "const": "join_terminal_failed",
@@ -62733,7 +62851,7 @@
               "^x_[a-z][a-z0-9_]{0,63}$": true
             },
             "additionalProperties": false,
-            "description": "At the first KeyPackage grant check and again at new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. previous_state is the pending invitation lifecycle."
+            "description": "At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. previous_state is the pending invitation lifecycle."
           },
           "invite_cancel_payload": {
             "type": "object",
@@ -79060,7 +79178,7 @@
                 "default": false,
                 "x-arkret-member-role": "permission"
               },
-              "first_join_evidence_digest": {
+              "join_admission_receipt_digest": {
                 "$ref": "#/$defs/digest"
               }
             },
@@ -79309,17 +79427,18 @@
             "description": "Server-prepared immutable peer claim request fields before requester_authorization is attached. claim_request_id carries at least 128 bits of entropy and equals the Idempotency-Key value on the peer command.",
             "x-arkret-name-role": "shared_fields",
             "dependentSchemas": {
-              "first_join_evidence_digest": {
+              "join_admission_receipt_digest": {
                 "required": [
                   "target_account_id",
                   "target_device_ids",
-                  "requester_account_id"
+                  "requester_account_id",
+                  "target_membership_commit_id"
                 ],
                 "properties": {
                   "claim_purpose": {
                     "const": "realm_membership",
                     "x-arkret-value-ownership": {
-                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/first_join_evidence_digest/properties/claim_purpose",
+                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/claim_purpose",
                       "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/properties/claim_purpose",
                       "values": [
                         "realm_membership"
@@ -79335,7 +79454,7 @@
                       "kind": {
                         "const": "realm",
                         "x-arkret-value-ownership": {
-                          "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/first_join_evidence_digest/properties/effective_scope/properties/kind",
+                          "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/effective_scope/properties/kind",
                           "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/0/then/properties/effective_scope/properties/kind",
                           "values": [
                             "realm"
@@ -79351,11 +79470,6 @@
                 },
                 "not": {
                   "anyOf": [
-                    {
-                      "required": [
-                        "target_membership_commit_id"
-                      ]
-                    },
                     {
                       "required": [
                         "requester_actor_id"
@@ -79526,11 +79640,22 @@
               "requester_authorization": {
                 "$ref": "#/$defs/requester_authorization"
               },
-              "first_join_evidence_digest": {
+              "join_admission_receipt_digest": {
                 "$ref": "#/$defs/digest"
               },
-              "first_join_evidence": {
-                "$ref": "#/$defs/mls_first_join_claim_evidence"
+              "mls_join_admission_receipt": {
+                "$ref": "#/$defs/mls_join_admission_receipt",
+                "properties": {
+                  "commitment": {
+                    "properties": {
+                      "reservation": {
+                        "required": [
+                          "post_join_claim_limit"
+                        ]
+                      }
+                    }
+                  }
+                }
               }
             },
             "allOf": [
@@ -79874,17 +79999,18 @@
                   }
                 ]
               },
-              "first_join_evidence_digest": {
+              "join_admission_receipt_digest": {
                 "required": [
                   "target_account_id",
                   "target_device_ids",
-                  "requester_account_id"
+                  "requester_account_id",
+                  "target_membership_commit_id"
                 ],
                 "properties": {
                   "claim_purpose": {
                     "const": "realm_membership",
                     "x-arkret-value-ownership": {
-                      "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/first_join_evidence_digest/properties/claim_purpose",
+                      "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/claim_purpose",
                       "authority": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/properties/claim_purpose",
                       "values": [
                         "realm_membership"
@@ -79900,7 +80026,7 @@
                       "kind": {
                         "const": "realm",
                         "x-arkret-value-ownership": {
-                          "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/first_join_evidence_digest/properties/effective_scope/properties/kind",
+                          "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/effective_scope/properties/kind",
                           "authority": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/0/then/properties/effective_scope/properties/kind",
                           "values": [
                             "realm"
@@ -79916,11 +80042,6 @@
                 },
                 "not": {
                   "anyOf": [
-                    {
-                      "required": [
-                        "target_membership_commit_id"
-                      ]
-                    },
                     {
                       "required": [
                         "requester_actor_id"
@@ -79962,11 +80083,11 @@
             },
             "additionalProperties": false,
             "dependentRequired": {
-              "first_join_evidence": [
-                "first_join_evidence_digest"
+              "mls_join_admission_receipt": [
+                "join_admission_receipt_digest"
               ],
-              "first_join_evidence_digest": [
-                "first_join_evidence"
+              "join_admission_receipt_digest": [
+                "mls_join_admission_receipt"
               ]
             }
           },
@@ -80912,6 +81033,18 @@
               "expires_at": {
                 "$ref": "#/$defs/timestamp"
               },
+              "post_join_claim_limit": {
+                "const": 1,
+                "description": "Target authorizes one single-use allocation for this signed reservation after its winning membership Commit, for ordinary Human admission only.",
+                "x-arkret-value-ownership": {
+                  "owner": "keypackage-operations.schema.json#/$defs/mls_join_reservation/properties/post_join_claim_limit",
+                  "authority": "keypackage-operations.schema.json#/$defs/mls_join_reservation/properties/post_join_claim_limit",
+                  "values": [
+                    1
+                  ],
+                  "class": "numeric"
+                }
+              },
               "signature": {
                 "$ref": "#/$defs/signature"
               }
@@ -80937,7 +81070,27 @@
               }
             },
             "additionalProperties": false,
-            "x-arkret-signature-domain": "ak.mls_join_commitment.v1"
+            "x-arkret-signature-domain": "ak.mls_join_commitment.v1",
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "reservation": {
+                      "required": [
+                        "post_join_claim_limit"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "claim_attestation"
+                    ]
+                  }
+                }
+              }
+            ]
           },
           "mls_join_receipt_issue_request_body": {
             "oneOf": [
@@ -81278,122 +81431,6 @@
                 ]
               }
             ]
-          },
-          "mls_first_join_claim_consent": {
-            "type": "object",
-            "required": [
-              "reservation_digest",
-              "claim_request_id",
-              "claim_fields_digest",
-              "signature"
-            ],
-            "properties": {
-              "reservation_digest": {
-                "$ref": "#/$defs/digest"
-              },
-              "claim_request_id": {
-                "$ref": "#/$defs/keypackages_claim_request_body/properties/claim_request_id"
-              },
-              "claim_fields_digest": {
-                "$ref": "#/$defs/digest"
-              },
-              "signature": {
-                "$ref": "#/$defs/signature"
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-signature-domain": "ak.mls_first_join_claim_consent.v1"
-          },
-          "mls_first_join_claim_grant": {
-            "type": "object",
-            "required": [
-              "request_id",
-              "request_digest",
-              "issuer_station_id",
-              "checked_at",
-              "expires_at",
-              "signature"
-            ],
-            "properties": {
-              "request_id": {
-                "$ref": "./account-operations.schema.json#/$defs/request_id"
-              },
-              "request_digest": {
-                "$ref": "#/$defs/digest"
-              },
-              "issuer_station_id": {
-                "$ref": "#/$defs/did_core_id"
-              },
-              "checked_at": {
-                "$ref": "#/$defs/timestamp"
-              },
-              "expires_at": {
-                "$ref": "#/$defs/timestamp",
-                "description": "Exclusive governor deadline. G signs the minimum of checked_at plus 30 seconds, the original claim and reservation expiries, and all applicable expiries of the admission evidence verified by G. At allocation CAS, H independently requires its current time to precede both this value and the expiry of the exact nonce-bound current_assertion associated locally with this query."
-              },
-              "signature": {
-                "$ref": "#/$defs/signature"
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-signature-domain": "ak.mls_first_join_claim_grant.v1"
-          },
-          "mls_first_join_claim_evidence": {
-            "type": "object",
-            "required": [
-              "event",
-              "reservation",
-              "consent",
-              "authority_locator_hints"
-            ],
-            "properties": {
-              "event": {
-                "$ref": "#/$defs/mls_join_member_event"
-              },
-              "reservation": {
-                "$ref": "#/$defs/mls_join_reservation"
-              },
-              "consent": {
-                "$ref": "#/$defs/mls_first_join_claim_consent"
-              },
-              "authority_locator_hints": {
-                "$ref": "./realm-join-intake.schema.json#/$defs/join_target/properties/authority_locator_hints"
-              }
-            },
-            "additionalProperties": false
-          },
-          "mls_first_join_claim_request_body": {
-            "type": "object",
-            "required": [
-              "request_id",
-              "claim"
-            ],
-            "properties": {
-              "request_id": {
-                "$ref": "./account-operations.schema.json#/$defs/request_id"
-              },
-              "claim": {
-                "$ref": "#/$defs/keypackages_claim_request_body",
-                "required": [
-                  "first_join_evidence"
-                ]
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-name-role": "request_body"
-          },
-          "mls_first_join_claim_response_body": {
-            "type": "object",
-            "required": [
-              "grant"
-            ],
-            "properties": {
-              "grant": {
-                "$ref": "#/$defs/mls_first_join_claim_grant"
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-name-role": "response_body"
           }
         }
       }
@@ -99191,7 +99228,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "At the first KeyPackage grant check and again at new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. The link use is recorded only upon successful member admission."
+            "description": "At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. The link use is recorded only upon successful member admission."
           },
           "definition_value": {
             "type": "object",
@@ -108960,6 +108997,16 @@
               },
               "mls_join_admission_receipt": {
                 "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_admission_receipt"
+              },
+              "membership_compensation_delegation": {
+                "$ref": "./authority-commit-operations.schema.json#/$defs/membership_compensation_delegation",
+                "properties": {
+                  "core": {
+                    "required": [
+                      "reservation_digest"
+                    ]
+                  }
+                }
               }
             },
             "additionalProperties": false,
@@ -108971,7 +109018,48 @@
                   }
                 }
               }
-            }
+            },
+            "dependentRequired": {
+              "membership_compensation_delegation": [
+                "mls_join_admission_receipt"
+              ]
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "mls_join_admission_receipt"
+                  ],
+                  "properties": {
+                    "mls_join_admission_receipt": {
+                      "properties": {
+                        "commitment": {
+                          "properties": {
+                            "reservation": {
+                              "required": [
+                                "post_join_claim_limit"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "membership_compensation_delegation"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "membership_compensation_delegation"
+                    ]
+                  }
+                }
+              }
+            ]
           },
           "EventsSubmitBatchRequestBody": {
             "type": "object",
@@ -118677,7 +118765,7 @@
     },
     {
       "file": "content-addressed-ref-digest-exemption-registry.json",
-      "digest": "sha256:e6d545190b55108e4f2a5667d51f9c76ed2650777ed25bb0d4bdc2e1d0ce3587"
+      "digest": "sha256:bc8e6b02a64e12eb3b33cf8914d15d950eb9dc4d3a4686894d4fd85097481016"
     },
     {
       "file": "content-encryption-registry.json",
@@ -118685,7 +118773,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:be43d7c804bc3bb275d9e42a20ac7395b460b4458e1b5e551d18bbfcdcb239b9"
+      "digest": "sha256:8679a8800b43eb714d3579d6ef510cee3cf66e5a2efa2a1377c3a1947436c11d"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -118745,7 +118833,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:af4a22c4a5e887112f1cc980899bad6d245792ac3844c01f1ab6e610ff5854f0"
+      "digest": "sha256:48c99eacf7cbdc2a8aab43865bb909965f23bd0d5a4ad638b397719617897855"
     },
     {
       "file": "operation-clause-registry.json",
@@ -118753,7 +118841,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:b26970e74857bbdf1c9a7c4ef81c399d9136eeefed666391fc8f9d05636d1a03"
+      "digest": "sha256:cd3462e078fe9a10f381024d259eb81bd1dff17f509b7b8882e440e280680d59"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -118777,7 +118865,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:a2ae8650bb6df8f2e066611eac6b52c1ca6bdef612c1f6178eeefed0dfc1572c"
+      "digest": "sha256:561c692c26182c5823aa7b516a7a670886dc795fa167824a3344d7fda54dcf7f"
     },
     {
       "file": "protocol-layer-registry.json",
@@ -119574,12 +119662,6 @@
         },
         "MlsClaimFinalityResponseBody": {
           "$ref": "../schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body"
-        },
-        "MlsFirstJoinClaimRequestBody": {
-          "$ref": "../schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_request_body"
-        },
-        "MlsFirstJoinClaimResponseBody": {
-          "$ref": "../schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_response_body"
         },
         "MlsGroupStateMaterialRequestBody": {
           "$ref": "../schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody"
@@ -122006,74 +122088,6 @@
             },
             "409": {
               "description": "Idempotency-Key conflict or invalid account-status transition.",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/Problem"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "/_arkret/peer/mls/first-join-claim/query": {
-        "post": {
-          "operationId": "ak.peer.mls.read.first_join_claim",
-          "parameters": [
-            {
-              "name": "Arkret-Operation",
-              "in": "header",
-              "required": true,
-              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
-              "schema": {
-                "type": "string",
-                "const": "ak.peer.mls.read.first_join_claim.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1mls~1first-join-claim~1query/post/parameters/0/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1mls~1first-join-claim~1query/post/parameters/0/schema",
-                  "values": [
-                    "ak.peer.mls.read.first_join_claim.v1"
-                  ]
-                }
-              }
-            }
-          ],
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "SourceTrustDomain": [],
-              "DestinationTrustDomain": [],
-              "ContentDigest": []
-            }
-          ],
-          "summary": "The verified current governor checks one first-join allocation for the authenticated target Station. An affirmative grant binds the original peer claim and fresh caller request ID. Denials share the opaque claim_failed outcome.",
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MlsFirstJoinClaimRequestBody"
-                }
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": "The verified current governor checks one first-join allocation for the authenticated target Station. An affirmative grant binds the original peer claim and fresh caller request ID. Denials share the opaque claim_failed outcome.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/MlsFirstJoinClaimResponseBody"
-                  }
-                }
-              }
-            },
-            "default": {
-              "description": "Protocol error.",
               "content": {
                 "application/problem+json": {
                   "schema": {

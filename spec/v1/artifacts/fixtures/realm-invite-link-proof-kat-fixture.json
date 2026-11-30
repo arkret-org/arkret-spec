@@ -223,7 +223,6 @@
     "cuts": [
       {
         "name": "no_capacity_reserved",
-        "claim_check": "valid",
         "member_check": "none",
         "prior_uses": 0,
         "replay": false,
@@ -232,7 +231,6 @@
       },
       {
         "name": "accept",
-        "claim_check": "valid",
         "member_check": "valid",
         "prior_uses": 0,
         "replay": false,
@@ -241,7 +239,6 @@
       },
       {
         "name": "policy_changed",
-        "claim_check": "valid",
         "member_check": "different_policy",
         "prior_uses": 0,
         "replay": false,
@@ -249,8 +246,7 @@
         "expected_join": false
       },
       {
-        "name": "revoked_between_checks",
-        "claim_check": "valid",
+        "name": "revoked_before_admission",
         "member_check": "revoked",
         "prior_uses": 0,
         "replay": false,
@@ -259,7 +255,6 @@
       },
       {
         "name": "last_slot_taken",
-        "claim_check": "valid",
         "member_check": "valid",
         "prior_uses": 1,
         "replay": false,
@@ -268,7 +263,6 @@
       },
       {
         "name": "replay_original",
-        "claim_check": "none",
         "member_check": "revoked",
         "prior_uses": 1,
         "replay": true,
@@ -375,106 +369,81 @@
       {
         "name": "accepted_knock",
         "rule": "knock_restricted",
-        "grant_cut": "knock",
         "member_cut": "knock",
-        "expected_grant": true,
         "expected_result": "accept"
       },
       {
         "name": "never_knocked",
         "rule": "knock_restricted",
-        "grant_cut": "leave",
         "member_cut": "leave",
-        "expected_grant": false,
         "expected_result": "reject"
       },
       {
         "name": "only_proposed",
         "rule": "knock_restricted",
-        "grant_cut": "uncommitted",
         "member_cut": "uncommitted",
-        "expected_grant": false,
         "expected_result": "reject"
       },
       {
         "name": "other_station",
         "rule": "knock_restricted",
-        "grant_cut": "foreign_account",
         "member_cut": "foreign_account",
-        "expected_grant": false,
         "expected_result": "reject"
       },
       {
         "name": "other_realm",
         "rule": "knock_restricted",
-        "grant_cut": "foreign_realm",
         "member_cut": "foreign_realm",
-        "expected_grant": false,
         "expected_result": "reject"
       },
       {
         "name": "already_banned",
         "rule": "knock_restricted",
-        "grant_cut": "ban",
         "member_cut": "ban",
-        "expected_grant": false,
         "expected_result": "reject"
       },
       {
         "name": "withdrawn",
         "rule": "knock_restricted",
-        "grant_cut": "knock",
         "member_cut": "leave",
-        "expected_grant": true,
         "expected_result": "reject"
       },
       {
-        "name": "banned_after_grant",
+        "name": "banned_before_admission",
         "rule": "knock_restricted",
-        "grant_cut": "knock",
         "member_cut": "ban",
-        "expected_grant": true,
         "expected_result": "reject"
       },
       {
-        "name": "revoked_after_grant",
+        "name": "revoked_before_admission",
         "rule": "knock_restricted",
-        "grant_cut": "knock",
         "member_cut": "revoked",
-        "expected_grant": true,
         "expected_result": "reject"
       },
       {
         "name": "policy_changed",
         "rule": "knock_restricted",
-        "grant_cut": "knock",
         "member_cut": "proof_no_longer_valid",
-        "expected_grant": true,
         "expected_result": "reject"
       },
       {
         "name": "ordinary_restricted",
         "rule": "restricted",
-        "grant_cut": "leave",
         "member_cut": "leave",
-        "expected_grant": true,
         "expected_result": "accept"
       },
       {
         "name": "ordinary_wrong_prestate",
         "rule": "restricted",
-        "grant_cut": "knock",
         "member_cut": "knock",
-        "expected_grant": false,
         "expected_result": "reject"
       },
       {
         "name": "replay_after_revocation",
         "rule": "knock_restricted",
-        "grant_cut": "knock",
         "member_cut": "revoked",
-        "expected_grant": true,
-        "expected_result": "restore"
+        "expected_result": "restore",
+        "original_member_cut": "knock"
       }
     ]
   }

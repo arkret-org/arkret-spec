@@ -1383,7 +1383,7 @@ def check_keypackage_claim_unsigned_projection(lint: Lint) -> None:
         lint.fail(schema_path, "KeyPackage claim signed and unsigned request definitions must exist")
         return
 
-    transport_members = {"service_binding", "requester_authorization", "first_join_evidence"}
+    transport_members = {"service_binding", "requester_authorization", "mls_join_admission_receipt"}
     signed_properties = signed.get("properties", {})
     unsigned_properties = unsigned.get("properties", {})
     if not isinstance(signed_properties, dict) or not isinstance(unsigned_properties, dict):
@@ -1395,7 +1395,7 @@ def check_keypackage_claim_unsigned_projection(lint: Lint) -> None:
     if projected_properties != unsigned_properties:
         lint.fail(
             schema_path,
-            "peer_keypackages_claim_fields properties must equal the signed claim request projection excluding service_binding, requester_authorization and the private first_join_evidence preimage",
+            "peer_keypackages_claim_fields properties must equal the signed claim request projection excluding service_binding, requester_authorization and the private mls_join_admission_receipt preimage",
         )
     signed_required = [
         key for key in signed.get("required", []) if key not in transport_members

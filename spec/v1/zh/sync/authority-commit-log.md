@@ -141,7 +141,7 @@ transport-only producer evidence 刷新不改变内层 signed unit；peer 外层
 读取父 Realm current 的授权 cut 不产生跨 stream Event 原子性。跨 stream／跨站工作流继续使用 committed ref、幂等恢复与明确补偿。
 Recovery／SecurityRotation 是 durable workflow，不能包装成单笔「全部回滚」的 Event 单元或通用 Saga DSL。
 
-`authority_forward` 是首次接纳：本轮只为 `audit_paired_event` 增加 typed `atomic_submission`，
+`authority_forward` 是首次接纳：typed `atomic_submission` 支持 audit_paired_event 及 §9.3 已激活委托的 membership_compensation，分别核两槽证据和精确执行者，
 其它既有 self-only 单元不能因此被转发。`registered_atomic_unit` 是已 source-committed 单元的整体复制：
 接收方验证原 source Commit／proof／signer fact、顺序与本机披露资格，整体保存／物化或零写；不重审首次 approval、
 不重签 Commit、不产生第二轮 fanout。回传 source acceptance outcome 仅描述原治理站事实，不是接收方新增 finality。

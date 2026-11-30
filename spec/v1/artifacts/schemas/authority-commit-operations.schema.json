@@ -295,7 +295,14 @@
           "$ref": "#/$defs/peer_registered_atomic_unit"
         },
         "atomic_submission": {
-          "$ref": "#/$defs/audit_paired_event_unit_submission"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/audit_paired_event_unit_submission"
+            },
+            {
+              "$ref": "#/$defs/membership_compensation_unit_submission"
+            }
+          ]
         },
         "atomic_producer_evidence": {
           "$ref": "#/$defs/audit_pair_producer_evidence"
@@ -460,8 +467,7 @@
         {
           "required": [
             "branch",
-            "atomic_submission",
-            "atomic_producer_evidence"
+            "atomic_submission"
           ],
           "properties": {
             "branch": {
@@ -510,11 +516,6 @@
               },
               {
                 "required": [
-                  "producer_device_evidence"
-                ]
-              },
-              {
-                "required": [
                   "producer_agent_evidence"
                 ]
               },
@@ -524,7 +525,60 @@
                 ]
               }
             ]
-          }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "atomic_producer_evidence"
+              ],
+              "properties": {
+                "atomic_submission": {
+                  "$ref": "#/$defs/audit_paired_event_unit_submission"
+                }
+              },
+              "not": {
+                "required": [
+                  "producer_device_evidence"
+                ]
+              }
+            },
+            {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "atomic_producer_evidence"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "content_backup_sources"
+                    ]
+                  }
+                ]
+              },
+              "properties": {
+                "atomic_submission": {
+                  "$ref": "#/$defs/membership_compensation_unit_submission",
+                  "properties": {
+                    "membership_compensation_evidence": {
+                      "properties": {
+                        "delegation": {
+                          "properties": {
+                            "core": {
+                              "required": [
+                                "reservation_digest"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "required": [
@@ -955,6 +1009,9 @@
             },
             {
               "$ref": "#/$defs/audit_paired_event_acceptance_outcome"
+            },
+            {
+              "$ref": "#/$defs/membership_compensation_acceptance_outcome"
             }
           ]
         }
@@ -997,6 +1054,10 @@
         },
         "producer_signer_fact": {
           "$ref": "#/$defs/historical_producer_signer_fact"
+        },
+        "join_admission_receipt_digest": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/digest",
+          "description": "SHA-256 of the complete original signed MLS join admission receipt, encoded with RFC 8785 JCS."
         }
       },
       "allOf": [
@@ -1123,7 +1184,20 @@
           }
         }
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentSchemas": {
+        "join_admission_receipt_digest": {
+          "properties": {
+            "event_submission": {
+              "properties": {
+                "event": {
+                  "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_member_event"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "mls_group_state_material": {
       "type": "object",
@@ -2123,7 +2197,7 @@
     },
     "membership_compensation_unit_submission": {
       "type": "object",
-      "description": "Self-only membership compensation aggregate. The enclosed Event is an ak.member.state leave/remove whose authorization_ref equals evidence.delegation.delegation_id. Evidence is transport-only and excluded from Event canonical bytes. The destination authority claims (admission_id, delegation_id) once in the same transaction as Event acceptance; mismatch, already absent, prior use or a superseding J2/new join is membership_compensation_conflict with zero writes.",
+      "description": "Self or authenticated executor authority-forward first-admission membership compensation aggregate. The enclosed Event is an ak.member.state leave/remove whose authorization_ref equals evidence.delegation.delegation_id. Evidence is transport-only and excluded from Event canonical bytes. The destination authority claims (admission_id, delegation_id) once in the same transaction as Event acceptance; mismatch, already absent, prior use or a superseding J2/new join is membership_compensation_conflict with zero writes.",
       "required": [
         "unit_kind",
         "event_submission",
@@ -2198,7 +2272,33 @@
           "$ref": "#/$defs/membership_compensation_single_use_binding"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "delegation": {
+                "properties": {
+                  "core": {
+                    "required": [
+                      "reservation_digest"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terminal_certificate": {
+                "required": [
+                  "join_commit_ref"
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "membership_compensation_delegation": {
       "type": "object",
@@ -2225,7 +2325,6 @@
       "required": [
         "admission_id",
         "join_event_ref",
-        "join_commit_ref",
         "subject_id",
         "executor_id",
         "executor_service_id",
@@ -2241,6 +2340,10 @@
         },
         "join_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "reservation_digest": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/digest",
+          "description": "SHA-256 of the target-signed reservation, including the complete signed member Event commitment."
         },
         "join_commit_ref": {
           "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
@@ -2281,7 +2384,19 @@
           }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "reservation_digest"
+          ]
+        },
+        {
+          "required": [
+            "join_commit_ref"
+          ]
+        }
+      ]
     },
     "membership_compensation_terminal_certificate": {
       "type": "object",
@@ -2300,6 +2415,9 @@
         },
         "delegation_id": {
           "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
+        },
+        "join_commit_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
         },
         "status": {
           "const": "join_terminal_failed",

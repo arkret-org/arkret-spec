@@ -126,7 +126,7 @@ Event forwarding 始终保留 exact producer bytes，并只将 current authority
 `authority_forward` 是首次准入到治理 Station 的路径：若原 `EventAdmissionSubmission` 带
 `approval_signatures[]`，转发时 MUST 保留该证据供治理 Station 验证；成员站的
 `committed_replication` 则遵守 §4.1.1 的私密证据剥离规则。
-普通 MLS 成员 join 的私有 mls_join_admission_receipt 同样逐字进入首次转发的 event_submission 和 forward_body_digest。G 在已接纳的审计与单次槽中冻结它，committed_replication 只复制原成员 Event 与治理 Commit。H 收到已获胜 Add 的复制按 device-lifecycle §9.2.5 核准入时刻与原绑定，端点离线不阻止入队。
+普通 MLS 成员 join 的私有 mls_join_admission_receipt 与适用的预签 membership_compensation_delegation 逐字进入首次转发的 event_submission 和 forward_body_digest。G 在已接纳的审计与单次槽中冻结它，目标 H 的 committed_replication 私有项另携获胜 join_admission_receipt_digest，按 device-lifecycle §9.2.2 与原 J 一起持久保存。其它成员站只取得原成员事实；预约、回执和预签委托不进入成员复制。H 收到已获胜 Add 的复制按 device-lifecycle §9.2.5 核准入时刻与原绑定，端点离线不阻止入队。
 
 登记的 audit-paired 首次转发复用本入口的 closed `atomic_submission` 与 fixed `atomic_producer_evidence[2]`：
 两个槽位各自的原 Event 授权／证明与整组请求绑定，同事务接纳，禁止顶层单 Event evidence。
@@ -138,11 +138,11 @@ Event forwarding 始终保留 exact producer bytes，并只将 current authority
 治理Station核对内容寻址、RFC签名／external_pub及exact post-context／tree后与winning Commit原子保存；
 其它Event、atomic和replication分支禁带（规则见
 [`../crypto-media/encryption-and-audit.md` §5.1.2](../crypto-media/encryption-and-audit.md)）。
-转发 `ak.mls.commit` 的 `mls_submission` 且 `welcomes[]` 中包含跨站 recipient（其权威路由站不是当前治理 Station）时，`authority_forward` 另 MUST 携带 `mls_add_claim_sources[]`，按这些跨站 Welcome 在 `welcomes[]` 中的精确相对顺序一对一提供 `{claim_attestation, claim_issuer_resolution}`；无跨站 Welcome、纯 Remove／Update 或其它分支均 MUST 省略。来源在构造 `producer_device_evidence` 之前冻结并纳入既有 `forward_body_digest`；治理 Station 在接纳事务内离线验签、核对 `target_membership_commit_id`（重入成员必带）与 2 MiB 名册页预算，并与获胜 Commit 原子冻结完整历史名册原件（[`../crypto-media/encryption-and-audit.md` §2.2.2](../crypto-media/encryption-and-audit.md)）。
+转发 `ak.mls.commit` 的 `mls_submission` 且 `welcomes[]` 中包含跨站 recipient（其权威路由站不是当前治理 Station）时，`authority_forward` 另 MUST 携带 `mls_add_claim_sources[]`，按这些跨站 Welcome 在 `welcomes[]` 中的精确相对顺序一对一提供 `{claim_attestation, claim_issuer_resolution}`；无跨站 Welcome、纯 Remove／Update 或其它分支均 MUST 省略。来源在构造 `producer_device_evidence` 之前冻结并纳入既有 `forward_body_digest`；治理 Station 在接纳事务内离线验签、核对 `target_membership_commit_id`（普通 Human 首次入群及重新入群必带）与 2 MiB 名册页预算，并与获胜 Commit 原子冻结完整历史名册原件（[`../crypto-media/encryption-and-audit.md` §2.2.2](../crypto-media/encryption-and-audit.md)）。
 
 **跨站真实 Account Device producer（normative）**：transport 认证不证明 producer 设备授权，治理 Station 也没有 producer
 account Station 的 PCR。因此 producer 是 Human Account Device 且其 `account_id.station_id` 不是治理 Station 时，
-`ak.peer.events.command.submit.v1` 的 `authority_forward` 的单 Event／MLS 分支 MUST 携带 `producer_device_evidence`，其它 producer
+`ak.peer.events.command.submit.v1` 的 `authority_forward` 的单 Event／MLS 分支以及 §9.3 由外站 Account Device 执行的补偿 atomic_submission MUST 携带 `producer_device_evidence`，其它 producer
 MUST NOT 携带；同站接纳读取本地 PCR，不携带证据。forwarding Station 在每次转发尝试前从自己 live gate 的同一
 耐久 cut 按真实原生授权来源现签完整 `forward_account_device_signer_evidence`，先持久化对象与 ref 再发送，不复用缓存；设备已不可用时不转发。
 治理 Station 在任何写入前核对已认证 `Source-Service-ID` 等于 `attestation.account_id.station_id`、对象自带

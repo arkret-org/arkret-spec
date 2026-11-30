@@ -123,7 +123,7 @@ def check_restricted_acceptance(case, registry, link_key):
     for cut in case['cuts']:
         used = cut['prior_uses']
         admitted = cut['replay']
-        if not admitted and cut['claim_check'] == 'valid' and cut['member_check'] == 'valid' and used < 1:
+        if not admitted and cut['member_check'] == 'valid' and used < 1:
             used += 1
             admitted = True
         assert (admitted, used) == (cut['expected_join'], cut['expected_uses']), cut['name']
@@ -150,8 +150,6 @@ def check_invitation_membership(case):
     for event in (case['event'], case['directed_event']):
         link = event['kind'] == PREFIX + 'accept'
         for row in case['membership_cases']:
-            grant = eligible(event, row['rule'], row['grant_cut'])
-            assert grant == row['expected_grant'], row['name']
             accepted = {}
             uses = set()
             writes = []
@@ -160,7 +158,7 @@ def check_invitation_membership(case):
                 key = sha256(event)
                 if key in accepted:
                     return 'restore'
-                if not grant or not eligible(event, row['rule'], state):
+                if not eligible(event, row['rule'], state):
                     return 'reject'
                 accepted[key] = event['event_id']
                 writes.append('join')
@@ -171,7 +169,7 @@ def check_invitation_membership(case):
                 return 'accept'
 
             if row['expected_result'] == 'restore':
-                assert submit(row['grant_cut']) == 'accept'
+                assert submit(row['original_member_cut']) == 'accept'
             assert submit(row['member_cut']) == row['expected_result'], row['name']
             success = row['expected_result'] != 'reject'
             assert writes == ((['join'] if link else ['join', 'accepted', 'release_slot']) if success else [])

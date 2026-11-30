@@ -354,7 +354,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json",
-      "sha256": "ce3572af9889a73455543e91751d2ccec03debbbbfec6a403e57d12f61e88884"
+      "sha256": "d6cb54b638ac86fd23091ab40c9473b3a5e6369b6618fd603655e7e9adc37ab8"
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-client-roles-fixture.json",
@@ -442,7 +442,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-invite-link-proof-kat-fixture.json",
-      "sha256": "0ab724d16fe10070013f67a5a96e59f27f8ba5779cfd6973929a0a8d4407734f"
+      "sha256": "6b0291ac967072ecc7e71a8d40b4662feca646a8de84ffece2f48303cd589496"
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-join-candidate-locator-fixture.json",

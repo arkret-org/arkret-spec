@@ -62,9 +62,9 @@ public_key是原创建Event冻结的32-byte Ed25519公钥；不是DID verificati
 
 链接持有者显式确认后才签署接受Event。治理方在同一Realm授权锁定cut核对：创建原件／公钥、active且未撤销、接受线性化时点严格早于expires_at、创建者当前仍具适用Realm邀请权限、全部现行join_rule／join_policy／ban及主体资格门、同账号未使用、已用集合基数小于max_use_count。会话退出和密钥轮换不追溯撤销创建事实，新的接受仍遵守当前Realm授权。
 
-在允许接受链接的规则下，接受者的权威成员前态必须为 leave，但 knock_restricted 要求同一 Realm 的同一完整 Actor 已由 G 接纳为 knock。首次领包授权前和最终入群事务都须核对该前态。接受者必须尚未join；已经是成员的打开或重复尝试不产生新Commit、使用记录或成员写入。`realm_invite_link_use` 的身份是(link ID,canonical_json(完整subject_account_id))，create-locked、不可删除或复用，记录必须引用本次真实接受Event／Commit。同一账号每链接至多一次；退出后不得再凭同链接入组，同principal在另一Station是另一个账号。次数以完整账号而非自然人为单位。
+在允许接受链接的规则下，接受者的权威成员前态必须为 leave，但 knock_restricted 要求同一 Realm 的同一完整 Actor 已由 G 接纳为 knock。G 在入群事务核对该前态。接受者必须尚未join；已经是成员的打开或重复尝试不产生新Commit、使用记录或成员写入。`realm_invite_link_use` 的身份是(link ID,canonical_json(完整subject_account_id))，create-locked、不可删除或复用，记录必须引用本次真实接受Event／Commit。同一账号每链接至多一次；退出后不得再凭同链接入组，同principal在另一Station是另一个账号。次数以完整账号而非自然人为单位。
 
-普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)为本次接受 Event 取得私有签名回执，治理站原子消费回执并接纳同一 Event。G 在普通首次领包的只读核查及最终成员事务分别按各自的当前治理切面验证同一已签 Event 的链接和 Join Policy。首次核查不占名额。链接撤销、过期、名额耗尽、资格丧失或策略变化致使原证明不再匹配时，最终接纳拒绝，使用次数及成员状态均无写入。精确重试恢复该 Event 的原始 Commit。
+普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)为本次接受 Event 取得私有签名回执，治理站原子消费回执并接纳同一 Event。G 在成员事务验证原签 Event 的链接和 Join Policy，成功时才使用名额。链接撤销、过期、名额耗尽、资格丧失或策略变化致使原证明不再匹配时，最终接纳拒绝，使用次数及成员状态均无写入。精确重试恢复该 Event 的原始 Commit。
 
 使用记录、按当前规则完成的成员 knock→join 或 leave→join、原Event、RealmCommit、必要outbox与索引 MUST 同事务提交。max_use_count前态在该事务内求值，MUST NOT 让producer签某个head或旧计数来模拟排序。最后一次额度并发只能一个成功；全部拒绝零共享写入。计数规范来源为已接纳使用事实的唯一集合基数；物化counter只是可重建索引，MUST NOT 独立修改、因退群返还、因GC或交接清零。集合完整性与基数约束必须登记为security admission合同。
 

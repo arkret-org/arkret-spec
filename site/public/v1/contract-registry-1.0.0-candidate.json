@@ -2964,7 +2964,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Only the stored exact invitee may accept pending. The required invitee_account_id equals the account actor and frozen direct target. Lifecycle accepted, live slot null and member transition to join commit atomically. At the first KeyPackage grant check and again at new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule.",
+        "payload": "Only the stored exact invitee may accept pending. The required invitee_account_id equals the account actor and frozen direct target. Lifecycle accepted, live slot null and member transition to join commit atomically. At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/invite_accept_payload",
         "id_source": "reference",
         "state_writes": [
@@ -6767,7 +6767,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Realm invitation link accept; exact rules in zh/sync/realm-invite-links.md. All shared effects commit on the Realm stream in one authority transaction. At the first KeyPackage grant check and again at new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule.",
+        "payload": "Realm invitation link accept; exact rules in zh/sync/realm-invite-links.md. All shared effects commit on the Realm stream in one authority transaction. At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule.",
         "payload_schema_ref": "schemas/realm-invite-link.schema.json#/$defs/accept_payload",
         "id_source": "reference",
         "state_writes": [
@@ -12912,8 +12912,7 @@
           "ak.self.keys.backups.read.list.v1",
           "ak.self.keys.backups.command.issue_unlock_challenge.v1",
           "ak.self.keys.backups.command.unlock.v1",
-          "ak.peer.mls.read.claim_finality.v1",
-          "ak.peer.mls.read.first_join_claim.v1"
+          "ak.peer.mls.read.claim_finality.v1"
         ],
         "vectors": [],
         "error_codes": [
@@ -13588,8 +13587,7 @@
           "ak.peer.strand.watch.read.current.v1",
           "ak.peer.strand.watch.command.audit_read.v1",
           "ak.peer.mls.command.reconcile_recovery_scope.v1",
-          "ak.peer.mls.read.claim_finality.v1",
-          "ak.peer.mls.read.first_join_claim.v1"
+          "ak.peer.mls.read.claim_finality.v1"
         ],
         "surface_class": "extension"
       },
@@ -15336,26 +15334,6 @@
           }
         },
         "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1"
-      },
-      {
-        "operation_id": "ak.peer.mls.read.first_join_claim.v1",
-        "http": "POST /_arkret/peer/mls/first-join-claim/query",
-        "grpc": "PeerMls/FirstJoinClaim",
-        "mq": "peer.mls.query.first_join_claim",
-        "notes": "The verified current governor checks one first-join allocation for the authenticated target Station. An affirmative grant binds the original peer claim and fresh caller request ID. Denials share the opaque claim_failed outcome.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_request_body",
-        "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_response_body",
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
-          }
-        },
-        "outward_disclosure_policy_id": "ak.outward_disclosure.target_private_claim.v1"
       },
       {
         "operation_id": "ak.peer.mls.read.group_state_material.v1",
@@ -18980,10 +18958,6 @@
           },
           {
             "operation_id": "ak.peer.mls.read.claim_finality.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.peer.mls.read.first_join_claim.v1",
             "binding_kind": "http_json"
           },
           {
@@ -24261,7 +24235,7 @@
     "rules": [
       "Only registered closed typed branches may use atomic admission; no client-supplied Event list, predicate or workflow DSL.",
       "Common execution is exact-byte freeze, authority/scope and producer/approval validation, business-specific staged checks/CAS, atomic Event/Commit/current/outbox/outcome persistence, and original-result replay.",
-      "Authority-forward first admission and source-committed replica materialization are distinct; only audit_paired_event extends forward in this decision. Existing self-only unit restrictions remain.",
+      "Authority-forward first admission and source-committed replica materialization are distinct; audit_paired_event and membership_compensation register first-admission forwarding. Existing self-only unit restrictions remain.",
       "One governance Station and one Realm/Sidecar stream per public Event unit. Cross-stream parent authorization reads do not create cross-stream Event atomicity.",
       "MLS Commit plus Welcome deliveries is a specialized atomic submission; Recovery/SecurityRotation are durable workflows and do not become public Event units."
     ],
@@ -24304,7 +24278,7 @@
         "one_commit_per_event": true,
         "consecutive_commits": true,
         "replay_fence": "event_id_full_unit_and_single_use_delegation",
-        "authority_forward_path": null,
+        "authority_forward_path": "/atomic_submission",
         "replication_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/membership_compensation_federation_submission"
       },
       {

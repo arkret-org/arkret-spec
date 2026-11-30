@@ -1874,8 +1874,8 @@
           "last_resort_allowed",
           "service_binding",
           "requester_authorization",
-          "first_join_evidence_digest",
-          "first_join_evidence"
+          "join_admission_receipt_digest",
+          "mls_join_admission_receipt"
         ],
         "closed": true
       },
@@ -2880,11 +2880,10 @@
       "request": {
         "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
         "schema_kind": "oneOf",
-        "required": [
-          "branch"
-        ],
+        "required": [],
         "properties": [
-          "branch"
+          "branch",
+          "atomic_submission"
         ],
         "closed": false,
         "variants": [
@@ -2915,16 +2914,34 @@
           },
           {
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
-            "schema_kind": null,
-            "required": [
-              "branch",
-              "atomic_submission",
-              "atomic_producer_evidence"
-            ],
+            "schema_kind": "oneOf",
+            "required": [],
             "properties": [
-              "branch"
+              "atomic_submission"
             ],
-            "closed": false
+            "closed": false,
+            "variants": [
+              {
+                "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+                "schema_kind": null,
+                "required": [
+                  "atomic_producer_evidence"
+                ],
+                "properties": [
+                  "atomic_submission"
+                ],
+                "closed": false
+              },
+              {
+                "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+                "schema_kind": null,
+                "required": [],
+                "properties": [
+                  "atomic_submission"
+                ],
+                "closed": false
+              }
+            ]
           },
           {
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
@@ -3091,8 +3108,8 @@
           "last_resort_allowed",
           "service_binding",
           "requester_authorization",
-          "first_join_evidence_digest",
-          "first_join_evidence"
+          "join_admission_receipt_digest",
+          "mls_join_admission_receipt"
         ],
         "closed": true
       },
@@ -3298,34 +3315,6 @@
             "closed": true
           }
         ]
-      }
-    },
-    {
-      "operation_id": "ak.peer.mls.read.first_join_claim.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_request_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "claim"
-        ],
-        "properties": [
-          "request_id",
-          "claim"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_response_body",
-        "schema_kind": "object",
-        "required": [
-          "grant"
-        ],
-        "properties": [
-          "grant"
-        ],
-        "closed": true
       }
     },
     {
@@ -8070,8 +8059,8 @@
           "last_resort_allowed",
           "service_binding",
           "requester_authorization",
-          "first_join_evidence_digest",
-          "first_join_evidence"
+          "join_admission_receipt_digest",
+          "mls_join_admission_receipt"
         ],
         "closed": true
       },

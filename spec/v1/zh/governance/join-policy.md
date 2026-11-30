@@ -112,7 +112,7 @@ AND，任一失败即拒绝，不受 component `combinator` 影响；其它 gate
 
 ## 4. 评估规则
 
-对于本人签署的定向或链接接受，当前规则为 `knock_restricted` 时，G MUST 在首次领包授权前和最终成员接纳事务中分别确认同一 Realm 内该完整 Actor 的权威成员前态为 `knock`。只签署、发送或暂存的敲门不能满足此条件。其它允许邀请接受的模式要求前态为 `leave`。两次均须核实原邀请、主体资格、当前策略要求的证明及适用额度。两次之间撤回敲门、被封禁或原授权失效时，最终接纳拒绝。已接纳的同一 Event 按原始 Commit 恢复。
+对于本人签署的定向或链接接受，当前规则为 `knock_restricted` 时，G MUST 在成员接纳事务中确认同一 Realm 内该完整 Actor 的权威成员前态为 `knock`。只签署、发送或暂存的敲门不能满足此条件。其它允许邀请接受的模式要求前态为 `leave`。同一事务核实原邀请、主体资格、当前策略要求的证明及适用额度。接纳前撤回敲门、被封禁或原授权失效时，最终接纳拒绝。已接纳的同一 Event 按原始 Commit 恢复。
 
 1. 当前治理 Station先验证 Event envelope、producer proof、capability、目标 Realm及本次 Event 的目标 stream；Event 不携带 authority-commit basis、RealmCommit basis或 predecessor。
 2. 先评估全部 `principal_admission` 和 `cooldown` gate；任一失败即拒绝。

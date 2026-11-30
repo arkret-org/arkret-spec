@@ -4868,7 +4868,9 @@
         "old_j1_provenance_only",
         "already_absent_and_superseded_are_conflict_no_write",
         "terminal_certificate_excluded_from_event_digest",
-        "federation_forwards_transport_evidence_unchanged"
+        "federation_forwards_transport_evidence_unchanged",
+        "pre_join_delegation_activated_with_exact_winning_join_receipt",
+        "remote_executor_first_admission_against_current_governor"
       ],
       "feature_discovery": {
         "required": [

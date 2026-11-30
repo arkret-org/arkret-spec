@@ -163,7 +163,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "At the first KeyPackage grant check and again at new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. The link use is recorded only upon successful member admission."
+      "description": "At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. The link use is recorded only upon successful member admission."
     },
     "definition_value": {
       "type": "object",

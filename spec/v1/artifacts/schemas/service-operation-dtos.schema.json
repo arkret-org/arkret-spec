@@ -1436,6 +1436,16 @@
         },
         "mls_join_admission_receipt": {
           "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_admission_receipt"
+        },
+        "membership_compensation_delegation": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/membership_compensation_delegation",
+          "properties": {
+            "core": {
+              "required": [
+                "reservation_digest"
+              ]
+            }
+          }
         }
       },
       "additionalProperties": false,
@@ -1447,7 +1457,48 @@
             }
           }
         }
-      }
+      },
+      "dependentRequired": {
+        "membership_compensation_delegation": [
+          "mls_join_admission_receipt"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "mls_join_admission_receipt"
+            ],
+            "properties": {
+              "mls_join_admission_receipt": {
+                "properties": {
+                  "commitment": {
+                    "properties": {
+                      "reservation": {
+                        "required": [
+                          "post_join_claim_limit"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "membership_compensation_delegation"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "membership_compensation_delegation"
+              ]
+            }
+          }
+        }
+      ]
     },
     "EventsSubmitBatchRequestBody": {
       "type": "object",

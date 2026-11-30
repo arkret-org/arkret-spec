@@ -255,7 +255,7 @@ class AppletManagementSourceTests(unittest.TestCase):
                     self.assertFalse(v.is_valid(bad),field)
     def test_registered_event_carrier_and_configuration_domains(self):
         d=json.loads((ART/'schemas/service-operation-dtos.schema.json').read_text(encoding='utf-8'))['$defs']['EventAdmissionSubmission']
-        self.assertEqual(set(d['properties']), {'event','approval_signatures','mls_join_admission_receipt'})
+        self.assertEqual(set(d['properties']), {'event','approval_signatures','mls_join_admission_receipt','membership_compensation_delegation'})
         p=json.loads((ART/'schemas/authority-commit-operations.schema.json').read_text(encoding='utf-8'))['$defs']['peer_submit_request_body']
         self.assertNotIn('producer_managed_provenance',p['properties'])
         domains=json.loads((ART/'registry/proof-context-registry.json').read_text(encoding='utf-8'))['domain_separations']

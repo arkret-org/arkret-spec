@@ -130,8 +130,7 @@
         "ak.peer.strand.watch.read.current.v1",
         "ak.peer.strand.watch.command.audit_read.v1",
         "ak.peer.mls.command.reconcile_recovery_scope.v1",
-        "ak.peer.mls.read.claim_finality.v1",
-        "ak.peer.mls.read.first_join_claim.v1"
+        "ak.peer.mls.read.claim_finality.v1"
       ],
       "surface_class": "extension"
     },
@@ -1878,26 +1877,6 @@
         }
       },
       "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1"
-    },
-    {
-      "operation_id": "ak.peer.mls.read.first_join_claim.v1",
-      "http": "POST /_arkret/peer/mls/first-join-claim/query",
-      "grpc": "PeerMls/FirstJoinClaim",
-      "mq": "peer.mls.query.first_join_claim",
-      "notes": "The verified current governor checks one first-join allocation for the authenticated target Station. An affirmative grant binds the original peer claim and fresh caller request ID. Denials share the opaque claim_failed outcome.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_request_body",
-      "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_join_claim_response_body",
-      "auth_requirements": {
-        "service_signature": {
-          "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-          "standard": "RFC 9421 HTTP Message Signature",
-          "bearer_only_allowed": false,
-          "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
-        }
-      },
-      "outward_disclosure_policy_id": "ak.outward_disclosure.target_private_claim.v1"
     },
     {
       "operation_id": "ak.peer.mls.read.group_state_material.v1",
@@ -5522,10 +5501,6 @@
         },
         {
           "operation_id": "ak.peer.mls.read.claim_finality.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.mls.read.first_join_claim.v1",
           "binding_kind": "http_json"
         },
         {

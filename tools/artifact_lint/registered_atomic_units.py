@@ -158,7 +158,7 @@ def contract_errors(catalog: dict, schema: dict, audit_schema: dict, fixture: di
     peer = defs['peer_submit_request_body']
     branches = peer.get('oneOf', [])
     forwarding = [b for b in branches if b.get('properties', {}).get('branch', {}).get('const') == 'authority_forward']
-    if len(branches) != 5 or len(forwarding) != 3 or not any(b.get('required') == ['branch', 'atomic_submission', 'atomic_producer_evidence'] for b in forwarding):
+    if len(branches) != 5 or len(forwarding) != 3 or not any(b.get('required') == ['branch', 'atomic_submission'] and any(slot.get('required') == ['atomic_producer_evidence'] and slot.get('properties', {}).get('atomic_submission', {}).get('$ref') == '#/$defs/audit_paired_event_unit_submission' for slot in b.get('oneOf', [])) for b in forwarding):
         errors.append('Closed typed first-admission peer branches drift')
     slot_proofs = defs.get('audit_pair_producer_evidence', {})
     if slot_proofs.get('minItems') != 2 or slot_proofs.get('maxItems') != 2 or slot_proofs.get('items') is not False:

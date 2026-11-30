@@ -13,19 +13,19 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 11002,
+    "total_properties": 11005,
     "total_schema_documents": 174,
     "by_presence_class": {
-      "optional": 2534,
+      "optional": 2542,
       "optional_defaulted": 46,
-      "required": 7788,
-      "required_nullable": 380,
-      "tristate": 254
+      "required": 7770,
+      "required_nullable": 384,
+      "tristate": 263
     },
-    "tristate_occurrences": 254,
-    "tristate_audit_targets": 193,
+    "tristate_occurrences": 263,
+    "tristate_audit_targets": 202,
     "tristate_sdk_dispositions": {
-      "absent_null_equivalent": 182,
+      "absent_null_equivalent": 191,
       "condition_guarded": 11
     }
   },
@@ -60,6 +60,9 @@
     "authority-commit-operations.schema.json/$defs/direct_conversation_member_join_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/direct_conversation_realm_create_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/direct_conversation_strand_create_submission/allOf/1/properties/event",
+    "authority-commit-operations.schema.json/$defs/membership_compensation_evidence/allOf/0/if/properties/delegation",
+    "authority-commit-operations.schema.json/$defs/membership_compensation_evidence/allOf/0/if/properties/delegation/properties/core",
+    "authority-commit-operations.schema.json/$defs/membership_compensation_evidence/allOf/0/then/properties/terminal_certificate",
     "authority-commit-operations.schema.json/$defs/ordinary_realm_bootstrap_alias_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/ordinary_realm_bootstrap_creator_join_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/ordinary_realm_bootstrap_discovery_submission/allOf/1/properties/event",
@@ -76,6 +79,8 @@
     "authority-commit-operations.schema.json/$defs/peer_submit_request_body/allOf/2/properties/replications/items/properties/event_submission",
     "authority-commit-operations.schema.json/$defs/peer_submit_request_body/allOf/2/properties/replications/items/properties/source_commit",
     "authority-commit-operations.schema.json/$defs/peer_submit_request_body/allOf/2/properties/replications/items/properties/source_commit/properties/stream_ref",
+    "authority-commit-operations.schema.json/$defs/peer_submit_request_body/oneOf/2/oneOf/1/properties/atomic_submission/properties/membership_compensation_evidence/properties/delegation",
+    "authority-commit-operations.schema.json/$defs/peer_submit_request_body/oneOf/2/oneOf/1/properties/atomic_submission/properties/membership_compensation_evidence/properties/delegation/properties/core",
     "authority-commit-operations.schema.json/$defs/peer_submit_request_body/properties/event_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/peer_submit_request_body/properties/event_submission/allOf/1/properties/event/properties/kind",
     "authority-commit-operations.schema.json/$defs/realm_authority_handoff_request_body/allOf/1/then/properties/handoff",
@@ -180,6 +185,8 @@
     "key-backup.schema.json/properties/supersedes_id",
     "keypackage-operations.schema.json/$defs/keypackage_claim_attestation/allOf/0/then/properties/endpoint",
     "keypackage-operations.schema.json/$defs/keypackages_claim_request_body/allOf/2/then/properties/target_device_ids",
+    "keypackage-operations.schema.json/$defs/keypackages_claim_request_body/properties/mls_join_admission_receipt/properties/commitment/properties/reservation",
+    "keypackage-operations.schema.json/$defs/mls_join_commitment/allOf/0/if/properties/reservation",
     "keypackage-operations.schema.json/$defs/peer_keypackages_claim_fields/allOf/2/then/properties/target_device_ids",
     "keys-operations.schema.json/$defs/backup_metadata/properties/expires_at",
     "keys-operations.schema.json/$defs/backup_metadata/properties/supersedes_id",
@@ -256,6 +263,8 @@
     "service-describe.schema.json/allOf/2/then/properties/verified_profiles",
     "service-describe.schema.json/allOf/3/then/properties/authentication_metadata",
     "service-operation-dtos.schema.json/$defs/DeviceMessagesGetResponseBody/allOf/0/if/properties/deliveries",
+    "service-operation-dtos.schema.json/$defs/EventAdmissionSubmission/allOf/0/if/properties/mls_join_admission_receipt/properties/commitment",
+    "service-operation-dtos.schema.json/$defs/EventAdmissionSubmission/allOf/0/if/properties/mls_join_admission_receipt/properties/commitment/properties/reservation",
     "service-operation-dtos.schema.json/$defs/MorphView/properties/created_at",
     "service-operation-dtos.schema.json/$defs/MorphView/properties/created_by",
     "service-operation-dtos.schema.json/$defs/MorphView/properties/stage",
@@ -489,6 +498,36 @@
     },
     {
       "schema_file": "authority-commit-operations.schema.json",
+      "shape": "/$defs/membership_compensation_evidence",
+      "instance_path": "/delegation",
+      "occurrences": [
+        "/$defs/membership_compensation_evidence/allOf/0/if/properties/delegation"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "authority-commit-operations.schema.json",
+      "shape": "/$defs/membership_compensation_evidence",
+      "instance_path": "/delegation/core",
+      "occurrences": [
+        "/$defs/membership_compensation_evidence/allOf/0/if/properties/delegation/properties/core"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "authority-commit-operations.schema.json",
+      "shape": "/$defs/membership_compensation_evidence",
+      "instance_path": "/terminal_certificate",
+      "occurrences": [
+        "/$defs/membership_compensation_evidence/allOf/0/then/properties/terminal_certificate"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "authority-commit-operations.schema.json",
       "shape": "/$defs/ordinary_realm_bootstrap_alias_submission",
       "instance_path": "/event",
       "occurrences": [
@@ -583,6 +622,26 @@
       "instance_path": "/scan",
       "occurrences": [
         "/$defs/peer_stream_scan_request_body/allOf/0/properties/scan"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "authority-commit-operations.schema.json",
+      "shape": "/$defs/peer_submit_request_body",
+      "instance_path": "/atomic_submission/membership_compensation_evidence/delegation",
+      "occurrences": [
+        "/$defs/peer_submit_request_body/oneOf/2/oneOf/1/properties/atomic_submission/properties/membership_compensation_evidence/properties/delegation"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "authority-commit-operations.schema.json",
+      "shape": "/$defs/peer_submit_request_body",
+      "instance_path": "/atomic_submission/membership_compensation_evidence/delegation/core",
+      "occurrences": [
+        "/$defs/peer_submit_request_body/oneOf/2/oneOf/1/properties/atomic_submission/properties/membership_compensation_evidence/properties/delegation/properties/core"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -1383,9 +1442,29 @@
     {
       "schema_file": "keypackage-operations.schema.json",
       "shape": "/$defs/keypackages_claim_request_body",
+      "instance_path": "/mls_join_admission_receipt/commitment/reservation",
+      "occurrences": [
+        "/$defs/keypackages_claim_request_body/properties/mls_join_admission_receipt/properties/commitment/properties/reservation"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "keypackage-operations.schema.json",
+      "shape": "/$defs/keypackages_claim_request_body",
       "instance_path": "/target_device_ids",
       "occurrences": [
         "/$defs/keypackages_claim_request_body/allOf/2/then/properties/target_device_ids"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "keypackage-operations.schema.json",
+      "shape": "/$defs/mls_join_commitment",
+      "instance_path": "/reservation",
+      "occurrences": [
+        "/$defs/mls_join_commitment/allOf/0/if/properties/reservation"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -1966,6 +2045,26 @@
       "instance_path": "/deliveries",
       "occurrences": [
         "/$defs/DeviceMessagesGetResponseBody/allOf/0/if/properties/deliveries"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "service-operation-dtos.schema.json",
+      "shape": "/$defs/EventAdmissionSubmission",
+      "instance_path": "/mls_join_admission_receipt/commitment",
+      "occurrences": [
+        "/$defs/EventAdmissionSubmission/allOf/0/if/properties/mls_join_admission_receipt/properties/commitment"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "service-operation-dtos.schema.json",
+      "shape": "/$defs/EventAdmissionSubmission",
+      "instance_path": "/mls_join_admission_receipt/commitment/reservation",
+      "occurrences": [
+        "/$defs/EventAdmissionSubmission/allOf/0/if/properties/mls_join_admission_receipt/properties/commitment/properties/reservation"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -4575,6 +4674,7 @@
         "/$defs/committed_event_submission/allOf/3/if/properties/source_commit": "required_nullable",
         "/$defs/committed_event_submission/properties/event_submission": "required",
         "/$defs/committed_event_submission/properties/genesis_event_ref": "optional",
+        "/$defs/committed_event_submission/properties/join_admission_receipt_digest": "optional",
         "/$defs/committed_event_submission/properties/producer_signer_fact": "optional",
         "/$defs/committed_event_submission/properties/source_commit": "required",
         "/$defs/committed_event_submission/properties/welcomes": "optional",
@@ -4630,11 +4730,15 @@
         "/$defs/membership_compensation_delegation_core/properties/executor_id": "required",
         "/$defs/membership_compensation_delegation_core/properties/executor_service_id": "required",
         "/$defs/membership_compensation_delegation_core/properties/expires_at": "required",
-        "/$defs/membership_compensation_delegation_core/properties/join_commit_ref": "required",
+        "/$defs/membership_compensation_delegation_core/properties/join_commit_ref": "optional",
         "/$defs/membership_compensation_delegation_core/properties/join_event_ref": "required",
+        "/$defs/membership_compensation_delegation_core/properties/reservation_digest": "optional",
         "/$defs/membership_compensation_delegation_core/properties/resource_realm_id": "required",
         "/$defs/membership_compensation_delegation_core/properties/subject_id": "required",
         "/$defs/membership_compensation_delegation_core/properties/verification_method": "required",
+        "/$defs/membership_compensation_evidence/allOf/0/if/properties/delegation": "tristate",
+        "/$defs/membership_compensation_evidence/allOf/0/if/properties/delegation/properties/core": "tristate",
+        "/$defs/membership_compensation_evidence/allOf/0/then/properties/terminal_certificate": "tristate",
         "/$defs/membership_compensation_evidence/properties/delegation": "required",
         "/$defs/membership_compensation_evidence/properties/single_use_binding": "required",
         "/$defs/membership_compensation_evidence/properties/terminal_certificate": "required",
@@ -4647,6 +4751,7 @@
         "/$defs/membership_compensation_terminal_certificate/properties/certified_at": "required",
         "/$defs/membership_compensation_terminal_certificate/properties/delegation_id": "required",
         "/$defs/membership_compensation_terminal_certificate/properties/issuer_id": "required",
+        "/$defs/membership_compensation_terminal_certificate/properties/join_commit_ref": "optional",
         "/$defs/membership_compensation_terminal_certificate/properties/proof": "required",
         "/$defs/membership_compensation_terminal_certificate/properties/status": "required",
         "/$defs/membership_compensation_unit_submission/properties/event_submission": "required",
@@ -4738,6 +4843,11 @@
         "/$defs/peer_submit_request_body/oneOf/0/if/properties/event_submission/properties/event/properties/kind": "required",
         "/$defs/peer_submit_request_body/oneOf/0/properties/branch": "required",
         "/$defs/peer_submit_request_body/oneOf/1/properties/branch": "required",
+        "/$defs/peer_submit_request_body/oneOf/2/oneOf/0/properties/atomic_submission": "optional",
+        "/$defs/peer_submit_request_body/oneOf/2/oneOf/1/properties/atomic_submission": "optional",
+        "/$defs/peer_submit_request_body/oneOf/2/oneOf/1/properties/atomic_submission/properties/membership_compensation_evidence": "required_nullable",
+        "/$defs/peer_submit_request_body/oneOf/2/oneOf/1/properties/atomic_submission/properties/membership_compensation_evidence/properties/delegation": "tristate",
+        "/$defs/peer_submit_request_body/oneOf/2/oneOf/1/properties/atomic_submission/properties/membership_compensation_evidence/properties/delegation/properties/core": "tristate",
         "/$defs/peer_submit_request_body/oneOf/2/properties/branch": "required",
         "/$defs/peer_submit_request_body/oneOf/3/properties/branch": "required",
         "/$defs/peer_submit_request_body/oneOf/4/properties/branch": "required",
@@ -4840,6 +4950,8 @@
       "conditionally_required": [
         "/$defs/committed_event_submission/properties/genesis_event_ref",
         "/$defs/committed_event_submission/properties/producer_signer_fact",
+        "/$defs/membership_compensation_delegation_core/properties/join_commit_ref",
+        "/$defs/membership_compensation_delegation_core/properties/reservation_digest",
         "/$defs/organization_genesis_signer_fact/properties/approval_signatures",
         "/$defs/organization_genesis_signer_fact/properties/producer_resolution",
         "/$defs/organization_genesis_signer_fact/properties/public_key_base64url",
@@ -10441,11 +10553,13 @@
         "/$defs/keypackages_claim_request_body/properties/claim_request_id": "required",
         "/$defs/keypackages_claim_request_body/properties/effective_scope": "required",
         "/$defs/keypackages_claim_request_body/properties/expires_at": "required",
-        "/$defs/keypackages_claim_request_body/properties/first_join_evidence": "optional",
-        "/$defs/keypackages_claim_request_body/properties/first_join_evidence_digest": "optional",
         "/$defs/keypackages_claim_request_body/properties/intended_realm_id": "required",
+        "/$defs/keypackages_claim_request_body/properties/join_admission_receipt_digest": "optional",
         "/$defs/keypackages_claim_request_body/properties/last_resort_allowed": "optional_defaulted",
         "/$defs/keypackages_claim_request_body/properties/mls_group_id": "required",
+        "/$defs/keypackages_claim_request_body/properties/mls_join_admission_receipt": "optional",
+        "/$defs/keypackages_claim_request_body/properties/mls_join_admission_receipt/properties/commitment": "required_nullable",
+        "/$defs/keypackages_claim_request_body/properties/mls_join_admission_receipt/properties/commitment/properties/reservation": "tristate",
         "/$defs/keypackages_claim_request_body/properties/pair_key": "optional",
         "/$defs/keypackages_claim_request_body/properties/requester_account_id": "optional",
         "/$defs/keypackages_claim_request_body/properties/requester_actor_id": "optional",
@@ -10501,26 +10615,10 @@
         "/$defs/mls_claim_finality_request_body/properties/claim_attestation": "required",
         "/$defs/mls_claim_finality_response_body/oneOf/0/properties/proof": "required",
         "/$defs/mls_claim_finality_response_body/oneOf/1/properties/pending": "required",
-        "/$defs/mls_first_join_claim_consent/properties/claim_fields_digest": "required",
-        "/$defs/mls_first_join_claim_consent/properties/claim_request_id": "required",
-        "/$defs/mls_first_join_claim_consent/properties/reservation_digest": "required",
-        "/$defs/mls_first_join_claim_consent/properties/signature": "required",
-        "/$defs/mls_first_join_claim_evidence/properties/authority_locator_hints": "required",
-        "/$defs/mls_first_join_claim_evidence/properties/consent": "required",
-        "/$defs/mls_first_join_claim_evidence/properties/event": "required",
-        "/$defs/mls_first_join_claim_evidence/properties/reservation": "required",
-        "/$defs/mls_first_join_claim_grant/properties/checked_at": "required",
-        "/$defs/mls_first_join_claim_grant/properties/expires_at": "required",
-        "/$defs/mls_first_join_claim_grant/properties/issuer_station_id": "required",
-        "/$defs/mls_first_join_claim_grant/properties/request_digest": "required",
-        "/$defs/mls_first_join_claim_grant/properties/request_id": "required",
-        "/$defs/mls_first_join_claim_grant/properties/signature": "required",
-        "/$defs/mls_first_join_claim_request_body/properties/claim": "required",
-        "/$defs/mls_first_join_claim_request_body/properties/request_id": "required",
-        "/$defs/mls_first_join_claim_response_body/properties/grant": "required",
         "/$defs/mls_join_admission_receipt/properties/commitment": "required",
         "/$defs/mls_join_admission_receipt/properties/issued_at": "required",
         "/$defs/mls_join_admission_receipt/properties/signature": "required",
+        "/$defs/mls_join_commitment/allOf/0/if/properties/reservation": "tristate",
         "/$defs/mls_join_commitment/properties/claim_attestation": "optional",
         "/$defs/mls_join_commitment/properties/reservation": "required",
         "/$defs/mls_join_commitment/properties/signature": "required",
@@ -10549,6 +10647,7 @@
         "/$defs/mls_join_reservation/properties/join_event_ref": "required",
         "/$defs/mls_join_reservation/properties/key_access_revision": "required",
         "/$defs/mls_join_reservation/properties/mls_group_id": "required",
+        "/$defs/mls_join_reservation/properties/post_join_claim_limit": "optional",
         "/$defs/mls_join_reservation/properties/previous_epoch": "required",
         "/$defs/mls_join_reservation/properties/realm_id": "required",
         "/$defs/mls_join_reservation/properties/signature": "required",
@@ -10582,8 +10681,8 @@
         "/$defs/peer_keypackages_claim_fields/properties/claim_request_id": "required",
         "/$defs/peer_keypackages_claim_fields/properties/effective_scope": "required",
         "/$defs/peer_keypackages_claim_fields/properties/expires_at": "required",
-        "/$defs/peer_keypackages_claim_fields/properties/first_join_evidence_digest": "optional",
         "/$defs/peer_keypackages_claim_fields/properties/intended_realm_id": "required",
+        "/$defs/peer_keypackages_claim_fields/properties/join_admission_receipt_digest": "optional",
         "/$defs/peer_keypackages_claim_fields/properties/last_resort_allowed": "optional_defaulted",
         "/$defs/peer_keypackages_claim_fields/properties/mls_group_id": "required",
         "/$defs/peer_keypackages_claim_fields/properties/pair_key": "optional",
@@ -14065,8 +14164,13 @@
         "/$defs/EffectiveGrantSnapshot/properties/evaluated_at": "required",
         "/$defs/EffectiveGrantSnapshot/properties/grants": "required",
         "/$defs/EffectiveGrantSnapshot/properties/state_digest": "required",
+        "/$defs/EventAdmissionSubmission/allOf/0/if/properties/mls_join_admission_receipt": "required_nullable",
+        "/$defs/EventAdmissionSubmission/allOf/0/if/properties/mls_join_admission_receipt/properties/commitment": "tristate",
+        "/$defs/EventAdmissionSubmission/allOf/0/if/properties/mls_join_admission_receipt/properties/commitment/properties/reservation": "tristate",
         "/$defs/EventAdmissionSubmission/properties/approval_signatures": "optional",
         "/$defs/EventAdmissionSubmission/properties/event": "required",
+        "/$defs/EventAdmissionSubmission/properties/membership_compensation_delegation": "optional",
+        "/$defs/EventAdmissionSubmission/properties/membership_compensation_delegation/properties/core": "required_nullable",
         "/$defs/EventAdmissionSubmission/properties/mls_join_admission_receipt": "optional",
         "/$defs/EventDeliveryStatusRequestBody/properties/event_id": "required",
         "/$defs/EventDeliveryStatusResponseBody/properties/event_id": "required",
@@ -14437,6 +14541,7 @@
         "/$defs/AcceptedDevicePossessionProof/properties/predecessor_session_grant_ref",
         "/$defs/AcceptedDevicePossessionProof/properties/request_id",
         "/$defs/DeviceMessagesGetResponseBody/properties/acknowledgement_token",
+        "/$defs/EventAdmissionSubmission/properties/membership_compensation_delegation",
         "/$defs/MorphView/properties/stage",
         "/$defs/OrganizationControlProof/properties/min_signature_count",
         "/$defs/SessionGrantIntrospectGrant/properties/device_binding",

@@ -5636,16 +5636,6 @@
       ]
     },
     {
-      "schema_path": "keypackage-operations.schema.json#/$defs/mls_first_join_claim_grant/properties/issuer_station_id",
-      "property_name": "issuer_station_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "did_core_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:did_core_id"
-      ]
-    },
-    {
       "schema_path": "keypackage-operations.schema.json#/$defs/mls_join_reservation/properties/issuer_station_id",
       "property_name": "issuer_station_id",
       "semantic_category": "responsibility_identity_material",

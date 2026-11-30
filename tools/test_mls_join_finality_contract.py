@@ -67,7 +67,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
             receipt = self.cases[name]['instance']
             commitment = receipt['commitment']
             reservation = commitment['reservation']
-            self.assertEqual('claim_attestation' in commitment, first)
+            self.assertNotIn('claim_attestation', commitment)
             checks = [(reservation, 'ak.mls_join_reservation.v1', reservation['target']['verification_method'], bytes(range(32))),
                       (commitment, 'ak.mls_join_commitment.v1', reservation['committer']['verification_method'], bytes([2])*32),
                       (receipt, 'ak.mls_join_admission_receipt.v1', 'did:webvh:z6mkfixturepsexample:source.example#service', bytes([3])*32)]
@@ -78,11 +78,6 @@ class AdmissionAndFinalityTests(unittest.TestCase):
                     altered = deepcopy(obj)
                     del altered[field]
                     self.assertFalse(verify_signature(altered, key, domain+'\n'), field)
-            if first:
-                target = commitment['claim_attestation']
-                self.assertEqual(target['authorization_event_ref'], reservation['target']['authorization_event_ref'])
-                self.assertEqual(target['leaf_signature_key_base64url'], verifier_key(reservation['target']['verification_method'], bytes(range(32)))['public_key_base64url'])
-
     def test_member_draft_and_private_ingress(self):
         event = fixture('mls-roster-authority')['reserved_member_event']
         unsigned = {k:v for k,v in event.items() if k not in {'event_id','producer_proof'}}
@@ -96,7 +91,8 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         self.assertEqual(proof['jws'], detached_jws(bytes(range(32)),binding)['jws'])
         receipt = self.cases['rejoin_join_signed_receipt']['instance']
         self.assertEqual(receipt['commitment']['reservation']['join_event_ref'],ref)
-        submission = dict(event=event,mls_join_admission_receipt=receipt)
+        submission = dict(event=event, mls_join_admission_receipt=receipt,
+                          membership_compensation_delegation=fixture('mls-roster-authority')['reserved_member_delegation'])
         def validator(doc, fragment):
             return Draft202012Validator({'$ref': 'https://arkret.org/v1/schemas/'
                                         +doc+'.schema.json#/$defs/'+fragment},registry=self.registry)
@@ -208,7 +204,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
                 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
                 Ed25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(raw_key+'==')).verify(
                     base64.urlsafe_b64decode(payload['link_proof']['signature']+'=='), data)
-            self.assertEqual('claim_attestation' in commitment, case['phase'] == 'first')
+            self.assertNotIn('claim_attestation', commitment)
             for obj, seed, domain in [(reservation, bytes(range(32)), 'mls_join_reservation'),
                                       (commitment, bytes([2])*32, 'mls_join_commitment'),
                                       (receipt, bytes([3])*32, 'mls_join_admission_receipt')]:
@@ -219,7 +215,8 @@ class AdmissionAndFinalityTests(unittest.TestCase):
             self.assertTrue(accepts('keypackage-operations', 'mls_join_receipt_issue_request_body',
                                     dict(event=event, reservation=reservation,
                                          claim_request_id=self.claims['request']['claim_request_id'])))
-            submission = dict(event=event, mls_join_admission_receipt=receipt)
+            submission = dict(event=event, mls_join_admission_receipt=receipt,
+                              membership_compensation_delegation=case['delegation'])
             for branch in ('self_submit_request_body', 'peer_submit_request_body/properties/event_submission'):
                 self.assertTrue(accepts('authority-commit-operations', branch, submission))
                 mixed = deepcopy(submission)
