@@ -1315,6 +1315,8 @@ committer 将原回执私下交给草案作者，经 `ak.self.events.command.sub
 
 本节统一顺序适用于目标与提交者均为普通 Human Device 的成员准入。其余专用合同沿用原用途：需要在 J 前取包的非 Human 首加仍绑定确切 claim，重入以 J 领取；使用事后补偿委托时 core 承诺实际 join_commit_ref，继续走原 self 接纳及获胜复制。G 按已验证的原生主体和端点资格选择合同，不接受发送方以省略字段改变分支。
 
+普通 Human 的单次领取预约在目标签署前即须使用带连字符的小写 UUID 作为 admission_id，预登记与签发按原字节核验。该值进入同一尝试的委托、终态证书和单次消费记录；各方不得重编码已签句柄。
+
 **补偿授权与激活。** `ak.authority.membership_compensation.v1` 授权一次限定动作。实际成员 Event 的原签署者在 J 前单独签署 `membership_compensation_delegation`，随私有 EventAdmissionSubmission 与入群回执成对提交。core 的 admission_id、join_event_ref、reservation_digest、subject_id、resource_realm_id 必须逐项匹配原回执与原签 Event。reservation_digest 为 SHA-256(JCS(完整目标已签预约))，绑定原签 Event 摘要、端点和承办者。接纳时 G 将该委托与实际消费的唯一回执摘要及 J 一起冻结。executor_id、executor_service_id、verification_method 固定唯一执行者、归属站及其 proof key。本人加入只可 `ak.member.compensate.leave`，代签只可 `ak.member.compensate.remove`。expires_at 是首次激活的排他期限和履行截止点，必须等于预约期限。delegation_id 逐字为 `ak:membership_compensation_delegation:sha256:` 加 SHA-256(JCS(core)) 的小写十六进制。proof 使用原作者方法的 Ed25519 detached JWS，签名 payload 为 RFC 8785 JCS 的 {delegation_id,core,verification_method,created_at}，后两项逐字取自 proof。G 验签、校验签署时与当前授权及全部入群门，在消费回执并写成员 J 的同一事务冻结委托原件、回执摘要及唯一 J；终局失败零激活。未激活、跨 J 或改执行者均无效。
 
 **原作者离线前的交付。** 原作者在提交成员 Event 前，须经预约的私有认证通道，将同一份完整原签委托交给承办站 C 和指定执行者。两者各自在获准的本地私有存储中耐久保存原件，再向发送方确认对应 admission_id 和完整委托的 JCS 摘要。允许恢复同一原件的确认；缺任一确认时，作者端不得首次提交。C 把原件关联既有预约 journal；执行者只接收自己被指定的原件，不取得 MLS 私钥。若同一预约已有另一委托，须换预约重新准备。两者同站时仍须保证各自可恢复。此交付沿用私有预约的认证与导入方式，不进入成员复制。保存原件本身不激活委托；G 仅在 J 的事务中激活实际收到并验证的那一份。作者提交后即离线时，C 与执行者可凭各自的原件继续，C 不得用另一委托或另一预约的终态签发证书。

@@ -64,6 +64,16 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertEqual('sha256:'+hashlib.sha256(package).hexdigest(), claim['keypackage_ref'])
         self.assertEqual(claim['authorization_event_ref'], receipt['commitment']['reservation']['target']['authorization_event_ref'])
 
+    def test_single_use_reservation_handle_survives_signed_compensation(self):
+        reservation = self.vector['claim']['mls_join_admission_receipt']['commitment']['reservation']
+        self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', reservation))
+        for handle in ('private-reservation', reservation['admission_id'].upper()):
+            self.assertFalse(self.accepts('keypackage-operations', 'mls_join_reservation',
+                                          dict(reservation, admission_id=handle)))
+        separate = dict(reservation, admission_id='private-reservation')
+        del separate['post_join_claim_limit']
+        self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', separate))
+
     def test_conditional_delegation_and_member_carrier(self):
         v = self.vector
         delegation = v['delegation']

@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:0fcca7161a9bf9c2827809d07f25848305cbb8b78fc3db0ac5552cf5425fce88",
+  "contract_digest": "sha256:6fab6bc5eeb7ee77959eba197d4607f037d848ce9b5516d6718990da2dcc63e8",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -81213,7 +81213,25 @@
               }
             },
             "additionalProperties": false,
-            "x-arkret-signature-domain": "ak.mls_join_reservation.v1"
+            "x-arkret-signature-domain": "ak.mls_join_reservation.v1",
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "post_join_claim_limit"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "admission_id": {
+                      "$ref": "./string-profiles.schema.json#/$defs/membership_admission_handle",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    }
+                  }
+                }
+              }
+            ]
           },
           "mls_join_commitment": {
             "type": "object",
@@ -119075,7 +119093,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:a316d2cc8a6411b0c2709d84d1ac6ddde2f871cfc6dc17ad62fde126209d708b"
+      "digest": "sha256:5f5fe86d0bb6220dfe377ed090f159c4100e2e74cc88b50631fe75bb5b09657c"
     },
     {
       "file": "operation-clause-registry.json",

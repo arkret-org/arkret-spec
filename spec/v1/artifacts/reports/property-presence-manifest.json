@@ -13,10 +13,10 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 11036,
+    "total_properties": 11037,
     "total_schema_documents": 174,
     "by_presence_class": {
-      "optional": 2542,
+      "optional": 2543,
       "optional_defaulted": 46,
       "required": 7793,
       "required_nullable": 384,
@@ -10724,6 +10724,7 @@
         "/$defs/mls_join_receipt_issue_request_body/oneOf/1/properties/event": "required",
         "/$defs/mls_join_receipt_issue_response_body/oneOf/0/properties/reservation": "required",
         "/$defs/mls_join_receipt_issue_response_body/oneOf/1/properties/admission_receipt": "required",
+        "/$defs/mls_join_reservation/allOf/0/then/properties/admission_id": "optional",
         "/$defs/mls_join_reservation/properties/admission_id": "required",
         "/$defs/mls_join_reservation/properties/base_group_state_ref": "required",
         "/$defs/mls_join_reservation/properties/cipher_suite": "required",

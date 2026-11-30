@@ -931,7 +931,7 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与补偿normative",
-      "section_digest": "sha256:cf148e3c911f80335112c3ed935a8725914a966c6d788ee60fc0b87be66ddb66",
+      "section_digest": "sha256:1e2637c5ea26b940e5f78e4a48e5776794d3f2c12ffb16607806abdf170599ad",
       "requirement": "Ordinary Human MLS first join and rejoin activate the exact conditional compensation delegation and winning receipt at the member Commit J. Only the target Station receives the winning digest. New allocation requires anchored J, current endpoint authorization and a single durable winning slot. Remote executor compensation is first-admitted at the governor only for the activated, still-current J before any winning Add.",
       "testability_grade": "vector",
       "evidence_refs": [

@@ -2798,7 +2798,25 @@
         }
       },
       "additionalProperties": false,
-      "x-arkret-signature-domain": "ak.mls_join_reservation.v1"
+      "x-arkret-signature-domain": "ak.mls_join_reservation.v1",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "post_join_claim_limit"
+            ]
+          },
+          "then": {
+            "properties": {
+              "admission_id": {
+                "$ref": "./string-profiles.schema.json#/$defs/membership_admission_handle",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              }
+            }
+          }
+        }
+      ]
     },
     "mls_join_commitment": {
       "type": "object",

@@ -37,7 +37,7 @@
       "name": "admission_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",
-      "occurrences": 4,
+      "occurrences": 5,
       "example_path": "authority-commit-operations.schema.json#/$defs/membership_compensation_delegation_core/properties/admission_id",
       "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/membership_admission_handle. One failed-join admission lifecycle, scoped by its exact source and destination Realm, subject Account and covered join Event/RealmCommit. The handle only correlates the delegation, terminal certificate and one-use compensation binding. Authority remains the verified executor, signed delegation, terminal evidence and current membership cut; the handle alone grants no authority and never replaces Event identity or deduplication."
     },
