@@ -218,3 +218,54 @@ class PostJoinAllocationTests(unittest.TestCase):
                 self.assertEqual(case['new_number'],
                                  case['state'] == 'verified_zero' and elapsed >= delay
                                  and (remaining is None or elapsed < remaining))
+
+    def test_compensation_client_resolutions(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from tools.recovery_commit_kat import typed
+        case = fixture('mls-roster-authority')['compensation_replica']
+        cases = case['client_results']
+        decode = lambda value: base64.urlsafe_b64decode(value + '==')
+        for kind, item in [('account_device', cases['device_committed_event']),
+                           ('service', case['replica']['committed_event'])]:
+            with self.subTest(kind=kind):
+                answer = cases[kind]
+                defn = 'compensation_' + kind + '_signer_key_resolution'
+                self.assertTrue(self.accepts('signer-key-operations', defn, answer))
+                other = 'service' if kind == 'account_device' else 'account_device'
+                self.assertFalse(self.accepts('signer-key-operations', defn, cases[other]))
+                for field in ('nonce', 'join_commit_ref', 'delegation', 'terminal_certificate'):
+                    self.assertFalse(self.accepts('signer-key-operations', defn, dict(answer, **{field: 'private'})))
+                c = item['source_commit']
+                event = item['event_submission']['event']
+                sel = answer['selector']
+                self.assertEqual(sel['committed_event_ref'], dict(event_id=event['event_id'], **{
+                    k: c[k] for k in ('commit_id','stream_ref','stream_position')}))
+                self.assertEqual(event['executed_by'], sel['actor'])
+                ex = dict(event_id=event['event_id'], actor=sel['actor'],
+                          verification_method=sel['verification_method'], accepted_at=answer['accepted_at'])
+                if kind == 'account_device':
+                    ex.update(device_id=sel['device_id'], key=answer['key'])
+                    self.assertLess(ex['accepted_at'], c['committed_at'])
+                else:
+                    ex.update(answer['key'])
+                    self.assertEqual(ex['accepted_at'], c['committed_at'])
+                fact = dict(compensation_basis_digest=answer['compensation_basis_digest'], executor_signer_fact=ex)
+                self.assertEqual(c['producer_signer_fact_digest'], digest(fact))
+                self.assertNotEqual(c['producer_signer_fact_digest'], digest(ex))
+                if kind == 'account_device':
+                    wrong = dict(fact, executor_signer_fact=dict(ex, accepted_at=c['committed_at']))
+                    self.assertNotEqual(c['producer_signer_fact_digest'], digest(wrong))
+                public = Ed25519PublicKey.from_public_bytes(decode(answer['key']['public_key_base64url']))
+                proof = event['producer_proof']
+                content = {k:v for k,v in event.items() if k not in ('event_id','producer_proof')}
+                self.assertEqual(typed('event',content), c['event_ref'])
+                self.assertEqual(digest(content), proof['event_digest'])
+                transcript = dict(context='ak.event_proof.v1',event_digest=digest(content),actor_id=event['actor_id'],
+                                  verification_method=sel['verification_method'],created_at=proof['created_at'])
+                header, _, sig = proof['jws'].split('.')
+                public.verify(decode(sig), header.encode()+b'.'+base64.urlsafe_b64encode(jcs(transcript)).rstrip(b'='))
+                gov = Ed25519PublicKey.from_public_bytes(decode(case['source_governor_public_key']))
+                signed = c['signature']
+                self.assertEqual(c['commit_id'], typed('realm_commit',{k:v for k,v in c.items() if k not in ('commit_id','signature')}))
+                self.assertEqual(signed['signed_digest'], digest({k:v for k,v in c.items() if k != 'signature'}))
+                gov.verify(decode(signed['signature']), b'ak.realm_commit_signature.v1\n'+jcs({k:v for k,v in signed.items() if k!='signature'}))

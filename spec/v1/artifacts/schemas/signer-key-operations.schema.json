@@ -611,6 +611,12 @@
               },
               {
                 "$ref": "#/$defs/historical_realm_device_signer_key_resolution"
+              },
+              {
+                "$ref": "#/$defs/compensation_account_device_signer_key_resolution"
+              },
+              {
+                "$ref": "#/$defs/compensation_service_signer_key_resolution"
               }
             ]
           }
@@ -927,6 +933,79 @@
       "additionalProperties": false,
       "x-arkret-max-canonical-bytes": 16384,
       "x-arkret-name-role": "key_resolution"
+    },
+    "compensation_account_device_signer_key_resolution": {
+      "type": "object",
+      "required": [
+        "selector",
+        "status",
+        "key",
+        "accepted_at",
+        "compensation_basis_digest"
+      ],
+      "properties": {
+        "selector": {
+          "$ref": "#/$defs/historical_account_device_selector"
+        },
+        "status": {
+          "$ref": "#/$defs/historical_account_device_signer_key_resolution/properties/status"
+        },
+        "key": {
+          "$ref": "#/$defs/query_signing_key"
+        },
+        "accepted_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp",
+          "description": "Effective time of the referenced historical authorization fact; not an Event arrival or permanent-history acceptance timestamp."
+        },
+        "compensation_basis_digest": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/digest"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-max-canonical-bytes": 16384,
+      "x-arkret-name-role": "key_resolution",
+      "description": "Only for the exact readable Full compensated reduction. Rebuild the original wrapped executor fact and verify the original producer signature."
+    },
+    "compensation_service_signer_key_resolution": {
+      "type": "object",
+      "required": [
+        "selector",
+        "status",
+        "key",
+        "accepted_at",
+        "compensation_basis_digest"
+      ],
+      "properties": {
+        "selector": {
+          "$ref": "#/$defs/historical_service_selector"
+        },
+        "status": {
+          "$ref": "#/$defs/historical_service_signer_key_resolution/properties/status"
+        },
+        "key": {
+          "type": "object",
+          "required": [
+            "public_key_base64url"
+          ],
+          "properties": {
+            "public_key_base64url": {
+              "$ref": "#/$defs/current_device_signing_key/properties/public_key_base64url"
+            }
+          },
+          "additionalProperties": false
+        },
+        "accepted_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp",
+          "description": "Original target governance Commit committed_at; frozen before signing its fact digest."
+        },
+        "compensation_basis_digest": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/digest"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-max-canonical-bytes": 16384,
+      "x-arkret-name-role": "key_resolution",
+      "description": "Only for the exact readable Full compensated reduction. Rebuild the original wrapped executor fact and verify the original producer signature."
     }
   }
 }

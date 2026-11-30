@@ -4178,7 +4178,7 @@
     },
     "membership_compensation_signer_fact": {
       "type": "object",
-      "description": "Only for a source-committed membership reduction with an activated compensation delegation. The original RealmCommit producer_signer_fact_digest covers this entire fact. compensation_basis_digest commits to the salted private opening specified in device-lifecycle section 9.3.",
+      "description": "Only for a source-committed membership reduction with an activated compensation delegation. The original RealmCommit producer_signer_fact_digest covers this entire fact. compensation_basis_digest commits to the salted private opening specified in device-lifecycle section 9.3. Device accepted_at retains the source PCR authorization time. Only the Station executor projection uses the reduction Commit time.",
       "required": [
         "compensation_basis_digest",
         "executor_signer_fact"

@@ -731,6 +731,7 @@
       "value": "did:webvh:z6mkfixture:human.example#ak:device:019a0000-0000-7000-8000-00000000000b",
       "role": "deployment_like_example",
       "sources": [
+        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json",
         "spec/v1/artifacts/fixtures/signer-key-historical-coordinate-fixture.json"
       ]
     },

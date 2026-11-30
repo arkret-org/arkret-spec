@@ -6,11 +6,11 @@
   ],
   "description": "Exhaustive classification of operation DTO schema/status/reason_code/reason properties into closed literals/enums, validated open protocol tokens, or bounded human-readable text. Any unconstrained audited string fails generation.",
   "summary": {
-    "total_fields": 75,
+    "total_fields": 77,
     "by_classification": {
       "bounded_free_text": 6,
       "closed_enum": 32,
-      "closed_literal": 19,
+      "closed_literal": 21,
       "validated_open_reason_code": 18
     },
     "unclassified": 0
@@ -574,6 +574,22 @@
       "shape": "StrandWatchCurrentPresent",
       "field": "status",
       "pointer": "#/$defs/StrandWatchCurrentPresent/properties/status",
+      "classification": "closed_literal",
+      "basis": "JSON Schema const"
+    },
+    {
+      "schema_file": "signer-key-operations.schema.json",
+      "shape": "compensation_account_device_signer_key_resolution",
+      "field": "status",
+      "pointer": "#/$defs/compensation_account_device_signer_key_resolution/properties/status",
+      "classification": "closed_literal",
+      "basis": "JSON Schema const"
+    },
+    {
+      "schema_file": "signer-key-operations.schema.json",
+      "shape": "compensation_service_signer_key_resolution",
+      "field": "status",
+      "pointer": "#/$defs/compensation_service_signer_key_resolution/properties/status",
       "classification": "closed_literal",
       "basis": "JSON Schema const"
     },

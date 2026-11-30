@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 11025,
+    "total_properties": 11036,
     "total_schema_documents": 174,
     "by_presence_class": {
       "optional": 2542,
       "optional_defaulted": 46,
-      "required": 7782,
+      "required": 7793,
       "required_nullable": 384,
       "tristate": 271
     },
@@ -14808,6 +14808,17 @@
         "ak.schema.signer_key_query_response_body.v1 -> #/$defs/query_response_body"
       ],
       "properties": {
+        "/$defs/compensation_account_device_signer_key_resolution/properties/accepted_at": "required",
+        "/$defs/compensation_account_device_signer_key_resolution/properties/compensation_basis_digest": "required",
+        "/$defs/compensation_account_device_signer_key_resolution/properties/key": "required",
+        "/$defs/compensation_account_device_signer_key_resolution/properties/selector": "required",
+        "/$defs/compensation_account_device_signer_key_resolution/properties/status": "required",
+        "/$defs/compensation_service_signer_key_resolution/properties/accepted_at": "required",
+        "/$defs/compensation_service_signer_key_resolution/properties/compensation_basis_digest": "required",
+        "/$defs/compensation_service_signer_key_resolution/properties/key": "required",
+        "/$defs/compensation_service_signer_key_resolution/properties/key/properties/public_key_base64url": "required",
+        "/$defs/compensation_service_signer_key_resolution/properties/selector": "required",
+        "/$defs/compensation_service_signer_key_resolution/properties/status": "required",
         "/$defs/current_account_device_selector/properties/actor": "required",
         "/$defs/current_account_device_selector/properties/device_id": "required",
         "/$defs/current_account_device_selector/properties/sender_kind": "required",
