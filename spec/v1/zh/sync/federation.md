@@ -313,6 +313,8 @@ DID route 更新不得泄露隐藏 stream inventory，也不得取代已签 hand
 
 committed_replication的每项沿现 committed_event_submission原四字段后追加producer_signer_fact。当原sourceCommit有producer_signer_fact_digest时 MUST 恰携一份fact；缺digest禁带fact，原Event仍完整逐字不变，approval_signatures、完整producer_device_evidence/Service audit闭包仍不复制。registered Atomic Direct四项与audit-paired两项复用相同nested载体，各事实与原四项同一materialization事务，无新receipt。local governor 的 Human Account Device／Realm Device 普通业务来源同样必须按已登记的 account_device／realm_device 分支冻结并运输；不得因未走authority_forward而缺供材，也不得据此披露私有 realm_control 原件或位置。
 
+按 device-lifecycle §9.3，补偿减员的执行者事实位于 membership_compensation_signer_fact 中，原治理 Commit 签明完整 fact 的摘要。对有权看到此次减员、历史 floor 晚于原 J 的 R，获胜复制和 peer scan／恢复的 Full 行均只给此次执行者 fact 和含盐私有依据的承诺，R 独立验证执行者签名、原任期签名、披露资格与单次应用。此承诺不提供旧成员或设备记录的读取权。
+
 现 ak.peer.committed_event.read.scan.v1 专用peer_stream_scan_response_body保committed_events/readable_floor/truncated顺序，最后required producer_signer_facts。每个合法Full且原Commit有digest的 Account Device 或 Service row恰一{target,producer_signer_fact}，顺序与page positions一致，target全四坐标等原Commit/Event；其它Fullproducer、withheld/redacted、不可读或无digest旧已签原件 row禁带。缺/重/额外/sibling/隐藏rowfacts整页零安装。扫描请求RFC9421签名不认证response metadata；消费者 MUST 独立验原GovCommit内容ID/签名/治理chain和factdigest、原Event Ed及合法披露，不能因请求signed或transport success便标verified。
 
 membership bootstrap从现签名snapshot＋获准stream tail补材，coldscan/backfill与后续普通replication沿同一原件/fact验证；snapshot current不替代原事实，无第三客户端target来源。self scan/AccountSubscribe wire形状不变，Station只在服务面验证并retain后供既有历史query。不能保留任何可安装Full Event/Commit却绕过fact检查的peer/bootstrap补材支路。

@@ -319,6 +319,12 @@
     },
     {
       "schema": "authority-commit-operations.schema.json",
+      "json_pointer": "/$defs/compensation_station_signer/properties/event_id",
+      "field": "event_id",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "authority-commit-operations.schema.json",
       "json_pointer": "/$defs/direct_conversation_founding_missing_dependency/oneOf/0/properties/event_id",
       "field": "event_id",
       "classification": "complete_event_id"

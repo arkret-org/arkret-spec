@@ -833,7 +833,7 @@
       ]
     },
     {
-      "given": "H has no anchored replica, all independent claim gates pass and request binds J",
+      "given": "A dedicated non-ordinary-Human claim with independent allocation authority binds J while H holds no anchored replica. Ordinary Human first join and rejoin require an anchor and the winning receipt.",
       "expected": {
         "decision": "H signs original J; G checks J in locked admission cut. No independent authority means opaque claim_failed at H"
       },
@@ -2284,7 +2284,74 @@
           "may_submit": true
         }
       ]
-    }
+    },
+    "bootstrap_retry_cases": [
+      {
+        "state": "pending",
+        "elapsed_ms": 120000,
+        "new_number": false
+      },
+      {
+        "state": "unknown",
+        "elapsed_ms": 300000,
+        "new_number": false
+      },
+      {
+        "state": "verified_zero",
+        "elapsed_ms": 59999,
+        "new_number": false
+      },
+      {
+        "state": "verified_zero",
+        "elapsed_ms": 60000,
+        "new_number": true
+      },
+      {
+        "state": "success",
+        "elapsed_ms": 300000,
+        "new_number": false
+      },
+      {
+        "state": "verified_zero",
+        "elapsed_ms": 119999,
+        "consecutive_zero_results": 2,
+        "server_retry_after_ms": 0,
+        "reservation_remaining_at_failure_ms": 200000,
+        "new_number": false
+      },
+      {
+        "state": "verified_zero",
+        "elapsed_ms": 120000,
+        "consecutive_zero_results": 2,
+        "server_retry_after_ms": 0,
+        "reservation_remaining_at_failure_ms": 200000,
+        "new_number": true
+      },
+      {
+        "state": "verified_zero",
+        "elapsed_ms": 65000,
+        "consecutive_zero_results": 1,
+        "server_retry_after_ms": 90000,
+        "reservation_remaining_at_failure_ms": 200000,
+        "new_number": false
+      },
+      {
+        "state": "verified_zero",
+        "elapsed_ms": 90000,
+        "consecutive_zero_results": 1,
+        "server_retry_after_ms": 90000,
+        "reservation_remaining_at_failure_ms": 200000,
+        "new_number": true
+      },
+      {
+        "state": "verified_zero",
+        "elapsed_ms": 60000,
+        "consecutive_zero_results": 1,
+        "server_retry_after_ms": 0,
+        "reservation_remaining_at_failure_ms": 60000,
+        "new_number": false
+      }
+    ]
   },
   "reserved_member_delegation": {
     "delegation_id": "ak:membership_compensation_delegation:sha256:37aa5fdae0bccfa8ecf385f399b92a7e3d641e3cd0009048865369e5d6b415c7",
@@ -2313,6 +2380,106 @@
       "verification_method": "did:webvh:z6mkkatordinary:target.example#ak:device:01904100-0000-7000-8000-00000000aa11",
       "created_at": "2026-08-25T17:33:02.920Z",
       "jws": "eyJhbGciOiJFZDI1NTE5In0..JZQqeUF_AKXtnCzO_1aYtsi8tg6E8t2CXiv69C2MYn4I36IM-_uMCSQBOwTkC_Zw34HCJ2aHAX-SqgWiy-NdCw"
+    }
+  },
+  "compensation_replica": {
+    "original_join_position": 10,
+    "replica_floor": 20,
+    "source_governor_public_key": "fqDjvVLiB8nTsOumXAcE5m_KLY4WWhdSGLF0_EFg5BM",
+    "private_nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "replica": {
+      "unit_kind": "membership_compensation",
+      "committed_event": {
+        "event_submission": {
+          "event": {
+            "kind": "ak.member.state",
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkkatordinary",
+                "station_id": "ak:did_core:webvh:z6mkfixturestationa"
+              }
+            },
+            "created_at": "2026-08-25T17:39:02.920Z",
+            "payload": {
+              "member_id": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:webvh:z6mkkatordinary",
+                  "station_id": "ak:did_core:webvh:z6mkfixturestationa"
+                }
+              },
+              "membership": "leave",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            },
+            "executed_by": {
+              "kind": "service",
+              "service_id": "ak:did_core:webvh:z6mkfixturepsexample"
+            },
+            "authorization_ref": "ak:membership_compensation_delegation:sha256:9219f4093bedf25e871600d6bfa95c83fab4d6c716d5bded4c1e12b2a7b04d43",
+            "event_id": "ak:event:AWFaxTFn8YYmojM3unMLwhcKZIYZzmLHXm3_gyIn1kiZ",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "event_digest": "sha256:615ac53167f18626a23337ba730bc2170a648619ce62c75e6dff832227d64899",
+              "verification_method": "did:webvh:z6mkfixturepsexample:source.example#service",
+              "created_at": "2026-08-25T17:39:02.920Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..OtS9UihLibIsCuaZihxGC9vcpW-X7sU6KBCk6vJQFmxXQsAlbQ2f5Zbk8wkIcmS7PE1_5i5nbPyimd2Yn8i6Aw"
+            }
+          }
+        },
+        "source_commit": {
+          "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+          },
+          "stream_position": 30,
+          "previous_commit_ref": "ak:realm_commit:AR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0d",
+          "event_ref": "ak:event:AWFaxTFn8YYmojM3unMLwhcKZIYZzmLHXm3_gyIn1kiZ",
+          "governance_generation": "1",
+          "authority_ref": "ak:realm_authority_handoff:Af2DAzbIb1MgTXRAuWV-jl0eHzPsfQPtdzgTcM2PoZDF",
+          "committed_at": "2026-08-25T17:39:02.920Z",
+          "producer_signer_fact_digest": "sha256:c2033ef26ef608e7b0b8b144970e7dce78de9e1b5c488115f0dc60a74ed42b74",
+          "commit_id": "ak:realm_commit:ARKdJvSnPEBCMevZ-3r5ToBpuxDIUu_dBOwVKO-ghv6b",
+          "signature": {
+            "context": "ak.realm_commit_signature.v1",
+            "signature_algorithm": "Ed25519",
+            "verification_method": "did:webvh:z6mkfixturegovernor:governor.example#authority-signing-key",
+            "signed_digest": "sha256:4f263c79ffb96fb1c41048e613db4c10bbe0023588d02ee0619c27ed2b460dff",
+            "created_at": "2026-08-25T17:39:02.920Z",
+            "signature": "66FYRH0adqbziSdls5xqf_IQsBmt6Nz0Qdh2msHEt0rmPCUNTxWdiA3Q7aqXBIdlfSgiQ4TGn8i8Ui1DgNH0Dg"
+          }
+        },
+        "producer_signer_fact": {
+          "compensation_basis_digest": "sha256:a7e3e65dce36dd831ccda9c6fc5f78c9b44f9b816bd25e881d78c9e4939d808b",
+          "executor_signer_fact": {
+            "event_id": "ak:event:AWFaxTFn8YYmojM3unMLwhcKZIYZzmLHXm3_gyIn1kiZ",
+            "actor": {
+              "kind": "service",
+              "service_id": "ak:did_core:webvh:z6mkfixturepsexample"
+            },
+            "verification_method": "did:webvh:z6mkfixturepsexample:source.example#service",
+            "public_key_base64url": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E",
+            "accepted_at": "2026-08-25T17:39:02.920Z"
+          }
+        }
+      }
+    },
+    "expected_cases": {
+      "visible_full": "install_once",
+      "exact_retry_after_restart": "original",
+      "withheld": "chain_only",
+      "floor_above_reduction": "no_install",
+      "wrong_generation": "reject",
+      "executor_signature_changed": "reject",
+      "private_evidence_in_replica": "reject",
+      "missing_fact": "reject",
+      "different_basis_digest": "reject"
     }
   }
 }

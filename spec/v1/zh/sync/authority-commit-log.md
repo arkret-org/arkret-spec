@@ -143,7 +143,7 @@ Recovery／SecurityRotation 是 durable workflow，不能包装成单笔「全�
 
 `authority_forward` 是首次接纳：typed `atomic_submission` 支持 audit_paired_event 及 §9.3 已激活委托的 membership_compensation，分别核两槽证据和精确执行者，
 其它既有 self-only 单元不能因此被转发。`registered_atomic_unit` 是已 source-committed 单元的整体复制：
-接收方验证原 source Commit／proof／signer fact、顺序与本机披露资格，整体保存／物化或零写；不重审首次 approval、
+补偿仅携 §9.3 的原减权与 Commit 绑定的执行者事实及加盐依据摘要，私有准入证据由治理方保管。接收方验证原 source Commit／proof／signer fact、顺序与本机披露资格，整体保存／物化或零写；不重审首次 approval、
 不重签 Commit、不产生第二轮 fanout。回传 source acceptance outcome 仅描述原治理站事实，不是接收方新增 finality。
 
 ### 5.2 业务与审计配对单元（normative）
@@ -367,7 +367,7 @@ Realm actor 的 claim 原签发方与交接后的 Add 接受方可以不同，�
 
 ## Account Device signer fact commitment and transfer (Normative)
 
-原RealmCommit在committed_at后signature前 MAY 有 producer_signer_fact_digest；新普通 Human Account Device、Realm Device 与 Applet Service 业务接纳 MUST 携带；Realm 控制事件携私有 realm_control fact，Applet 恢复 Service 事件携私有 realm_recovery_service fact，Human 本人 PCR 的两笔 MLS 恢复提交按 [content-history §9.1](../crypto-media/content-history.md) 承诺其原生核验的 Device fact 摘要，其它既有 producer/PCR native 分支保持原规则。字段可省仅对应没有此类 signer fact 的协议分支，不提供旧版 Applet 身份兼容。摘要为 SHA256(RFC8785_JCS(historical_producer_signer_fact))；该联合严格采用 `authority-commit-operations.schema.json` 登记的 Account Device、Service、Realm Device、realm_control、realm_recovery_service、Agent runtime 与 organization_genesis 七个闭合分支；Organization 原生 Genesis MUST 使用其专用分支，不借其它角色的普通 fact；原 Human Account Device 的字段、编码和摘要不变。Realm Device 使用独立 realm_device fact，不得借用 Account Device 形状；realm_control fact 的私有披露边界仍按 [Realm 主体 §8](../extensions/realm-actors.md#8-exact-控制材料与历史验签) 执行，摘要本身不授予控制原件读取权。fact不含业务targetCommitId/position；Event内容ID先固定，fact准备后入Commit，最终所有字段设完才按现 content-ID规则排commit_id/signature重算ID，再按现RealmCommit signature投影仅排signature签完整对象（包含commit_id与factdigest）。MUST NOT 改字段后保留旧ID/签名，也不得把fact targetCommitId塞回摘要造成环。原proof context与版本不变。
+原RealmCommit在committed_at后signature前 MAY 有 producer_signer_fact_digest；新普通 Human Account Device、Realm Device 与 Applet Service 业务接纳 MUST 携带；Realm 控制事件携私有 realm_control fact，Applet 恢复 Service 事件携私有 realm_recovery_service fact，Human 本人 PCR 的两笔 MLS 恢复提交按 [content-history §9.1](../crypto-media/content-history.md) 承诺其原生核验的 Device fact 摘要，其它既有 producer/PCR native 分支保持原规则。字段可省仅对应没有此类 signer fact 的协议分支，不提供旧版 Applet 身份兼容。摘要为 SHA256(RFC8785_JCS(historical_producer_signer_fact))；该联合严格采用 `authority-commit-operations.schema.json` 登记的 Account Device、Service、Realm Device、realm_control、realm_recovery_service、Agent runtime、organization_genesis 与 membership_compensation_signer_fact 八个闭合分支；Organization 原生 Genesis MUST 使用其专用分支，不借其它角色的普通 fact；原 Human Account Device 的字段、编码和摘要不变。Realm Device 使用独立 realm_device fact，不得借用 Account Device 形状；realm_control fact 的私有披露边界仍按 [Realm 主体 §8](../extensions/realm-actors.md#8-exact-控制材料与历史验签) 执行，摘要本身不授予控制原件读取权。fact不含业务targetCommitId/position；Event内容ID先固定，fact准备后入Commit，最终所有字段设完才按现 content-ID规则排commit_id/signature重算ID，再按现RealmCommit signature投影仅排signature签完整对象（包含commit_id与factdigest）。MUST NOT 改字段后保留旧ID/签名，也不得把fact targetCommitId塞回摘要造成环。原proof context与版本不变。
 
 原immutable fact MUST 与原accepted Commit同寿命持久保留；v1不删除accepted Commit。retention/redaction/withheld只改变合法披露，不补造或替换原事实，也不允许带隐藏row metadata。
 

@@ -300,7 +300,7 @@
     {
       "file": "authority-commit-operations.schema.json",
       "key": "membership_compensation_evidence",
-      "occurrences": 4,
+      "occurrences": 3,
       "disposition": "polymorphic_container",
       "material_families": [
         "proof",

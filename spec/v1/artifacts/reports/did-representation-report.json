@@ -1946,6 +1946,16 @@
       ]
     },
     {
+      "schema_path": "authority-commit-operations.schema.json#/$defs/compensation_station_signer/properties/verification_method",
+      "property_name": "verification_method",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "did_url",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "pattern:^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+      ]
+    },
+    {
       "schema_path": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_missing_dependency/oneOf/3/properties/verification_method",
       "property_name": "verification_method",
       "semantic_category": "responsibility_identity_material",

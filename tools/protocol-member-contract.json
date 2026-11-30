@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:852716c529eac2a3a8f90d60caf2b43469656c5d3a627023a3c7b70e5b7db975",
+  "contract_digest": "sha256:50c938f7125d2733ec773dbe4667879faecf8ffafd72b11b63328287bdae0393",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -20273,7 +20273,25 @@
                 "minItems": 1,
                 "maxItems": 100,
                 "items": {
-                  "$ref": "#/$defs/committed_event_submission"
+                  "$ref": "#/$defs/committed_event_submission",
+                  "not": {
+                    "properties": {
+                      "event_submission": {
+                        "properties": {
+                          "event": {
+                            "required": [
+                              "authorization_ref"
+                            ],
+                            "properties": {
+                              "authorization_ref": {
+                                "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               },
               "unit": {
@@ -21165,6 +21183,53 @@
                     "required": [
                       "producer_signer_fact"
                     ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "event_submission": {
+                      "properties": {
+                        "event": {
+                          "required": [
+                            "authorization_ref"
+                          ],
+                          "properties": {
+                            "authorization_ref": {
+                              "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "producer_signer_fact"
+                  ],
+                  "properties": {
+                    "producer_signer_fact": {
+                      "$ref": "#/$defs/membership_compensation_signer_fact"
+                    },
+                    "source_commit": {
+                      "required": [
+                        "producer_signer_fact_digest"
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "producer_signer_fact"
+                    ],
+                    "properties": {
+                      "producer_signer_fact": {
+                        "$ref": "#/$defs/membership_compensation_signer_fact"
+                      }
+                    }
                   }
                 }
               }
@@ -22211,11 +22276,10 @@
           },
           "membership_compensation_federation_submission": {
             "type": "object",
-            "description": "Peer-only source-committed membership compensation unit. The receiver verifies the full source Event/Commit pair and the unchanged compensation evidence, then atomically claims the same single-use binding and stores the source fact without re-signing a commit or fanout.",
+            "description": "One original compensation Event and its source Commit, including the mandatory Commit-bound public executor fact. Private first-admission evidence and openings never cross this member replication channel.",
             "required": [
               "unit_kind",
-              "committed_event",
-              "membership_compensation_evidence"
+              "committed_event"
             ],
             "properties": {
               "unit_kind": {
@@ -22230,17 +22294,54 @@
                 }
               },
               "committed_event": {
-                "$ref": "#/$defs/committed_event_submission"
-              },
-              "membership_compensation_evidence": {
-                "$ref": "#/$defs/membership_compensation_evidence"
+                "$ref": "#/$defs/committed_event_submission",
+                "allOf": [
+                  {
+                    "required": [
+                      "producer_signer_fact"
+                    ],
+                    "properties": {
+                      "source_commit": {
+                        "required": [
+                          "producer_signer_fact_digest"
+                        ]
+                      },
+                      "producer_signer_fact": {
+                        "$ref": "#/$defs/membership_compensation_signer_fact"
+                      }
+                    },
+                    "not": {
+                      "required": [
+                        "join_admission_receipt_digest"
+                      ]
+                    }
+                  },
+                  {
+                    "properties": {
+                      "event_submission": {
+                        "properties": {
+                          "event": {
+                            "required": [
+                              "authorization_ref"
+                            ],
+                            "properties": {
+                              "authorization_ref": {
+                                "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             },
             "additionalProperties": false
           },
           "membership_compensation_evidence": {
             "type": "object",
-            "description": "Closed transport-only compensation evidence. The verifier recomputes delegation_id as ak:membership_compensation_delegation:sha256:<lowercase_hex SHA-256(JCS(core))>, verifies both signatures and exact join/admission/commit/executor bindings, and compares single_use_binding byte-for-byte. It is never inserted into Event canonical bytes.",
+            "description": "Private first-admission material. The governor verifies both original signatures and exact join/admission/commit/executor bindings and consumes the single use in the accepting transaction. Members receive only the signed result and public executor fact.",
             "required": [
               "delegation",
               "terminal_certificate",
@@ -23312,6 +23413,9 @@
               },
               {
                 "$ref": "#/$defs/organization_genesis_signer_fact"
+              },
+              {
+                "$ref": "#/$defs/membership_compensation_signer_fact"
               }
             ]
           },
@@ -24011,6 +24115,64 @@
                 }
               }
             ]
+          },
+          "compensation_station_signer": {
+            "type": "object",
+            "description": "Original native Station executor method and key verified by the accepting governor at execution. Only for the Service designated in the activated compensation.",
+            "required": [
+              "event_id",
+              "actor",
+              "verification_method",
+              "public_key_base64url",
+              "accepted_at"
+            ],
+            "properties": {
+              "event_id": {
+                "$ref": "./common-ids.schema.json#/$defs/event_id"
+              },
+              "actor": {
+                "$ref": "./signer-key-operations.schema.json#/$defs/signing_service_actor_id"
+              },
+              "verification_method": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+              },
+              "public_key_base64url": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+                "description": "Canonical unpadded base64url of exactly 32 Ed25519 public-key bytes; this is public material, not reusable current authorization.",
+                "x-arkret-member-role": "binary_encoding"
+              },
+              "accepted_at": {
+                "$ref": "./time.schema.json#/$defs/timestamp"
+              }
+            },
+            "additionalProperties": false
+          },
+          "membership_compensation_signer_fact": {
+            "type": "object",
+            "description": "Only for a source-committed membership reduction with an activated compensation delegation. The original RealmCommit producer_signer_fact_digest covers this entire fact. compensation_basis_digest commits to the salted private opening specified in device-lifecycle section 9.3.",
+            "required": [
+              "compensation_basis_digest",
+              "executor_signer_fact"
+            ],
+            "properties": {
+              "compensation_basis_digest": {
+                "$ref": "./keypackage-operations.schema.json#/$defs/digest"
+              },
+              "executor_signer_fact": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/account_device_historical_signer_fact"
+                  },
+                  {
+                    "$ref": "#/$defs/compensation_station_signer"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
           }
         }
       }
@@ -118834,7 +118996,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:f34fe1c290fec4309084febd465d925d75c6d4b76b2a582e1e40d9477ca5f5bc"
+      "digest": "sha256:5202c76e8e587ea6877a6220103599c3e33c5959b211299b0651fac04d071d85"
     },
     {
       "file": "operation-clause-registry.json",
@@ -118914,7 +119076,7 @@
     },
     {
       "file": "test-material-registry.json",
-      "digest": "sha256:9606691e254bcaf3316db423282e345976c5dfd2ecc023b1bb4945faf0e8fb39"
+      "digest": "sha256:8165fe0223b54695bd1c7056acc831b0df95306c3a74e17a5bf787420cb74ab0"
     },
     {
       "file": "vector-registry.json",

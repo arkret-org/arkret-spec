@@ -13,19 +13,19 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 11005,
+    "total_properties": 11025,
     "total_schema_documents": 174,
     "by_presence_class": {
       "optional": 2542,
       "optional_defaulted": 46,
-      "required": 7770,
+      "required": 7782,
       "required_nullable": 384,
-      "tristate": 263
+      "tristate": 271
     },
-    "tristate_occurrences": 263,
-    "tristate_audit_targets": 202,
+    "tristate_occurrences": 271,
+    "tristate_audit_targets": 208,
     "tristate_sdk_dispositions": {
-      "absent_null_equivalent": 191,
+      "absent_null_equivalent": 197,
       "condition_guarded": 11
     }
   },
@@ -57,12 +57,18 @@
     "authority-commit-operations.schema.json/$defs/audit_paired_access_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/audit_paired_watch_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/committed_event_submission/allOf/2/then/properties/event_submission",
+    "authority-commit-operations.schema.json/$defs/committed_event_submission/allOf/4/if/properties/event_submission",
+    "authority-commit-operations.schema.json/$defs/committed_event_submission/allOf/4/if/properties/event_submission/properties/event",
+    "authority-commit-operations.schema.json/$defs/committed_event_submission/allOf/4/then/properties/source_commit",
     "authority-commit-operations.schema.json/$defs/direct_conversation_member_join_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/direct_conversation_realm_create_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/direct_conversation_strand_create_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/membership_compensation_evidence/allOf/0/if/properties/delegation",
     "authority-commit-operations.schema.json/$defs/membership_compensation_evidence/allOf/0/if/properties/delegation/properties/core",
     "authority-commit-operations.schema.json/$defs/membership_compensation_evidence/allOf/0/then/properties/terminal_certificate",
+    "authority-commit-operations.schema.json/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/0/properties/source_commit",
+    "authority-commit-operations.schema.json/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/1/properties/event_submission",
+    "authority-commit-operations.schema.json/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/1/properties/event_submission/properties/event",
     "authority-commit-operations.schema.json/$defs/ordinary_realm_bootstrap_alias_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/ordinary_realm_bootstrap_creator_join_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/ordinary_realm_bootstrap_discovery_submission/allOf/1/properties/event",
@@ -83,6 +89,8 @@
     "authority-commit-operations.schema.json/$defs/peer_submit_request_body/oneOf/2/oneOf/1/properties/atomic_submission/properties/membership_compensation_evidence/properties/delegation/properties/core",
     "authority-commit-operations.schema.json/$defs/peer_submit_request_body/properties/event_submission/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/peer_submit_request_body/properties/event_submission/allOf/1/properties/event/properties/kind",
+    "authority-commit-operations.schema.json/$defs/peer_submit_request_body/properties/replications/items/not/properties/event_submission",
+    "authority-commit-operations.schema.json/$defs/peer_submit_request_body/properties/replications/items/not/properties/event_submission/properties/event",
     "authority-commit-operations.schema.json/$defs/realm_authority_handoff_request_body/allOf/1/then/properties/handoff",
     "authority-commit-operations.schema.json/$defs/realm_authority_handoff_request_body/allOf/2/if/properties/handoff",
     "authority-commit-operations.schema.json/$defs/self_submit_request_body/oneOf/0/allOf/1/properties/event",
@@ -461,7 +469,28 @@
       "shape": "/$defs/committed_event_submission",
       "instance_path": "/event_submission",
       "occurrences": [
-        "/$defs/committed_event_submission/allOf/2/then/properties/event_submission"
+        "/$defs/committed_event_submission/allOf/2/then/properties/event_submission",
+        "/$defs/committed_event_submission/allOf/4/if/properties/event_submission"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "authority-commit-operations.schema.json",
+      "shape": "/$defs/committed_event_submission",
+      "instance_path": "/event_submission/event",
+      "occurrences": [
+        "/$defs/committed_event_submission/allOf/4/if/properties/event_submission/properties/event"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "authority-commit-operations.schema.json",
+      "shape": "/$defs/committed_event_submission",
+      "instance_path": "/source_commit",
+      "occurrences": [
+        "/$defs/committed_event_submission/allOf/4/then/properties/source_commit"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -522,6 +551,36 @@
       "instance_path": "/terminal_certificate",
       "occurrences": [
         "/$defs/membership_compensation_evidence/allOf/0/then/properties/terminal_certificate"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "authority-commit-operations.schema.json",
+      "shape": "/$defs/membership_compensation_federation_submission",
+      "instance_path": "/committed_event/event_submission",
+      "occurrences": [
+        "/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/1/properties/event_submission"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "authority-commit-operations.schema.json",
+      "shape": "/$defs/membership_compensation_federation_submission",
+      "instance_path": "/committed_event/event_submission/event",
+      "occurrences": [
+        "/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/1/properties/event_submission/properties/event"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "authority-commit-operations.schema.json",
+      "shape": "/$defs/membership_compensation_federation_submission",
+      "instance_path": "/committed_event/source_commit",
+      "occurrences": [
+        "/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/0/properties/source_commit"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -701,7 +760,18 @@
       "shape": "/$defs/peer_submit_request_body",
       "instance_path": "/replications/*/event_submission",
       "occurrences": [
-        "/$defs/peer_submit_request_body/allOf/2/properties/replications/items/properties/event_submission"
+        "/$defs/peer_submit_request_body/allOf/2/properties/replications/items/properties/event_submission",
+        "/$defs/peer_submit_request_body/properties/replications/items/not/properties/event_submission"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "authority-commit-operations.schema.json",
+      "shape": "/$defs/peer_submit_request_body",
+      "instance_path": "/replications/*/event_submission/event",
+      "occurrences": [
+        "/$defs/peer_submit_request_body/properties/replications/items/not/properties/event_submission/properties/event"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -4672,12 +4742,23 @@
         "/$defs/committed_event_submission/allOf/2/then/properties/event_submission/properties/event": "required_nullable",
         "/$defs/committed_event_submission/allOf/2/then/properties/event_submission/properties/event/properties/kind": "required",
         "/$defs/committed_event_submission/allOf/3/if/properties/source_commit": "required_nullable",
+        "/$defs/committed_event_submission/allOf/4/else/not/properties/producer_signer_fact": "required",
+        "/$defs/committed_event_submission/allOf/4/if/properties/event_submission": "tristate",
+        "/$defs/committed_event_submission/allOf/4/if/properties/event_submission/properties/event": "tristate",
+        "/$defs/committed_event_submission/allOf/4/if/properties/event_submission/properties/event/properties/authorization_ref": "required",
+        "/$defs/committed_event_submission/allOf/4/then/properties/producer_signer_fact": "required",
+        "/$defs/committed_event_submission/allOf/4/then/properties/source_commit": "tristate",
         "/$defs/committed_event_submission/properties/event_submission": "required",
         "/$defs/committed_event_submission/properties/genesis_event_ref": "optional",
         "/$defs/committed_event_submission/properties/join_admission_receipt_digest": "optional",
         "/$defs/committed_event_submission/properties/producer_signer_fact": "optional",
         "/$defs/committed_event_submission/properties/source_commit": "required",
         "/$defs/committed_event_submission/properties/welcomes": "optional",
+        "/$defs/compensation_station_signer/properties/accepted_at": "required",
+        "/$defs/compensation_station_signer/properties/actor": "required",
+        "/$defs/compensation_station_signer/properties/event_id": "required",
+        "/$defs/compensation_station_signer/properties/public_key_base64url": "required",
+        "/$defs/compensation_station_signer/properties/verification_method": "required",
         "/$defs/direct_conversation_founding_acceptance_outcome/properties/commits": "required",
         "/$defs/direct_conversation_founding_acceptance_outcome/properties/status": "required",
         "/$defs/direct_conversation_founding_acceptance_outcome/properties/unit_kind": "required",
@@ -4743,8 +4824,14 @@
         "/$defs/membership_compensation_evidence/properties/single_use_binding": "required",
         "/$defs/membership_compensation_evidence/properties/terminal_certificate": "required",
         "/$defs/membership_compensation_federation_submission/properties/committed_event": "required",
-        "/$defs/membership_compensation_federation_submission/properties/membership_compensation_evidence": "required",
+        "/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/0/properties/producer_signer_fact": "required",
+        "/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/0/properties/source_commit": "tristate",
+        "/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/1/properties/event_submission": "tristate",
+        "/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/1/properties/event_submission/properties/event": "tristate",
+        "/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/1/properties/event_submission/properties/event/properties/authorization_ref": "required",
         "/$defs/membership_compensation_federation_submission/properties/unit_kind": "required",
+        "/$defs/membership_compensation_signer_fact/properties/compensation_basis_digest": "required",
+        "/$defs/membership_compensation_signer_fact/properties/executor_signer_fact": "required",
         "/$defs/membership_compensation_single_use_binding/properties/admission_id": "required",
         "/$defs/membership_compensation_single_use_binding/properties/delegation_id": "required",
         "/$defs/membership_compensation_terminal_certificate/properties/admission_id": "required",
@@ -4864,6 +4951,9 @@
         "/$defs/peer_submit_request_body/properties/producer_agent_evidence": "optional",
         "/$defs/peer_submit_request_body/properties/producer_device_evidence": "optional",
         "/$defs/peer_submit_request_body/properties/replications": "optional",
+        "/$defs/peer_submit_request_body/properties/replications/items/not/properties/event_submission": "tristate",
+        "/$defs/peer_submit_request_body/properties/replications/items/not/properties/event_submission/properties/event": "tristate",
+        "/$defs/peer_submit_request_body/properties/replications/items/not/properties/event_submission/properties/event/properties/authorization_ref": "required",
         "/$defs/peer_submit_request_body/properties/successor_device_evidence": "optional",
         "/$defs/peer_submit_request_body/properties/unit": "optional",
         "/$defs/readable_floor/properties/floor_commit_id": "required",

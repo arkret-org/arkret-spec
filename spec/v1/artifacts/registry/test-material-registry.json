@@ -970,7 +970,8 @@
       "value": "did:webvh:z6mkfixturegovernor:governor.example#authority-signing-key",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
+        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"
       ]
     },
     {

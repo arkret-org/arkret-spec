@@ -146,3 +146,75 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertTrue(self.accepts('authority-commit-operations', 'committed_event_submission', pair))
         pair['event_submission']['mls_join_admission_receipt'] = self.vector['claim']['mls_join_admission_receipt']
         self.assertFalse(self.accepts('authority-commit-operations', 'committed_event_submission', pair))
+
+    def test_private_opening_and_governor_signed_replica(self):
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from tools.recovery_commit_kat import typed
+        data = fixture('mls-roster-authority')
+        case = data['compensation_replica']
+        replica = case['replica']
+        item = replica['committed_event']
+        unit = self.vector['compensation_forward']['atomic_submission']
+        event = unit['event_submission']['event']
+        fact = item['producer_signer_fact']
+        commit = item['source_commit']
+        private = dict(nonce=case['private_nonce'], join_commit_ref=self.vector['accepted_join_ref'],
+                       member_event=data['reserved_member_event'],
+                       mls_join_admission_receipt=self.vector['claim']['mls_join_admission_receipt'],
+                       compensation_submission=unit)
+        self.assertEqual(fact['compensation_basis_digest'], digest(private))
+        for name in private:
+            self.assertNotEqual(fact['compensation_basis_digest'], digest(dict(private, **{name: None})))
+        self.assertLess(case['original_join_position'], case['replica_floor'])
+        self.assertLess(case['replica_floor'], commit['stream_position'])
+        schema = 'authority-commit-operations'
+        definition = 'membership_compensation_federation_submission'
+        self.assertTrue(self.accepts(schema, definition, replica))
+        for name in ('membership_compensation_evidence', 'join_commit_ref', 'nonce'):
+            self.assertFalse(self.accepts(schema, definition, dict(replica, **{name: private})))
+        missing = deepcopy(replica)
+        del missing['committed_event']['producer_signer_fact']
+        self.assertFalse(self.accepts(schema, definition, missing))
+        self.assertEqual(item['event_submission']['event'], event)
+        self.assertNotIn(self.vector['accepted_join_ref'], json.dumps(replica))
+        self.assertEqual(commit['event_ref'], event['event_id'])
+        self.assertEqual(commit['producer_signer_fact_digest'], digest(fact))
+        self.assertNotEqual(commit['producer_signer_fact_digest'], digest(dict(fact, compensation_basis_digest=digest({}))))
+        body = {k:v for k,v in commit.items() if k != 'signature'}
+        self.assertEqual(commit['commit_id'], typed('realm_commit', {k:v for k,v in body.items() if k != 'commit_id'}))
+        proof = commit['signature']
+        self.assertEqual(proof['signed_digest'], digest(body))
+        self.assertNotEqual(proof['signed_digest'], digest(dict(body, governance_generation='2')))
+        decode = lambda s: base64.urlsafe_b64decode(s + '==')
+        governor = Ed25519PublicKey.from_public_bytes(decode(case['source_governor_public_key']))
+        governor.verify(decode(proof['signature']), b'ak.realm_commit_signature.v1\n' +
+                        jcs({k:v for k,v in proof.items() if k != 'signature'}))
+        signer = fact['executor_signer_fact']
+        self.assertEqual(signer['event_id'], event['event_id'])
+        self.assertEqual(signer['actor'], event['executed_by'])
+        self.assertEqual(signer['accepted_at'], commit['committed_at'])
+        proof = event['producer_proof']
+        self.assertEqual(signer['verification_method'], proof['verification_method'])
+        content = {k:v for k,v in event.items() if k not in ('producer_proof','event_id')}
+        self.assertEqual(proof['event_digest'], digest(content))
+        binding = dict(context='ak.event_proof.v1', event_digest=digest(content), actor_id=event['actor_id'],
+                       verification_method=proof['verification_method'], created_at=proof['created_at'])
+        header, _, signature = proof['jws'].split('.')
+        encoded = base64.urlsafe_b64encode(jcs(binding)).rstrip(b'=')
+        signed = header.encode() + b'.' + encoded
+        executor = Ed25519PublicKey.from_public_bytes(decode(signer['public_key_base64url']))
+        executor.verify(decode(signature), signed)
+        with self.assertRaises(InvalidSignature):
+            governor.verify(decode(signature), signed)
+
+    def test_new_request_after_bootstrap(self):
+        for case in self.vector['bootstrap_retry_cases']:
+            with self.subTest(case=case):
+                delay = max(60000 * 2 ** (case.get('consecutive_zero_results', 1) - 1),
+                            case.get('server_retry_after_ms', 0))
+                elapsed = case['elapsed_ms']
+                remaining = case.get('reservation_remaining_at_failure_ms')
+                self.assertEqual(case['new_number'],
+                                 case['state'] == 'verified_zero' and elapsed >= delay
+                                 and (remaining is None or elapsed < remaining))
