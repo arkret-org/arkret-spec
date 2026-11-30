@@ -193,3 +193,66 @@ class FirstJoinClaimTests(unittest.TestCase):
                     else:
                         self.fail(step)
                 self.assertEqual((grant,len(ledger),joined),(case['grant'],case['allocated'],case['joined']))
+
+    def checked_assertion(self, assertion, nonce):
+        reservation = self.claim['first_join_evidence']['reservation']
+        ref = 'https://arkret.org/v1/schemas/realm-authority-bundle.schema.json#/$defs/current_assertion'
+        self.assertTrue(Draft202012Validator({'$ref': ref}, registry=self.registry).is_valid(assertion))
+        self.assertEqual(assertion['nonce'], nonce)
+        self.assertEqual(assertion['realm_id'], reservation['realm_id'])
+        self.assertEqual(assertion['current_generation'], reservation['governance_generation'])
+        self.assertEqual(assertion['current_service_id'], self.v['governor_response']['grant']['issuer_station_id'])
+        signature = assertion['signature']
+        self.assertEqual(signature['context'], 'ak.realm_authority_current_assertion_signature.v1')
+        self.assertEqual(signature['verification_method'], GOVERNOR['verification_method'])
+        self.assertEqual(signature['signed_digest'], digest({k:v for k,v in assertion.items() if k != 'signature'}))
+        envelope = {k:v for k,v in signature.items() if k != 'signature'}
+        Ed25519PublicKey.from_public_bytes(decode(GOVERNOR['public_key_base64url'])).verify(
+            decode(signature['signature']), signature['context'].encode() + b'\n' + jcs(envelope))
+        return datetime.fromisoformat(assertion['expires_at'])
+
+    def test_first_allocation_uses_both_exclusive_deadlines_at_cas(self):
+        cuts = self.v['allocation_deadlines']
+        grant = self.v['governor_response']['grant']
+        for case in cuts['cases']:
+            with self.subTest(case=case['name']):
+                label = case['assertion']
+                assertion = cuts['assertions'][label]
+                nonce = base64.urlsafe_b64encode(bytes([{'short': 1, 'long': 2}[label]]) * 32).decode().rstrip('=')
+                expires = self.checked_assertion(assertion, nonce)
+                now = datetime.fromisoformat(case['cas_at'])
+                self.assertEqual(int(valid_grant(self.query, grant, now) and now < expires), case['allocated'])
+
+    def test_refresh_is_bound_to_new_query_and_original_claim(self):
+        cuts = self.v['allocation_deadlines']
+        grant = cuts['refreshed_grant']
+        now = datetime.fromisoformat(grant['checked_at'])
+        old_grant = self.v['governor_response']['grant']
+        fresh_query = dict(self.query, request_id=grant['request_id'])
+        self.assertNotEqual(fresh_query['request_id'], self.query['request_id'])
+        self.assertFalse(valid_grant(self.query, grant, now))
+        self.assertFalse(valid_grant(fresh_query, old_grant, now))
+        self.assertLessEqual(datetime.fromisoformat(cuts['assertions']['short']['expires_at']), now)
+        self.assertTrue(valid_grant(fresh_query, grant, now))
+        self.assertLess(now, datetime.fromisoformat(cuts['assertions']['long']['expires_at']))
+        self.assertEqual(grant['request_digest'], old_grant['request_digest'])
+        ledger = {}
+        originals = {'original': (self.query, old_grant), 'refresh': (fresh_query, grant)}
+        for step in cuts['retry_sequence']:
+            query, signed = originals[step['query']]
+            claim = query['claim']
+            slot = (claim['service_binding']['source_id'], claim['claim_request_id'])
+            now = datetime.fromisoformat(step['at'])
+            if slot in ledger:
+                self.assertEqual(ledger[slot], (digest(claim), jcs(self.v['claim_outcome'])))
+                decision = 'original'
+            else:
+                label = step['assertion']
+                nonce = base64.urlsafe_b64encode(bytes([{'short': 1, 'refresh': 3}[label]]) * 32).decode().rstrip('=')
+                expiry = self.checked_assertion(cuts['assertions'][label], nonce)
+                if valid_grant(query, signed, now) and now < expiry:
+                    ledger[slot] = (digest(claim), jcs(self.v['claim_outcome']))
+                    decision = 'allocated'
+                else:
+                    decision = 'expired'
+            self.assertEqual((decision, len(ledger)), (step['result'], step['allocations']))

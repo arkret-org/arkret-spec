@@ -3189,7 +3189,8 @@
           "$ref": "#/$defs/timestamp"
         },
         "expires_at": {
-          "$ref": "#/$defs/timestamp"
+          "$ref": "#/$defs/timestamp",
+          "description": "Exclusive governor deadline. G signs the minimum of checked_at plus 30 seconds, the original claim and reservation expiries, and all applicable expiries of the admission evidence verified by G. At allocation CAS, H independently requires its current time to precede both this value and the expiry of the exact nonce-bound current_assertion associated locally with this query."
         },
         "signature": {
           "$ref": "#/$defs/signature"

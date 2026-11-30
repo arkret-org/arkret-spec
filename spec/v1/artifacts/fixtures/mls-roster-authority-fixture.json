@@ -2308,6 +2308,154 @@
         "allocated": 1,
         "joined": false
       }
-    ]
+    ],
+    "allocation_deadlines": {
+      "assertions": {
+        "short": {
+          "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+          "current_generation": "1",
+          "current_service_id": "ak:did_core:web:station.example",
+          "last_handoff_ref": "ak:realm_authority_handoff:ATcLIIuVZPM8ANVlNLIKSXGdBl0buagiQwDb1pm7Kaxs",
+          "realm_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            },
+            "stream_position": 0,
+            "commit_id": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+          },
+          "nonce": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": "2026-08-25T17:33:09.920Z",
+          "signature": {
+            "context": "ak.realm_authority_current_assertion_signature.v1",
+            "signature_algorithm": "Ed25519",
+            "verification_method": "did:web:station.example#service-1",
+            "signed_digest": "sha256:7fc1de38c1127f8528d5d44e33525f8aee3d1d3824890a76e2a7e65a983da359",
+            "created_at": "2026-08-25T17:33:01.920Z",
+            "signature": "YvcUW8SK507GumlK52upqZrvoeJ5lWbDuEeZL0rChhbik9Um-uet2Y-t0VxWiGNIfPbZxqUiXGRHZkAi59NwBA"
+          }
+        },
+        "long": {
+          "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+          "current_generation": "1",
+          "current_service_id": "ak:did_core:web:station.example",
+          "last_handoff_ref": "ak:realm_authority_handoff:ATcLIIuVZPM8ANVlNLIKSXGdBl0buagiQwDb1pm7Kaxs",
+          "realm_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            },
+            "stream_position": 0,
+            "commit_id": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+          },
+          "nonce": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+          "expires_at": "2026-08-25T17:33:47.920Z",
+          "signature": {
+            "context": "ak.realm_authority_current_assertion_signature.v1",
+            "signature_algorithm": "Ed25519",
+            "verification_method": "did:web:station.example#service-1",
+            "signed_digest": "sha256:801686df1f4251e83b097c3c0a3ba43a8f3b3235d71b6ab4a3c568f7c0dc48e5",
+            "created_at": "2026-08-25T17:33:01.920Z",
+            "signature": "ftmzeuPRqfA4YoourdZkB3gER5_R-U32-H_ikB9J9LPUXhzO6NDOIVujDDhgEwBC9DWQZShaS5Lqh-fONTHTAQ"
+          }
+        },
+        "refresh": {
+          "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+          "current_generation": "1",
+          "current_service_id": "ak:did_core:web:station.example",
+          "last_handoff_ref": "ak:realm_authority_handoff:ATcLIIuVZPM8ANVlNLIKSXGdBl0buagiQwDb1pm7Kaxs",
+          "realm_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            },
+            "stream_position": 0,
+            "commit_id": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+          },
+          "nonce": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+          "expires_at": "2026-08-25T17:33:47.920Z",
+          "signature": {
+            "context": "ak.realm_authority_current_assertion_signature.v1",
+            "signature_algorithm": "Ed25519",
+            "verification_method": "did:web:station.example#service-1",
+            "signed_digest": "sha256:6503c9bf910f704529914434e48c0ced6bdbdac342d662d75af66fa4b5617283",
+            "created_at": "2026-08-25T17:33:10.420Z",
+            "signature": "CFGeD4Hvv9YORUlLn8wsGUn_2R_7kVqtkFU6d6Ln6gZDqSKZv3WXWKPhuQ3plKzzxxhOogaYPGq-3m6dMGQVCg"
+          }
+        }
+      },
+      "refreshed_grant": {
+        "request_id": "ak:request:01904100-0000-7000-8000-000000000002",
+        "request_digest": "sha256:4b60eaf77c2d588bc7516c5f5fdd60ddf919a6ca755629c38705a74578460595",
+        "issuer_station_id": "ak:did_core:web:station.example",
+        "checked_at": "2026-08-25T17:33:10.920Z",
+        "expires_at": "2026-08-25T17:33:40.920Z",
+        "signature": {
+          "kid": "did:web:station.example#service-1",
+          "signature": "aRuRqFD1n6l4icmPHZ_LYEHI-7QU-m5SCS7NY2xjtQLuTm-EBmjeclk6K3XnasMNs-t9tmOg6ab5318muMVHDw"
+        }
+      },
+      "cases": [
+        {
+          "name": "short_last_millisecond",
+          "assertion": "short",
+          "cas_at": "2026-08-25T17:33:09.919Z",
+          "allocated": 1
+        },
+        {
+          "name": "short_at_expiry",
+          "assertion": "short",
+          "cas_at": "2026-08-25T17:33:09.920Z",
+          "allocated": 0
+        },
+        {
+          "name": "short_after_expiry",
+          "assertion": "short",
+          "cas_at": "2026-08-25T17:33:09.921Z",
+          "allocated": 0
+        },
+        {
+          "name": "long_last_millisecond",
+          "assertion": "long",
+          "cas_at": "2026-08-25T17:33:32.919Z",
+          "allocated": 1
+        },
+        {
+          "name": "long_at_expiry",
+          "assertion": "long",
+          "cas_at": "2026-08-25T17:33:32.920Z",
+          "allocated": 0
+        },
+        {
+          "name": "long_after_expiry",
+          "assertion": "long",
+          "cas_at": "2026-08-25T17:33:32.921Z",
+          "allocated": 0
+        }
+      ],
+      "retry_sequence": [
+        {
+          "query": "original",
+          "assertion": "short",
+          "at": "2026-08-25T17:33:09.920Z",
+          "result": "expired",
+          "allocations": 0
+        },
+        {
+          "query": "refresh",
+          "assertion": "refresh",
+          "at": "2026-08-25T17:33:11.920Z",
+          "result": "allocated",
+          "allocations": 1
+        },
+        {
+          "query": "refresh",
+          "assertion": "refresh",
+          "at": "2026-08-26T00:00:00.000Z",
+          "result": "original",
+          "allocations": 1
+        }
+      ]
+    }
   }
 }

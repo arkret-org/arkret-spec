@@ -292,7 +292,7 @@
     },
     {
       "operation_id": "ak.peer.mls.read.first_join_claim.v1",
-      "sha256": "sha256:a1aebbb344813bb5fd0e021715323bc3812d6352b00cfc283b76bbd95e7ac1f2"
+      "sha256": "sha256:e7f2e21ca5e250c674123d34d4a94394ce84c1c88375517c106f07b0d24c431e"
     },
     {
       "operation_id": "ak.peer.mls.read.group_state_material.v1",

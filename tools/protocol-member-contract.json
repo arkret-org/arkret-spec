@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:f10cb5b4a6ad7bd43acd5d3e2b87929b8483c5b3c8aec4f64a9fbc104d049100",
+  "contract_digest": "sha256:bff4c371a16bbcabacfe2e9a4d6f0261bcc2473b18edb38f130ceb8b4d7775b4",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -81319,7 +81319,8 @@
                 "$ref": "#/$defs/timestamp"
               },
               "expires_at": {
-                "$ref": "#/$defs/timestamp"
+                "$ref": "#/$defs/timestamp",
+                "description": "Exclusive governor deadline. G signs the minimum of checked_at plus 30 seconds, the original claim and reservation expiries, and all applicable expiries of the admission evidence verified by G. At allocation CAS, H independently requires its current time to precede both this value and the expiry of the exact nonce-bound current_assertion associated locally with this query."
               },
               "signature": {
                 "$ref": "#/$defs/signature"
