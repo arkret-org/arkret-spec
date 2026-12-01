@@ -2,7 +2,7 @@
   "files": [
     {
       "path": "spec/v1/artifacts/fixtures/account-blocklist-projection-fixture.json",
-      "sha256": "c93dc8ff5874020bc3ba65b92a99454c02c8e9d7bd6d69e8ddc654f3fcc72877"
+      "sha256": "91b5dbca834a9194b8fc43f3af45d71f145d32751467da076d400a484e7c6361"
     },
     {
       "path": "spec/v1/artifacts/fixtures/account-data-cas-convergence-fixture.json",

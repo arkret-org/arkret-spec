@@ -108,7 +108,7 @@
       "observed": "the payload validation outcome for each target form",
       "assertions": [
         "an Organization's official account is filtered by its exact account ActorId and a service by its service ActorId",
-        "whole-Realm notification or default-view preferences are a separate per-Realm client preference and MUST NOT be synthesized out of a personal blocklist",
+        "per-Realm notification preferences MUST NOT be inferred from a personal blocklist",
         "leaving, refusing new writes or revoking sharing use the membership, Contact and capability paths instead"
       ]
     },
