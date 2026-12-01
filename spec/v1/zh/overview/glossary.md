@@ -31,7 +31,7 @@ see_also:
 
 ## 2. 核心术语
 
-> **排序说明**：本表按术语**主题分组**排列（身份 / 边界对象 / 事件与同步 / 授权 / 服务角色等），便于按语义聚类阅读，**不是** canonical 对象序。canonical 对象清单及其权威顺序（Realm / Agent Sidecar / Space（含 Board/List）/ Strand / Message / Relation / Morph / Event / View / Capability）以 [`index.md` §1](../index.md) 为准；§6 等引用对象集合时以该清单为锚点。
+> **排序说明**：本表按术语**主题分组**排列（身份 / 边界对象 / 事件与同步 / 授权 / 服务角色等），便于按语义聚类阅读，**不是** canonical 对象序。canonical 对象清单及其权威顺序（Realm / Agent Sidecar / Space（含 Board/List）/ Strand / Message / Relation / Morph / Event / Capability）以 [`index.md` §1](../index.md) 为准；§6 等引用对象集合时以该清单为锚点。
 
 *Table 1. 术语表（normative）。本表行内的大写规范关键字（MUST / MUST NOT 等）具规范约束力；声明"以本条为单一锚点"的条目即为该约束的 canonical 权威位置。这是 [normative-language.md §4](../conformance/normative-language.md) 容器表默认 informative 规则的已登记例外。*
 
@@ -65,7 +65,7 @@ see_also:
 | Official Realm | 官方边界 | 由组织或 policy 明确确认的 Realm；它是治理 / 安全声明，不等同于用户可见的 Space。 |
 | Realm Link | Realm 关系边 | Realm 之间通过 `ak.realm.link` 表达的显式治理、发现、mirror、confidential extension、迁移等关系；不是 hierarchy，不默认级联权限或历史。 |
 | Space | 结构性分组对象 | 用户可理解的结构容器与导航节点（project、folder、board、list、泳道、calendar bucket、page group 等），ID 形如 `ak:space:`。永远没有自己的 membership / policy / E2EE group / federation policy；metadata 由 `realm_id` 指向的 home Realm 授权，子资源默认 Realm 由 `realm_id` 解析。 |
-| Space Hierarchy | Space 层级 | Space 之间通过 `parent_space_id` + `ak.space.parent` 表达同一 Realm 内的父子关系；跨 Realm 展示使用 View / 普通引用，不传播权限或密钥。 |
+| Space Hierarchy | Space 层级 | Space 之间通过 `parent_space_id` + `ak.space.parent` 表达同一 Realm 内的父子关系；跨 Realm 展示使用 已授权投影 / 普通引用，不传播权限或密钥。 |
 | Discoverability | 可发现性 | 资源是否可被目录、搜索、邀请、组织页或精确链接发现。 |
 | Strand | 协作主对象 | Realm 内承载协作议题、任务、正式表达与讨论轨道的标准对象。 |
 | Track | Strand 轨道 | Strand 内的协作面：`Strand.tracks` map 的 key 与对应 entry。TrackName 以 [`track-name-registry.json`](../../artifacts/registry/track-name-registry.json) 为 canonical 集合；`^[a-z][a-z0-9_]{0,63}$` 只是登记语法，未登记名称 fail closed。当前 active 名称为 `discussion` 与 `synthesis`。Track 可持有自己的配置；`synthesis` entry 还可持有独立正文。Track 不携带独立的 membership / history visibility / E2EE security boundary——整个 Strand 共享单一 effective scope（取自所属 Realm）。默认入口按 track primary 解析规则得到（见 Strand primary track 条目）。详见 [`../models/strand-and-message.md` §4.4](../models/strand-and-message.md) 与 [`spec-map.md` §3.2](../spec-map.md)。 |
@@ -86,7 +86,7 @@ see_also:
 | Signal Extension | 信号扩展 | 可选 encrypted-only live rail。presence、typing、read receipt 与 call signaling 的精确 kind、target 和内容位于 `SignalEnvelope.encrypted_payload`，外层只暴露 scope、sender、RealmCommit basis 与三值 `signal_class`。它不进入 Event history、current state、RealmCommit coverage 或 backfill。 |
 | Signal（消歧） | 信号（消歧） | 本规范中未加限定的 “Signal” 一律指本协议的 Signal 平面（`SignalEnvelope` / `signal_class` / `ak.self.signal.*`）。引用同名即时通讯产品的设计时 MUST 使用全称并带产品限定，例如 “Signal SVR”、“Signal SealedSession”，不得写作裸 “Signal”。 |
 | Kernel | 协议内核 | Arkret v1 的安全与收敛原语层，只包含 identity proof、scope/lifecycle、authority-commit、授权、MLS/key delivery、审计承诺、邀请与设备/账号安全。Kernel 不依赖 Collaboration Base 或任何 Extension。 |
-| Collaboration Base | 协作基础包 | 官方基础协作层，包含 Strand、Message/Content、Relation、View 与 long text 等通用协作对象；依赖 Kernel，但不属于 Kernel。不得缩写为 authority-commit。 |
+| Collaboration Base | 协作基础包 | 官方基础协作层，包含 Strand、Message/Content、Relation 与 long text 等通用协作对象；依赖 Kernel，但不属于 Kernel。不得缩写为 authority-commit。 |
 | Extension | 协议扩展 | 通过 Extension Manifest 声明 schema、reducer、action、transport rail、资源上限和 conformance vectors 的可选协议层。裸 “Extension” 仅表示本分层概念；产品扩展必须使用限定名称。 |
 | Extension Manifest | 扩展清单 | 扩展装载、依赖闭包、隔离、资源约束与 conformance 绑定的唯一机器入口；它是签名声明性数据，不是可执行代码或 reducer DSL。 |
 | Device Message | 设备消息 | 可靠的点对点设备队列消息，用于 key verification、secret 分发和 Realm key 请求。它使用 `DeviceMessageEnvelope`，既不是 Event 也不是 Signal。 |
@@ -100,8 +100,7 @@ see_also:
 | HLC | 混合逻辑时钟 | `HLC` 为 `clock` 排序标签，固定格式 `<unix_ms_hex(12)>-<logical_hex(4)>-<node_id_hash(8)>`（hex 字段宽度依次 12 / 4 / 8）；canonical 规则见 [`../conformance/encoding.md` §7](../conformance/encoding.md)。 |
 | Cursor | 同步游标 | `ak:cursor:<base64url>` 形态的不透明 token，`purpose ∈ {stream, barrier}`；只表示某一读取或订阅 rail 的分页/续传位置，不声明因果、RealmCommit、安全或可见性边界，**不得**与任何 Checkpoint 互换。只用于 account 聚合流续传、列表分页与写后读屏障三处；**单条 stream 的扫描不用 cursor**，用 `stream_position` 整数（[`../sync/api-conventions.md` §7.2](../sync/api-conventions.md)）。内部结构与验证规则的单一真相源见 [`../conformance/encoding.md` §8](../conformance/encoding.md)。 |
 | Canonical JSON | 规范 JSON | 确定性 JSON 序列化格式，所有签名/哈希/对账输入必须使用；要求 UTF-8、key 排序、无空白、唯一 number 表示。 |
-| View | 投影定义 | 查询 + kind + renderer + config 的共享可签名对象，定义“怎么看”。 |
-| View.kind | 投影族类 | `collection / timeline / graph / document / composite`。 |
+| 内置投影 | 展示 | Realm 页面查询并呈现已授权的对象。 |
 | Capability | 能力 | 授权语义与对象的绑定关系，授予 subject 执行特定 action。 |
 | Capability Grant | 能力授权对象 | `ak:grant:` 标准对象（schema `ak.schema.capability.v1`）；记录谁在什么条件下可执行何动作。它与 `ak:capability:` 抽象 capability definition 引用不同。 |
 | Policy | 策略 | 运行期约束对象，用于授权、密钥、留存、治理与安全边界。 |
@@ -152,13 +151,13 @@ see_also:
 | Pending state family | pending 状态族 | `pending` 不是跨域统一状态。规范必须使用完整状态名并服从其 owner 状态机，例如 Pending state-changing Event（等待 RealmCommit finality）、Contact `pending_outgoing` / `pending_incoming`（等待双边关系终态）或 `decryption_pending`（等待密钥材料）；实现不得因英文前缀相同而共享转换规则。 |
 | Provisional state family | provisional 状态族 | `provisional` 是“尚未达到所属 owner 的最终可用/可验证条件”的限定词，不是可跨 Realm bootstrap、Contact、MLS 或 resolver 复用的统一 wire 状态。规范与 UI 必须保留完整限定名，并由对应 owner 文档定义进入、退出和失败条件。 |
 | Reducer | 归约器 | 确定性领域函数，从 schema-validated `Event.kind + payload` 与当前领域 revision 产生 current state；治理 Station 按同一 stream 的 commit 顺序执行。 |
-| Materialized State | 物化状态 | Reducer 输出的当前态对象，如 Strand、Relation、View。 |
+| Materialized State | 物化状态 | Reducer 输出的当前态对象，如 Strand、Relation。 |
 | Stream Head | 提交流头 | 某条 Realm/Sidecar authority stream 的最新 `{commit_id,stream_position}`；只证明该 stream 的连续位置，不代表其它 stream。 |
 | epoch | 代际 | 由具体协议定义的代际，不存在通用授权 epoch：(1) **MLS epoch**，见 [`../crypto-media/encryption-and-audit.md`](../crypto-media/encryption-and-audit.md)；(2) **history visibility epoch 边界**，见 [`../governance/history-visibility.md`](../governance/history-visibility.md)；(3) **private contact discovery VOPRF key_epoch**，见 [`../discovery/discovery-directory.md`](../discovery/discovery-directory.md)。普通 Event 的 AuthContext 不重复这些字段；设备 generation 与 Agent key 授权实例按各自确切安全来源验证。 |
 | Causal Barrier | 因果一致性屏障 | 客户端或可选受托 projection 服务在返回查询结果前，依据本地 sync checkpoint 等待特定写入前沿到达的机制；用于保障 read-your-writes 体验。定义见 [`overview/architecture.md` §3.4](./architecture.md)。 |
 | read-your-writes barrier | 读己之所写屏障 | 由 barrier `cursor` 表达，绑定目标 authority stream 的 RealmCommit position；读取至少覆盖该 position 后满足屏障。见 [`overview/architecture.md` §3.4 / §6.3](./architecture.md) 与 [`sync/client-sync.md`](../sync/client-sync.md)。 |
 | Lazy Link | 惰性链接 | 节点处理深度 Graph / Space-hierarchy 查询遇到跨 Realm 引用时，截断返回的不解引用占位链接。其 normative 规则（截断行为、MUST NOT 越权自动化拼接外部图谱、跨域级联展示由有多域权限的客户端主动合成）单源定义在 [`overview/architecture.md` §6.5](./architecture.md)；本条仅作术语指针，不重复承载该规则。 |
-| ReferenceProjectionState | 跨 Realm 引用投影状态 | Relation / View / Space hierarchy / Graph 查询展示跨 Realm 引用时使用的三值投影状态：`accessible`、`lazy_link`、`locked`。该状态只存在于 projection / response metadata，不写入 canonical Relation 对象；`locked` 与目标不存在、不可发现或 policy 拒绝必须不可区分。字段形态与安全约束见 [`relation.md` §4.2.1](../models/relation.md)。 |
+| ReferenceProjectionState | 跨 Realm 引用投影状态 | Relation / 页面投影 / Space hierarchy / Graph 查询展示跨 Realm 引用时使用的三值投影状态：`accessible`、`lazy_link`、`locked`。该状态只存在于 projection / response metadata，不写入 canonical Relation 对象；`locked` 与目标不存在、不可发现或 policy 拒绝必须不可区分。字段形态与安全约束见 [`relation.md` §4.2.1](../models/relation.md)。 |
 | Identity Root | 身份根密钥 | DID method history 中逐代演进的冷控制密钥 `root_i`。它不进入 DID Document `verificationMethod`，不与任何设备、会话或业务密钥复用，只签 DID controller proof 与 PCR genesis / device re-anchor 两类锚事件。 |
 | Plaintext Visible Service | 明文可见服务 | Realm policy 显式声明可接收非加密私有内容或可逆派生摘要的服务。 |
 | History Visibility | 历史可见性 | 控制加入 Realm 后能看到多少历史事件的范围规则。 |
@@ -194,7 +193,7 @@ see_also:
 | Agent Sidecar | 个人 AI 私有工作区 | 独立 `ak:sidecar:` 对象与 native Sidecar scope，每个 `(controller_account_id, source_realm_id)` 至多一个；H 按主人对本 Sidecar 的显式启用与自有 Agent 的有效资格确定 MLS roster。项目由来源 Realm 的治理站授权。详见 [`sidecar.md`](../models/sidecar.md)。 |
 | desired_agent_ids | Agent Sidecar 目标 Agent 集合 | 规范真值是函数 `desired_agent_ids(sidecar, accepted_commit_event_ids)`：H 已接纳主人在本 Sidecar 签署的当前启用记录，且仍 active、runtime-key authorized 的自有 Agents；read DTO 中同名字段只是只读投影。它不包含 target action grant、participation selection 或 MLS/KeyPackage readiness；后者只决定其中哪些 Agent 已进入 `effective_agent_ids`。详见 [`sidecar.md` §5](../models/sidecar.md#5-参与者与有效访问)。 |
 | DeviceMessageEnvelope | 设备消息信封（to-device 队列消息） | 私有点对点设备消息封装（schema artifact [`device-message.schema.json`](../../artifacts/schemas/device-message.schema.json)，title "Arkret Device Message Envelope"）。wire scope = to-device 队列消息（经 `ak.self.device_messages.command.send.v1` / `.command.ack` / `.read.list`，account subscribe `to_device`），**不是** durable shared Realm Event，不进入 reducer / RealmCommit history。prose 用 `to-device`，类型用 `DeviceMessageEnvelope`。 |
-| Account Data | 账户数据（actor-private account data） | actor-private 的个人偏好 / 状态类别（read marker、saved view personalization、通知偏好、个人 blocklist、agent draft / sidecar projection 等）。wire scope = account data（`wire_scope=actor_private_event`，encrypted account data 或 actor-private stream），MUST NOT 进入 shared Realm data/control history 或 RealmCommit coverage。详见 [`client-preferences.md`](../discovery/client-preferences.md)。 |
+| Account Data | 账户数据（actor-private account data） | actor-private 的个人偏好 / 状态类别（read marker、通知偏好、个人 blocklist、agent draft / sidecar projection 等）。wire scope = account data（`wire_scope=actor_private_event`，encrypted account data 或 actor-private stream），MUST NOT 进入 shared Realm data/control history 或 RealmCommit coverage。详见 [`client-preferences.md`](../discovery/client-preferences.md)。 |
 | to-device | 设备直投通道（ephemeral / to-device 队列） | prose 术语：发往特定设备的私有点对点消息通道（正文写小写 `to-device`，章节标题 / title-case 写 `To-Device`，见 CC-06）；类型为 DeviceMessageEnvelope，wire path / 字段为 `device_messages` / `to_device`。wire scope = to-device 队列（非 durable shared event）。详见 [`transport-bindings.md`](../sync/transport-bindings.md)。 |
 | Degraded State / Error Code | 退化状态与标准错误码 | 跨实现必须一致解释的标准退化状态 / 错误标识（如 `decryption_pending`、`state_mismatch`、`projection_incomplete`、`unsupported_feature`、`unsupported_event_kind` 等）。其 canonical 取值、语义与逐项 `reason_code` 以 [`artifacts/registry/error-code-registry.json`](../../artifacts/registry/error-code-registry.json) 为单一权威来源；本术语表不重复枚举具体码值。 |
 | soft_deny | 策略软拒绝（运行时求值结果） | `soft_deny` 是本地 policy 求值后的软拒绝，通常表示 default client 不应提交或应降级，但不写入持久 moderation state。**v1 没有与之对称的 `soft_fail` 通用状态**：依赖、新鲜度或授权材料未能取得是**评估未完成**，按 `dependency_missing` / `partial_auth_state` / `temporarily_unavailable` 与 `retry_after_ms` 报告，MUST NOT 被表示成 policy decision 取值，也 MUST NOT 被缓存为 allow。二者的 retry、cache 和 UI 处理 MUST 分离。 |

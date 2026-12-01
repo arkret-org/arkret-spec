@@ -561,7 +561,7 @@ components:
     DirectorySearchRealmsRequestBody:
       $ref: ../schemas/directory-operations.schema.json#/$defs/directory_search_realms_request_body
     DocumentMorphView:
-      $ref: ../schemas/view.schema.json#/$defs/document_morph_view
+      $ref: ../schemas/morph.schema.json#/$defs/document_morph_view
     EffectiveGrantSnapshot:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/EffectiveGrantSnapshot
     ErasureReceiptPackage:

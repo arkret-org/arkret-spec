@@ -2718,7 +2718,7 @@
       "context": "grant_constraint",
       "since_revision": "2026-05-31",
       "rejection_level": "hard_reject",
-      "replacement": "allowed_view_ids / allowed_strand_ids / denied_strand_ids / allowed_space_ids / denied_space_ids / realm_ids / approval_principal_ids",
+      "replacement": "allowed_strand_ids / denied_strand_ids / allowed_space_ids / denied_space_ids / realm_ids / approval_principal_ids",
       "allowed_contexts": [
         "changelog",
         "negative_test"
@@ -2727,7 +2727,6 @@
       "match": {
         "kind": "field",
         "values": [
-          "allowed_view_refs",
           "allowed_strand_refs",
           "allowed_circle_refs",
           "denied_strand_refs",

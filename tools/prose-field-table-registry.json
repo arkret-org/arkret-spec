@@ -150,7 +150,6 @@
       "schema_ref": "space.schema.json#",
       "external_field_mentions": [
         "event_id",
-        "view_id",
         "max_active_strand_count",
         "active_strand_count_enforcement"
       ]
@@ -202,18 +201,6 @@
     {
       "document": "spec/v1/zh/models/strand-and-message.md",
       "schema_ref": "strand.schema.json#/$defs/strand_track",
-      "external_field_mentions": []
-    },
-    {
-      "document": "spec/v1/zh/models/views.md",
-      "schema_ref": "view.schema.json#",
-      "external_field_mentions": [
-        "event_id"
-      ]
-    },
-    {
-      "document": "spec/v1/zh/models/views.md",
-      "schema_ref": "view.schema.json#/$defs/collection_configuration",
       "external_field_mentions": []
     },
     {

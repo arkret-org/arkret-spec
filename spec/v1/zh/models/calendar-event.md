@@ -19,7 +19,7 @@ see_also:
 
 ## 1. 模型与激活
 
-Calendar event 是一个带 Calendar schedule 子树的 Strand，而不是新的顶层对象 kind。事件标题、描述、议程和附件继续由 Strand / Message / Morph / Relation 表达；日程语义由 Strand metadata 中的 schedule 子树表达。实现 MUST NOT 新增 calendar 专用 typed id。可视化日历、gantt 或 agenda 是 View renderer / projection，而不是新的真相源。
+Calendar event 是一个带 Calendar schedule 子树的 Strand，而不是新的顶层对象 kind。事件标题、描述、议程和附件继续由 Strand / Message / Morph / Relation 表达；日程语义由 Strand metadata 中的 schedule 子树表达。实现 MUST NOT 新增 calendar 专用 typed id。可视化日历、gantt 或 agenda 是 客户端派生展示，而不是新的真相源。
 
 `ak.profile.calendar_event.v1` 只表示**实现 conformance profile**，MUST NOT 被写入对象 metadata 充当对象 kind 或 schema 激活标记。
 

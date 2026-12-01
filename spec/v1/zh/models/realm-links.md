@@ -155,7 +155,7 @@ Realm link 查询返回 link graph，不返回产品导航树。产品导航应�
 
 ## 8. 与 Space Hierarchy 的关系
 
-不同 Realm 的 Space 只能由 View 聚合展示，不能形成跨 Realm parent。例如（缩进表示 View 展示，不是 parent）：
+客户端可以在导航中并列或分层展示已获准读取的多个 Realm 的 Space。每个 Space 的 parent 必须属于同一 Realm。以下缩进仅表示导航层级：
 
 ```text
 Acme (Space, realm_id=R_org)

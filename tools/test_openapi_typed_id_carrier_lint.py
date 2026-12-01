@@ -159,7 +159,7 @@ class OpenApiTypedIdCarrierLintTest(unittest.TestCase):
                 "type": "string",
                 "pattern": (
                     f"^(ak:(realm|space):{EVENT_TOKEN}"
-                    f"|ak:view:{RETIRED_UUIDV8}|did:.+)$"
+                    f"|ak:morph:{RETIRED_UUIDV8}|did:.+)$"
                 ),
             }
 
@@ -169,7 +169,7 @@ class OpenApiTypedIdCarrierLintTest(unittest.TestCase):
         )
         self.assertTrue(
             any(
-                "validates event-derived ak:view with a UUID payload" in failure
+                "validates event-derived ak:morph with a UUID payload" in failure
                 for failure in failures
             ),
             failures,
@@ -271,11 +271,11 @@ class OpenApiTypedIdCarrierLintTest(unittest.TestCase):
 
     def test_union_expansion_reports_one_payload_per_kind(self) -> None:
         branches = lint_artifacts.typed_id_payload_branches(
-            f"^ak:(realm|space|view):{EVENT_TOKEN}$"
+            f"^ak:(realm|space|morph):{EVENT_TOKEN}$"
         )
         self.assertEqual(
             branches,
-            [("realm", EVENT_TOKEN), ("space", EVENT_TOKEN), ("view", EVENT_TOKEN)],
+            [("realm", EVENT_TOKEN), ("space", EVENT_TOKEN), ("morph", EVENT_TOKEN)],
         )
 
     def test_nested_union_expansion_keeps_each_payload(self) -> None:

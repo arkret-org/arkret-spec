@@ -260,7 +260,6 @@ FORBIDDEN_NAMING_ALIAS_KEYS = {
     "disclosure_policy_ref": "disclosure_policy_id",
     "rate_limit_policy_ref": "rate_limit_policy_id",
     "policy_ref": "policy_id for Policy objects, or policy_event_ref for policy-revision Event references",
-    "allowed_view_refs": "allowed_view_ids",
     "allowed_strand_refs": "allowed_strand_ids",
     "denied_strand_refs": "denied_strand_ids",
     "allowed_space_refs": "allowed_space_ids",
@@ -497,15 +496,8 @@ CELL_WRITE_DERIVATIONS = {
     "object_update_actor",
     "object_update_time",
     "object_state_transition_time",
-    # The create-locked half of the same section. `view_create_payload` used to
-    # hand the author a region that still declared `schema`, `realm_id`,
-    # `created_by`, `created_at` and `state`: a signed create could name someone
-    # else as the creator of the object, bind it to a realm the Event was not
-    # committed into, or start it outside `active` -- and every later write
-    # retained those values verbatim, so the forgery became the permanent
-    # create-locked truth. These five names are the registered producers, and
-    # `create_locked` in reducer-managed-path-registry.json is what forces every
-    # other write of the family to retain rather than re-author them.
+    # The creating event supplies these facts. Later writes retain each
+    # create-locked member from the committed value.
     "object_schema_identifier",
     "object_realm_binding",
     "object_create_actor",
@@ -521,11 +513,7 @@ CELL_WRITE_DERIVATIONS = {
     # producer: on an accepted lifecycle Event it yields the state
     # zh/models/common-fields.md section 5.2 maps the kind to -- archive ->
     # archived, restore -> active, tombstone -> tombstoned -- for the one target
-    # object the Event names. It is a reducer rule and not an author permission:
-    # nothing about the patch surface changes, and only a kind registered as a
-    # transition carrier for that family may declare it. The View exemption stays
-    # the single `universal_exemptions` row it always was, because a shared View
-    # has no dedicated lifecycle kind to carry this derivation.
+    # object the Event names. It is a reducer rule and not an author permission.
     "object_lifecycle_state",
 }
 
@@ -651,7 +639,7 @@ KIND_PAYLOAD_RENAME_EXEMPTIONS: dict[str, str] = {
 
 
 # Legitimate kind → payload-class pairs where multiple kinds intentionally
-# share a "category" payload class (object_lifecycle, state, audit, view,
+# share a "category" payload class (object_lifecycle, state, audit,
 # invite, reaction, message_redact, space_state_transition, strand_patch,
 # object_patch). Adding a new dispatch that doesn't match the last-segment
 # rule MUST add the pair here, forcing reviewer awareness of the rename.

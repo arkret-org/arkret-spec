@@ -16,7 +16,7 @@ updated: 2026-11-15
 
 ## 1. 目标
 
-本文定义 Arkret View projection、客户端本地搜索、inbox 和可选受托 search / projection 扩展可复用的标准查询形状。该形状不是必需的远端索引 API；实现是否提供搜索、如何维护本地索引、是否暴露网络查询接口，均由客户端或扩展 profile 决定。任何查询执行都必须可序列化、可验证、可分页，并且不能绕过 Realm policy、`allowed_tracks` action scope、E2EE 可见性与 capability。
+本文定义 Realm 内置投影、客户端本地搜索、inbox 和可选受托 search / projection 扩展可复用的标准查询形状。该形状不是必需的远端索引 API；实现是否提供搜索、如何维护本地索引、是否暴露网络查询接口，均由客户端或扩展 profile 决定。任何查询执行都必须可序列化、可验证、可分页，并且不能绕过 Realm policy、`allowed_tracks` action scope、E2EE 可见性与 capability。
 
 ## 2. Query 对象
 
@@ -39,7 +39,7 @@ updated: 2026-11-15
 字段：
 
 - `realm_ids`: REQUIRED，查询范围。
-- `object_kinds`: OPTIONAL，限制标准对象类型，例如 `realm`、`space`、`strand`、`message`、`morph`、`relation`、`view`。对象类型只在这里表达；不得用 `filters.field=type` 作为别名。`card` 是 View `item_render`，不是 canonical object type；Board/List 容器必须表达为 `object_kinds=["space"]` + `filters` 限制 Space `kind`。Board/List 内部 item 查询仍按被投影对象表达，例如 `object_kinds=["strand"]` 并通过 `contains` relation 约束到目标 Space。
+- `object_kinds`: OPTIONAL，限制标准对象类型，例如 `realm`、`space`、`strand`、`message`、`morph`、`relation`。对象类型只在这里表达；不得用 `filters.field=type` 作为别名。`card` 是 看板展示形式，不是 canonical object type；Board/List 容器必须表达为 `object_kinds=["space"]` + `filters` 限制 Space `kind`。Board/List 内部 item 查询仍按被投影对象表达，例如 `object_kinds=["strand"]` 并通过 `contains` relation 约束到目标 Space。
 - `morph_kinds`: OPTIONAL，当 `object_kinds` 包含 `morph` 时进一步限制开放对象类型。
 - `facets`: OPTIONAL，schema-declared capability hint 过滤。Facet 不替代对象类型，也不绕过授权、schema、policy、`allowed_tracks` action scope 或 E2EE 可见性；查询命中某 facet 不表示调用方获得该 facet 暗示的写入、排序、状态转换或 renderer 能力。
 - `context_ref`: OPTIONAL，`timeline` / `renderer="timeline"` 或 Strand context 的上下文对象引用；它指向业务上下文对象，不指向 RealmCommit。
@@ -167,7 +167,7 @@ Projection 只减少返回字段，不提升权限。
 任何对外暴露可互操作 query / search / projection 语义的执行方 MUST:
 
 - 对 query 做 schema validation。
-- 对 Realm、Strand、Message、Morph、Relation、View 和字段做 authorization filtering。
+- 对 Realm、Strand、Message、Morph、Relation和字段做 authorization filtering。
 - 把 `facets` 仅作为过滤条件和 projection hint；不得因 facet 字符串扩大授权、启用未声明 reducer 或绕过 Morph profile validation。
 - 对 Strand 的所有 track 按所属 Realm 检查成员资格和历史可见性；synthesis 与 discussion 共享相同读取边界。
 - 对高成本 full_text / relation expansion 限流。

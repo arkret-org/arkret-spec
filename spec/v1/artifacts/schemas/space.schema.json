@@ -73,7 +73,7 @@
     },
     "fields": {
       "type": "object",
-      "description": "Space kind-specific fields. For kind=list, max_active_strand_count is an integer 1..100000 and active_strand_count_enforcement is required with enum warn|reject|require_review whenever max_active_strand_count is present; these are the sole write-policy source and MUST NOT be read from View. For kind=board, view_id may identify a default presentation. MUST NOT contain a 'rank' key (rank is a top-level Space field; see relation.md §2 for the symmetric Relation constraint and forbidden-wire-fields.json `fields.rank/space_payload`).",
+      "description": "Space kind-specific fields. For kind=list, max_active_strand_count is an integer 1..100000 and active_strand_count_enforcement is required with enum warn|reject|require_review whenever max_active_strand_count is present; these are the sole write-policy source. MUST NOT contain a 'rank' key (rank is a top-level Space field; see relation.md §2 for the symmetric Relation constraint and forbidden-wire-fields.json `fields.rank/space_payload`).",
       "properties": {
         "max_active_strand_count": {
           "type": "integer",
@@ -273,8 +273,7 @@
               "propertyNames": {
                 "enum": [
                   "max_active_strand_count",
-                  "active_strand_count_enforcement",
-                  "view_id"
+                  "active_strand_count_enforcement"
                 ],
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
@@ -282,8 +281,7 @@
                   "owner": "space.schema.json#/allOf/2/oneOf/1/properties/fields/propertyNames",
                   "values": [
                     "max_active_strand_count",
-                    "active_strand_count_enforcement",
-                    "view_id"
+                    "active_strand_count_enforcement"
                   ]
                 }
               }
@@ -336,11 +334,6 @@
               {
                 "required": [
                   "active_strand_count_enforcement"
-                ]
-              },
-              {
-                "required": [
-                  "view_id"
                 ]
               }
             ]

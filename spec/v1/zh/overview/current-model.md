@@ -21,8 +21,8 @@ Arkret 不是把某个产品的对象名搬进协议，而是把常见协作产�
 | 产品 / 场景概念 | Arkret 中的落点 | 避免误读为 |
 | --- | --- | --- |
 | 聊天群、即时通讯群组、频道 | `Realm` 提供成员与历史边界；一个或多个 `Strand(tracks.discussion)` 承载对话 | `Message` 本身不是房间；`discussion` track 也不是独立 ACL。 |
-| 房间式协作场景 | 通常拆为 `Realm`（状态、成员与历史边界）+ `Strand/Message`（协作主题与消息）+ `View`（时间线 / 话题投影） | v1 core 不使用通用 `Room` 对象根。 |
-| Trello Board / List / Card | `Space(kind=board)` / `Space(kind=list)` / `Strand`，位置由 `ak.strand.move` 与派生 `contains` Relation 表达 | View renderer 不是对象真相；拖拽不能只改 View。 |
+| 房间式协作场景 | 通常拆为 `Realm`（状态、成员与历史边界）+ `Strand/Message`（协作主题与消息）+ 内置页面（时间线 / 话题投影） | v1 core 不使用通用 `Room` 对象根。 |
+| Trello Board / List / Card | `Space(kind=board)` / `Space(kind=list)` / `Strand`，位置由 `ak.strand.move` 与派生 `contains` Relation 表达 | 拖拽写回对应协作对象。 |
 | Jira issue / workflow status / issue links | `Strand` / 顶层 `stage`（8 值）+ 本地 `metadata.fields.<domain>_status` / `Relation(depends_on, blocks, assigned_to, references...)` | Jira-style workflow status 不等于 `state`；`metadata.fields.status` 也不是互操作真相。 |
 | Watchers、订阅、勿扰 | `ak.strand.watch.set` current state + actor-private push rules / DND | Watch 不是访问权；静音不改变别人是否能读对象。 |
 | 小程序 / Bot / 集成服务 | Applet、Agent、Ghost Actor、Morph / Relation 扩展 | 安装一个客户端或插件不等于创建 protocol principal。 |
@@ -65,14 +65,12 @@ Track 可独立启用或关闭，也可原子切换 primary；「只聊天不归
 - `List Space`（`kind=list`）
 - 未来可扩展：`swimlane` / `calendar_bucket` / `page_group` / …（profile 注册）
 
-Strand 在 `Board Space` / `List Space` 中的位置通过 `contains` relation 与 `ak.strand.move` / `ak.strand.reorder` 维护。Space 之间的层级用 Space 自己的 `parent_space_id` + `ak.space.parent` 表达，限定在同一 Realm 内；跨 Realm 展示使用 View，不级联权限或密钥。规范约束见 `models/realm-and-space.md` §3。
+Strand 在 `Board Space` / `List Space` 中的位置通过 `contains` relation 与 `ak.strand.move` / `ak.strand.reorder` 维护。Space 之间的层级用 Space 自己的 `parent_space_id` + `ak.space.parent` 表达，限定在同一 Realm 内；跨 Realm 展示使用已授权投影，不级联权限或密钥。规范约束见 `models/realm-and-space.md` §3。
 
-## 5. View 的职责
+## 5. 内置页面的职责
 
-`View` 只负责查询和渲染：
+内置页面 只负责查询和渲染：
 
-- 看板/列表使用 `View.kind="collection"`，再通过 renderer 表达 `board` / `list` 视图样式
-- View filter / columns / layout 变化写入 `ak.view.update`
 - 拖拽 Strand、切换 List、修改 rank 写入真实对象事件：`ak.strand.move` / `ak.strand.reorder` / `ak.space.update`
 
 ## 6. 权限与成员边界
@@ -105,7 +103,7 @@ Arkret v1 的统一读法是：
 2. `Strand` 是统一协作对象。
 3. `synthesis` / `discussion` 是 Strand 的两个标准 track。
 4. `Space` 是产品结构与工作流容器；`Board Space` / `List Space` 是其中两种形态。
-5. `View` 只做投影，不持有真实对象语义。
+5. 内置页面 只做投影，不持有真实对象语义。
 
 ## 10. 常见功能落点
 
@@ -116,7 +114,6 @@ Arkret v1 的统一读法是：
 | Checklist / subtask | 需要独立负责人、截止时间、评论或审计时用子 `Strand` + `Relation(contains / depends_on / blocks)`；仅作为正文清单时用 content / profile-defined Morph | 不新增通用 `ChecklistItem` core 对象，避免与 Strand/Morph 重叠。 |
 | 自定义字段 | `fields` + Realm schema/profile | 字段名、类型、必填性与迁移由 schema 声明；facet 只做 UI hint。 |
 | 自动化 / Butler / Jira automation | Applet / Agent / policy-bound automation profile | 自动化触发的共享变化以 signed Event 落地，而不是只写投影缓存。 |
-| Saved filter / personal board view | 共享视图用 `View`；个人列宽、折叠、临时 filter 用 actor-private account data | View 是共享投影定义；个人偏好不进入 Realm 共享历史。 |
 | Watchers / assignment / mention | `ak.strand.watch.set`、`Relation(assigned_to)`、结构化 mention node | 访问权先由 Realm scope 判断，再叠加通知偏好。 |
 
 

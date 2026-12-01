@@ -1646,10 +1646,6 @@
       }
     },
     {
-      "schema_id": "ak.schema.view.v1",
-      "file": "schemas/view.schema.json"
-    },
-    {
       "schema_id": "ak.schema.watch_audit_operations.v1",
       "status": "active",
       "file": "schemas/watch-audit-operations.schema.json",

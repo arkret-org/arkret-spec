@@ -1,4 +1,4 @@
-"""Constructibility and named-rejection checks for private transfer and Views."""
+"""Constructibility and named-rejection checks for private transfer."""
 
 import copy
 import json
@@ -11,7 +11,7 @@ from referencing import Registry, Resource
 SCHEMAS = Path(__file__).resolve().parents[1] / "spec/v1/artifacts/schemas"
 
 
-class PrivateTransferAndViewSchemaTest(unittest.TestCase):
+class PrivateTransferSchemaTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         resources = []
@@ -58,20 +58,6 @@ class PrivateTransferAndViewSchemaTest(unittest.TestCase):
             self.assertFalse(validator.is_valid({**stream, field: value}))
         for field in ("nonce_prefix", "segment_bytes"):
             self.assertFalse(validator.is_valid({**whole, field: None}))
-
-    def test_open_view_config_rejects_only_named_forbidden_keys(self):
-        cases = (("collection_configuration", {"item_object_kinds": ["strand"],
-                                       "item_order_by": [{"field": "rank", "direction": "asc"}],
-                                       "grouping": {"mode": "none"}}),
-                 ("collection_grouping", {"mode": "none"}))
-        for definition, value in cases:
-            validator = self.validator("view", definition)
-            validator.validate(value)
-            validator.validate({**value, "x_custom": {"enabled": True}})
-            for field in ("page_size", "selection_policy", "active_strand_count_enforcement"):
-                for rejected in (None, False, 20, "hard"):
-                    with self.subTest(definition=definition, field=field, value=rejected):
-                        self.assertFalse(validator.is_valid({**value, field: rejected}))
 
 
 if __name__ == "__main__":

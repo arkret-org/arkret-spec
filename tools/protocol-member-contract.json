@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:d099bb222ed7f3edd553da34c47ec7e77e52ae0b1b8120958bed8a698695dc71",
+  "contract_digest": "sha256:d8f704269191418596c951b1b2313fb13ae51a43d6dc2726ef950033747ac9a5",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -14709,10 +14709,7 @@
                   "ak.strand.stage.set",
                   "ak.strand.tracks.update",
                   "ak.strand.update",
-                  "ak.strand.watch.set",
-                  "ak.view.create",
-                  "ak.view.reconcile",
-                  "ak.view.update"
+                  "ak.strand.watch.set"
                 ],
                 "x-arkret-value-ownership": {
                   "class": "namespaced_symbol",
@@ -14845,10 +14842,7 @@
                     "ak.strand.stage.set",
                     "ak.strand.tracks.update",
                     "ak.strand.update",
-                    "ak.strand.watch.set",
-                    "ak.view.create",
-                    "ak.view.reconcile",
-                    "ak.view.update"
+                    "ak.strand.watch.set"
                   ]
                 }
               },
@@ -18246,92 +18240,11 @@
                 "if": {
                   "properties": {
                     "event_kind": {
-                      "const": "ak.view.create",
+                      "const": "ak.mls.history_request",
                       "x-arkret-value-ownership": {
                         "class": "namespaced_symbol",
                         "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/125/if/properties/event_kind",
                         "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/125/if/properties/event_kind",
-                        "values": [
-                          "ak.view.create"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "event_kind"
-                  ]
-                },
-                "then": {
-                  "properties": {
-                    "payload": {
-                      "$ref": "./event-payload.schema.json#/$defs/view_create_payload"
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "event_kind": {
-                      "const": "ak.view.reconcile",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/126/if/properties/event_kind",
-                        "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/126/if/properties/event_kind",
-                        "values": [
-                          "ak.view.reconcile"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "event_kind"
-                  ]
-                },
-                "then": {
-                  "properties": {
-                    "payload": {
-                      "$ref": "./event-payload.schema.json#/$defs/view_reconcile_payload"
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "event_kind": {
-                      "const": "ak.view.update",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/127/if/properties/event_kind",
-                        "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/127/if/properties/event_kind",
-                        "values": [
-                          "ak.view.update"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "event_kind"
-                  ]
-                },
-                "then": {
-                  "properties": {
-                    "payload": {
-                      "$ref": "./event-payload.schema.json#/$defs/view_update_payload"
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "event_kind": {
-                      "const": "ak.mls.history_request",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/128/if/properties/event_kind",
-                        "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/128/if/properties/event_kind",
                         "values": [
                           "ak.mls.history_request"
                         ]
@@ -18357,8 +18270,8 @@
                       "const": "ak.mls.history_recovery",
                       "x-arkret-value-ownership": {
                         "class": "namespaced_symbol",
-                        "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/129/if/properties/event_kind",
-                        "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/129/if/properties/event_kind",
+                        "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/126/if/properties/event_kind",
+                        "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/126/if/properties/event_kind",
                         "values": [
                           "ak.mls.history_recovery"
                         ]
@@ -36355,9 +36268,6 @@
             "$ref": "#/$defs/current_organization_moderation_policy"
           },
           {
-            "$ref": "#/$defs/current_view"
-          },
-          {
             "$ref": "#/$defs/current_policy"
           },
           {
@@ -40288,69 +40198,6 @@
               },
               "value": {
                 "$ref": "#/$defs/organization_moderation_policy_value"
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-name-role": "current_state"
-          },
-          "view_value": {
-            "allOf": [
-              {
-                "$ref": "./view.schema.json"
-              },
-              {
-                "not": {
-                  "required": [
-                    "id"
-                  ]
-                }
-              }
-            ],
-            "description": "Closed value of the view current state: the whole View definition object. models/views.md section 3.2 forbids storing the self-reportable id here -- the reader derives it from the subject -- so that ak.view.create's object snapshot and ak.view.reconcile's definition leave exactly one value shape in one family."
-          },
-          "current_view": {
-            "type": "object",
-            "required": [
-              "selector",
-              "source_stream_ref",
-              "revision",
-              "value"
-            ],
-            "description": "Registered projection of one View. models/views.md section 3.2 is normative that ak.view.create, ak.view.update and ak.view.reconcile write ONE family: definition is the complete view.schema.json object and not a second business object, and three authority chains for one View would leave ak.view.update's apply_patch writing onto a result that was never written, which the current-value contract forbids filling with a registered initial_value. create derives the subject from its own event_id; update and reconcile name it in payload.view_id.",
-            "properties": {
-              "selector": {
-                "type": "object",
-                "required": [
-                  "kind",
-                  "view_id"
-                ],
-                "properties": {
-                  "kind": {
-                    "const": "view",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/current_view/properties/selector/properties/kind",
-                      "owner": "current-state.schema.json#/$defs/current_view/properties/selector/properties/kind",
-                      "values": [
-                        "view"
-                      ]
-                    }
-                  },
-                  "view_id": {
-                    "type": "string",
-                    "pattern": "^ak:view:[A-Za-z0-9_-]{44}$"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "source_stream_ref": {
-                "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
-              },
-              "revision": {
-                "$ref": "#/$defs/revision"
-              },
-              "value": {
-                "$ref": "#/$defs/view_value"
               }
             },
             "additionalProperties": false,
@@ -47033,7 +46880,7 @@
           },
           "subject_ref": {
             "type": "string",
-            "pattern": "^(did:[^\\s]+|(?:ak:(realm|event|message|strand|morph|relation|view):[A-Za-z0-9_-]{44}|ak:(blob|device|policy|receipt):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(?:sha256|blake3):[0-9a-f]{64}|sha256:[0-9a-f]{64})$"
+            "pattern": "^(did:[^\\s]+|(?:ak:(realm|event|message|strand|morph|relation):[A-Za-z0-9_-]{44}|ak:(blob|device|policy|receipt):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(?:sha256|blake3):[0-9a-f]{64}|sha256:[0-9a-f]{64})$"
           }
         }
       }
@@ -47191,9 +47038,6 @@
               "ak.strand.tracks.update",
               "ak.strand.update",
               "ak.strand.watch.set",
-              "ak.view.create",
-              "ak.view.reconcile",
-              "ak.view.update",
               "ak.realm_invite_link.create",
               "ak.realm_invite_link.revoke",
               "ak.realm_invite_link.accept"
@@ -47330,9 +47174,6 @@
                 "ak.strand.tracks.update",
                 "ak.strand.update",
                 "ak.strand.watch.set",
-                "ak.view.create",
-                "ak.view.reconcile",
-                "ak.view.update",
                 "ak.realm_invite_link.create",
                 "ak.realm_invite_link.revoke",
                 "ak.realm_invite_link.accept"
@@ -51145,92 +50986,11 @@
             "if": {
               "properties": {
                 "kind": {
-                  "const": "ak.view.create",
+                  "const": "ak.agent.interaction.set",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
                     "authority": "event-envelope.schema.json#/allOf/124/if/properties/kind",
                     "owner": "event-envelope.schema.json#/allOf/124/if/properties/kind",
-                    "values": [
-                      "ak.view.create"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "kind"
-              ]
-            },
-            "then": {
-              "properties": {
-                "payload": {
-                  "$ref": "./event-payload.schema.json#/$defs/view_create_payload"
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "kind": {
-                  "const": "ak.view.reconcile",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/125/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/125/if/properties/kind",
-                    "values": [
-                      "ak.view.reconcile"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "kind"
-              ]
-            },
-            "then": {
-              "properties": {
-                "payload": {
-                  "$ref": "./event-payload.schema.json#/$defs/view_reconcile_payload"
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "kind": {
-                  "const": "ak.view.update",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/126/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/126/if/properties/kind",
-                    "values": [
-                      "ak.view.update"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "kind"
-              ]
-            },
-            "then": {
-              "properties": {
-                "payload": {
-                  "$ref": "./event-payload.schema.json#/$defs/view_update_payload"
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "kind": {
-                  "const": "ak.agent.interaction.set",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/127/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/127/if/properties/kind",
                     "values": [
                       "ak.agent.interaction.set"
                     ]
@@ -51252,8 +51012,8 @@
                       "const": "realm",
                       "x-arkret-value-ownership": {
                         "class": "owned_symbol",
-                        "authority": "event-envelope.schema.json#/allOf/127/then/properties/scope_ref/properties/kind",
-                        "owner": "event-envelope.schema.json#/allOf/127/then/properties/scope_ref/properties/kind",
+                        "authority": "event-envelope.schema.json#/allOf/124/then/properties/scope_ref/properties/kind",
+                        "owner": "event-envelope.schema.json#/allOf/124/then/properties/scope_ref/properties/kind",
                         "values": [
                           "realm"
                         ]
@@ -51267,8 +51027,8 @@
                       "const": "account",
                       "x-arkret-value-ownership": {
                         "class": "owned_symbol",
-                        "authority": "event-envelope.schema.json#/allOf/127/then/properties/actor_id/properties/kind",
-                        "owner": "event-envelope.schema.json#/allOf/127/then/properties/actor_id/properties/kind",
+                        "authority": "event-envelope.schema.json#/allOf/124/then/properties/actor_id/properties/kind",
+                        "owner": "event-envelope.schema.json#/allOf/124/then/properties/actor_id/properties/kind",
                         "values": [
                           "account"
                         ]
@@ -51292,8 +51052,8 @@
                   "const": "ak.realm.actor.create",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/128/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/128/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/125/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/125/if/properties/kind",
                     "values": [
                       "ak.realm.actor.create"
                     ]
@@ -51322,8 +51082,8 @@
                   "const": "ak.realm.actor.control.update",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/129/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/129/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/126/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/126/if/properties/kind",
                     "values": [
                       "ak.realm.actor.control.update"
                     ]
@@ -51352,8 +51112,8 @@
                   "const": "ak.realm.actor.status.set",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/130/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/130/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/127/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/127/if/properties/kind",
                     "values": [
                       "ak.realm.actor.status.set"
                     ]
@@ -51382,8 +51142,8 @@
                   "const": "ak.realm.actor.devices.reset",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/131/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/131/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/128/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/128/if/properties/kind",
                     "values": [
                       "ak.realm.actor.devices.reset"
                     ]
@@ -51412,8 +51172,8 @@
                   "const": "ak.realm.actor.manager.change",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/132/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/132/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/129/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/129/if/properties/kind",
                     "values": [
                       "ak.realm.actor.manager.change"
                     ]
@@ -51466,8 +51226,8 @@
                   ],
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/133/then/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/133/then/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/130/then/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/130/then/properties/kind",
                     "values": [
                       "ak.realm.actor.create",
                       "ak.realm.actor.control.update",
@@ -51497,8 +51257,8 @@
                         "const": "ak.key_backup.active_series",
                         "x-arkret-value-ownership": {
                           "class": "namespaced_symbol",
-                          "authority": "event-envelope.schema.json#/allOf/133/then/allOf/0/if/properties/kind",
-                          "owner": "event-envelope.schema.json#/allOf/133/then/allOf/0/if/properties/kind",
+                          "authority": "event-envelope.schema.json#/allOf/130/then/allOf/0/if/properties/kind",
+                          "owner": "event-envelope.schema.json#/allOf/130/then/allOf/0/if/properties/kind",
                           "values": [
                             "ak.key_backup.active_series"
                           ]
@@ -51522,8 +51282,8 @@
                                 "const": "service",
                                 "x-arkret-value-ownership": {
                                   "class": "owned_symbol",
-                                  "authority": "event-envelope.schema.json#/allOf/133/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
-                                  "owner": "event-envelope.schema.json#/allOf/133/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
+                                  "authority": "event-envelope.schema.json#/allOf/130/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
+                                  "owner": "event-envelope.schema.json#/allOf/130/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
                                   "values": [
                                     "service"
                                   ]
@@ -51583,8 +51343,8 @@
                   "const": "ak.realm.actor.create",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/134/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/134/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/131/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/131/if/properties/kind",
                     "values": [
                       "ak.realm.actor.create"
                     ]
@@ -51603,8 +51363,8 @@
                       "const": "service",
                       "x-arkret-value-ownership": {
                         "class": "owned_symbol",
-                        "authority": "event-envelope.schema.json#/allOf/134/then/properties/actor_id/properties/kind",
-                        "owner": "event-envelope.schema.json#/allOf/134/then/properties/actor_id/properties/kind",
+                        "authority": "event-envelope.schema.json#/allOf/131/then/properties/actor_id/properties/kind",
+                        "owner": "event-envelope.schema.json#/allOf/131/then/properties/actor_id/properties/kind",
                         "values": [
                           "service"
                         ]
@@ -51639,8 +51399,8 @@
                   ],
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/135/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/135/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/132/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/132/if/properties/kind",
                     "values": [
                       "ak.realm.actor.control.update",
                       "ak.realm.actor.devices.reset",
@@ -51675,8 +51435,8 @@
                   ],
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/136/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/136/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/133/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/133/if/properties/kind",
                     "values": [
                       "ak.realm.actor.status.set"
                     ]
@@ -51696,8 +51456,8 @@
                         "const": "owner",
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
-                          "authority": "event-envelope.schema.json#/allOf/136/then/if/properties/payload/properties/gate",
-                          "owner": "event-envelope.schema.json#/allOf/136/then/if/properties/payload/properties/gate",
+                          "authority": "event-envelope.schema.json#/allOf/133/then/if/properties/payload/properties/gate",
+                          "owner": "event-envelope.schema.json#/allOf/133/then/if/properties/payload/properties/gate",
                           "values": [
                             "owner"
                           ]
@@ -51730,8 +51490,8 @@
                             "const": "account",
                             "x-arkret-value-ownership": {
                               "class": "owned_symbol",
-                              "authority": "event-envelope.schema.json#/allOf/136/then/else/properties/actor_id/allOf/1/properties/kind",
-                              "owner": "event-envelope.schema.json#/allOf/136/then/else/properties/actor_id/allOf/1/properties/kind",
+                              "authority": "event-envelope.schema.json#/allOf/133/then/else/properties/actor_id/allOf/1/properties/kind",
+                              "owner": "event-envelope.schema.json#/allOf/133/then/else/properties/actor_id/allOf/1/properties/kind",
                               "values": [
                                 "account"
                               ]
@@ -51767,8 +51527,8 @@
                       ],
                       "x-arkret-value-ownership": {
                         "class": "namespaced_symbol",
-                        "authority": "event-envelope.schema.json#/allOf/137/if/allOf/0/properties/kind",
-                        "owner": "event-envelope.schema.json#/allOf/137/if/allOf/0/properties/kind",
+                        "authority": "event-envelope.schema.json#/allOf/134/if/allOf/0/properties/kind",
+                        "owner": "event-envelope.schema.json#/allOf/134/if/allOf/0/properties/kind",
                         "values": [
                           "ak.device.authorize",
                           "ak.device.revoke",
@@ -51809,8 +51569,8 @@
                   "const": "ak.realm.actor.recovery.begin",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/138/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/138/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/135/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/135/if/properties/kind",
                     "values": [
                       "ak.realm.actor.recovery.begin"
                     ]
@@ -51839,8 +51599,8 @@
                   "const": "ak.realm.actor.control.reset",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/139/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/139/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/136/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/136/if/properties/kind",
                     "values": [
                       "ak.realm.actor.control.reset"
                     ]
@@ -51869,8 +51629,8 @@
                   "const": "ak.realm.actor.recovery.set",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/140/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/140/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/137/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/137/if/properties/kind",
                     "values": [
                       "ak.realm.actor.recovery.set"
                     ]
@@ -51902,8 +51662,8 @@
                   ],
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/141/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/141/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/138/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/138/if/properties/kind",
                     "values": [
                       "ak.realm.actor.recovery.begin",
                       "ak.realm.actor.control.reset"
@@ -51928,8 +51688,8 @@
                           "const": "service",
                           "x-arkret-value-ownership": {
                             "class": "owned_symbol",
-                            "authority": "event-envelope.schema.json#/allOf/141/then/properties/actor_id/allOf/1/properties/kind",
-                            "owner": "event-envelope.schema.json#/allOf/141/then/properties/actor_id/allOf/1/properties/kind",
+                            "authority": "event-envelope.schema.json#/allOf/138/then/properties/actor_id/allOf/1/properties/kind",
+                            "owner": "event-envelope.schema.json#/allOf/138/then/properties/actor_id/allOf/1/properties/kind",
                             "values": [
                               "service"
                             ]
@@ -51946,8 +51706,8 @@
                   ],
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/141/then/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/141/then/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/138/then/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/138/then/properties/kind",
                     "values": [
                       "ak.realm.actor.recovery.begin",
                       "ak.realm.actor.control.reset"
@@ -51984,8 +51744,8 @@
                   "const": "ak.realm.actor.recovery.set",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/142/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/142/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/139/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/139/if/properties/kind",
                     "values": [
                       "ak.realm.actor.recovery.set"
                     ]
@@ -52009,8 +51769,8 @@
                           "const": "account",
                           "x-arkret-value-ownership": {
                             "class": "owned_symbol",
-                            "authority": "event-envelope.schema.json#/allOf/142/then/properties/actor_id/allOf/1/properties/kind",
-                            "owner": "event-envelope.schema.json#/allOf/142/then/properties/actor_id/allOf/1/properties/kind",
+                            "authority": "event-envelope.schema.json#/allOf/139/then/properties/actor_id/allOf/1/properties/kind",
+                            "owner": "event-envelope.schema.json#/allOf/139/then/properties/actor_id/allOf/1/properties/kind",
                             "values": [
                               "account"
                             ]
@@ -52039,8 +51799,8 @@
                   "const": "ak.applet.registration",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/143/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/143/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/140/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/140/if/properties/kind",
                     "values": [
                       "ak.applet.registration"
                     ]
@@ -52059,8 +51819,8 @@
                       "const": "realm",
                       "x-arkret-value-ownership": {
                         "class": "owned_symbol",
-                        "authority": "event-envelope.schema.json#/allOf/143/then/properties/scope_ref/properties/kind",
-                        "owner": "event-envelope.schema.json#/allOf/143/then/properties/scope_ref/properties/kind",
+                        "authority": "event-envelope.schema.json#/allOf/140/then/properties/scope_ref/properties/kind",
+                        "owner": "event-envelope.schema.json#/allOf/140/then/properties/scope_ref/properties/kind",
                         "values": [
                           "realm"
                         ]
@@ -52078,8 +51838,8 @@
                   "const": "ak.realm_invite_link.create",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/144/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/144/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/141/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/141/if/properties/kind",
                     "values": [
                       "ak.realm_invite_link.create"
                     ]
@@ -52105,8 +51865,8 @@
                   "const": "ak.realm_invite_link.revoke",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/145/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/145/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/142/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/142/if/properties/kind",
                     "values": [
                       "ak.realm_invite_link.revoke"
                     ]
@@ -52132,8 +51892,8 @@
                   "const": "ak.realm_invite_link.accept",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/146/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/146/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/143/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/143/if/properties/kind",
                     "values": [
                       "ak.realm_invite_link.accept"
                     ]
@@ -52159,8 +51919,8 @@
                   "const": "ak.mls.history_grant",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/147/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/147/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/144/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/144/if/properties/kind",
                     "values": [
                       "ak.mls.history_grant"
                     ]
@@ -52186,8 +51946,8 @@
                   "const": "ak.mls.history_request",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/148/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/148/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/145/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/145/if/properties/kind",
                     "values": [
                       "ak.mls.history_request"
                     ]
@@ -52227,8 +51987,8 @@
                   "const": "ak.mls.history_recovery",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/149/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/149/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/146/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/146/if/properties/kind",
                     "values": [
                       "ak.mls.history_recovery"
                     ]
@@ -52268,8 +52028,8 @@
                   "const": "ak.key_backup.active_series",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/150/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/150/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/147/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/147/if/properties/kind",
                     "values": [
                       "ak.key_backup.active_series"
                     ]
@@ -52326,8 +52086,8 @@
                   "const": "ak.sidecar.member.state",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/151/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/151/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/148/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/148/if/properties/kind",
                     "values": [
                       "ak.sidecar.member.state"
                     ]
@@ -57761,10 +57521,7 @@
                       "ak.strand.stage.set",
                       "ak.strand.tracks.update",
                       "ak.strand.update",
-                      "ak.strand.watch.set",
-                      "ak.view.create",
-                      "ak.view.reconcile",
-                      "ak.view.update"
+                      "ak.strand.watch.set"
                     ],
                     "x-arkret-value-ownership": {
                       "class": "namespaced_symbol",
@@ -57897,10 +57654,7 @@
                         "ak.strand.stage.set",
                         "ak.strand.tracks.update",
                         "ak.strand.update",
-                        "ak.strand.watch.set",
-                        "ak.view.create",
-                        "ak.view.reconcile",
-                        "ak.view.update"
+                        "ak.strand.watch.set"
                       ]
                     }
                   }
@@ -58047,10 +57801,7 @@
                   "ak.strand.stage.set",
                   "ak.strand.tracks.update",
                   "ak.strand.update",
-                  "ak.strand.watch.set",
-                  "ak.view.create",
-                  "ak.view.reconcile",
-                  "ak.view.update"
+                  "ak.strand.watch.set"
                 ],
                 "x-arkret-value-ownership": {
                   "class": "namespaced_symbol",
@@ -58189,10 +57940,7 @@
                     "ak.strand.stage.set",
                     "ak.strand.tracks.update",
                     "ak.strand.update",
-                    "ak.strand.watch.set",
-                    "ak.view.create",
-                    "ak.view.reconcile",
-                    "ak.view.update"
+                    "ak.strand.watch.set"
                   ]
                 }
               }
@@ -59043,7 +58791,6 @@
                         "morph",
                         "object",
                         "relation",
-                        "view",
                         "event",
                         "actor",
                         "schema",
@@ -59067,7 +58814,6 @@
                           "morph",
                           "object",
                           "relation",
-                          "view",
                           "event",
                           "actor",
                           "schema",
@@ -59110,7 +58856,6 @@
                               "morph",
                               "object",
                               "relation",
-                              "view",
                               "event",
                               "actor",
                               "schema",
@@ -59132,7 +58877,6 @@
                                 "morph",
                                 "object",
                                 "relation",
-                                "view",
                                 "event",
                                 "actor",
                                 "schema",
@@ -62275,7 +62019,7 @@
           },
           "cross_object_redaction_target_ref": {
             "type": "string",
-            "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|morph|relation|view|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$",
+            "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|morph|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$",
             "description": "Cross-object ak.redaction object target. Identical to object_ref except that ak:message: is removed from the typed-object alternation: Message is the only object with a registered object-scoped redact kind, so a Message MUST enter state=redacted through ak.message.redact and MUST NOT be the target of a cross-object ak.redaction (models/common-fields.md 5.2)."
           },
           "device_authorize_payload": {
@@ -65444,7 +65188,7 @@
           },
           "object_ref": {
             "type": "string",
-            "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|message|morph|relation|view|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$"
+            "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|message|morph|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$"
           },
           "organization_moderation_policy_state_payload": {
             "type": "object",
@@ -69115,24 +68859,6 @@
             "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
             "description": "DID URL of a concrete verification method. Bare DIDs are not valid where a key binding is required."
           },
-          "view_reconcile_payload": {
-            "type": "object",
-            "description": "Payload for ak.view.reconcile. view_id is the view current state subject -- zh/models/views.md section 3.2 is normative that all three View kinds write ONE family, so the family is named for the View, not for this payload. definition is the complete author-editable definition (view.schema.json #/$defs/view_definition), not an author-overwritable copy of the materialized object: identity, Realm, schema, creation metadata and lifecycle state are retained from the target pre-state, and update provenance is derived from this Event. Reconcile is neither create object snapshot nor update patch: it replaces the definition wholesale.",
-            "required": [
-              "view_id",
-              "definition"
-            ],
-            "properties": {
-              "view_id": {
-                "type": "string",
-                "pattern": "^ak:view:[A-Za-z0-9_-]{44}$"
-              },
-              "definition": {
-                "$ref": "./view.schema.json#/$defs/view_definition"
-              }
-            },
-            "additionalProperties": false
-          },
           "relation_create_object": {
             "$ref": "./relation.schema.json#/$defs/relation_definition",
             "description": "Relation create input: the closed six-field authoring region of relation.schema.json, not the materialized object. Its optional rank is the only create-time rank carrier. See that definition for why reducer-owned members are absent."
@@ -69284,42 +69010,6 @@
                 "type": "string",
                 "pattern": "^sha256:[0-9a-f]{64}$",
                 "description": "JCS SHA-256 digest of the authority-root current state value this Event expects to replace. The reducer MUST compare-and-swap against it and reject a stale value rather than overwrite. The successor generation is uniquely computed from the pre-state this digest freezes, so no counter is carried on the wire."
-              }
-            },
-            "additionalProperties": false
-          },
-          "view_create_payload": {
-            "type": "object",
-            "description": "Payload for ak.view.create. zh/models/views.md section 3.2 gives the three View kinds three different author loads over one current state family; one shared def with an anyOf of the three branches and no event_kind discriminator admitted every shape on every kind -- an ak.view.update could carry an unconstrained definition object, and an ak.view.create could carry {view_id, patch}. Each kind now binds exactly one closed payload.",
-            "required": [
-              "object"
-            ],
-            "properties": {
-              "object": {
-                "$ref": "./view.schema.json#/$defs/view_definition",
-                "description": "ak.view.create author definition: the same closed authoring region ak.view.reconcile replaces wholesale, NOT the materialized object. The earlier shape was the materialized View minus four banned members, which still handed the author schema, realm_id, created_by, created_at and state -- the create-locked members every later write retains verbatim, so a self-reported creator or realm became permanent truth, and a create could start a View outside its initial state. Those five are now produced by the registered create-lock derivations of zh/models/common-fields.md section 3.3, which also removes the prose-only cross-check that created_by and created_at had to equal the envelope: there is nothing left to cross-check when the reducer is the only writer."
-              }
-            },
-            "additionalProperties": false
-          },
-          "view_update_payload": {
-            "type": "object",
-            "description": "Payload for ak.view.update: the incremental patch surface, and the only shared-View removal path (zh/models/views.md section 3.1). It MUST NOT carry an object snapshot or a whole definition -- those are create and reconcile -- and view_id is required because it is the current state subject.",
-            "required": [
-              "view_id",
-              "patch"
-            ],
-            "properties": {
-              "view_id": {
-                "type": "string",
-                "pattern": "^ak:view:[A-Za-z0-9_-]{44}$"
-              },
-              "patch": {
-                "$ref": "#/$defs/patch"
-              },
-              "expected_state_digest": {
-                "$ref": "#/$defs/digest",
-                "description": "Signed frozen pre-state guard. It names the exact committed current value this patch was authored against: the single value the target current state holds at the position the write is applied, per the accepted order of its own stream. A mismatch fails the Event; it MUST NOT be resolved by choosing an older historical candidate that does match. contract-registry.json registers nothing for it because the v1 state_projection grammar has no expected_prestate member, so it is an admission rule beside the projection rather than part of it."
               }
             },
             "additionalProperties": false
@@ -71354,13 +71044,6 @@
             },
             "uniqueItems": true
           },
-          "allowed_view_ids": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^ak:view:[A-Za-z0-9_-]{44}$"
-            }
-          },
           "allowed_strand_ids": {
             "type": "array",
             "items": {
@@ -71401,34 +71084,6 @@
               "pattern": "^(?!ak:)",
               "minLength": 1,
               "maxLength": 256
-            },
-            "uniqueItems": true
-          },
-          "allowed_view_kinds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
-          },
-          "allowed_view_renderers": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
-          },
-          "denied_view_kinds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
-          },
-          "denied_view_renderers": {
-            "type": "array",
-            "items": {
-              "type": "string"
             },
             "uniqueItems": true
           },
@@ -90868,6 +90523,121 @@
           },
           "timestamp": {
             "$ref": "./time.schema.json#/$defs/timestamp"
+          },
+          "state_revision": {
+            "type": "object",
+            "required": [
+              "state_digest"
+            ],
+            "properties": {
+              "state_digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "stream_heads": {
+                "type": "array",
+                "items": {
+                  "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+                },
+                "uniqueItems": true,
+                "description": "Authority stream heads from which state_digest was derived."
+              }
+            },
+            "additionalProperties": false
+          },
+          "document_morph_view": {
+            "type": "object",
+            "required": [
+              "document",
+              "versions",
+              "relations",
+              "comments"
+            ],
+            "properties": {
+              "document": {
+                "type": "object",
+                "required": [
+                  "morph_id",
+                  "realm_id",
+                  "morph_kind",
+                  "state",
+                  "body"
+                ],
+                "properties": {
+                  "morph_id": {
+                    "type": "string",
+                    "pattern": "^ak:morph:[A-Za-z0-9_-]{44}$"
+                  },
+                  "realm_id": {
+                    "$ref": "./common-ids.schema.json#/$defs/realm_id"
+                  },
+                  "morph_kind": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "state_changed_at": {
+                    "$ref": "#/$defs/timestamp"
+                  },
+                  "fields": {
+                    "type": "object"
+                  },
+                  "body": true,
+                  "schema_refs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "facets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "created_by": {
+                    "$ref": "./common-ids.schema.json#/$defs/actor_id"
+                  },
+                  "created_at": {
+                    "$ref": "#/$defs/timestamp"
+                  },
+                  "updated_by": {
+                    "$ref": "./common-ids.schema.json#/$defs/actor_id"
+                  },
+                  "updated_at": {
+                    "$ref": "#/$defs/timestamp"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "versions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "relations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "comments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "checkpoint": {
+                "$ref": "#/$defs/state_revision"
+              }
+            },
+            "additionalProperties": false,
+            "x-arkret-name-role": "view"
           }
         },
         "unevaluatedProperties": false
@@ -91066,7 +90836,7 @@
           },
           "source_ref": {
             "type": "string",
-            "pattern": "^((?:ak:(message|strand|morph|relation|view):[A-Za-z0-9_-]{44}|ak:(blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64})$",
+            "pattern": "^((?:ak:(message|strand|morph|relation):[A-Za-z0-9_-]{44}|ak:(blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64})$",
             "description": "Optional canonical-object reference for clients that want to render the notification target without resolving source_event_id. Reducers MUST treat source_event_id as authoritative; source_ref is a render-only hint."
           },
           "strand_id": {
@@ -95727,7 +95497,7 @@
       "contract": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://arkret.org/v1/schemas/query.schema.json",
-        "description": "Canonical wire schema for client query / projection and search request bodies and their reusable building blocks (filters, sort, relation query). The OpenAPI document references these $defs so there is a single source of truth. Human-readable semantics: zh/conformance/query-schema.md. facet_name / view_renderer are copies of the shared OpenAPI enums (kept local so this file is self-contained); the authoritative facet / renderer enums also live in the OpenAPI components and MUST stay in lockstep.",
+        "description": "Canonical wire schema for client query / projection and search request bodies and their reusable building blocks (filters, sort, relation query). The OpenAPI document references these $defs so there is a single source of truth. Human-readable semantics: zh/conformance/query-schema.md. This schema defines the facet and renderer enums used by queries.",
         "$defs": {
           "facet_name": {
             "type": "string",
@@ -95986,13 +95756,9 @@
                   "$ref": "./common-ids.schema.json#/$defs/realm_id"
                 }
               },
-              "view_id": {
-                "type": "string",
-                "pattern": "^ak:view:[A-Za-z0-9_-]{44}$"
-              },
               "context_ref": {
                 "type": "string",
-                "pattern": "^(ak:(realm|space|strand|message|morph|relation|view):[A-Za-z0-9_-]{44}|did:.+)$",
+                "pattern": "^(ak:(realm|space|strand|message|morph|relation):[A-Za-z0-9_-]{44}|did:.+)$",
                 "description": "Optional timeline / renderer context object reference. This is not a RealmCommit."
               },
               "projection": {
@@ -96117,41 +95883,6 @@
                       "renderer"
                     ]
                   }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "projection": {
-                      "enum": [
-                        "collection",
-                        "graph",
-                        "timeline",
-                        "document",
-                        "composite"
-                      ],
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "query.schema.json#/$defs/query_request_body/allOf/1/if/properties/projection",
-                        "owner": "query.schema.json#/$defs/query_request_body/allOf/1/if/properties/projection",
-                        "values": [
-                          "collection",
-                          "graph",
-                          "timeline",
-                          "document",
-                          "composite"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "projection"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "view_id"
-                  ]
                 }
               }
             ]
@@ -96621,11 +96352,10 @@
                   "realm",
                   "strand",
                   "thread",
-                  "view",
                   "message",
                   "morph"
                 ],
-                "description": "Read-scope discriminator from the same family as read-cursor.schema.json; each schema declares its own supported subset (receipt additionally supports view/message/morph; cursor additionally supports space). kind='thread' selects the reply sub-timeline rooted at a message (zh/discovery/read-receipts.md §5); thread is a projection selector, not a first-class protocol object.",
+                "description": "Read-scope discriminator from the same family as read-cursor.schema.json; each schema declares its own supported subset (receipt additionally supports message/morph; cursor additionally supports space). kind='thread' selects the reply sub-timeline rooted at a message (zh/discovery/read-receipts.md §5); thread is a projection selector, not a first-class protocol object.",
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
                   "authority": "read-receipt.schema.json#/properties/read_scope/properties/kind",
@@ -96634,7 +96364,6 @@
                     "realm",
                     "strand",
                     "thread",
-                    "view",
                     "message",
                     "morph"
                   ]
@@ -96642,7 +96371,7 @@
               },
               "object_ref": {
                 "type": "string",
-                "pattern": "^ak:(realm|strand|message|morph|view):[A-Za-z0-9_-]{44}$",
+                "pattern": "^ak:(realm|strand|message|morph):[A-Za-z0-9_-]{44}$",
                 "description": "Required when kind is anything other than 'realm'. Thread read scopes reference the root message."
               },
               "track_name": {
@@ -96868,33 +96597,6 @@
                   "properties": {
                     "object_ref": {
                       "pattern": "^ak:morph:[A-Za-z0-9_-]{44}$"
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "kind": {
-                      "const": "view",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "read-receipt.schema.json#/properties/read_scope/allOf/5/if/properties/kind",
-                        "owner": "read-receipt.schema.json#/properties/read_scope/allOf/5/if/properties/kind",
-                        "values": [
-                          "view"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                },
-                "then": {
-                  "properties": {
-                    "object_ref": {
-                      "pattern": "^ak:view:[A-Za-z0-9_-]{44}$"
                     }
                   }
                 }
@@ -104822,8 +104524,8 @@
           },
           "object_ref": {
             "type": "string",
-            "pattern": "^((?:ak:(realm|space|actor_profile|strand|message|morph|relation|event|view):[A-Za-z0-9_-]{44}|ak:(blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64})$",
-            "description": "Typed canonical object reference. Allowed kinds: realm, space, actor_profile, strand, message, morph, relation, event, view, blob metadata ID and content-addressed blob ref (sha256 / blake3). Actor endpoints use the structured ActorId branch of relation_endpoint, never a DID or serialized JSON string."
+            "pattern": "^((?:ak:(realm|space|actor_profile|strand|message|morph|relation|event):[A-Za-z0-9_-]{44}|ak:(blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64})$",
+            "description": "Typed canonical object reference. Allowed kinds: realm, space, actor_profile, strand, message, morph, relation, event, blob metadata ID and content-addressed blob ref (sha256 / blake3). Actor endpoints use the structured ActorId branch of relation_endpoint, never a DID or serialized JSON string."
           },
           "relation_endpoint": {
             "oneOf": [
@@ -104975,7 +104677,6 @@
               "morph",
               "object",
               "relation",
-              "view",
               "event",
               "actor",
               "schema",
@@ -104999,7 +104700,6 @@
                 "morph",
                 "object",
                 "relation",
-                "view",
                 "event",
                 "actor",
                 "schema",
@@ -105025,7 +104725,7 @@
           },
           "object_ref": {
             "type": "string",
-            "pattern": "^(?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|strand|message|morph|relation|view|event|invite):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$",
+            "pattern": "^(?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|strand|message|morph|relation|event|invite):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$",
             "description": "Canonical object reference. Acceptable typed-id kinds match the v1 resource selector kind enum (see resource-selector-grammar.md §3.1). Notably MUST NOT include 'actor_profile' (use the 'actor' selector with did pattern), nor non-canonical 'board' / 'list' / 'card' / 'subject' / 'room' kinds — board / list / swimlane / calendar bucket are Space objects and MUST use the 'space' kind together with the 'allowed_space_kinds' constraint to restrict which Space kinds the grant covers."
           },
           "strand_id": {
@@ -105049,10 +104749,6 @@
           "relation_id": {
             "type": "string",
             "pattern": "^ak:relation:[A-Za-z0-9_-]{44}$"
-          },
-          "view_id": {
-            "type": "string",
-            "pattern": "^ak:view:[A-Za-z0-9_-]{44}$"
           },
           "event_id": {
             "type": "string",
@@ -105163,7 +104859,6 @@
                     "morph",
                     "object",
                     "relation",
-                    "view",
                     "event",
                     "policy",
                     "invite"
@@ -105178,7 +104873,6 @@
                       "morph",
                       "object",
                       "relation",
-                      "view",
                       "event",
                       "policy",
                       "invite"
@@ -115716,7 +115410,7 @@
           },
           "fields": {
             "type": "object",
-            "description": "Space kind-specific fields. For kind=list, max_active_strand_count is an integer 1..100000 and active_strand_count_enforcement is required with enum warn|reject|require_review whenever max_active_strand_count is present; these are the sole write-policy source and MUST NOT be read from View. For kind=board, view_id may identify a default presentation. MUST NOT contain a 'rank' key (rank is a top-level Space field; see relation.md §2 for the symmetric Relation constraint and forbidden-wire-fields.json `fields.rank/space_payload`).",
+            "description": "Space kind-specific fields. For kind=list, max_active_strand_count is an integer 1..100000 and active_strand_count_enforcement is required with enum warn|reject|require_review whenever max_active_strand_count is present; these are the sole write-policy source. MUST NOT contain a 'rank' key (rank is a top-level Space field; see relation.md §2 for the symmetric Relation constraint and forbidden-wire-fields.json `fields.rank/space_payload`).",
             "properties": {
               "max_active_strand_count": {
                 "type": "integer",
@@ -115916,8 +115610,7 @@
                     "propertyNames": {
                       "enum": [
                         "max_active_strand_count",
-                        "active_strand_count_enforcement",
-                        "view_id"
+                        "active_strand_count_enforcement"
                       ],
                       "x-arkret-value-ownership": {
                         "class": "owned_symbol",
@@ -115925,8 +115618,7 @@
                         "owner": "space.schema.json#/allOf/2/oneOf/1/properties/fields/propertyNames",
                         "values": [
                           "max_active_strand_count",
-                          "active_strand_count_enforcement",
-                          "view_id"
+                          "active_strand_count_enforcement"
                         ]
                       }
                     }
@@ -115976,11 +115668,6 @@
                     {
                       "required": [
                         "active_strand_count_enforcement"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "view_id"
                       ]
                     }
                   ]
@@ -117014,1162 +116701,6 @@
             "$ref": "./service-describe.schema.json#/$defs/transport_binding_websocket"
           }
         }
-      }
-    },
-    {
-      "file": "view.schema.json",
-      "contract": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "https://arkret.org/v1/schemas/view.schema.json",
-        "type": "object",
-        "required": [
-          "schema",
-          "realm_id",
-          "kind",
-          "state",
-          "query",
-          "created_by",
-          "created_at"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^ak:view:[A-Za-z0-9_-]{44}$",
-            "description": "Present on the materialised object. MUST be absent from the create Event payload: zh/models/common-fields.md derives it from the create Event's own event_id (retyped), so a payload-supplied id would be a second, forgeable truth."
-          },
-          "schema": {
-            "const": "ak.schema.view.v1",
-            "x-arkret-value-ownership": {
-              "class": "namespaced_symbol",
-              "authority": "view.schema.json#/properties/schema",
-              "owner": "view.schema.json#/properties/schema",
-              "values": [
-                "ak.schema.view.v1"
-              ]
-            }
-          },
-          "realm_id": {
-            "$ref": "./common-ids.schema.json#/$defs/realm_id"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "collection",
-              "timeline",
-              "graph",
-              "document",
-              "composite"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "view.schema.json#/properties/kind",
-              "owner": "view.schema.json#/properties/kind",
-              "values": [
-                "collection",
-                "timeline",
-                "graph",
-                "document",
-                "composite"
-              ]
-            }
-          },
-          "renderer": {
-            "$ref": "#/$defs/view_renderer"
-          },
-          "visibility": {
-            "type": "string",
-            "enum": [
-              "private",
-              "shared"
-            ],
-            "description": "View sharing visibility. Private views are actor-private account data; shared views are canonical Realm objects.",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "view.schema.json#/properties/visibility",
-              "owner": "view.schema.json#/properties/visibility",
-              "values": [
-                "private",
-                "shared"
-              ]
-            }
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "active",
-              "tombstoned"
-            ],
-            "description": "Required View lifecycle state. Shared View removal is an ak.view.update patch to tombstoned; tombstoned is terminal.",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "view.schema.json#/properties/state",
-              "owner": "view.schema.json#/properties/state",
-              "values": [
-                "active",
-                "tombstoned"
-              ]
-            }
-          },
-          "state_changed_at": {
-            "$ref": "#/$defs/timestamp",
-            "description": "Reducer-derived timestamp of the ak.view.update that transitioned state to tombstoned. Actor-supplied values MUST be rejected."
-          },
-          "query": {
-            "$ref": "#/$defs/query"
-          },
-          "visible_fields": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/field_path"
-            }
-          },
-          "layout": {
-            "type": "object"
-          },
-          "collection": {
-            "$ref": "#/$defs/collection_configuration"
-          },
-          "timeline": {
-            "$ref": "#/$defs/timeline_configuration"
-          },
-          "graph": {
-            "$ref": "#/$defs/graph_configuration"
-          },
-          "document": {
-            "$ref": "#/$defs/document_configuration"
-          },
-          "dashboard": {
-            "$ref": "#/$defs/dashboard_configuration"
-          },
-          "created_by": {
-            "$ref": "./common-ids.schema.json#/$defs/actor_id"
-          },
-          "created_at": {
-            "$ref": "#/$defs/timestamp"
-          },
-          "updated_by": {
-            "$ref": "./common-ids.schema.json#/$defs/actor_id"
-          },
-          "updated_at": {
-            "$ref": "#/$defs/timestamp"
-          }
-        },
-        "allOf": [
-          {
-            "$ref": "#/$defs/kind_configuration_exclusivity"
-          },
-          {
-            "if": {
-              "properties": {
-                "state": {
-                  "const": "tombstoned",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "view.schema.json#/allOf/1/if/properties/state",
-                    "owner": "view.schema.json#/allOf/1/if/properties/state",
-                    "values": [
-                      "tombstoned"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "state"
-              ]
-            },
-            "then": {
-              "required": [
-                "state_changed_at"
-              ]
-            },
-            "else": {
-              "not": {
-                "required": [
-                  "state_changed_at"
-                ]
-              }
-            }
-          }
-        ],
-        "$defs": {
-          "timestamp": {
-            "$ref": "./time.schema.json#/$defs/timestamp"
-          },
-          "field_path": {
-            "type": "string",
-            "pattern": "^[a-zA-Z0-9_]+(\\.[a-zA-Z0-9_]+)*$"
-          },
-          "view_renderer": {
-            "$ref": "./query.schema.json#/$defs/view_renderer"
-          },
-          "state_revision": {
-            "type": "object",
-            "required": [
-              "state_digest"
-            ],
-            "properties": {
-              "state_digest": {
-                "type": "string",
-                "pattern": "^sha256:[0-9a-f]{64}$"
-              },
-              "stream_heads": {
-                "type": "array",
-                "items": {
-                  "$ref": "./realm-commit.schema.json#/$defs/stream_head"
-                },
-                "uniqueItems": true,
-                "description": "Authority stream heads from which state_digest was derived."
-              }
-            },
-            "additionalProperties": false
-          },
-          "document_morph_view": {
-            "type": "object",
-            "required": [
-              "document",
-              "versions",
-              "relations",
-              "comments"
-            ],
-            "properties": {
-              "document": {
-                "type": "object",
-                "required": [
-                  "morph_id",
-                  "realm_id",
-                  "morph_kind",
-                  "state",
-                  "body"
-                ],
-                "properties": {
-                  "morph_id": {
-                    "type": "string",
-                    "pattern": "^ak:morph:[A-Za-z0-9_-]{44}$"
-                  },
-                  "realm_id": {
-                    "$ref": "./common-ids.schema.json#/$defs/realm_id"
-                  },
-                  "morph_kind": {
-                    "type": "string"
-                  },
-                  "state": {
-                    "type": "string"
-                  },
-                  "state_changed_at": {
-                    "$ref": "#/$defs/timestamp"
-                  },
-                  "fields": {
-                    "type": "object"
-                  },
-                  "body": true,
-                  "schema_refs": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "facets": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "created_by": {
-                    "$ref": "./common-ids.schema.json#/$defs/actor_id"
-                  },
-                  "created_at": {
-                    "$ref": "#/$defs/timestamp"
-                  },
-                  "updated_by": {
-                    "$ref": "./common-ids.schema.json#/$defs/actor_id"
-                  },
-                  "updated_at": {
-                    "$ref": "#/$defs/timestamp"
-                  }
-                },
-                "additionalProperties": true
-              },
-              "versions": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
-              "relations": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
-              "comments": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
-              "checkpoint": {
-                "$ref": "#/$defs/state_revision"
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-name-role": "view"
-          },
-          "query": {
-            "type": "object",
-            "properties": {
-              "realm_ids": {
-                "type": "array",
-                "items": {
-                  "$ref": "./common-ids.schema.json#/$defs/realm_id"
-                }
-              },
-              "object_kinds": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "morph_kinds": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "facets": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "context_ref": {
-                "$ref": "#/$defs/object_ref"
-              },
-              "filters": {
-                "type": "array",
-                "items": {
-                  "type": "object"
-                }
-              },
-              "relation": {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              },
-              "order_by": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/sort_specification"
-                }
-              }
-            },
-            "additionalProperties": true
-          },
-          "sort_specification": {
-            "type": "object",
-            "required": [
-              "field",
-              "direction"
-            ],
-            "properties": {
-              "field": {
-                "$ref": "#/$defs/field_path"
-              },
-              "direction": {
-                "type": "string",
-                "enum": [
-                  "asc",
-                  "desc"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "view.schema.json#/$defs/sort_specification/properties/direction",
-                  "owner": "view.schema.json#/$defs/sort_specification/properties/direction",
-                  "values": [
-                    "asc",
-                    "desc"
-                  ]
-                }
-              },
-              "nulls": {
-                "type": "string",
-                "enum": [
-                  "first",
-                  "last"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "view.schema.json#/$defs/sort_specification/properties/nulls",
-                  "owner": "view.schema.json#/$defs/sort_specification/properties/nulls",
-                  "values": [
-                    "first",
-                    "last"
-                  ]
-                }
-              }
-            },
-            "additionalProperties": false
-          },
-          "collection_grouping": {
-            "type": "object",
-            "description": "Grouping / lane / time-bucket / matrix configuration; mirrors models/views.md §3.3. Conditional required-ness is enforced per mode.",
-            "propertyNames": {
-              "not": {
-                "enum": [
-                  "selection_policy",
-                  "page_size",
-                  "active_strand_count_enforcement"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "view.schema.json#/$defs/collection_grouping/propertyNames/not",
-                  "owner": "view.schema.json#/$defs/collection_grouping/propertyNames/not",
-                  "values": [
-                    "selection_policy",
-                    "page_size",
-                    "active_strand_count_enforcement"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "mode"
-            ],
-            "properties": {
-              "mode": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "field",
-                  "relation_container",
-                  "time_bucket",
-                  "matrix"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "view.schema.json#/$defs/collection_grouping/properties/mode",
-                  "owner": "view.schema.json#/$defs/collection_grouping/properties/mode",
-                  "values": [
-                    "none",
-                    "field",
-                    "relation_container",
-                    "time_bucket",
-                    "matrix"
-                  ]
-                }
-              },
-              "field": {
-                "type": "string"
-              },
-              "lanes": {
-                "type": "array",
-                "items": {
-                  "type": "object"
-                }
-              },
-              "board_space_id": {
-                "type": "string",
-                "pattern": "^ak:space:[A-Za-z0-9_-]{44}$"
-              },
-              "container_relation_kind": {
-                "type": "string",
-                "default": "contains"
-              },
-              "item_relation_kind": {
-                "type": "string"
-              },
-              "start_field": {
-                "type": "string"
-              },
-              "end_field": {
-                "type": "string"
-              },
-              "rows_by": {
-                "type": "string"
-              },
-              "columns_by": {
-                "type": "string"
-              },
-              "hidden_count_policy": {
-                "type": "string",
-                "enum": [
-                  "omit",
-                  "authorized_estimate",
-                  "authorized_exact"
-                ],
-                "default": "omit",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "view.schema.json#/$defs/collection_grouping/properties/hidden_count_policy",
-                  "owner": "view.schema.json#/$defs/collection_grouping/properties/hidden_count_policy",
-                  "values": [
-                    "omit",
-                    "authorized_estimate",
-                    "authorized_exact"
-                  ]
-                }
-              }
-            },
-            "allOf": [
-              {
-                "if": {
-                  "properties": {
-                    "mode": {
-                      "const": "field",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "view.schema.json#/$defs/collection_grouping/allOf/0/if/properties/mode",
-                        "owner": "view.schema.json#/$defs/collection_grouping/allOf/0/if/properties/mode",
-                        "values": [
-                          "field"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "mode"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "field",
-                    "lanes"
-                  ]
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "mode": {
-                      "const": "relation_container",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "view.schema.json#/$defs/collection_grouping/allOf/1/if/properties/mode",
-                        "owner": "view.schema.json#/$defs/collection_grouping/allOf/1/if/properties/mode",
-                        "values": [
-                          "relation_container"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "mode"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "board_space_id",
-                    "item_relation_kind"
-                  ]
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "mode": {
-                      "const": "time_bucket",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "view.schema.json#/$defs/collection_grouping/allOf/2/if/properties/mode",
-                        "owner": "view.schema.json#/$defs/collection_grouping/allOf/2/if/properties/mode",
-                        "values": [
-                          "time_bucket"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "mode"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "start_field"
-                  ]
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "mode": {
-                      "const": "matrix",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "view.schema.json#/$defs/collection_grouping/allOf/3/if/properties/mode",
-                        "owner": "view.schema.json#/$defs/collection_grouping/allOf/3/if/properties/mode",
-                        "values": [
-                          "matrix"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "mode"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "rows_by",
-                    "columns_by"
-                  ]
-                }
-              }
-            ],
-            "additionalProperties": true
-          },
-          "collection_configuration": {
-            "type": "object",
-            "propertyNames": {
-              "not": {
-                "enum": [
-                  "selection_policy",
-                  "page_size",
-                  "active_strand_count_enforcement"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "view.schema.json#/$defs/collection_configuration/propertyNames/not",
-                  "owner": "view.schema.json#/$defs/collection_configuration/propertyNames/not",
-                  "values": [
-                    "selection_policy",
-                    "page_size",
-                    "active_strand_count_enforcement"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "item_order_by",
-              "grouping"
-            ],
-            "properties": {
-              "item_object_kinds": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "string"
-                }
-              },
-              "item_facets": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "string"
-                }
-              },
-              "item_render": {
-                "type": "string",
-                "enum": [
-                  "card",
-                  "row",
-                  "tile",
-                  "compact",
-                  "badge",
-                  "message"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "view.schema.json#/$defs/collection_configuration/properties/item_render",
-                  "owner": "view.schema.json#/$defs/collection_configuration/properties/item_render",
-                  "values": [
-                    "card",
-                    "row",
-                    "tile",
-                    "compact",
-                    "badge",
-                    "message"
-                  ]
-                }
-              },
-              "item_order_by": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "$ref": "#/$defs/sort_specification"
-                },
-                "description": "Stable item ordering; mirrors models/views.md §3.2. Drag-ordered collections SHOULD sort by rank."
-              },
-              "display_fields": {
-                "type": "array",
-                "items": {
-                  "type": "object"
-                },
-                "description": "Display columns (dot path + format); see models/views.md §3.2."
-              },
-              "count_policy": {
-                "type": "string",
-                "enum": [
-                  "omit",
-                  "authorized_estimate",
-                  "authorized_exact"
-                ],
-                "default": "omit",
-                "description": "Collection-level count policy; see models/views.md §3.2.",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "view.schema.json#/$defs/collection_configuration/properties/count_policy",
-                  "owner": "view.schema.json#/$defs/collection_configuration/properties/count_policy",
-                  "values": [
-                    "omit",
-                    "authorized_estimate",
-                    "authorized_exact"
-                  ]
-                }
-              },
-              "grouping": {
-                "$ref": "#/$defs/collection_grouping"
-              }
-            },
-            "anyOf": [
-              {
-                "required": [
-                  "item_object_kinds"
-                ]
-              },
-              {
-                "required": [
-                  "item_facets"
-                ]
-              }
-            ],
-            "additionalProperties": true
-          },
-          "timeline_configuration": {
-            "$ref": "./morph.schema.json#/$defs/facet_configuration"
-          },
-          "graph_configuration": {
-            "$ref": "./morph.schema.json#/$defs/facet_configuration"
-          },
-          "document_configuration": {
-            "$ref": "./morph.schema.json#/$defs/facet_configuration"
-          },
-          "dashboard_configuration": {
-            "type": "object",
-            "required": [
-              "widgets"
-            ],
-            "properties": {
-              "widgets": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "widget_id",
-                    "kind"
-                  ],
-                  "properties": {
-                    "widget_id": {
-                      "type": "string",
-                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "collection",
-                        "timeline",
-                        "graph",
-                        "document",
-                        "metric",
-                        "text",
-                        "custom"
-                      ],
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "view.schema.json#/$defs/dashboard_configuration/properties/widgets/items/properties/kind",
-                        "owner": "view.schema.json#/$defs/dashboard_configuration/properties/widgets/items/properties/kind",
-                        "values": [
-                          "collection",
-                          "timeline",
-                          "graph",
-                          "document",
-                          "metric",
-                          "text",
-                          "custom"
-                        ]
-                      }
-                    },
-                    "source_view_ref": {
-                      "$ref": "#/$defs/object_ref"
-                    },
-                    "query": {
-                      "$ref": "#/$defs/query"
-                    },
-                    "layout": {
-                      "type": "object",
-                      "additionalProperties": true
-                    }
-                  },
-                  "additionalProperties": false,
-                  "anyOf": [
-                    {
-                      "required": [
-                        "source_view_ref"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "query"
-                      ]
-                    },
-                    {
-                      "properties": {
-                        "kind": {
-                          "enum": [
-                            "text",
-                            "custom"
-                          ],
-                          "x-arkret-value-ownership": {
-                            "class": "owned_symbol",
-                            "authority": "view.schema.json#/$defs/dashboard_configuration/properties/widgets/items/anyOf/2/properties/kind",
-                            "owner": "view.schema.json#/$defs/dashboard_configuration/properties/widgets/items/anyOf/2/properties/kind",
-                            "values": [
-                              "text",
-                              "custom"
-                            ]
-                          }
-                        }
-                      },
-                      "required": [
-                        "kind"
-                      ]
-                    }
-                  ]
-                }
-              }
-            },
-            "additionalProperties": false
-          },
-          "object_ref": {
-            "type": "string",
-            "pattern": "^(ak:(realm|space|strand|message|morph|relation|event|view):[A-Za-z0-9_-]{44}|did:.+)$"
-          },
-          "kind_configuration_exclusivity": {
-            "allOf": [
-              {
-                "if": {
-                  "properties": {
-                    "kind": {
-                      "const": "collection",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/0/if/properties/kind",
-                        "owner": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/0/if/properties/kind",
-                        "values": [
-                          "collection"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "collection"
-                  ],
-                  "not": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "timeline"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "graph"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "document"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "dashboard"
-                        ]
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "kind": {
-                      "const": "timeline",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/1/if/properties/kind",
-                        "owner": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/1/if/properties/kind",
-                        "values": [
-                          "timeline"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "timeline"
-                  ],
-                  "not": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "collection"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "graph"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "document"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "dashboard"
-                        ]
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "kind": {
-                      "const": "graph",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/2/if/properties/kind",
-                        "owner": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/2/if/properties/kind",
-                        "values": [
-                          "graph"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "graph"
-                  ],
-                  "not": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "collection"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "timeline"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "document"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "dashboard"
-                        ]
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "kind": {
-                      "const": "document",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/3/if/properties/kind",
-                        "owner": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/3/if/properties/kind",
-                        "values": [
-                          "document"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "document"
-                  ],
-                  "not": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "collection"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "timeline"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "graph"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "dashboard"
-                        ]
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "kind": {
-                      "const": "composite",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/4/if/properties/kind",
-                        "owner": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/4/if/properties/kind",
-                        "values": [
-                          "composite"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "dashboard"
-                  ],
-                  "properties": {
-                    "renderer": {
-                      "enum": [
-                        "dashboard",
-                        "custom"
-                      ],
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/4/then/properties/renderer",
-                        "owner": "view.schema.json#/$defs/kind_configuration_exclusivity/allOf/4/then/properties/renderer",
-                        "values": [
-                          "dashboard",
-                          "custom"
-                        ]
-                      }
-                    }
-                  },
-                  "not": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "collection"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "timeline"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "graph"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "document"
-                        ]
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
-          },
-          "view_definition": {
-            "type": "object",
-            "description": "The author-editable View definition: the members zh/models/views.md section 2.1 calls the View own canonical state, and nothing else. It is deliberately NOT view.schema.json. A materialized object schema used as an authoring input hands the author id, the create metadata, the most-recent-update metadata and the lifecycle output fields, which is exactly the ownership the reducer-managed path registry exists to protect on the patch surface; ak.view.reconcile reached that surface through its definition member and lost it. Identity, Realm, schema and creation metadata are retained from the target pre-state, update provenance is derived from this Event, and lifecycle state is never author-requested: removal is an ak.view.update patch (section 3.1) and reconcile MUST NOT tombstone or resurrect.",
-            "required": [
-              "kind",
-              "query"
-            ],
-            "properties": {
-              "kind": {
-                "$ref": "#/properties/kind"
-              },
-              "renderer": {
-                "$ref": "#/properties/renderer"
-              },
-              "visibility": {
-                "$ref": "#/properties/visibility"
-              },
-              "query": {
-                "$ref": "#/properties/query"
-              },
-              "visible_fields": {
-                "$ref": "#/properties/visible_fields"
-              },
-              "layout": {
-                "$ref": "#/properties/layout"
-              },
-              "collection": {
-                "$ref": "#/properties/collection"
-              },
-              "timeline": {
-                "$ref": "#/properties/timeline"
-              },
-              "graph": {
-                "$ref": "#/properties/graph"
-              },
-              "document": {
-                "$ref": "#/properties/document"
-              },
-              "dashboard": {
-                "$ref": "#/properties/dashboard"
-              }
-            },
-            "allOf": [
-              {
-                "$ref": "#/$defs/kind_configuration_exclusivity"
-              }
-            ],
-            "patternProperties": {
-              "^x_[a-z][a-z0-9_]{0,63}$": true
-            },
-            "additionalProperties": false
-          }
-        },
-        "patternProperties": {
-          "^x_[a-z][a-z0-9_]{0,63}$": true
-        },
-        "additionalProperties": false
       }
     },
     {
@@ -119628,7 +118159,7 @@
   "canonical_registries": [
     {
       "file": "account-data-key-registry.json",
-      "digest": "sha256:0028f974eb7c3823818b4c2ad3df9e78ddda93233635965d45bcd8f55575c327"
+      "digest": "sha256:fc11fd1dcdddc5336f068f72f4b8bdd1807988f8039c9c8e4adafe04c150e74e"
     },
     {
       "file": "account-status-replica-decision-table.json",
@@ -119668,7 +118199,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:93d990d9aba5da12c16846264b04251f4023fd11d965764892dfa36ef9792e0b"
+      "digest": "sha256:ab596227c4ab57cdd744451cdfd7d2f71ebb77f64665ed5ded08567d2b8387a2"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -119684,7 +118215,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:52ecb79f80a2271e15e3af3bf42f8977f725b4499664541073a572f67bb87f65"
+      "digest": "sha256:91e47e246621aee6b565804db02e6de2b68acf9af58f2957b6e4b06ba36f8d75"
     },
     {
       "file": "event-kind-vector-gap-registry.json",
@@ -119700,7 +118231,7 @@
     },
     {
       "file": "forbidden-wire-fields.json",
-      "digest": "sha256:fe3d1e5510522524b98db4ba7fc64b5e071d0b4aa915ca729d1457d63b676af5"
+      "digest": "sha256:f8158fcf6dbf873786d9316e2e910d8ff650a8e8520d30d2e49b03f40ca74a21"
     },
     {
       "file": "hpke-suite-registry.json",
@@ -119728,7 +118259,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:f42c7cc83cc129be8a968e32a24eb11dae3e597dbc5009c7945fe7a8efedd9c1"
+      "digest": "sha256:21e23c8b8bceb7c428d06150499804d91c9224a20f66c3aefaca122033b777f6"
     },
     {
       "file": "operation-clause-registry.json",
@@ -119764,7 +118295,7 @@
     },
     {
       "file": "protocol-layer-registry.json",
-      "digest": "sha256:0127a66f42c4f895770921b27718cfee6da564a0eeb7b8da462d60e8f05d90f8"
+      "digest": "sha256:405687cbc93377ae862a9dd8ea22a5f1d3588dfbba7762f06b552a5ef3beed3c"
     },
     {
       "file": "redactable-field-registry.json",
@@ -119772,7 +118303,7 @@
     },
     {
       "file": "reducer-managed-path-registry.json",
-      "digest": "sha256:f737ca26a03b1aec960d7bd68bd99cf7cc1230a56c89cdbca1243bc7ba97400b"
+      "digest": "sha256:986c4d5a20714be22d6416e3fcb55bf185819b33f2d9493101da5eee5b692f28"
     },
     {
       "file": "registry-manifest.json",
@@ -119780,7 +118311,7 @@
     },
     {
       "file": "relation-kind-registry.json",
-      "digest": "sha256:dc241de01d1b57a970e72de4045958bbb567036bd535f233121ba6e53c4b78fe"
+      "digest": "sha256:d8a679e0c78c66a3f8c8a0ad26207ec16e1e62a456a80ec6615bfb303820fd26"
     },
     {
       "file": "repeated-enum-registry.json",
@@ -119812,7 +118343,7 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:2b7deb345d01154752f8004f7396e6507a0c49ad433a7ea8e11c0c526557e4ea"
+      "digest": "sha256:eaa4ef9df7d3e2900b7b4a491b13ad60db87b8ae5c4a037eca2a83dd05a206fb"
     }
   ],
   "openapi": {
@@ -120330,7 +118861,7 @@
           "$ref": "../schemas/directory-operations.schema.json#/$defs/directory_search_realms_request_body"
         },
         "DocumentMorphView": {
-          "$ref": "../schemas/view.schema.json#/$defs/document_morph_view"
+          "$ref": "../schemas/morph.schema.json#/$defs/document_morph_view"
         },
         "EffectiveGrantSnapshot": {
           "$ref": "../schemas/service-operation-dtos.schema.json#/$defs/EffectiveGrantSnapshot"

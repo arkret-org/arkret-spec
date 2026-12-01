@@ -69,7 +69,7 @@ see_also:
 
 | 产品概念 | Arkret 读法 | 先读 |
 | --- | --- | --- |
-| 群聊 / 频道类场景 | Realm 负责成员和历史边界；Strand + Message 负责话题和消息；View 负责 timeline / thread 展示。 | `overview/current-model.md`、`models/strand-and-message.md`、`governance/history-visibility.md` |
+| 群聊 / 频道类场景 | Realm 负责成员和历史边界；Strand + Message 负责话题和消息；内置页面负责 timeline / thread 展示。 | `overview/current-model.md`、`models/strand-and-message.md`、`governance/history-visibility.md` |
 | Trello 看板 / 列 / 卡片 | Board/List 是 Space.kind；卡片是 Strand；拖拽位置是 `ak.strand.move` / Relation 派生投影。 | `models/realm-and-space.md`、`models/views.md` |
 | Jira issue / workflow / issue links | Issue 对应 Strand；粗粒度进度是 `stage`；细粒度 workflow 由 Realm profile 声明；依赖、阻塞、指派是 Relation。 | `models/strand-and-message.md`、`models/relation.md`、`models/common-fields.md` |
 | Watchers / 通知规则 / 勿扰 | Watch current state 决定是否关注；push rule 决定如何投递；DND 和 blocklist 属于 actor-private account data。 | `models/strand-and-message.md` §8、`discovery/push-notifications.md`、`discovery/client-preferences.md` |
@@ -84,13 +84,13 @@ see_also:
 - Organization 是一种 Principal，负责治理、签发、服务委派和官方背书。
 - Organization 不是 Realm；Realm 是协作数据边界。
 
-### 3.2 Realm / Standard Objects / Morph / View
+### 3.2 Realm / Standard Objects / Morph / 内置投影
 
 - Realm 是复制、授权、schema、policy、membership、history visibility 和 E2EE 的边界。
 - Strand、Message 和 Realm workflow 容器是协议标准对象，拥有明确主语义和 reducer。
 - Morph 是开放对象，用于 schema / profile 扩展类型；facets 是 schema/profile 声明后的能力提示和查询标签，不是对象身份，也不是授权、状态机、排序或 reducer 语义的唯一来源。
 - Strand 通过 track primary 解析规则选择默认入口；`synthesis` / `discussion` track 分别承载独立正式记录正文与 Message 讨论时间线。Strand 顶层 `content` 始终是 Description，不属于任何 track。各 track 沿用所属 Realm 的访问边界；写入权限仍可由 action、字段及 track constraints 收窄。
-- View 是投影定义，不拥有真相数据。
+- 内置页面从已授权的业务对象派生。
 
 ### 3.3 Station / Events / Sync / Projection
 
@@ -122,7 +122,7 @@ see_also:
 | `spec-map.md` | 本文，按协议平面组织阅读路径。 |
 | `overview/architecture.md` | 顶层架构、Station 部署形态、部署拓扑、信任边界。 |
 | `overview/protocol-layers.md` | Kernel、Collaboration Base 与 Extension 的协议边界、依赖方向和演进规则。 |
-| `overview/current-model.md` | Strand / track / Board / List / View 的统一模型说明。 |
+| `overview/current-model.md` | Strand、track、Board、List 与内置页面的统一模型说明。 |
 | `overview/release-readiness.md` | `v1` 发布基线、工件矩阵与稳定发布门槛。 |
 | `overview/glossary.md` | 全局术语表；§4 是全规范缩写与专有名词的索引（展开形式、外部锚点与同形异义消歧）。 |
 | `overview/current-contract.md` | current-v1 唯一合同边界：版本承载、固定领域 reducer、profile / capability 协商和 fail-closed 入口。 |
@@ -166,7 +166,7 @@ see_also:
 | `models/event-and-patch.md` | Event Envelope、Proof、Field Patch (`ak.schema.patch.v1`) 与 reducer 总则。 |
 | `models/extension-objects.md` | Applet、Agent、Blob 等通过 extension profile 接入的对象（指向 `extensions/` 与 `crypto-media/`）。 |
 | `models/pins.md` | Shared pin events、`pin_scope` 解析、Space effective scope 安全边界与 pin projection stub。 |
-| `models/views.md` | View kind / renderer、Query、Board / Timeline / Graph / Document projection。 |
+| `models/views.md` | Realm 内置展示、Query、Board / Timeline / Graph / Document projection。 |
 | `models/content-types.md` | 富文本、媒体、投票、内容 block。 |
 | `models/realm-links.md` | Realm link graph、不传播状态、治理 / 发现 / mirror / confidential-extension 关系。 |
 | `models/space-hierarchy.md` | Space 产品结构层级、跨 Realm 导航、effective default Realm 解析。 |

@@ -55,16 +55,6 @@
       "reason": "evidence is an established collective mass noun scoped by one conformance clause claim"
     },
     {
-      "file": "view.schema.json",
-      "pointer": "/$defs/query/properties/order_by",
-      "reason": "registered ordered view-query clause grammar; order_by names the whole ordered clause"
-    },
-    {
-      "file": "view.schema.json",
-      "pointer": "/$defs/collection_configuration/properties/item_order_by",
-      "reason": "registered ordered collection clause grammar; item_order_by names the whole ordered clause"
-    },
-    {
       "file": "event-payload.schema.json",
       "pointer": "/$defs/agent_key_authorize_payload/properties/supersedes",
       "reason": "An exact operation-grammar operand: the complete observed prior Agent key authorization basis atomically superseded by this replacement. The verb describes the operation relation; it is not a plural domain noun or a reusable suffix exception."

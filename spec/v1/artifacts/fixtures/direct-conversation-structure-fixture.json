@@ -335,17 +335,6 @@
       "expect_valid": false
     },
     {
-      "case_id": "plaintext_reject_fields22",
-      "schema_ref": "schemas/space.schema.json#/$defs/space_metadata",
-      "value": {
-        "title": "Topic",
-        "fields": {
-          "view_id": "view"
-        }
-      },
-      "expect_valid": false
-    },
-    {
       "case_id": "topic_valid",
       "schema_ref": "schemas/strand.schema.json#/$defs/strand_topic",
       "value": {

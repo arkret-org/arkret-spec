@@ -35,7 +35,7 @@ see_also:
 日历、通话等产品形态定义为同一协作对象图的不同投影：
 
 - 身份主键：完整 ActorId；账号为不可拆分的 AccountId `{principal_id, station_id}`，DID principal 仅为密码学身份锚点
-- 数据主语（核心对象导览）：Realm / Agent Sidecar / Space（含 Board/List）/ Strand / Message / Relation / Morph / Event / View / Capability
+- 数据主语（核心对象导览）：Realm / Agent Sidecar / Space（含 Board/List）/ Strand / Message / Relation / Morph / Event / Capability
 - 审计主语：signed Event + 其所在 authority stream 的 RealmCommit position
 - 权限主语：capability
 - 呈现主语：views / projection
@@ -63,7 +63,7 @@ Realm 的延续只能依据其他参与者自身有效的授权。完整规则�
 | 一件事、一个任务、一个话题或一个决策放哪里？ | Strand | Strand 是统一协作主对象；自身说明写入 Description（顶层 `content`），正式沉淀写入 `synthesis` track，讨论写入 `discussion` track。 |
 | 聊天消息是什么？ | Message | Message 只属于某个 Strand 的 discussion track。 |
 | 对象之间如何表达包含、依赖、回复、指派？ | Relation | 跨对象语义用 Relation；不能把关系藏在自由字段里。 |
-| 怎么看成看板、表格、聊天、时间线、图？ | View | View 只定义投影和交互入口，不持有被投影对象的真相。 |
+| 怎么看成看板、表格、聊天、时间线、图？ | Realm 内置投影 | 从授权对象读取并渲染，交互写入各自的业务对象。 |
 | 非标准业务对象放哪里？ | Morph | Morph 是扩展缓冲层；schema/profile 决定字段与能力，facet 只做 UI / 查询提示。 |
 
 ## 2. 非目标（Non-Goals）
@@ -179,7 +179,7 @@ Arkret v1 明确不把以下内容作为基础互操作必需项：
 ## 6. 当前覆盖范围
 
 - 身份、handle、组织主体、服务 DID 与进阶披露
-- 对象覆盖以 §1 的 canonical 对象清单为准：Realm / Agent Sidecar / Space（含 Board/List）/ Strand / Message / Relation / Morph / Event / View / Capability
+- 对象覆盖以 §1 的 canonical 对象清单为准：Realm / Agent Sidecar / Space（含 Board/List）/ Strand / Message / Relation / Morph / Event / Capability
 - 字段级结构、必填性、枚举与约束
 - capability、delegation、claim 条件、policy 与 moderation policy
 - Event-first 发布、Station 同步、客户端查询与投影

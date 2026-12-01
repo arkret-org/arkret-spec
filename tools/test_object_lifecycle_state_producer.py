@@ -128,16 +128,7 @@ class ObjectLifecycleStateProducerTest(unittest.TestCase):
             entry["path"]: entry for entry in self.rmp["universal_forbidden_patch_paths"]
         }
         self.assertEqual(universal["state"]["basis"], "dedicated_event_owned")
-        exempt = {
-            entry["owner"]
-            for row in self.rmp["objects"]
-            for entry in row.get("universal_exemptions") or ()
-            if entry["path"] == "state" and entry["owner_kind"] == "event_kind"
-        }
-        self.assertEqual(exempt, {"ak.view.update"})
         for row in self.kinds:
-            if row["event_kind"] in exempt:
-                continue
             for write in row.get("state_writes") or ():
                 allowed = write.get("state_projection", {}).get("allowed_paths")
                 if allowed is None:
@@ -177,18 +168,6 @@ class ObjectLifecycleStateProducerTest(unittest.TestCase):
             self.assertNotIn("state_changed_at", retained, kind)
 
     # ---- the exception stays a single exception --------------------------
-
-    def test_view_is_still_the_only_object_without_a_dedicated_lifecycle_kind(self) -> None:
-        exemptions = [
-            (row["object_kind"], entry)
-            for row in self.rmp["objects"]
-            for entry in row.get("universal_exemptions") or ()
-        ]
-        self.assertEqual([kind for kind, _ in exemptions], ["view"])
-        entry = exemptions[0][1]
-        self.assertEqual(entry["path"], "state")
-        self.assertEqual(entry["owner"], "ak.view.update")
-        self.assertIn("no separate tombstone event kind", entry["justification"])
 
     def test_realm_is_excluded_because_it_has_no_materialized_state(self) -> None:
         """`ak.realm.archive` writes a facet, not an object lifecycle.

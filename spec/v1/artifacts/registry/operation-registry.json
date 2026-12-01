@@ -4144,7 +4144,7 @@
       "notes": "Optional extension read surface returning the authorized document body, version, relation, and comment read-model for a single document Morph addressed within its Realm. Canonical truth remains the Morph/Relation/Message event history.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
-      "response_schema_ref": "schemas/view.schema.json#/$defs/document_morph_view"
+      "response_schema_ref": "schemas/morph.schema.json#/$defs/document_morph_view"
     },
     {
       "operation_id": "ak.self.read_cursor.command.advance.v1",

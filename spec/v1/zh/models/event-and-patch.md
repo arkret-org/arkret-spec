@@ -200,7 +200,7 @@ pre-state 的求值必须唯一且有界：携带 `expected_commit_id` 的 paylo
 `$op="unset"` 时 MUST 拒绝为 `schema_violation`、`reason=patch_unset_redactable_field`；同一槽上的
 `$op="set"`（含空正文）是普通编辑，MUST 被接受；`metadata`、`metadata.title`、`metadata.summary` 与
 `metadata.fields.*` 不是内容槽，其上的 `$op="unset"` MUST 被接受。patch path MUST NOT 指向目标对象 kind 的
-reducer-managed 字段；逐对象封闭禁集、其通用最小集与唯一一条具名 View `state` 例外，都只从
+reducer-managed 字段；逐对象封闭禁集、及其通用最小集，都只从
 [`reducer-managed-path-registry.json`](../../artifacts/registry/reducer-managed-path-registry.json) 读取，
 MUST NOT 从散文重新推导。
 

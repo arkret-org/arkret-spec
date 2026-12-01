@@ -118,7 +118,6 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | `ak.schema.content_block_poll.v1` | Poll Content Block |
 | `ak.schema.morph.v1` | Morph |
 | `ak.schema.relation.v1` | Relation |
-| `ak.schema.view.v1` | View |
 | `ak.schema.policy.v1` | Policy |
 | `ak.schema.invite.v1` | Invite |
 | `ak.schema.read_cursor.v1` | Read Cursor |

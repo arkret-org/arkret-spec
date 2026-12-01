@@ -146,32 +146,6 @@ class ReducerManagedPathLintTest(unittest.TestCase):
             any("declares schema_enforced=false but" in error for error in errors), errors
         )
 
-    def test_unregistered_exemption_path_is_rejected(self) -> None:
-        registry = self._mutate()
-        space = self._object(registry, "space")
-        space["universal_exemptions"] = [
-            {
-                "path": "title",
-                "owner_kind": "event_kind",
-                "owner": "ak.space.update",
-                "justification": "irrelevant",
-            }
-        ]
-        errors = self._run(registry)
-        self.assertTrue(
-            any("is not in the universal minimum set" in error for error in errors), errors
-        )
-
-    def test_view_state_exemption_is_declared_not_deleted(self) -> None:
-        # views.md section 3.1: a shared View reaches its terminal state through
-        # an ak.view.update patch, so `state` is authored on exactly this kind.
-        view = self._object(self.registry, "view")
-        self.assertEqual([row["path"] for row in view["universal_exemptions"]], ["state"])
-        self.assertNotIn(
-            "state_changed_at",
-            {row["path"] for row in view["universal_exemptions"]},
-        )
-
     def test_path_absent_from_the_object_schema_is_rejected(self) -> None:
         registry = self._mutate()
         relation = self._object(registry, "relation")

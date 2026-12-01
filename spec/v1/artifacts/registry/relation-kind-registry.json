@@ -110,14 +110,6 @@
       "primary_conflict_domain": "tuple"
     },
     {
-      "canonical_id": "has_default_view",
-      "default_cardinality": "many_to_one",
-      "truth_source_class": "canonical",
-      "weak_semantic": true,
-      "notes": "Setting a new default View MUST close the previous active edge.",
-      "primary_conflict_domain": "from"
-    },
-    {
       "canonical_id": "summarized_from",
       "default_cardinality": "many_to_many",
       "truth_source_class": "canonical",

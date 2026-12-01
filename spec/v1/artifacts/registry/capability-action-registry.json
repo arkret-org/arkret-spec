@@ -1409,10 +1409,7 @@
         "ak.strand.stage.set",
         "ak.strand.tracks.update",
         "ak.strand.update",
-        "ak.strand.watch.set",
-        "ak.view.create",
-        "ak.view.reconcile",
-        "ak.view.update"
+        "ak.strand.watch.set"
       ],
       "grant_authority_actions": [
         "ak.agent.join",
@@ -1515,10 +1512,7 @@
         "ak.strand.update",
         "ak.strand.watch.set",
         "ak.strand.watch.set.others",
-        "ak.typing.broadcast",
-        "ak.view.create",
-        "ak.view.reconcile",
-        "ak.view.update"
+        "ak.typing.broadcast"
       ],
       "profile": null,
       "notes": "Highest explicit authority inside one Realm. Held either by the current controller of the realm_authority_root current state (root authority, not a grant) or by an ordinary revocable co-owner grant. Both derived sets are rule-generated; hand edits are rejected by tools/artifact_pipeline.py check.",
@@ -2143,39 +2137,6 @@
       "target_event_kinds": [],
       "profile": null,
       "event_mapping_kind": "non_event_surface"
-    },
-    {
-      "action": "ak.view.create",
-      "category": "strand",
-      "risk_tier": "medium",
-      "required_constraints": [],
-      "target_event_kinds": [
-        "ak.view.create"
-      ],
-      "profile": null,
-      "event_mapping_kind": "same_name"
-    },
-    {
-      "action": "ak.view.reconcile",
-      "category": "strand",
-      "risk_tier": "medium",
-      "required_constraints": [],
-      "target_event_kinds": [
-        "ak.view.reconcile"
-      ],
-      "profile": null,
-      "event_mapping_kind": "same_name"
-    },
-    {
-      "action": "ak.view.update",
-      "category": "strand",
-      "risk_tier": "medium",
-      "required_constraints": [],
-      "target_event_kinds": [
-        "ak.view.update"
-      ],
-      "profile": null,
-      "event_mapping_kind": "same_name"
     },
     {
       "action": "ak.self.keys.backups.resource.replace.v1",

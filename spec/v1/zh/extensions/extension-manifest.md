@@ -83,7 +83,7 @@ reducer。依赖 closure 任一节点失效时，loader 必须撤下整个受影
 ## 4. Conformance 边界
 
 Kernel conformance 不启用任何 manifest。Collaboration Base 由一个标准 manifest 聚合 Strand、
-Message/Content、Relation、View 与 long text；Calendar、Call、Agent、Applet 等各自独立。
+Message/Content、Relation 与 long text；Calendar、Call、Agent、Applet 等各自独立。
 新增普通 payload type 只修改其所属 manifest/schema/reducer/vector，不得修改 Kernel release
 gate 的领域特例表。
 

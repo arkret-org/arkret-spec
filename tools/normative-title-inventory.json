@@ -1202,11 +1202,6 @@
       "fragment": "951-canonical-revision-由-stream-position-唯一决定normative"
     },
     {
-      "page": "models/views.md",
-      "heading": "3.2 三个 View event 的写入语义（normative）",
-      "fragment": "32-三个-view-event-的写入语义normative"
-    },
-    {
       "page": "overview/glossary.md",
       "heading": "4.1 Arkret 自有缩写（normative）",
       "fragment": "41-arkret-自有缩写normative"

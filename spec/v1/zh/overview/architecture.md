@@ -121,10 +121,10 @@ Station 不是身份本身，也不能替 principal 伪造 Event，**更不是�
 
 协议只约束以下边界：
 
-- View 是可同步的投影定义，不拥有被投影对象的事实。
+- 内置页面从获准读取的对象事实派生。
 - 查询、搜索和 projection MUST NOT 绕过 Realm policy、`allowed_tracks` action scope、history visibility、E2EE 可见性或 capability。`allowed_tracks` 只在已有 Realm / capability 授权内缩小 track 范围，不是独立 track-level ACL。
 - 任何受托 search / projection 服务若接收私有明文、正文摘要、embedding、通知摘要或可逆派生内容，MUST 被 Realm policy 列入 `plaintext_visible_services`。
-- 派生输出 MUST NOT 成为唯一真相源；缓存丢失后必须能从 signed Event、fixed reducer semantics、View definition 和对应 stream 的 committed positions 重新计算。
+- 派生输出 MUST NOT 成为唯一真相源；缓存丢失后必须能从 signed Event、fixed reducer semantics 和对应 stream 的 committed positions 重新计算。
 
 ### 2.5 Blob Store
 
@@ -530,7 +530,7 @@ Station 不可以：
 ### 6.5 物理隔离与跨域限制
 
 Realm 构成了协作图的硬性隔离边界：
-- 节点在处理深度 Graph / Space-hierarchy 查询（即 View.kind=`graph` 投影或跨 Space 层级遍历）时，遇到跨 Realm 引用必须截断返回惰性链接 (Lazy Link)，MUST NOT 越权自动化拼接外部图谱。
+- 节点在处理深度 Graph / Space-hierarchy 查询（即 图投影或跨 Space 层级遍历）时，遇到跨 Realm 引用必须截断返回惰性链接 (Lazy Link)，MUST NOT 越权自动化拼接外部图谱。
 - 跨组织的级联图谱展示必须由拥有多域权限的客户端发起多次请求主动合成。
 
 ### 6.6 边界穿越的强制复核项

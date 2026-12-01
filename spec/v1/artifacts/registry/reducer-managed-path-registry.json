@@ -1,9 +1,8 @@
 {
   "description": "Canonical machine-readable projection of the reducer-managed-field protection defined in zh/models/event-and-patch.md section 4.2.5. It answers one question per object kind: which ak.schema.patch.v1 paths a generic update surface MUST reject because the value is owned by the reducer, by the create Event, by a dedicated event kind, or by a current state, rather than by the actor writing the patch. patch.schema.json is a generic document format and cannot express a per-object forbidden set, so before this registry existed every reducer, SDK and conformance runner had to hard-code its own copy of the list. Reducers, SDKs and conformance runners MUST read the set from here and MUST NOT re-derive it from prose.",
   "registry_rules": [
-    "The effective forbidden set of an object kind is universal_forbidden_patch_paths, restricted to the paths its object schema actually declares, minus that object's universal_exemptions, plus its own forbidden_patch_paths. A path and every dotted descendant of it are forbidden together: banning `effective_scope` also bans `effective_scope.realm_id`. The solution is per object: an object-specific ban constrains that object only and MUST NOT be collected into one shared set that other object kinds are then measured against. A consumer that flattens this file into a set of `path` strings reads `state` -- the single v1 exemption -- as a prohibition, and reads `resolution`, `stage`, `stage_changed_at`, `morph_kind`, `schema_refs`, `effective_scope`, `parent_space_id`, `mls_group_id` as prohibitions on every family that happens to declare a member of the same name. Both readings are wrong and both are refused by check_result_write_contracts.",
+    "For each object kind, the forbidden set comprises universal_forbidden_patch_paths present on its schema and its own forbidden_patch_paths. A forbidden path also forbids its descendants.",
     "universal_forbidden_patch_paths is the general minimum set of zh/models/event-and-patch.md section 4.2.5 and MUST stay identical to the list that section spells out. Object-specific bans belong in the object's forbidden_patch_paths, never in the universal list.",
-    "A universal_exemptions entry is a documented normative carve-out, not a relaxation of the general rule, and MUST name the clause that assigns the path to the generic update surface. v1 has exactly one: a shared View reaches its durable terminal state through an ak.view.update patch setting state=tombstoned (zh/models/views.md section 3.1), so `state` is authored on View while `state_changed_at` stays reducer-derived.",
     "Only object kinds whose update payload embeds event-payload.schema.json#/$defs/patch appear here. Message carries reducer-managed members too (`effective_scope`, `state_changed_at`), but it has no patch surface at all: ak.message.revise and ak.message.redact are dedicated payloads that are additionalProperties:false, so the ban is already decided by their schemas.",
     "schema_enforced=true means the named update payload already rejects the path through its own propertyNames guard, so a conforming implementation gets schema_violation from artifact validation alone. schema_enforced=false means only the reducer can decide it. The flag is an assertion about the shipped schema, not a preference: it is verified in both directions, so a guard can neither register a path it does not forbid nor forbid a path it did not register.",
     "This registry does not classify create payloads. A create payload names its object shape directly, so it expresses its own bans in schema (see event-payload.schema.json#/$defs/relation_create_object); only the generic patch surface needs an external table.",
@@ -78,7 +77,7 @@
       "reason_code": "patch_path_reducer_managed",
       "owner_kind": "reducer",
       "owner": "The ak.<kind>.archive / ak.<kind>.restore / ak.<kind>.tombstone lifecycle events of zh/models/common-fields.md section 5.1.",
-      "description": "Physical lifecycle axis. View is the one registered exemption; see its universal_exemptions row."
+      "description": "Physical lifecycle axis owned by its dedicated events."
     },
     {
       "path": "state_changed_at",
@@ -99,7 +98,6 @@
         "schemas/event-payload.schema.json#/$defs/actor_profile_update_payload",
         "schemas/event-payload.schema.json#/$defs/profile_realm_override_payload"
       ],
-      "universal_exemptions": [],
       "forbidden_patch_paths": [
         {
           "path": "resolution",
@@ -273,7 +271,6 @@
       "update_payload_refs": [
         "schemas/event-payload.schema.json#/$defs/morph_update_payload"
       ],
-      "universal_exemptions": [],
       "forbidden_patch_paths": [
         {
           "path": "morph_kind",
@@ -321,7 +318,6 @@
       "update_payload_refs": [
         "schemas/event-payload.schema.json#/$defs/relation_update_payload"
       ],
-      "universal_exemptions": [],
       "forbidden_patch_paths": [
         {
           "path": "effective_scope",
@@ -381,7 +377,7 @@
             "producer_kinds": [
               "ak.relation.create"
             ],
-            "condition": "Every accepted ak.relation.create installs the registered initial state. A Relation has a dedicated terminal kind, so unlike View it gets no universal_exemptions row and no patch may reach the member."
+            "condition": "Every accepted ak.relation.create installs the registered initial state. A Relation has a dedicated terminal kind and no patch may reach the member."
           },
           {
             "path": "state",
@@ -523,7 +519,6 @@
       "update_payload_refs": [
         "schemas/event-payload.schema.json#/$defs/space_patch_payload"
       ],
-      "universal_exemptions": [],
       "forbidden_patch_paths": [
         {
           "path": "parent_space_id",
@@ -630,7 +625,6 @@
         "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
         "schemas/event-payload.schema.json#/$defs/strand_tracks_update_payload"
       ],
-      "universal_exemptions": [],
       "forbidden_patch_paths": [
         {
           "path": "stage",
@@ -651,91 +645,6 @@
           "description": "Reducer overwrites it with the triggering stage event's created_at and ignores any wire value."
         }
       ]
-    },
-    {
-      "object_kind": "view",
-      "object_schema_ref": "schemas/view.schema.json",
-      "state_family": "view",
-      "value_schema_ref": "schemas/current-state.schema.json#/$defs/view_value",
-      "update_payload_refs": [
-        "schemas/event-payload.schema.json#/$defs/view_update_payload"
-      ],
-      "universal_exemptions": [
-        {
-          "path": "state",
-          "owner_kind": "event_kind",
-          "owner": "ak.view.update",
-          "justification": "zh/models/views.md section 3.1: a shared View has no separate tombstone event kind. Its protocol-level removal is an ak.view.update patch setting state=tombstoned, so state is authored on this one object kind. state_changed_at remains reducer-derived and stays forbidden, and tombstoned is terminal: any later update or reconcile MUST fail with view_already_terminal."
-        }
-      ],
-      "forbidden_patch_paths": [],
-      "value_member_maintenance": {
-        "owner": "zh/models/views.md sections 3.1 and 3.2",
-        "always_maintained": [
-          {
-            "path": "updated_by",
-            "derivation": "object_update_actor",
-            "justification": "zh/models/common-fields.md section 1 defines updated_by as the accepted Event's actor_id. It sits in universal_forbidden_patch_paths, so no author may supply it; if no write produces it the member is supplied once at create and afterwards names an actor who did not author the current value."
-          },
-          {
-            "path": "updated_at",
-            "derivation": "object_update_time",
-            "justification": "zh/models/common-fields.md section 3 defines updated_at as the accepted Event's canonical lifecycle timestamp, and views.md section 3.1 keeps it no earlier than created_at. Reducer-owned for the same reason as updated_by, so only a registered production can maintain it."
-          }
-        ],
-        "conditional_producers": [
-          {
-            "path": "state",
-            "derivation": "object_initial_state",
-            "producer_kinds": [
-              "ak.view.create"
-            ],
-            "condition": "Every accepted ak.view.create produces the registered initial state, and no other write may derive it. state is in universal_forbidden_patch_paths; the ONE registered universal exemption lets ak.view.update author it, because models/views.md section 3.1 makes that patch the only protocol-level removal path for a shared View. ak.view.reconcile retains it, so reconcile can neither tombstone nor resurrect."
-          },
-          {
-            "path": "state_changed_at",
-            "derivation": "object_state_transition_time",
-            "producer_kinds": [
-              "ak.view.update"
-            ],
-            "condition": "An accepted ak.view.update that transitions state from active to tombstoned. views.md section 3.1 is normative that a shared View reaches its terminal state through this one kind, so no other write may produce the member, and view.schema.json forbids it while state is not tombstoned, so its absence on an active View is the contract rather than a missing producer."
-          }
-        ],
-        "create_locked": [
-          {
-            "path": "schema",
-            "derivation": "object_schema_identifier",
-            "producer_kinds": [
-              "ak.view.create"
-            ],
-            "justification": "The schema identifier is a constant of the object kind, fixed by the schema-registry row for ak.schema.view.v1. An author region that declares it lets a signed create claim a different contract for the value it is writing."
-          },
-          {
-            "path": "realm_id",
-            "derivation": "object_realm_binding",
-            "producer_kinds": [
-              "ak.view.create"
-            ],
-            "justification": "The Realm binding comes from the stream that accepted the Event. A payload-supplied realm_id is a cross-Realm claim made by the author about where the object lives."
-          },
-          {
-            "path": "created_by",
-            "derivation": "object_create_actor",
-            "producer_kinds": [
-              "ak.view.create"
-            ],
-            "justification": "The creator is the accepted Event actor_id. The earlier payload declared this member and a prose sentence asked semantic validation to cross-check it against the envelope; a prose cross-check is not a gate, and there is nothing left to cross-check once the reducer is the only writer."
-          },
-          {
-            "path": "created_at",
-            "derivation": "object_create_time",
-            "producer_kinds": [
-              "ak.view.create"
-            ],
-            "justification": "Creation time is the canonical lifecycle timestamp of the create Event, not a client wall clock the author sends."
-          }
-        ]
-      }
     }
   ],
   "non_object_results": [

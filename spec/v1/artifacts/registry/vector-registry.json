@@ -42,17 +42,16 @@
       ]
     },
     {
-      "vector_id": "ak.vector.account_data.private_view_inbox_binding.v1",
+      "vector_id": "ak.vector.account_data.notification_inbox_binding.v1",
       "status": "active",
       "domain": "account_data",
       "applies_to_fixtures": [
-        "private-view-inbox-account-data-fixture.json"
+        "notification-inbox-account-data-fixture.json"
       ],
-      "description": "The two registered typed-id account-data namespaces are closed: ak.views.private.<view_id> and ak.notifications.inbox.<notification_id> accept only a full typed id tail, reject the bare namespace instead of falling through to the permissive unregistered-key branch, refuse plaintext content, bind the decrypted private View to visibility=private and its own view_id while the shared ak.view.* surfaces reject visibility=private, close the inbox value to dismissed/archived with an HLC-then-device_id merge, and delete physically without allowing revival.",
+      "description": "Notification inbox account data requires a full notification ID, encrypted holder storage and matching decrypted identity. Its closed state merges by HLC and device ID. Versioned physical delete rejects a stale rewrite.",
       "source_refs": [
-        "spec/v1/artifacts/fixtures/private-view-inbox-account-data-fixture.json",
-        "spec/v1/zh/discovery/client-preferences.md",
-        "spec/v1/zh/models/views.md"
+        "spec/v1/artifacts/fixtures/notification-inbox-account-data-fixture.json",
+        "spec/v1/zh/discovery/client-preferences.md"
       ]
     },
     {
@@ -5174,19 +5173,6 @@
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
         "spec/v1/zh/conformance/conformance-suite.md"
-      ]
-    },
-    {
-      "vector_id": "ak.vector.view.terminal_state_patch.v1",
-      "status": "active",
-      "domain": "view",
-      "applies_to_profiles": [
-        "ak.profile.core_event_store.v1"
-      ],
-      "description": "Shared View removal is an ak.view.update patch setting state=tombstoned, so that patch MUST be accepted; state_changed_at is reducer-derived and an actor-supplied value MUST be rejected. The acceptance half is the load-bearing one: a shared View has no tombstone Event kind, so that patch IS the removal path, and while the reducer-managed path registry was read as one flat set the write could not be registered at all. The vector was description-only until view-write-contract-fixture.json gave it two executable faces: cases[] validates every payload shape against the live schemas and the live allowed_paths, and admission_cases[] pins the outcomes schema validation cannot express -- the admitted transition, the terminal gate on later update and reconcile, the refusal of an unset or an unregistered state, the refusal of an update or reconcile of a View no registered create ever wrote, shared -> private, a stale expected_state_digest that MUST NOT be resolved against an older matching value, an exact retry that produces no second effect, and a mixed patch that stores nothing. The fixture also pins the spelling: a patch map's keys ARE its paths, so the removal patch is {\"state\": \"tombstoned\"} and a {\"set\": {...}} wrapper is a patch on a member named `set` that no allowed_paths entry admits.",
-      "source_refs": [
-        "spec/v1/zh/models/views.md",
-        "spec/v1/artifacts/fixtures/view-write-contract-fixture.json"
       ]
     },
     {

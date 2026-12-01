@@ -151,7 +151,6 @@ from .fixtures import (
     check_stated_event_preimage_is_a_valid_event,
     check_stated_preimage_matches_stated_digest,
     check_string_profile_format_vectors,
-    check_view_write_contract_fixture,
     check_vector_reference_closure,
     check_vector_registry,
     check_websocket_binding_fixture,
@@ -283,7 +282,6 @@ from .realm_actor_backup import check_realm_actor_content_backup_contract
 from .direct_conversation_admission import check_direct_conversation_admission_producers, check_direct_conversation_signal_admission
 from .proof_context_schemas import (
     check_asserted_state_families_are_registered,
-    check_author_writable_state_axis_contract,
     check_digest_construction_registration,
     check_detached_object_signature_registration,
     check_local_signature_binding_fields_match_schema,
@@ -421,10 +419,6 @@ def main(argv: list[str] | None = None) -> int:
                 lambda: check_profile_wire_contract_refs(lint),
             ),
             ("result_value_member_closure", lambda: check_result_value_member_closure(lint)),
-            (
-                "author_writable_state_axis_contract",
-                lambda: check_author_writable_state_axis_contract(lint),
-            ),
             (
                 "result_write_target_uniqueness",
                 lambda: check_result_write_target_uniqueness(lint),
@@ -762,10 +756,6 @@ def main(argv: list[str] | None = None) -> int:
             (
                 "string_profile_format_vectors",
                 lambda: check_string_profile_format_vectors(lint),
-            ),
-            (
-                "view_write_contract_fixture",
-                lambda: check_view_write_contract_fixture(lint),
             ),
             ("websocket_binding_fixture", lambda: check_websocket_binding_fixture(lint)),
             (

@@ -92,12 +92,6 @@ Realm 与每个 Sidecar 分别拥有独立 commit stream。当前结果响应携
   selector 按 payload 顶层 `policy_id` / `action_id` 的 closed XOR 带标签分成两支：
   `policy_ref` 取 `(policy_id, value.action)`，`realm_action` 取 `(action_id)`；
   两支是两个命名空间，MUST NOT 无标签合并（见 [`../models/governance-objects.md` §3.4](../models/governance-objects.md)）；
-- `view`：以 `view_id` 选择一个 View，由 `ak.view.create`、`ak.view.update`、`ak.view.reconcile`
-  三个 kind 写同一个 family（[`../models/views.md` §3.2](../models/views.md) 对此为 normative）；
-  `create` 与 `reconcile` 整体置换，`update` 对冻结前态 `apply_patch`；
-  自报的 `id` 不进值内——subject 已经是它；三个写者的 `state_writes[]` 均已登记，
-  `ak.view.update` 的 `allowed_paths` 与 `state_changed_at` / `updated_by` / `updated_at`
-  三个 reducer 派生成员在 registry 内逐项封闭；写者清单以 views.md §3.2 为准；
 - `realm_link`：以 `(target_realm_id, link_kind)` 选择一条 Realm 间链接
   （见 [`../models/realm-links.md` §5](../models/realm-links.md)）；
 - `member_state`：以完整 `actor_id` 选择成员状态；
@@ -156,7 +150,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
   `canonical_json` composite）选择一个可直接写关系域，值是带 event-derived RelationId 的完整 Relation。
   create/update/tombstone 都写同一 domain subject并由 payload 的 exact `expected_commit_id` CAS；
   relation identity 字段 create-lock，改变 domain 必须 tombstone 旧值后 create 新值（见
-  [`../models/relation.md` §6](../models/relation.md)）。这些族与 `strand`、`view` 是同一对象 current-value 形态。
+  [`../models/relation.md` §6](../models/relation.md)）。这些族与 `strand` 是同一对象 current-value 形态。
   需要给 producer 取得该 exact revision 时，只能调用
   `ak.self.current_state.read.exact.v1`：它以 closed `primary_conflict_domain`、moderation `target_ref` 或
   `agent_interaction{agent_account_id}`
@@ -233,7 +227,7 @@ Realm、selector、generation 与来源，再重新确认并签新 Event；不�
 exact accepted Event replay 返回原 Commit，不重做当前 CAS，也不复活旧授权。
 
 **`expected_state_digest` 的摘要输入（normative）**：以 `expected_state_digest` 声明前态的 kind（`actor_profile`、
-Realm authority root、View、Morph、Space、Strand、Relation 等单值 family）一律使用同一算法：
+Realm authority root、Morph、Space、Strand、Relation 等单值 family）一律使用同一算法：
 `expected_state_digest = "sha256:" || lowercase_hex(SHA-256(RFC8785_JCS(v)))`，其中 `v` 是接纳事务冻结的该
 current state 的**完整当前 value**，逐字等于其 `value_schema_ref` 下的物化值（含 reducer 派生成员，
 不含 `revision`、`source_stream_ref` 或 selector），摘要输入**不加** domain 前缀。不相等时以不带 `reason_code`
@@ -264,40 +258,29 @@ fold，`v` 取 **fold 的结果值**，算法不变：
   `from` / `to` 对没有任何可校验的对象。
 - 终态 MUST NOT 带出边。终态性只由转换表本身承载；实现不得以约定、服务端表或默认值补充。
 
-**存储的生命周期轴有三种登记载体，带此类轴的 family MUST 恰取其一**（本节此前只写了第一种，使
-[`authz/capabilities.md` §12.1](../authz/capabilities.md) 的 `capability_grant` 读起来像违例，
-并让"稳定 ID + 不可变 body + 终态"这一类 family 无处登记；随后补上的「二选一」又反过来把
-`view` 的作者状态路径判成违例）：
+**存储的生命周期轴有两种登记载体，带此类轴的 family MUST 恰取其一**：
 
 1. **`transition_contracts` 轴 + `transition` 投影**：result value 只承载状态名本身（`invite_lifecycle`
    即此形），该 family 的其它事实各自另立 family。
 2. **封闭 reducer 派生成员**：status 是 value body 内与其它字段同层的一个成员，由
    `state_writes[].derived_members[].derivation` 中一个封闭派生名物化，MUST NOT 由 producer 自填；
    该 family MUST NOT 出现在 `transition_contracts` 中（`capability_grant`、`consent` 即此形）。
-3. **有界的作者状态路径**：status 是 value body 内的一个成员，由作者在已登记的
-   `apply_patch` `allowed_paths[]` 内直接写入；该 family MUST NOT 出现在 `transition_contracts` 中，
-   取值集合 MUST 由该成员的 value schema 封闭，终态、禁止复活与转换边 MUST 由该领域正文逐条写死
-   （`view` 即此形，见 [`models/views.md` §3.1](../models/views.md)）。这一形态的代价是转换边不被
-   机读件封闭，只有准入实现在读正文，因此新增此形 MUST 同批登记一条覆盖该终态的 conformance vector，
-   并在该 family 的 reducer-managed 路径上把状态转换时间之类的派生成员钉住，
-   使作者无法连同状态一起自填转换事实。
 
-**keyed-set family 不在这三种之内**：它没有存储的状态轴，生命周期是读侧 fold
+**keyed-set family 不在这两种之内**：它没有存储的状态轴，生命周期是读侧 fold
 （[`models/common-fields.md` §2](../models/common-fields.md)），`moderation_state` 即此形——
 `ak.moderation.decision` 与 `ak.moderation.decision.lift` 都只能 `keyed_set_add`，
 当前效力由读侧折叠得出。MUST NOT 为了形式统一再存第二份权威 status。
 
 **`expected_commit_id` 不决定 value 形状。** 它要求的只是目标 typed result 存在可比较的 exact
 revision：scalar 状态轴、keyed set 与 body+status 组合对象都可以被它保护，也都可以不被它保护。
-`ak.moderation.decision.lift` 带着它却写 keyed set，`view` 不带它却有作者可写的 `state`，
-两者都合法。决定 body 与 status 是否必须同处一个 result 的是**原子不变量**：若一个逻辑对象的
+决定 body 与 status 是否必须同处一个 result 的是**原子不变量**：若一个逻辑对象的
 body 与 status 之间有必须原子保持的不变量，整对象 CAS MUST 绑定同一条 result revision，
 MUST NOT 拆成两份各自独立的权威副本。`capability_grant` 与 `consent` 取形态 2 是这个理由，
 不是因为它们的 payload 里出现了 `expected_commit_id` 这个字段名。
 
 无论取哪一形态，该 family MUST 逐项登记：每个 value 成员的来源与维护闭包、终态与禁止复活规则、
 准入 guards，以及 revision 的比较方式。这四项都 MUST NOT 由「payload 有没有 `expected_commit_id`」
-二分推出。三种形态同样禁止把状态放在两处：一个 family 只有一个状态真源。
+二分推出。两种形态同样禁止把状态放在两处：一个 family 只有一个状态真源。
 
 该合同缺失时 MUST 视为失败，不得当作「该轴无约束」：读不到转换表的检查只能证明没有人检查过。
 

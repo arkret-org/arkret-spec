@@ -40,7 +40,7 @@ Strand 适合：
 - 外部资产或业务对象的协作锚点
 - 会话主导的协作线程
 
-Strand 顶层字段不承载额外模式或业务分类；默认入口由 track primary 解析规则决定，业务语义由 Realm schema、profile、`metadata.fields`、Relation 或 Morph 扩展表达。业务语义分类不属于 Strand 顶层字段。实现 SHOULD 通过 Realm schema/profile、`metadata.fields`、Relation、labels 或 Morph profile 表达业务类型，并通过 View 定义选择 renderer。
+Strand 顶层字段不承载额外模式或业务分类；默认入口由 track primary 解析规则决定，业务语义由 Realm schema、profile、`metadata.fields`、Relation 或 Morph 扩展表达。业务语义分类不属于 Strand 顶层字段。实现 SHOULD 通过 Realm schema/profile、`metadata.fields`、Relation、labels 或 Morph profile 表达业务类型，并由内置页面选择展示方式。
 
 ### 2.1 默认讨论 Strand 与发现机制
 
@@ -285,7 +285,7 @@ resolved primary 只在调用方明确需要选择一个 track 协作面时提�
 - 关闭任何当前 primary track 时，MUST 在同一 patch 把 primary 移交给另一个 active track；
   若不存在其它 active track，整个 patch MUST `failed_precondition`
   （`reason_code="primary_track_required"`）。该规则不因 track 名是否为 `synthesis` 而改变。
-- View 的 renderer 选择 SHOULD 基于 View 定义、对象类型、Realm schema/profile、track config 和可见字段；不得要求 Strand 额外声明模式字段。
+- 内置页面的展示方式 SHOULD 基于对象类型、Realm schema/profile、track config 和可见字段；不得要求 Strand 额外声明模式字段。
 
 ### 4.8 Track 写入: `ak.strand.tracks.update`
 

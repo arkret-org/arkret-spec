@@ -39,17 +39,17 @@
     "unresolved": "no direct vector or reviewed higher-level coverage owner has been identified; this is a release blocker."
   },
   "summary": {
-    "total_schemas": 234,
+    "total_schemas": 233,
     "by_consumer": {
       "declared_wire": 62,
       "event_kind": 7,
       "inbound": 55,
       "outbound": 67,
-      "prose": 103,
+      "prose": 102,
       "prose_only": 2,
-      "schema_reference": 170,
-      "startup_compile": 234,
-      "vectors": 111
+      "schema_reference": 168,
+      "startup_compile": 233,
+      "vectors": 110
     },
     "without_wire_consumer": 1,
     "explicit_prose_only": 2,
@@ -1553,7 +1553,6 @@
           "ak.schema.signer_key_query_response_body.v1",
           "ak.schema.space.v1",
           "ak.schema.strand.v1",
-          "ak.schema.view.v1",
           "ak.schema.watch_audit_operations.v1",
           "ak.schema.websocket_authenticate_frame.v1",
           "ak.schema.websocket_challenge_frame.v1",
@@ -3102,6 +3101,7 @@
       "schema_id": "ak.schema.morph.v1",
       "file": "schemas/morph.schema.json",
       "consumers": {
+        "outbound": "fragment",
         "prose": "normative_text",
         "schema_reference": "exact",
         "startup_compile": "exact",
@@ -3377,16 +3377,13 @@
       "consumers": {
         "declared_wire": "standalone_schema_alias",
         "prose": "normative_text",
-        "schema_reference": "fragment",
         "startup_compile": "exact"
       },
       "wire_covered": true,
       "vector_coverage": {
-        "disposition": "composed_schema_owned",
-        "owners": [
-          "ak.schema.view.v1"
-        ],
-        "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
+        "disposition": "runtime_dispatch_owned",
+        "owner": "standalone_schema_alias",
+        "rationale": "This schema is selected inside a registered dynamic/runtime dispatch surface. Coverage belongs to that enclosing dispatch vector because the object is never admitted independently."
       },
       "consumer_binding": {
         "kind": "standalone_schema_alias",
@@ -4503,8 +4500,7 @@
           "ak.schema.realm_profile.v1",
           "ak.schema.service_operation_dtos.v1",
           "ak.schema.space.v1",
-          "ak.schema.strand.v1",
-          "ak.schema.view.v1"
+          "ak.schema.strand.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       }
@@ -4656,7 +4652,6 @@
           "ak.schema.signer_key_query_response_body.v1",
           "ak.schema.space.v1",
           "ak.schema.strand.v1",
-          "ak.schema.view.v1",
           "ak.schema.websocket_authenticate_frame.v1",
           "ak.schema.websocket_challenge_frame.v1",
           "ak.schema.websocket_client_frame.v1",
@@ -4694,22 +4689,6 @@
         "kind": "standalone_schema_alias",
         "selector": "schemas/service-describe.schema.json#/$defs/transport_binding",
         "normative_ref": "zh/sync/transport-bindings.md#7-binding-discovery"
-      }
-    },
-    {
-      "schema_id": "ak.schema.view.v1",
-      "file": "schemas/view.schema.json",
-      "consumers": {
-        "outbound": "fragment",
-        "prose": "normative_text",
-        "schema_reference": "exact",
-        "startup_compile": "exact",
-        "vectors": "required_schema"
-      },
-      "wire_covered": true,
-      "vector_coverage": {
-        "disposition": "direct",
-        "evidence": "required_schema"
       }
     },
     {

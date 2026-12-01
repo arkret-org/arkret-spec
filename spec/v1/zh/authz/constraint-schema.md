@@ -64,7 +64,7 @@ v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subk
 | `temporal` | `redact_window` | extension | `applies_to_actions=["ak.message.redact.own"]` + `message_redact_window` 限定自助撤回窗口。 | `ak.profile.chat_mvp.v1` |
 | `field_access` | （省略 = 列表比较） | core | 写入面 `allowed_write_fields` / `denied_write_fields`（§4.1 / §4.2）与读取面 `allowed_read_fields` / `denied_read_fields` / `sensitive_fields` / `sensitive_handling`（§4.3）。 | core |
 | `kind_restriction` | — | core | 对象类型 / Realm kind / Morph type / facet 限制。 | core |
-| `scope_limitation` | （省略 = 普通 scope） | core | Realm / Strand / View / track 范围。 | core |
+| `scope_limitation` | （省略 = 普通 scope） | core | Realm / Strand / track 范围。 | core |
 | `scope_limitation` 带 `allowed_relation_kinds` / `allowed_*_container_refs` | — | extension | 看板 / 容器移动范围。 | `ak.profile.kanban_mvp.v1` |
 | `authority_control` | — | core | 再授权深度、路径、`authority_scope` 等。 | core |
 | `authority_control` | `applet_authority` | extension | Applet grant-local 绑定：`applet_id` + `executed_by` + `registration_epoch`；effective scope 由 grant `resources[]` selector 表达。 | `ak.profile.applet_service.v1` |
@@ -318,27 +318,6 @@ duration 使用 schema 定义的非负整数分量（年、月、周、日、时
 `discussion` 与 `synthesis`。profile MAY 声明其他 track 名，但必须先完成带 owner 的机器登记，
 且不得用 profile 名称替代 track name；未登记名称 MUST fail closed。
 
-### 6.2 视图限制
-
-```json schema=schemas/grant-constraint.schema.json
-{
-  "constraint_kind": "scope_limitation",
-  "effect": "allow",
-  "allowed_view_kinds": [
-    "collection"
-  ],
-  "allowed_view_renderers": [
-    "board",
-    "list"
-  ],
-  "denied_view_kinds": [
-    "graph"
-  ],
-  "denied_view_renderers": [
-    "admin"
-  ]
-}
-```
 ### 6.3 结构容器移动范围（from/to container refs）
 
 ```json schema=schemas/grant-constraint.schema.json
@@ -347,9 +326,6 @@ duration 使用 schema 定义的非负整数分量（年、月、周、日、时
   "effect": "allow",
   "allowed_relation_kinds": [
     "contains"
-  ],
-  "allowed_view_ids": [
-    "ak:view:AT3Im0B7Kp3uhOc9ZgnAPWE0qkuAJ_fcxz8Tv7vEwFem"
   ],
   "allowed_from_container_refs": [
     "ak:space:AScD0xd0vWSGWhC2n9BZHco7N_jYnNgmEIifpAo_uxUJ"
@@ -1601,9 +1577,6 @@ Child grant MUST 等于或窄于其 issuer-authority grants。`max_authority_dep
   "allowed_relation_kinds": [
     "contains"
   ],
-  "allowed_view_ids": [
-    "ak:view:AT3Im0B7Kp3uhOc9ZgnAPWE0qkuAJ_fcxz8Tv7vEwFem"
-  ],
   "allowed_from_container_refs": [
     "ak:space:AScD0xd0vWSGWhC2n9BZHco7N_jYnNgmEIifpAo_uxUJ"
   ],
@@ -1619,8 +1592,6 @@ Child grant MUST 等于或窄于其 issuer-authority grants。`max_authority_dep
   `depends_on` 和 `contains` 被同一宽泛授权混用。
 - `allowed_from_container_refs` 与 `allowed_to_container_refs` 分别限制可移出
   和可移入的列 / collection。
-- `allowed_view_ids` 限定授权适用的 View；同一个 Strand item 出现在多个 View
-  时不得自动继承移动权。
 - `active_strand_count_override_allowed=false` 时，若目标 `Space(kind=list).fields.active_strand_count_enforcement` 为 `reject`
   或 `require_review`，移动必须失败或进入审批路径。
 

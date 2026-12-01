@@ -2287,7 +2287,6 @@
         "ak.reaction.remove",
         "ak.space.create",
         "ak.relation.create",
-        "ak.view.create",
         "ak.morph.create",
         "ak.call.state"
       ],
@@ -2355,7 +2354,6 @@
           "message",
           "space",
           "relation",
-          "view",
           "morph",
           "call",
           "media"
@@ -2698,8 +2696,7 @@
       "required_schemas": [
         "ak.schema.realm.v1",
         "ak.schema.strand.v1",
-        "ak.schema.relation.v1",
-        "ak.schema.view.v1"
+        "ak.schema.relation.v1"
       ],
       "required_constraint_kinds": [
         "scope_limitation"
@@ -2751,8 +2748,7 @@
         "ak.schema.strand.v1",
         "ak.schema.message.v1",
         "ak.schema.morph.v1",
-        "ak.schema.relation.v1",
-        "ak.schema.view.v1"
+        "ak.schema.relation.v1"
       ],
       "required_fixtures": [],
       "prose_requirement_coverage": [

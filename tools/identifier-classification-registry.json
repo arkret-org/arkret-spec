@@ -632,14 +632,6 @@
       "occurrences": 12,
       "example_path": "did-webvh-witness-receipt.schema.json#/properties/version_id",
       "reason": "did:webvh DID Log coordinate copied verbatim; its lexical space belongs to the external method."
-    },
-    {
-      "name": "widget_id",
-      "terminal_signature": "[[\"pattern\", \"^[a-z][a-z0-9_]{0,63}$\"]]",
-      "category": "document_local_symbol",
-      "occurrences": 1,
-      "example_path": "view.schema.json#/$defs/dashboard_configuration/properties/widgets/items/properties/widget_id",
-      "reason": "Symbol scoped to the containing document; it is only resolvable inside that object and is never an authorization subject."
     }
   ]
 }

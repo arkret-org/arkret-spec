@@ -459,13 +459,6 @@
       },
       "uniqueItems": true
     },
-    "allowed_view_ids": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^ak:view:[A-Za-z0-9_-]{44}$"
-      }
-    },
     "allowed_strand_ids": {
       "type": "array",
       "items": {
@@ -506,34 +499,6 @@
         "pattern": "^(?!ak:)",
         "minLength": 1,
         "maxLength": 256
-      },
-      "uniqueItems": true
-    },
-    "allowed_view_kinds": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "uniqueItems": true
-    },
-    "allowed_view_renderers": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "uniqueItems": true
-    },
-    "denied_view_kinds": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "uniqueItems": true
-    },
-    "denied_view_renderers": {
-      "type": "array",
-      "items": {
-        "type": "string"
       },
       "uniqueItems": true
     },

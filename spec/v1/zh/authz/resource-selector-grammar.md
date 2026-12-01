@@ -130,7 +130,6 @@ selector_term        ::= wildcard_selector
                       | message_selector
                       | morph_selector
                       | relation_selector
-                      | view_selector
                       | event_selector
                       | actor_selector
                       | schema_selector
@@ -155,8 +154,6 @@ message_selector     ::= "message" ":" realm_part ":" strand_part ":" (message_i
 morph_selector       ::= "morph" ":" realm_part ":" (morph_id | morph_kind | "*")
 
 relation_selector    ::= "relation" ":" realm_part ":" (relation_id | relation_kind | "*")
-
-view_selector        ::= "view" ":" realm_part ":" (view_id | "*")
 
 event_selector       ::= "event" ":" realm_part ":" (event_id | "*")
 
@@ -183,12 +180,12 @@ strand_part            ::= strand_id | "*"
 
 **运算符优先级**：`+`（合取/AND）优先级高于 `,`（析取/OR）。即 `a+b,c` 解析为 `(a AND b) OR c`。需要表达 `a AND (b OR c)` 时，MUST 使用 §2 JSON canonical selector，不得仅用 shorthand 表达。
 
-Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id 字段”，绝不是 canonical JSON 的字段值。例如 `strand:<realm>:*` 解析为 `{"kind":"strand","realm_id":<realm>}`，MUST NOT 产生 `"strand_id":"*"`。同理适用于 `space_id`、`message_id`、`morph_id`、`relation_id`、`view_id`、`event_id`、`policy_id`、`invite_id` 与 `object_ref`。`realm_part="*"` 只允许能由全局 kind 安全表达的 shorthand；对 Realm-local kind，若对象 id 也为 `*`，parser MUST 拒绝 `selector_missing_realm_scope`。
+Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id 字段”，绝不是 canonical JSON 的字段值。例如 `strand:<realm>:*` 解析为 `{"kind":"strand","realm_id":<realm>}`，MUST NOT 产生 `"strand_id":"*"`。同理适用于 `space_id`、`message_id`、`morph_id`、`relation_id`、`event_id`、`policy_id`、`invite_id` 与 `object_ref`。`realm_part="*"` 只允许能由全局 kind 安全表达的 shorthand；对 Realm-local kind，若对象 id 也为 `*`，parser MUST 拒绝 `selector_missing_realm_scope`。
 
 ### 3.2 词法规则（reference）
 
 - `realm_id`：`ak:realm:` 后只接受 44-char Event token。header 高 nibble 永久保留并 MUST 为 `0x0`，低 nibble 是 digest suite；非零高 nibble MUST 以 `realm_id_not_event_derived` 拒绝。header 不编码 Realm 类别——类别由签名 create payload 的 `purpose` 表达。
-- `space_id`、`strand_id`、`message_id`、`morph_id`、`relation_id`、`view_id`：
+- `space_id`、`strand_id`、`message_id`、`morph_id`、`relation_id`：
   对应 typed prefix 后接创建 Event 的 44-char suite-tagged完整digest token。
 - `event_id`：`ak:event:` 后接44-char suite-tagged完整digest token。
 - `policy_id`：`ak:policy:` 后接 UUIDv7。
@@ -231,7 +228,7 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 `realm:ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5`
 
 - 匹配：特定 Realm。
-- 适用：该 Realm 中的对象、Event、View、policy、invite、read cursor、notification 和 Blob 引用。
+- 适用：该 Realm 中的对象、Event、policy、invite、read cursor、notification 和 Blob 引用。
 - 不含义：不自动匹配 linked Realm 的内容，除非 selector 或继承策略明确声明。
 
 `realm:*`
@@ -265,7 +262,7 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 `strand:ak:realm:...:ak:strand:AUOjN8M8xm-W1G1Ve9UR6sHKJh7JPG7bM8ZDnzcGJ2Vh`
 
 - 匹配：特定 Strand。
-- 不匹配：Message、Morph、Relation、View 或 Board/List 容器。
+- 不匹配：Message、Morph、Relation 或 Board/List 容器。
 
 ### 4.4 Message 选择器
 
@@ -288,7 +285,7 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 
 ### 4.6 Object 选择器
 
-`object` 是跨对象类型的通用选择器，只应在授权面确实需要同时覆盖多类对象时使用。实现 SHOULD 优先使用更具体的 `realm`、`strand`、`message`、`morph`、`relation` 或 `view` selector。
+`object` 是跨对象类型的通用选择器，只应在授权面确实需要同时覆盖多类对象时使用。实现 SHOULD 优先使用更具体的 `realm`、`strand`、`message`、`morph` 或 `relation` selector。
 
 `object:ak:realm:...:strand`
 
@@ -299,17 +296,12 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 
 - 匹配：给定对象引用。
 
-### 4.7 Relation 与 View 选择器
+### 4.7 Relation 选择器
 
 `relation:ak:realm:...:contains`
 
 - 匹配：该 Realm 中所有 `contains` 关系。
 - 不授予被 relation 指向对象的读取权；跨 Realm 展开必须重新执行目标 Realm 授权。
-
-`view:ak:realm:...:ak:view:AT3Im0B7Kp3uhOc9ZgnAPWE0qkuAJ_fcxz8Tv7vEwFem`
-
-- 匹配：特定 View 定义。
-- 查询结果仍按底层对象授权裁剪。
 
 ### 4.8 Event、Actor、Policy、Invite 与 Schema 选择器
 
@@ -358,7 +350,7 @@ function matches(target, selector):
         return false
 
     realm_local_kinds = {
-      "strand", "message", "morph", "object", "relation", "view",
+      "strand", "message", "morph", "object", "relation",
       "event", "policy", "invite"
     }
     if selector.kind in realm_local_kinds and not selector.realm_id:
@@ -425,11 +417,6 @@ function matches(target, selector):
         if selector.relation_kind and selector.relation_kind != target.relation_kind:
             return false
         return true
-
-    if selector.kind == "view":
-        return target.type == "view" and (
-            not selector.view_id or selector.view_id == target.id
-        )
 
     if selector.kind == "event":
         return target.type == "event" and (
@@ -505,7 +492,7 @@ Selector match 之后，节点还必须执行 action、constraint、claim、appr
 2. **动作匹配**：操作动作必须逐字出现在授权 `actions[]` 中；`actions[]` 不存在 wildcard / segment 通配。通配只适用于资源 selector，不适用于 action token。
 3. **约束匹配**：`allowed_space_kinds`、`allowed_morph_kinds`、`allowed_relation_kinds`、`allowed_tracks` 等约束必须满足。
 4. **Track scope 检查**：Message 和 discussion track 访问必须在已有 Realm / capability 授权内满足 `allowed_tracks` action scope、history visibility 和 E2EE key eligibility；track 本身不授予 membership、history 或 E2EE key。
-5. **跨对象不传播权限**：Relation、View、Strand 和 Message 的互相引用不自动传播读写权。
+5. **跨对象不传播权限**：Relation、Strand 和 Message 的互相引用不自动传播读写权。
 6. **策略检查**：moderation、retention、legal hold、plaintext-visible service 和 federation policy 不得被 selector 绕过。
 
 ## 8. 安全考虑
@@ -563,7 +550,7 @@ Facet 是 Realm schema / Morph profile 声明后的 hint 或查询标签，不�
 实现 MUST：
 
 - 接受本规范定义的 JSON resource selector。
-- 支持精确 ID、Realm、Space、Strand、Message、Morph、Relation、View、Event、Actor、Policy、Invite、Schema、Blob、Notification、Read Cursor 和 Object 匹配。
+- 支持精确 ID、Realm、Space、Strand、Message、Morph、Relation、Event、Actor、Policy、Invite、Schema、Blob、Notification、Read Cursor 和 Object 匹配。
 - 拒绝非 canonical selector kind：`subject`、`room`、`card`、`board`、`list`。
 - 对非法 selector 返回清晰错误。
 - 拒绝按当前或创建祖先授权的选择器；同一对象仅改变导航位置时，其授权匹配结果 MUST 不变。

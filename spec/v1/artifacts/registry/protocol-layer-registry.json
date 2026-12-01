@@ -2,7 +2,7 @@
   "description": "Exhaustive ownership of every active Arkret v1 Event.kind by Kernel, Collaboration Base, or Extension. Each kind appears exactly once. Layer ownership constrains conformance packaging and dependency direction; it does not change the Event Envelope wire shape.",
   "layer_rules": {
     "kernel": "Security and convergence primitives only: identity proof, native realm/sidecar security scope shapes plus the create-only realm_genesis exception, Realm lifecycle, authority-commit/authz/membership/policy, MLS/key delivery, audit commitments, invitations, and device/account security. Sidecar domain Event kinds remain Extension-owned.",
-    "collaboration_base": "Official collaboration object package: Strand, Message/content interactions, Relation, View, and their direct reducer projections.",
+    "collaboration_base": "Official collaboration object package: Strand, Message/content interactions, Relation and their direct reducer projections.",
     "extension": "Optional product, deployment, privacy-hardening, discovery, organization, automation, media, moderation, and specialized object families."
   },
   "event_kinds": {
@@ -72,10 +72,7 @@
       "ak.strand.stage.set",
       "ak.strand.tracks.update",
       "ak.strand.update",
-      "ak.strand.watch.set",
-      "ak.view.create",
-      "ak.view.reconcile",
-      "ak.view.update"
+      "ak.strand.watch.set"
     ],
     "extension": [
       "ak.account_data.set",

@@ -30,9 +30,9 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 
 | Registry | 计数（CI 校验，与 registry 精确一致） | Canonical 文件 |
 | --- | --- | --- |
-| Event kind（active） | 136 | `artifacts/registry/event-kind-registry.json` |
-| Schema | 234 | `artifacts/registry/schema-registry.json` |
-| Typed ID kind | 46 | `artifacts/registry/id-kind-registry.json` |
+| Event kind（active） | 133 | `artifacts/registry/event-kind-registry.json` |
+| Schema | 233 | `artifacts/registry/schema-registry.json` |
+| Typed ID kind | 45 | `artifacts/registry/id-kind-registry.json` |
 | Service operation | 218 | `artifacts/registry/operation-registry.json` |
 | Claimable conformance profile | 57 | `artifacts/profiles/conformance-profiles.json` |
 | Profile id references | 76 | `artifacts/profiles/conformance-profiles.json` |
@@ -58,8 +58,8 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 | 阶段 | 必须实现 | 可暂缓 |
 | --- | --- | --- |
 | `core_event_store` | Event Envelope 验证、canonical JSON / proof、`ak.realm.create`、`ak.member.state`、events submit/get/list/checkpoint、backfill。 | Strand UI、View projection、MLS、federation、blob、push、agent。 |
-| `chat_mvp` | Strand discussion track、Message create/revise/redact、reaction、redaction、client sync、history visibility、基础 capability check。 | Board/List、advanced View renderer、MIMI、auditable E2EE、agent runtime。 |
-| `kanban_mvp` | Strand create/update/move/reorder、Relation create、container rebalance、View collection projection、rank conflict handling。 | Discussion track、message timeline、E2EE、push、federation。 |
+| `chat_mvp` | Strand discussion track、Message create/revise/redact、reaction、redaction、client sync、history visibility、基础 capability check。 | Board/List、高级展示模式、MIMI、auditable E2EE、agent runtime。 |
+| `kanban_mvp` | Strand create/update/move/reorder、Relation create、container rebalance、内置看板集合投影、rank conflict handling。 | Discussion track、message timeline、E2EE、push、federation。 |
 | `full_client` | chat + kanban、blob/media、account-private data、read cursor、notification projection、offline queue 和 conflict records。 | Enterprise governance、MIMI、agent interop、高安全 witness。 |
 | `e2ee_client` | MLS KeyPackage lifecycle、proposal/commit/welcome/epoch、decryption_pending、encrypted payload、key withholding/share audit。 | 固定 MLS GroupContext binding 和 MIMI E2EE interop。 |
 

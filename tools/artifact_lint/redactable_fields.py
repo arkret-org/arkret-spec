@@ -371,7 +371,6 @@ OBJECT_ROW_FIELDS = (
     "object_kind",
     "object_schema_ref",
     "update_payload_refs",
-    "universal_exemptions",
     "forbidden_patch_paths",
 )
 
@@ -399,7 +398,6 @@ FORBIDDEN_ROW_FIELDS = (
     "description",
 )
 
-EXEMPTION_ROW_FIELDS = ("path", "owner_kind", "owner", "justification")
 
 
 def _check_row_value_coverage(
@@ -569,18 +567,6 @@ def check_reducer_managed_path_registry(lint: Lint) -> None:
             lint, path, label, row.get("update_payload_refs"), payload_document, claimed_payloads, object_kind
         )
 
-        exemptions = _check_exemptions(
-            lint,
-            path,
-            label,
-            row,
-            universal,
-            declared_properties,
-            active_event_kinds,
-            state_families,
-            baselined_owners,
-        )
-
         extras = _check_object_paths(
             lint,
             path,
@@ -594,7 +580,7 @@ def check_reducer_managed_path_registry(lint: Lint) -> None:
             baselined_owners,
         )
 
-        effective = (universal.keys() & declared_properties) - exemptions | set(extras)
+        effective = (universal.keys() & declared_properties) | set(extras)
 
         for payload_ref, guarded in guards.items():
             for guarded_path in sorted(guarded):
@@ -866,53 +852,6 @@ def _guarded_paths(lint: Lint, path: Path, label: str, definition: Any) -> set[s
     return guarded
 
 
-def _check_exemptions(
-    lint: Lint,
-    path: Path,
-    label: str,
-    row: dict[str, Any],
-    universal: dict[str, dict[str, Any]],
-    declared_properties: set[str],
-    active_event_kinds: set[str],
-    state_families: set[str],
-    baselined_owners: dict[str, dict[str, Any]],
-) -> set[str]:
-    exemptions: set[str] = set()
-    rows = row.get("universal_exemptions")
-    if not isinstance(rows, list):
-        lint.fail(path, f"{label}.universal_exemptions must be an array")
-        return exemptions
-    for index, exemption in enumerate(rows):
-        entry_label = f"{label}.universal_exemptions[{index}]"
-        if not isinstance(exemption, dict):
-            lint.fail(path, f"{entry_label} must be an object")
-            continue
-        missing = [field for field in EXEMPTION_ROW_FIELDS if field not in exemption]
-        if missing:
-            lint.fail(path, f"{entry_label} missing field(s): {', '.join(missing)}")
-            continue
-        unknown = sorted(set(exemption) - set(EXEMPTION_ROW_FIELDS))
-        if unknown:
-            lint.fail(path, f"{entry_label} declares unknown field(s): {', '.join(unknown)}")
-        member = exemption["path"]
-        if member not in universal:
-            lint.fail(path, f"{entry_label}.path {member!r} is not in the universal minimum set")
-            continue
-        if declared_properties and member not in declared_properties:
-            lint.fail(
-                path,
-                f"{entry_label}.path {member!r} is not a declared property of this object schema, so there "
-                "is nothing to exempt",
-            )
-        if not isinstance(exemption["justification"], str) or not exemption["justification"].strip():
-            lint.fail(path, f"{entry_label}.justification must name the clause that authorises the carve-out")
-        _check_owner(
-            lint, path, entry_label, exemption, active_event_kinds, state_families, baselined_owners
-        )
-        exemptions.add(member)
-    return exemptions
-
-
 def _check_object_paths(
     lint: Lint,
     path: Path,
@@ -1050,15 +989,9 @@ def _check_state_family_owner_baseline(
     for row in data.get("objects") or []:
         if not isinstance(row, dict):
             continue
-        groups = (row.get("forbidden_patch_paths"), row.get("universal_exemptions"))
-        for group in groups:
-            for entry in group or []:
-                if not isinstance(entry, dict):
-                    continue
-                if entry.get("owner_kind") == "state_family" and isinstance(
-                    entry.get("owner"), str
-                ):
-                    cited.add(entry["owner"])
+        for entry in row.get("forbidden_patch_paths") or []:
+            if isinstance(entry, dict) and entry.get("owner_kind") == "state_family" and isinstance(entry.get("owner"), str):
+                cited.add(entry["owner"])
     for owner in sorted(baselined):
         if owner not in cited:
             lint.fail(

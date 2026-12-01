@@ -45,7 +45,6 @@ DID 的使用边界见 [common-fields.md §4.1](./common-fields.md#41-did-适用
 | `ak:morph:` | Morph | 开放形态对象，承载扩展业务类型 | [morph.md](./morph.md) |
 | `ak:relation:` | Relation | 一等关系对象（contains / replies_to / depends_on ...） | [relation.md](./relation.md) |
 | `ak:actor_profile:` | Actor Profile | Actor 在协作图中的展示镜像 | [actor.md](./actor.md) |
-| `ak:view:` | View | 投影定义（看板 / 列表 / 时间线 / graph / document ...） | [views.md](./views.md) |
 | `ak:event:` | Event | 签名事件，reducer 输入与审计事实 | [event-and-patch.md](./event-and-patch.md) |
 
 ### 2.2 治理对象
@@ -109,10 +108,10 @@ flowchart TB
     end
 
 
-    View["ak:view:<br/>投影定义（不持有真相）"]
-    View -. "投影" .-> Strand
-    View -. "投影" .-> Space
-    View -. "投影" .-> Msg
+    Projection["Realm 内置投影"]
+    Projection -. "投影" .-> Strand
+    Projection -. "投影" .-> Space
+    Projection -. "投影" .-> Msg
 
     Event ==> SP
 ```
@@ -123,7 +122,6 @@ flowchart TB
 - `ak:realm:` 是 federation/identity 硬边界——federation、policy、capability registry、Realm-default MLS 都以它为根。`ak:space:` 永远不是边界，Space metadata 由 `realm_id` 指向的 home Realm 授权。
 - `ak:sidecar:` 标识主人在其归属 Station 上管理的个人工作区；来源项目提供上下文。
 - `ak:relation:` 是一等对象，跨对象语义 MUST 通过 Relation 表达，不藏在字段里。
-- `ak:view:` 拥有投影定义的真相，但不持有被投影对象的协作事实。
 - Discussion 和其他 Track 使用 Strand 的 Realm。需要独立访问域时创建单独的 Realm。
 
 ## 3. 设计原则
@@ -138,7 +136,7 @@ flowchart TB
 
 Realm 之间 MAY 通过 `ak.realm.link` 形成显式 link graph（governance、discoverability、confidential_extension、mirror 等），但 v1 不定义通用 Realm hierarchy。membership、capability、history visibility、schema、policy 和 encryption key 不因 link 级联；任何继承都必须由目标 Realm 显式声明。详细规则见 [`realm-links.md`](./realm-links.md)。
 
-Space 层级通过 Space 自己的 `parent_space_id` + `ak.space.parent` 表达，MUST 位于同一 Realm 内；不转授对象 capability。跨 Realm 展示使用 View / 普通引用。详细规则见 [`space-hierarchy.md`](./space-hierarchy.md)。
+Space 层级通过 Space 自己的 `parent_space_id` + `ak.space.parent` 表达，MUST 位于同一 Realm 内；不转授对象 capability。跨 Realm 展示使用已授权查询和普通引用。详细规则见 [`space-hierarchy.md`](./space-hierarchy.md)。
 
 ### 3.2 Strand 承载主语义
 
@@ -157,13 +155,13 @@ Space 层级通过 Space 自己的 `parent_space_id` + `ak.space.parent` 表达�
 
 `morph` 表示协议未固化为标准类型的协作对象，适合插件、未来标准类型实验、外部系统镜像、低频弱互操作扩展数据。
 
-Morph 的可见能力可以由 Realm schema / Morph profile 声明，并通过 `facets` 暴露给 View、UI、本地搜索或插件。实现遇到未知标准类型 SHOULD fail closed；遇到未知 Morph facet SHOULD 保留数据，但不得让未知 facet 绕过 schema、capability、policy 或 encryption 约束。
+Morph 的可见能力可以由 Realm schema / Morph profile 声明，并通过 `facets` 暴露给 客户端、本地搜索或插件。实现遇到未知标准类型 SHOULD fail closed；遇到未知 Morph facet SHOULD 保留数据，但不得让未知 facet 绕过 schema、capability、policy 或 encryption 约束。
 
 Facet 字符串本身不是规范性 reducer 或授权来源。任何会改变写入权限、状态转换、排序、包含关系、事件有效性或跨实现 wire 行为的能力，MUST 由明确 schema/profile/event kind/capability action 定义。详情见 [morph.md](./morph.md)。
 
 ### 3.4 Relation 是一等对象
 
-跨对象语义 MUST 使用 `relation` 表达，而不是藏在对象字段里。Relation 连接的是对象引用：标准字段 `from_ref` / `to_ref` 指向 canonical 对象的 `ak:<kind>:` typed ID，合法端点 kind 的权威集合（`realm` / `space` / `actor_profile` / `strand` / `message` / `morph` / `relation` / `event` / `view` / `blob`）见 [relation.md §1](./relation.md) 与 [relation.schema.json](../../artifacts/schemas/relation.schema.json)。Actor 端点 MUST 直接使用该 actor 的完整结构化 ActorId（包括 Station 归属），MUST NOT 使用裸 DID 或字符串化 JSON；`ak:actor_profile:` 只表示展示镜像对象，不能代替 Actor 端点（见 [common-fields.md §4.1](./common-fields.md#41-did-适用边界)）。
+跨对象语义 MUST 使用 `relation` 表达，而不是藏在对象字段里。Relation 连接的是对象引用：标准字段 `from_ref` / `to_ref` 指向 canonical 对象的 `ak:<kind>:` typed ID，合法端点 kind 的权威集合（`realm` / `space` / `actor_profile` / `strand` / `message` / `morph` / `relation` / `event` / `blob`）见 [relation.md §1](./relation.md) 与 [relation.schema.json](../../artifacts/schemas/relation.schema.json)。Actor 端点 MUST 直接使用该 actor 的完整结构化 ActorId（包括 Station 归属），MUST NOT 使用裸 DID 或字符串化 JSON；`ak:actor_profile:` 只表示展示镜像对象，不能代替 Actor 端点（见 [common-fields.md §4.1](./common-fields.md#41-did-适用边界)）。
 
 跨 Realm 引用规则、结构性 Relation 的本地约束（如 `contains` / `belongs_to` 不可跨 Realm）见 [relation.md](./relation.md)。
 
@@ -171,11 +169,11 @@ Facet 字符串本身不是规范性 reducer 或授权来源。任何会改变�
 
 所有协作变化最终都落为签名 `event`。Event 是审计根和 reducer 输入。当前态只是 Event 集合在某个 fixed reducer semantics 下的物化结果。详情见 [event-and-patch.md](./event-and-patch.md)。
 
-### 3.6 View 是投影定义
+### 3.6 Realm 内置投影
 
-`view` 是一等协议对象，但它拥有的是投影定义的真相，而不是被投影对象的协作事实。它定义查询、过滤、排序、分组、renderer、布局、可见字段和共享 saved view 配置。
+Realm 内置投影读取已授权业务对象，使用查询、筛选和排序呈现结果。
 
-View 不得发明对象能力，也不得持有对象状态的唯一副本；对象能力来自对象类型、schema/profile 和 capability，facets 只作为已声明能力的查询与投影 hint。详情见 [views.md](./views.md)。
+页面不得发明对象能力，也不得持有对象状态的唯一副本；对象能力来自对象类型、schema/profile 和 capability，facets 只作为已声明能力的查询与投影 hint。详情见 [views.md](./views.md)。
 
 ### 3.7 Schema 演进
 

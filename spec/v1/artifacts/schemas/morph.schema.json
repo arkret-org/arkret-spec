@@ -544,6 +544,124 @@
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
+    },
+    "state_revision": {
+      "type": "object",
+      "required": [
+        "state_digest"
+      ],
+      "properties": {
+        "state_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "stream_heads": {
+          "type": "array",
+          "items": {
+            "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+          },
+          "uniqueItems": true,
+          "description": "Authority stream heads from which state_digest was derived."
+        }
+      },
+      "additionalProperties": false
+    },
+    "document_morph_view": {
+      "type": "object",
+      "required": [
+        "document",
+        "versions",
+        "relations",
+        "comments"
+      ],
+      "properties": {
+        "document": {
+          "type": "object",
+          "required": [
+            "morph_id",
+            "realm_id",
+            "morph_kind",
+            "state",
+            "body"
+          ],
+          "properties": {
+            "morph_id": {
+              "type": "string",
+              "pattern": "^ak:morph:[A-Za-z0-9_-]{44}$"
+            },
+            "realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
+            },
+            "morph_kind": {
+              "type": "string"
+            },
+            "title": {
+              "$ref": "string-profiles.schema.json#/$defs/display_text_512"
+            },
+            "state": {
+              "type": "string"
+            },
+            "state_changed_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "fields": {
+              "type": "object"
+            },
+            "body": true,
+            "schema_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "facets": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "created_by": {
+              "$ref": "./common-ids.schema.json#/$defs/actor_id"
+            },
+            "created_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "updated_by": {
+              "$ref": "./common-ids.schema.json#/$defs/actor_id"
+            },
+            "updated_at": {
+              "$ref": "#/$defs/timestamp"
+            }
+          },
+          "additionalProperties": true
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "comments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "checkpoint": {
+          "$ref": "#/$defs/state_revision"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "view"
     }
   },
   "unevaluatedProperties": false

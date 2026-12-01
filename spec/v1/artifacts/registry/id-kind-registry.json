@@ -777,22 +777,6 @@
       "identity_authority": "producer_signature"
     },
     {
-      "kind": "view",
-      "category": "core_object",
-      "status": "active",
-      "wire_form": "ak:view:<44-char-event-token>",
-      "referenceability": [
-        "relation_endpoint",
-        "notification_source"
-      ],
-      "description": "View object ID",
-      "id_form": "event_derived",
-      "identity_authority": "event",
-      "genesis_event_kinds": [
-        "ak.view.create"
-      ]
-    },
-    {
       "kind": "realm_invite_link",
       "category": "authz",
       "status": "active",

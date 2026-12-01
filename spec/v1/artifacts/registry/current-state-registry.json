@@ -562,17 +562,6 @@
       }
     },
     {
-      "state_kind": "view",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/current_view",
-      "consumption": {
-        "class": "delivery_input",
-        "consumed_by": [
-          "models/views.md §3.2"
-        ],
-        "note": "Query surfaces render against the current View value; a View grants no permission and never decides admission."
-      }
-    },
-    {
       "state_kind": "policy",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_policy",
       "consumption": {

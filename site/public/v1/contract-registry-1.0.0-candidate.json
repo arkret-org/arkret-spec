@@ -987,7 +987,7 @@
       "Event carries no chain predecessor or authority-commit proof. Only RealmCommit carries previous_commit_ref, and only within the same stream.",
       "Reducers derive typed current state by replaying committed Events in stream position order. Account-private material is outside shared authority-commit streams.",
       "wire_scope=durable_event does NOT imply reducer_input=true. A durable Event is one whose exact bytes a RealmCommit can cover; reducer_input=true additionally asserts that replaying this Realm's committed Events suffices to derive the typed current state the kind writes. A kind whose real durable effect is holder-Station private service state -- keyed on material that never enters the Event stream, or on a counterpart mirror that zh/identity/contact-and-direct-conversation.md section 3 forbids from advancing a reducer -- MUST carry reducer_input=false and MUST name the canonical service_contracts row that spells out its branches, durable effect, unique key, prior-state CAS, exact retry and zero-side-effect rejection. Withdrawing Realm typed-result dispatch never withdraws the kind's admission, signature, commit evidence or private transactional effect: the five ak.contact.* kinds are the worked example (ak.contact.admission.v1). Setting reducer_input=false without registering where the effect actually lands is the defect this rule exists to prevent.",
-      "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 117 of the 121 reducer_input kinds declare it; the remaining 4 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
+      "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 114 of the 118 reducer_input kinds declare it; the remaining 4 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
       "Every active persistent kind (durable_event or actor_private_event) MUST carry one closed effect_ownership object. A typed_state_writer owns non-empty state_writes[] and no second owner; a private_service_effect names an active service_contracts row whose branches cover that exact actor-private Event kind; a durable_fact_no_current_projection names its normative definition and carries no current-state write; an authority_commit_effect names the structured authority-commit service contract and MUST NOT introduce a second governance counter; an owned_gap is temporary only while it names a live owner_report and exact closure condition. Unknown classifications, unresolved definitions, orphan service branches, shared/private mixing, malformed authority contracts or any classification that contradicts reducer_input/state_writes[] fail tools/artifact_lint:effect_ownership.",
       "transition_contracts declares the lifecycle axis of a current state family: its closed state set, its entry idiom (exactly one of initial_state / initial_states / template), its terminal states and its allowed (from, to) edges. tools/artifact_lint:fsm_reachability reads it together with every transition state_projection and requires that each declared state be reachable from the entry set, that each allowed edge have a write that can perform it, that no const edge leave the table and that no terminal state carry an outgoing edge. A family that declares a machine MUST NOT be written by any non-transition projection: a set installs a state without passing the table, which would make allowed_transitions documentation rather than a rule. Between the authority-commit clean break and 2026-09-18 this block did not exist while the gate still read it under the removed cell_* names, so check reported success over three normative chapters (zh/models/morph.md, zh/models/realm-and-space.md, zh/models/strand-and-message.md) that name transition_contracts as the source of truth for object lifecycle transitions; an absent or empty block is now a failure. Those object families are themselves still unregistered, so their archive / restore lifecycle has no machine contract yet -- that is a coverage gap, not a licence to read the prose as satisfied.",
       "Dot-bearing keyed sets serialize by the tuple (complete event_id in unsigned UTF-8 byte order, numeric write_index). write_index is canonical decimal without leading zeros. Duplicate dots or one dot with conflicting values are rejected, never silently folded. This ordering is not authority or causal ordering."
@@ -8928,181 +8928,6 @@
         }
       },
       {
-        "event_kind": "ak.view.create",
-        "category": "view",
-        "status": "active",
-        "verb_form": "base",
-        "wire_scope": "durable_event",
-        "reducer_input": true,
-        "payload": "View create",
-        "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/view_create_payload",
-        "id_source": "event_derived",
-        "id_kind": "view",
-        "state_writes": [
-          {
-            "state_family": "view",
-            "state_selector": {
-              "kind": "id:view"
-            },
-            "state_projection": {
-              "kind": "set",
-              "value": {
-                "field": "payload.object"
-              }
-            },
-            "value_schema_ref": "schemas/current-state.schema.json#/$defs/view_value",
-            "notes": "models/views.md section 3.2 table row 1. The selector carries no field because ak.view.create is id_source=event_derived: the View id IS this Event own event_id retyped, so naming a payload field would claim a second, forgeable source. payload.object is the closed author definition -- the same region ak.view.reconcile replaces -- and NOT the materialized object: everything the author does not define is produced here by the registered create-lock derivations of common-fields.md section 3.3. That is the whole-value spelling of the rule the patch surface already enforces: a snapshot MUST NOT forge what a patch may not reach. Before this, the author region still declared schema, realm_id, created_by, created_at and state, and every later write retained those values verbatim, so a self-reported creator or realm became the permanent create-locked truth of the object.",
-            "derived_members": [
-              {
-                "name": "schema",
-                "derivation": "object_schema_identifier"
-              },
-              {
-                "name": "realm_id",
-                "derivation": "object_realm_binding"
-              },
-              {
-                "name": "state",
-                "derivation": "object_initial_state"
-              },
-              {
-                "name": "created_by",
-                "derivation": "object_create_actor"
-              },
-              {
-                "name": "created_at",
-                "derivation": "object_create_time"
-              },
-              {
-                "name": "updated_by",
-                "derivation": "object_update_actor"
-              },
-              {
-                "name": "updated_at",
-                "derivation": "object_update_time"
-              }
-            ]
-          }
-        ],
-        "effect_ownership": {
-          "kind": "typed_state_writer"
-        }
-      },
-      {
-        "event_kind": "ak.view.reconcile",
-        "category": "view",
-        "status": "active",
-        "verb_form": "base",
-        "wire_scope": "durable_event",
-        "reducer_input": true,
-        "payload": "View schema or definition sync",
-        "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/view_reconcile_payload",
-        "id_source": "not_an_object_id",
-        "state_writes": [
-          {
-            "state_family": "view",
-            "state_selector": {
-              "kind": "id:view",
-              "field": "payload.view_id"
-            },
-            "state_projection": {
-              "kind": "set",
-              "value": {
-                "field": "payload.definition"
-              }
-            },
-            "value_schema_ref": "schemas/current-state.schema.json#/$defs/view_value",
-            "notes": "models/views.md section 3.2 table row 3 and the normative paragraph under it: reconcile is neither create object snapshot nor update patch, it replaces the definition wholesale, and it writes the SAME family as the other two kinds -- definition is the complete author-editable View definition, not a second business object. payload.definition is view.schema.json#/$defs/view_definition rather than the materialized object: a materialized schema used as an authoring input reopens exactly the ownership the patch surface protects. The reducer composes the accepted definition with the retained members and the derived update metadata and validates the complete result against the materialized schema. state is retained, so reconcile can neither tombstone nor resurrect; it MUST reject a tombstoned target with failed_precondition reason_code=view_already_terminal and MUST NOT carry an id.",
-            "derived_members": [
-              {
-                "name": "updated_by",
-                "derivation": "object_update_actor"
-              },
-              {
-                "name": "updated_at",
-                "derivation": "object_update_time"
-              }
-            ],
-            "retained_members": [
-              "schema",
-              "realm_id",
-              "state",
-              "created_by",
-              "created_at"
-            ]
-          }
-        ],
-        "effect_ownership": {
-          "kind": "typed_state_writer"
-        }
-      },
-      {
-        "event_kind": "ak.view.update",
-        "category": "view",
-        "status": "active",
-        "verb_form": "base",
-        "wire_scope": "durable_event",
-        "reducer_input": true,
-        "payload": "View update",
-        "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/view_update_payload",
-        "id_source": "not_an_object_id",
-        "state_writes": [
-          {
-            "state_family": "view",
-            "state_selector": {
-              "kind": "id:view",
-              "field": "payload.view_id"
-            },
-            "state_projection": {
-              "kind": "apply_patch",
-              "patch": {
-                "field": "payload.patch"
-              },
-              "allowed_paths": [
-                "kind",
-                "renderer",
-                "title",
-                "visibility",
-                "state",
-                "query",
-                "visible_fields",
-                "layout",
-                "collection",
-                "timeline",
-                "graph",
-                "document",
-                "dashboard"
-              ]
-            },
-            "derived_members": [
-              {
-                "name": "updated_by",
-                "derivation": "object_update_actor"
-              },
-              {
-                "name": "updated_at",
-                "derivation": "object_update_time"
-              },
-              {
-                "name": "state_changed_at",
-                "derivation": "object_state_transition_time"
-              }
-            ],
-            "retained_members": [
-              "schema",
-              "realm_id",
-              "created_by",
-              "created_at"
-            ],
-            "value_schema_ref": "schemas/current-state.schema.json#/$defs/view_value",
-            "notes": "models/views.md section 3.2 table row 2, and the one write section 3.1 makes normatively load-bearing: a shared View has no tombstone event kind, so its protocol-level removal IS this patch setting state=tombstoned. allowed_paths is not a new enumeration -- it is the complement the reducer-managed-path-registry already fixed: the 21 declared View members minus the effective forbidden set for this object, with `state` subtracted by the single registered universal exemption. The registry is read per object, so another family declaring `stage` or `resolution` cannot narrow this set and this exemption cannot widen theirs. state_changed_at stays reducer-derived and conditional: only an accepted active -> tombstoned transition produces it, an author-supplied value MUST be rejected, and a terminal View MUST fail any later update or reconcile with failed_precondition reason_code=view_already_terminal. The four retained members are the create-locked identity and creation metadata, preserved verbatim from the frozen pre-state; a patch MUST NOT reach them and this write MUST NOT re-derive them."
-          }
-        ],
-        "effect_ownership": {
-          "kind": "typed_state_writer"
-        }
-      },
-      {
         "event_kind": "ak.mls.history_request",
         "category": "e2ee",
         "status": "active",
@@ -11596,10 +11421,6 @@
         }
       },
       {
-        "schema_id": "ak.schema.view.v1",
-        "file": "schemas/view.schema.json"
-      },
-      {
         "schema_id": "ak.schema.watch_audit_operations.v1",
         "status": "active",
         "file": "schemas/watch-audit-operations.schema.json",
@@ -12574,22 +12395,6 @@
         "description": "Durable RecoveryTransaction, SecurityRotationTransaction, federation, or applet transaction identifier.",
         "id_form": "producer_allocated",
         "identity_authority": "producer_signature"
-      },
-      {
-        "kind": "view",
-        "category": "core_object",
-        "status": "active",
-        "wire_form": "ak:view:<44-char-event-token>",
-        "referenceability": [
-          "relation_endpoint",
-          "notification_source"
-        ],
-        "description": "View object ID",
-        "id_form": "event_derived",
-        "identity_authority": "event",
-        "genesis_event_kinds": [
-          "ak.view.create"
-        ]
       },
       {
         "kind": "realm_invite_link",
@@ -17601,7 +17406,7 @@
         "notes": "Optional extension read surface returning the authorized document body, version, relation, and comment read-model for a single document Morph addressed within its Realm. Canonical truth remains the Morph/Relation/Message event history.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/view.schema.json#/$defs/document_morph_view"
+        "response_schema_ref": "schemas/morph.schema.json#/$defs/document_morph_view"
       },
       {
         "operation_id": "ak.self.read_cursor.command.advance.v1",
@@ -21036,10 +20841,7 @@
           "ak.strand.stage.set",
           "ak.strand.tracks.update",
           "ak.strand.update",
-          "ak.strand.watch.set",
-          "ak.view.create",
-          "ak.view.reconcile",
-          "ak.view.update"
+          "ak.strand.watch.set"
         ],
         "grant_authority_actions": [
           "ak.agent.join",
@@ -21142,10 +20944,7 @@
           "ak.strand.update",
           "ak.strand.watch.set",
           "ak.strand.watch.set.others",
-          "ak.typing.broadcast",
-          "ak.view.create",
-          "ak.view.reconcile",
-          "ak.view.update"
+          "ak.typing.broadcast"
         ],
         "profile": null,
         "notes": "Highest explicit authority inside one Realm. Held either by the current controller of the realm_authority_root current state (root authority, not a grant) or by an ordinary revocable co-owner grant. Both derived sets are rule-generated; hand edits are rejected by tools/artifact_pipeline.py check.",
@@ -21772,39 +21571,6 @@
         "event_mapping_kind": "non_event_surface"
       },
       {
-        "action": "ak.view.create",
-        "category": "strand",
-        "risk_tier": "medium",
-        "required_constraints": [],
-        "target_event_kinds": [
-          "ak.view.create"
-        ],
-        "profile": null,
-        "event_mapping_kind": "same_name"
-      },
-      {
-        "action": "ak.view.reconcile",
-        "category": "strand",
-        "risk_tier": "medium",
-        "required_constraints": [],
-        "target_event_kinds": [
-          "ak.view.reconcile"
-        ],
-        "profile": null,
-        "event_mapping_kind": "same_name"
-      },
-      {
-        "action": "ak.view.update",
-        "category": "strand",
-        "risk_tier": "medium",
-        "required_constraints": [],
-        "target_event_kinds": [
-          "ak.view.update"
-        ],
-        "profile": null,
-        "event_mapping_kind": "same_name"
-      },
-      {
         "action": "ak.self.keys.backups.resource.replace.v1",
         "category": "service",
         "risk_tier": "medium",
@@ -22400,7 +22166,10 @@
       "own_membership_submit_confirmation": {
         "realm_purpose": "collaboration",
         "source": "original_authenticated_human_device_forward",
-        "membership_values": ["knock", "leave"],
+        "membership_values": [
+          "knock",
+          "leave"
+        ],
         "pending_own_leave": "authenticated_terminal_custody_before_confirmation",
         "anchored_own_leave": "install_terminal_and_invalidate_before_return",
         "outcome": "exact_original_commit_only",
@@ -23700,17 +23469,6 @@
             "governance/content-moderation.md §7"
           ],
           "note": "Organization-level moderation policy is one global current state per Organization DID. Production writes and dependent cross-Realm reads fail closed until the unique authenticated policy authority Realm binding and verified source Commit carrier exist; no arrival-order winner is permitted."
-        }
-      },
-      {
-        "state_kind": "view",
-        "schema_ref": "schemas/current-state.schema.json#/$defs/current_view",
-        "consumption": {
-          "class": "delivery_input",
-          "consumed_by": [
-            "models/views.md §3.2"
-          ],
-          "note": "Query surfaces render against the current View value; a View grants no permission and never decides admission."
         }
       },
       {

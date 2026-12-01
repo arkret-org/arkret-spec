@@ -328,10 +328,7 @@
             "ak.strand.stage.set",
             "ak.strand.tracks.update",
             "ak.strand.update",
-            "ak.strand.watch.set",
-            "ak.view.create",
-            "ak.view.reconcile",
-            "ak.view.update"
+            "ak.strand.watch.set"
           ],
           "x-arkret-value-ownership": {
             "class": "namespaced_symbol",
@@ -464,10 +461,7 @@
               "ak.strand.stage.set",
               "ak.strand.tracks.update",
               "ak.strand.update",
-              "ak.strand.watch.set",
-              "ak.view.create",
-              "ak.view.reconcile",
-              "ak.view.update"
+              "ak.strand.watch.set"
             ]
           }
         },
@@ -3865,92 +3859,11 @@
           "if": {
             "properties": {
               "event_kind": {
-                "const": "ak.view.create",
+                "const": "ak.mls.history_request",
                 "x-arkret-value-ownership": {
                   "class": "namespaced_symbol",
                   "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/125/if/properties/event_kind",
                   "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/125/if/properties/event_kind",
-                  "values": [
-                    "ak.view.create"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "event_kind"
-            ]
-          },
-          "then": {
-            "properties": {
-              "payload": {
-                "$ref": "./event-payload.schema.json#/$defs/view_create_payload"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "event_kind": {
-                "const": "ak.view.reconcile",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/126/if/properties/event_kind",
-                  "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/126/if/properties/event_kind",
-                  "values": [
-                    "ak.view.reconcile"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "event_kind"
-            ]
-          },
-          "then": {
-            "properties": {
-              "payload": {
-                "$ref": "./event-payload.schema.json#/$defs/view_reconcile_payload"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "event_kind": {
-                "const": "ak.view.update",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/127/if/properties/event_kind",
-                  "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/127/if/properties/event_kind",
-                  "values": [
-                    "ak.view.update"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "event_kind"
-            ]
-          },
-          "then": {
-            "properties": {
-              "payload": {
-                "$ref": "./event-payload.schema.json#/$defs/view_update_payload"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "event_kind": {
-                "const": "ak.mls.history_request",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/128/if/properties/event_kind",
-                  "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/128/if/properties/event_kind",
                   "values": [
                     "ak.mls.history_request"
                   ]
@@ -3976,8 +3889,8 @@
                 "const": "ak.mls.history_recovery",
                 "x-arkret-value-ownership": {
                   "class": "namespaced_symbol",
-                  "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/129/if/properties/event_kind",
-                  "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/129/if/properties/event_kind",
+                  "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/126/if/properties/event_kind",
+                  "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/126/if/properties/event_kind",
                   "values": [
                     "ak.mls.history_recovery"
                   ]

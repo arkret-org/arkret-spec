@@ -44,7 +44,7 @@ Kernel Event、authority-commit 或 federation schema。
 
 ### 1.2 Collaboration Base
 
-Collaboration Base 是官方协作基础包，包含 Strand、Message/Content、Relation、View 与
+Collaboration Base 是官方协作基础包，包含 Strand、Message/Content、Relation 与
 Blob-backed long text。**分层不是 conformance 声明单位**：v1 没有、也不会注册 `kernel` /
 `collaboration_base` 对应的 profile id，实现的 conformance 声明一律通过
 [`conformance-profiles.json`](../../artifacts/profiles/conformance-profiles.json) 的 implementation

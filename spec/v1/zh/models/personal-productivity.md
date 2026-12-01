@@ -66,7 +66,7 @@ collision 规则处理，不由 scheduled-send 另建覆盖语义。定时发送
 
 ## 5. Snooze
 
-稍后处理写入 `ak.snooze.v1:<target_key>`，value 使用 `snooze_expires_at` 表达失效时间。它只影响 holder 的 inbox、提醒和本地排序投影，不得改变目标 Strand / Message / Relation / View 的共享状态。
+稍后处理写入 `ak.snooze.v1:<target_key>`，value 使用 `snooze_expires_at` 表达失效时间。它只影响 holder 的 inbox、提醒和本地排序投影，不得改变目标 Strand / Message / Relation 的共享状态。
 
 服务端或受托投影如果持有 holder 授权，可以消费该状态为 holder 生成私有投影；对其他 actor 的 shared projection MUST NOT 暴露 snooze 命中。
 

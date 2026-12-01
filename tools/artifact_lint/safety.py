@@ -755,11 +755,6 @@ def check_model_required_field_table_coverage(lint: Lint) -> None:
             "ak.schema.morph.v1",
         ),
         (
-            "spec/v1/zh/models/views.md",
-            "spec/v1/artifacts/schemas/view.schema.json",
-            "ak.schema.view.v1",
-        ),
-        (
             "spec/v1/zh/models/actor.md",
             "spec/v1/artifacts/schemas/actor-profile.schema.json",
             "ak.schema.actor_profile.v1",

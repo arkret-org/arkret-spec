@@ -4508,15 +4508,6 @@
       "status": "active"
     },
     {
-      "code": "private_view_requires_account_data",
-      "applies_to": [
-        "event_envelope",
-        "schema_validation"
-      ],
-      "description": "A shared Realm View Event attempted to persist visibility=private. Private Views are encrypted holder account data under ak.views.private.<view_id> and MUST NOT enter the shared reducer. Carried under schema_violation. See zh/models/views.md.",
-      "status": "active"
-    },
-    {
       "code": "profile_unavailable",
       "applies_to": [
         "service_call"
@@ -5647,15 +5638,6 @@
         "service_call"
       ],
       "description": "A request supplied a `verification_method` whose DID component does not bit-identically match the target principal id after stripping fragment/query. Surfaces in two places. (1) `ak.gate.account.command.pair_agent_key.v1`: `verification_method` vs `agent_id`. (2) `ak.gate.account.command.issue_session_grant.v1` agent branch (`proof.proof_kind=\"agent_key_proof\"`): `proof.verification_method` vs request `principal_id`. Endpoints MUST fail closed before invoking the proof validator so that mismatch is reported as this code rather than as a generic signature failure. See zh/identity/key-management.md §3.6.1.",
-      "status": "active"
-    },
-    {
-      "code": "view_already_terminal",
-      "applies_to": [
-        "event_envelope",
-        "state_resolution"
-      ],
-      "description": "An ak.view.update or ak.view.reconcile targeted a View whose accepted lifecycle state is tombstoned, or attempted to restore that View to active. Tombstoned shared Views are terminal. See zh/models/views.md §3.1.",
       "status": "active"
     },
     {

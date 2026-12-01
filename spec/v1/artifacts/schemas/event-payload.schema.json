@@ -828,7 +828,6 @@
                   "morph",
                   "object",
                   "relation",
-                  "view",
                   "event",
                   "actor",
                   "schema",
@@ -852,7 +851,6 @@
                     "morph",
                     "object",
                     "relation",
-                    "view",
                     "event",
                     "actor",
                     "schema",
@@ -895,7 +893,6 @@
                         "morph",
                         "object",
                         "relation",
-                        "view",
                         "event",
                         "actor",
                         "schema",
@@ -917,7 +914,6 @@
                           "morph",
                           "object",
                           "relation",
-                          "view",
                           "event",
                           "actor",
                           "schema",
@@ -4062,7 +4058,7 @@
     },
     "cross_object_redaction_target_ref": {
       "type": "string",
-      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|morph|relation|view|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$",
+      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|morph|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$",
       "description": "Cross-object ak.redaction object target. Identical to object_ref except that ak:message: is removed from the typed-object alternation: Message is the only object with a registered object-scoped redact kind, so a Message MUST enter state=redacted through ak.message.redact and MUST NOT be the target of a cross-object ak.redaction (models/common-fields.md 5.2)."
     },
     "device_authorize_payload": {
@@ -7240,7 +7236,7 @@
     },
     "object_ref": {
       "type": "string",
-      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|message|morph|relation|view|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$"
+      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|message|morph|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$"
     },
     "organization_moderation_policy_state_payload": {
       "type": "object",
@@ -10918,24 +10914,6 @@
       "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
       "description": "DID URL of a concrete verification method. Bare DIDs are not valid where a key binding is required."
     },
-    "view_reconcile_payload": {
-      "type": "object",
-      "description": "Payload for ak.view.reconcile. view_id is the view current state subject -- zh/models/views.md section 3.2 is normative that all three View kinds write ONE family, so the family is named for the View, not for this payload. definition is the complete author-editable definition (view.schema.json #/$defs/view_definition), not an author-overwritable copy of the materialized object: identity, Realm, schema, creation metadata and lifecycle state are retained from the target pre-state, and update provenance is derived from this Event. Reconcile is neither create object snapshot nor update patch: it replaces the definition wholesale.",
-      "required": [
-        "view_id",
-        "definition"
-      ],
-      "properties": {
-        "view_id": {
-          "type": "string",
-          "pattern": "^ak:view:[A-Za-z0-9_-]{44}$"
-        },
-        "definition": {
-          "$ref": "./view.schema.json#/$defs/view_definition"
-        }
-      },
-      "additionalProperties": false
-    },
     "relation_create_object": {
       "$ref": "./relation.schema.json#/$defs/relation_definition",
       "description": "Relation create input: the closed six-field authoring region of relation.schema.json, not the materialized object. Its optional rank is the only create-time rank carrier. See that definition for why reducer-owned members are absent."
@@ -11087,42 +11065,6 @@
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$",
           "description": "JCS SHA-256 digest of the authority-root current state value this Event expects to replace. The reducer MUST compare-and-swap against it and reject a stale value rather than overwrite. The successor generation is uniquely computed from the pre-state this digest freezes, so no counter is carried on the wire."
-        }
-      },
-      "additionalProperties": false
-    },
-    "view_create_payload": {
-      "type": "object",
-      "description": "Payload for ak.view.create. zh/models/views.md section 3.2 gives the three View kinds three different author loads over one current state family; one shared def with an anyOf of the three branches and no event_kind discriminator admitted every shape on every kind -- an ak.view.update could carry an unconstrained definition object, and an ak.view.create could carry {view_id, patch}. Each kind now binds exactly one closed payload.",
-      "required": [
-        "object"
-      ],
-      "properties": {
-        "object": {
-          "$ref": "./view.schema.json#/$defs/view_definition",
-          "description": "ak.view.create author definition: the same closed authoring region ak.view.reconcile replaces wholesale, NOT the materialized object. The earlier shape was the materialized View minus four banned members, which still handed the author schema, realm_id, created_by, created_at and state -- the create-locked members every later write retains verbatim, so a self-reported creator or realm became permanent truth, and a create could start a View outside its initial state. Those five are now produced by the registered create-lock derivations of zh/models/common-fields.md section 3.3, which also removes the prose-only cross-check that created_by and created_at had to equal the envelope: there is nothing left to cross-check when the reducer is the only writer."
-        }
-      },
-      "additionalProperties": false
-    },
-    "view_update_payload": {
-      "type": "object",
-      "description": "Payload for ak.view.update: the incremental patch surface, and the only shared-View removal path (zh/models/views.md section 3.1). It MUST NOT carry an object snapshot or a whole definition -- those are create and reconcile -- and view_id is required because it is the current state subject.",
-      "required": [
-        "view_id",
-        "patch"
-      ],
-      "properties": {
-        "view_id": {
-          "type": "string",
-          "pattern": "^ak:view:[A-Za-z0-9_-]{44}$"
-        },
-        "patch": {
-          "$ref": "#/$defs/patch"
-        },
-        "expected_state_digest": {
-          "$ref": "#/$defs/digest",
-          "description": "Signed frozen pre-state guard. It names the exact committed current value this patch was authored against: the single value the target current state holds at the position the write is applied, per the accepted order of its own stream. A mismatch fails the Event; it MUST NOT be resolved by choosing an older historical candidate that does match. contract-registry.json registers nothing for it because the v1 state_projection grammar has no expected_prestate member, so it is an admission rule beside the projection rather than part of it."
         }
       },
       "additionalProperties": false

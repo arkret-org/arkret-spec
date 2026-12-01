@@ -12,7 +12,7 @@ updated: 2026-07-02
 
 ## 1. 目标
 
-在 Arkret 网络中，绝大部分数据是跨节点共享的协作对象（Realm、Space、Strand、Message、Morph、Relation、View）。但每个用户（Actor）也有大量的**私有状态**需要在其各个设备之间同步，但不应该对网络中的其他人可见。
+在 Arkret 网络中，绝大部分数据是跨节点共享的协作对象（Realm、Space、Strand、Message、Morph、Relation）。但每个用户（Actor）也有大量的**私有状态**需要在其各个设备之间同步，但不应该对网络中的其他人可见。
 
 本规范定义了这些**客户端偏好与账户数据 (Account Data)** 的存储、同步与标准 Schema。
 
@@ -94,12 +94,9 @@ Notification projection 的 `dismissed` / `archived` 跨设备状态使用
 
 持有者客户端撤销归档时 MUST 使用 [`../models/account-data.md` §5.3](../models/account-data.md) 的有版本 physical-delete/CAS 删除对应 inbox key，不得写入 `read`、`unread`、空对象或新的“恢复”状态。只有删除被接受后，客户端才可把本次恢复呈现为成功；失败或结果未知时 MUST 保留可重试状态。其它设备消费已接受 tombstone，或完成同账户 account-data 基线并确认该 key 缺席后，MUST 清除由该 key 派生的隐藏投影；处理顺序沿用 account-data revision，较旧的归档不得覆盖已接受删除，删除后的新归档仍可生效。恢复 MUST NOT 改变 read cursor，也不得重建源已删除、redacted、撤权或当前不可读的通知正文；通知内容仍从当前有权读取的源投影取得。Agent runtime approval 的 local dismiss 不属于此恢复协议。
 
-Actor-private View 使用 `ak.views.private.<view_id>`；加密 value MUST validate 为
-`ak.schema.view.v1` 且 `visibility="private"`。共享 View 仍只能使用 `ak.view.*` Event。
-
-以上两个 key 的可执行覆盖见
+通知收件箱的可执行覆盖见
 [`../conformance/conformance-vectors.md` §5.11](../conformance/conformance-vectors.md) 的
-`ak.vector.account_data.private_view_inbox_binding.v1`。
+`ak.vector.account_data.notification_inbox_binding.v1`。
 
 ### 3.3 自定义 Emoji 与 Sticker (Custom Emojis)
 
@@ -119,7 +116,7 @@ Actor-private View 使用 `ak.views.private.<view_id>`；加密 value MUST valid
 ```
 ### 3.4 客户端 UI 偏好 (UI State)
 
-用于保存用户的视图偏好，以便在新设备登录时恢复熟悉的界面。
+保存侧栏折叠状态、最近访问的 Realm、界面语言等偏好，以便在新设备登录时恢复。
 
 **Key:** `ak.client.ui_state`
 
@@ -198,7 +195,7 @@ blocklist 没有独立 Event kind：它是 account-data key `ak.account.blocklis
 - 每次写入是**全量替换**，不是 entry patch：加入屏蔽对象是在下一 revision 中加入新 `entry_id`；修改同一规则时保留 `entry_id`；移除屏蔽对象是在下一 revision 中省略对应 entry；`entries=[]` 清空全部规则。服务端或客户端不得把“移除”解释为删除共享消息、撤销 capability 或通知被屏蔽方。`expires_at` 到期只令该 entry 在 holder projection 中失效；同步写者 SHOULD 在下一 revision 中清除它，receiver 不得用本地计时器改写 durable payload。
 - `target` 是闭合 discriminated union：`actor` 必须且只能携带完整 `actor_id`；`applet` 必须且只能携带 canonical `ak:applet:` `object_ref`；`handle | domain | keyword` 必须且只能携带 `value`；`device` 携带 canonical `ak:device:` `object_ref`，或在无法取得 device id 时携带 verification-method DID URL `value`。仅有裸 display name、W3C DID 或 `did_core_id` 不得成为 actor target；device 与 applet 的 typed-id 前缀必须由 schema 校验，不能把其它 `object_ref` 塞入对应分支。
 - `actor` target 只按被过滤 Event / request 已验证的完整发送者 `actor_id` 逐字匹配：Station 承载的 user、organization、team、Agent、Bot 或 integration 账号均使用 `ActorId.account{account_id:{principal_id,station_id}}`，service 以自身身份实际作为发送者时使用 `ActorId.service{service_id}`。不得按 `actor_kind`、Organization DID / claim、`ak.realm.organization`、托管 Station、转发 service 或其它 affiliation 把一条 actor rule 扩张到关联主体；service 仅作为 transport / relay 时也不得命中。
-- v1 不定义 `organization` 或 `realm` blocklist target。Organization 官方账号发出的内容按其 exact account ActorId 过滤；service 自身发出的内容按其 service ActorId 过滤。整个 Realm 的通知或默认视图偏好属于独立 per-Realm 客户端偏好；退出、拒绝新写入或撤销共享权限必须使用 membership / Contact / capability 的既有协议路径，不得由个人 blocklist 合成。
+- v1 不定义 `organization` 或 `realm` blocklist target。Organization 官方账号发出的内容按其 exact account ActorId 过滤；service 自身发出的内容按其 service ActorId 过滤。整个 Realm 的通知或导航偏好属于独立 per-Realm 客户端偏好；退出、拒绝新写入或撤销共享权限必须使用 membership / Contact / capability 的既有协议路径，不得由个人 blocklist 合成。
 - 同一 revision 内最多 4096 个 entry；规范化后的 `(target, applies_to)` 不得被多个 entry 重复覆盖；需要不同 mode 时必须使用互不重叠的 `applies_to`。`applies_to` 至少一个值并决定规则作用面，其中 `contacts` 覆盖 contact request/relationship surface，`applets` 覆盖 applet-mediated request；不得用 `dm` 或 `notifications` 猜测替代这两个独立 surface。
 - `mode="block"`：在所选 holder-facing surface 上拒绝新的 contact / DM / call / applet request 或隐藏来自 target 的内容；但共享 Realm Event 仍按下文“收取与过滤边界”处理。`mode="mute"`：内容仍可见、可搜索和正常同步，只抑制铃声、push、mention badge 等 attention surface。`mode="hide"`：内容仍同步、验证和保留，但从默认 holder view / search 中排除；它不拒绝新的协议请求。
 - 通过非可信服务同步时，account blocklist MUST 仅为 holder 自己的设备加密。

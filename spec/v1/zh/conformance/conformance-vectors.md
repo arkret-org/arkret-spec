@@ -70,9 +70,9 @@ Read receipt 的隐私与合并向量改为 typed reducer 输入，不使用 OR-
 
 Account-private 数据不进入 RealmCommit；当它引用 Realm 事实时必须绑定 exact committed ref。
 
-### 5.11 View 与 client preference
+### 5.11 客户端偏好
 
-View/preference 向量必须明确区分 Account-private 状态和 authority-committed Realm 状态。
+偏好向量必须明确区分 Account-private 状态和 authority-committed Realm 状态。
 
 ### 5.12 Client sync
 
@@ -393,10 +393,6 @@ MUST NOT 使该义务静默归零。
 `ak.vector.event_kind.realm_alias_single_carrier.v1` MUST 证明：Realm alias 意图恰由一个已登记 Event kind 承载；
 命名空间激活另行保证跨 Realm 的名称唯一；解析同时要求这两项事实；过期的 `expected_commit_id` 拒绝；
 RealmId 的可读形态不依赖签发者。
-
-`ak.vector.view.terminal_state_patch.v1` MUST 证明：共享 View 的移除是把 `state` 置为 `tombstoned` 的
-`ak.view.update` patch，因此该 patch MUST 被接受；`state_changed_at` 由 reducer 派生，actor 提供的值
-MUST 被 `view.schema.json` 拒绝。
 
 `ak.vector.realm_link.transition_matrix.v1` MUST 证明：Realm Link 迁移合同——全部已声明初态与迁移被接受；
 `tombstoned` 是终态，只允许字节等价重放；未声明迁移以 `realm_link_invalid_transition` 拒绝；

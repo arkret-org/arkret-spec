@@ -198,7 +198,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/direct-conversation-structure-fixture.json",
-      "sha256": "e1e013239d1c9b62eeda8ce9e1228684d1ae36080cbdf2d65e84753e1287a341"
+      "sha256": "c31584574bfba5ca7e5c52c1ed4e6d964c99dc830d8912740997ebc67ac6497d"
     },
     {
       "path": "spec/v1/artifacts/fixtures/discovery-profile-fixture.json",
@@ -365,6 +365,10 @@
       "sha256": "c486406193b95b287cc5d1c071d47ea9e733b87f414aea06a82fe5c706da2a0d"
     },
     {
+      "path": "spec/v1/artifacts/fixtures/notification-inbox-account-data-fixture.json",
+      "sha256": "fd88d0a0a2c499f6e5faea081f6b720ff27922be8848ed1ff7a2b919ec6b8a05"
+    },
+    {
       "path": "spec/v1/artifacts/fixtures/operation-registry-coverage-fixture.json",
       "sha256": "ee42c8f31433fc8a23b6dd98594c255b17d102e579d564fd3eafc25b71151e4c"
     },
@@ -383,10 +387,6 @@
     {
       "path": "spec/v1/artifacts/fixtures/privacy-security-fixture.json",
       "sha256": "dfd5355a484ad6fbac6c318027b3becc7b1a86bb5d42df8a82680ae5eab9621f"
-    },
-    {
-      "path": "spec/v1/artifacts/fixtures/private-view-inbox-account-data-fixture.json",
-      "sha256": "bd78f2e6536197c5dd1f1a8095450ef7c4d9a3f04e60784398d3028821257cc2"
     },
     {
       "path": "spec/v1/artifacts/fixtures/producer-allocated-identity-collision-fixture.json",
@@ -551,10 +551,6 @@
     {
       "path": "spec/v1/artifacts/fixtures/test-material-rejection-fixture.json",
       "sha256": "eddac580c24a0d829cb0bd70728fe389384a49adac215bf82e399c9e63d417b3"
-    },
-    {
-      "path": "spec/v1/artifacts/fixtures/view-write-contract-fixture.json",
-      "sha256": "8d021a442eb5665a6230e10b6fb7b367a72ceea58690e8eac89958e50677396c"
     },
     {
       "path": "spec/v1/artifacts/fixtures/visibility-policy-fixture.json",

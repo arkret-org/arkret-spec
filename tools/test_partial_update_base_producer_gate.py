@@ -7,7 +7,7 @@ break's dead list.
 It read `cell_writes[].cell_family` / `effect_projection`, all renamed, and it
 was called only from inside `if any("cell_writes" in row ...)`, a condition no
 row has satisfied since the break -- so it did not merely read nothing, it was
-never entered. `models/views.md` section 3.2 still argues the rule in full: an
+never entered. An
 update that lands on a current state nobody wrote has no pre-state, the
 current-value contract forbids a registered `initial_value`, and `null` MUST NOT
 be read as implicit initialization. `apply_patch` is not in the v1 projection
@@ -115,13 +115,6 @@ class PartialUpdateBaseProducerTest(_GateHarness):
                     produced.add(family)
         self.assertEqual(
             updated,
-            # `view` joined the partial-update families when `ak.view.update`
-            # became registerable at all: `models/views.md` section 3.1 makes
-            # that patch the only protocol-level removal path for a shared View,
-            # and the registry consumer that flattened every object's paths into
-            # one set turned red on the one write the spec cannot do without.
-            # Its base producer is `ak.view.create`'s whole-value `set`.
-            #
             # The object families joined in the 2200 landing, which stopped
             # them at `state_writes: []` -- every one of them had an `update`
             # kind that was a reducer_input writing nothing, so the patch
@@ -138,7 +131,6 @@ class PartialUpdateBaseProducerTest(_GateHarness):
                 "relation",
                 "space",
                 "strand",
-                "view",
             },
         )
         self.assertLessEqual(updated, produced)

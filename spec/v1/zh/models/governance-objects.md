@@ -34,7 +34,6 @@ Schema 约束：
 - `fields`
 - relation type
 - allowed actions
-- default views
 - validation rules
 
 Schema 在 wire 上以 schema id（如 `ak.schema.strand.v1`、`ak.schema.message.v1`）引用。Schema 文件本身在 [`artifacts/schemas/`](../../artifacts/schemas/) 维护，schema registry 在 [`../conformance/schema-registry.md`](../conformance/schema-registry.md) 与 `artifacts/registry/schema-registry.json`。

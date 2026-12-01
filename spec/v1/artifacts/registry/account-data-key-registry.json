@@ -75,28 +75,6 @@
       ]
     },
     {
-      "key_pattern": "ak.views.private.<view_id>",
-      "status": "active",
-      "scope": "realm_private_view",
-      "storage": "encrypted_account_data",
-      "writer_authorities": [
-        "holder_event"
-      ],
-      "holder_self_operations": [
-        "put",
-        "delete"
-      ],
-      "write_event_kinds": [
-        "ak.account_data.set"
-      ],
-      "deletion_mode": "physical_delete",
-      "description": "Actor-private View definition. The encrypted value validates as ak.schema.view.v1 with visibility=private; it never enters a shared Realm View current state.",
-      "source_refs": [
-        "spec/v1/zh/discovery/client-preferences.md",
-        "spec/v1/zh/models/views.md"
-      ]
-    },
-    {
       "key_pattern": "ak.dnd_schedule",
       "status": "active",
       "scope": "principal_private_preference",

@@ -164,9 +164,6 @@
       "$ref": "#/$defs/current_organization_moderation_policy"
     },
     {
-      "$ref": "#/$defs/current_view"
-    },
-    {
       "$ref": "#/$defs/current_policy"
     },
     {
@@ -4097,69 +4094,6 @@
         },
         "value": {
           "$ref": "#/$defs/organization_moderation_policy_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "view_value": {
-      "allOf": [
-        {
-          "$ref": "./view.schema.json"
-        },
-        {
-          "not": {
-            "required": [
-              "id"
-            ]
-          }
-        }
-      ],
-      "description": "Closed value of the view current state: the whole View definition object. models/views.md section 3.2 forbids storing the self-reportable id here -- the reader derives it from the subject -- so that ak.view.create's object snapshot and ak.view.reconcile's definition leave exactly one value shape in one family."
-    },
-    "current_view": {
-      "type": "object",
-      "required": [
-        "selector",
-        "source_stream_ref",
-        "revision",
-        "value"
-      ],
-      "description": "Registered projection of one View. models/views.md section 3.2 is normative that ak.view.create, ak.view.update and ak.view.reconcile write ONE family: definition is the complete view.schema.json object and not a second business object, and three authority chains for one View would leave ak.view.update's apply_patch writing onto a result that was never written, which the current-value contract forbids filling with a registered initial_value. create derives the subject from its own event_id; update and reconcile name it in payload.view_id.",
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind",
-            "view_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "view",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_view/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_view/properties/selector/properties/kind",
-                "values": [
-                  "view"
-                ]
-              }
-            },
-            "view_id": {
-              "type": "string",
-              "pattern": "^ak:view:[A-Za-z0-9_-]{44}$"
-            }
-          },
-          "additionalProperties": false
-        },
-        "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/view_value"
         }
       },
       "additionalProperties": false,

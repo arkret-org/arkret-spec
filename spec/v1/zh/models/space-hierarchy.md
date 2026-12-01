@@ -24,7 +24,7 @@ Space hierarchy MUST 完整位于同一个 Realm 内。Realm 决定谁能接收�
 ## 2. 基本规则
 
 1. Space hierarchy 使用 `ak.space.parent` 写入 `parent_space_id` current state。
-2. 一个 Space MAY 有 0 或 1 个 active parent；需要多归属时使用 Relation / View，而不是多个 parent。
+2. 一个 Space MAY 有 0 或 1 个 active parent；需要多归属时使用 Relation 或已授权投影，而不是多个 parent。
 3. Parent Space MUST 与子 Space 具有相同的实际 `realm_id`；初始 parent 与后续改挂遵守同一规则。
 4. 遍历 Space tree 时，客户端 / 服务端 MUST 对每个 Space 的 `realm_id` 独立做授权检查。
 5. 新资源 MUST 显式填写当前 Space 的 `realm_id`，并独立通过授权验证。
@@ -51,7 +51,7 @@ Space 的 `realm_id` 是其 metadata 和结构子资源所属的唯一 Realm。�
 
 ## 5. 跨 Realm 展示
 
-跨 Realm 内容 MUST 使用已定义的 View 聚合或普通 Relation / 链接，逐目标授权并标明所属 Realm；不得伪装成 canonical parent 或 contains placement。此类引用不进入 Space 的删除依赖集合。普通 reparent / move MUST NOT 修改对象的 Realm；本规范不定义跨 Realm 迁移入口。
+跨 Realm 内容 MUST 使用已授权投影或普通 Relation / 链接，逐目标授权并标明所属 Realm；不得伪装成 canonical parent 或 contains placement。此类引用不进入 Space 的删除依赖集合。普通 reparent / move MUST NOT 修改对象的 Realm；本规范不定义跨 Realm 迁移入口。
 
 同 Realm 不自动授予对象读取权限。archive / restore 不级联；tombstone 的完整依赖保护见 `realm-and-space.md` §3.4。
 
@@ -59,14 +59,14 @@ Space 的 `realm_id` 是其 metadata 和结构子资源所属的唯一 Realm。�
 
 `kind=board` / `kind=list` 也是 Space。Strand 位置仍由 `ak.strand.move` / `ak.strand.reorder` 的 current-value projection current state 维护；position current state 的 `result_id` / value shape（`{ list_space_id, rank } | null`）与去重 / 唯一性规则的单一真源是 [`realm-and-space.md` §3.6](./realm-and-space.md#36-strand-位置)，本节不重复定义，只补充跨 Realm placement 约束。
 
-`Space(kind=list).fields` 可承载下列写入 policy；它们是 List 容器状态的一部分，由 `ak.space.create` / `ak.space.update` 的控制面 basis 版本化，不属于 View：
+`Space(kind=list).fields` 可承载下列写入 policy；它们是 List 容器状态的一部分，由 `ak.space.create` / `ak.space.update` 的控制面 basis 版本化：
 
 | 字段 | 必填 | 类型 | 语义 |
 | --- | --- | --- | --- |
 | `max_active_strand_count` | no | `integer`，1..100000 | 目标 List 允许的 active Strand 数上限；省略表示不设置协议级 WIP 上限。 |
 | `active_strand_count_enforcement` | conditional | `enum(warn, reject, require_review)` | `max_active_strand_count` 存在时必填。`warn` 允许写入并产生下述服务端诊断；`reject` 以 `failed_precondition` 拒绝；`require_review` 要求下述 List WIP approval signature。 |
 
-`ak.strand.move` / `ak.strand.reorder` 必须在接纳它的同一权威 cut 中读取目标 List current state 并计算 effective WIP；已登记并发前像仅为可选的完整 `expected_position`，不新增目标 List `expected_commit_id`。计数只包含同一 Board 下 position current state 当前指向该 List 且 Strand 非终态的 distinct Strand。比较谓词固定为后像：`ak.strand.move` 先把本次移动应用到集合，再仅当 `count_after > max_active_strand_count` 时触发 enforcement；目标 List 已包含该 Strand 时不得重复计数。`ak.strand.reorder` 不改变成员集合，因此不执行 WIP 拒绝（即使 List 当前恰好等于或因既有状态已经超过上限），只校验 rank / position 的其它规则。写入授权缓存键 MUST 至少包含 [`../authz/constraint-schema.md` §2.3](../authz/constraint-schema.md) 为 `scope_limitation`（`active_strand_count_override_allowed` 分支）登记的 `(realm_id, source_commit_ref, target_container_id)`，其中 `target_container_id` 在本场景即目标 List Space id；不得包含 View id，也不得读取 `View.grouping.active_strand_count_enforcement`。`active_strand_count_override_allowed=true` 只允许持有相应 override capability 的 actor 绕过目标 List policy；缺少 override 时按上述 enforcement 收口。
+`ak.strand.move` / `ak.strand.reorder` 必须在接纳它的同一权威 cut 中读取目标 List current state 并计算 effective WIP；已登记并发前像仅为可选的完整 `expected_position`，不新增目标 List `expected_commit_id`。计数只包含同一 Board 下 position current state 当前指向该 List 且 Strand 非终态的 distinct Strand。比较谓词固定为后像：`ak.strand.move` 先把本次移动应用到集合，再仅当 `count_after > max_active_strand_count` 时触发 enforcement；目标 List 已包含该 Strand 时不得重复计数。`ak.strand.reorder` 不改变成员集合，因此不执行 WIP 拒绝（即使 List 当前恰好等于或因既有状态已经超过上限），只校验 rank / position 的其它规则。写入授权缓存键 MUST 至少包含 [`../authz/constraint-schema.md` §2.3](../authz/constraint-schema.md) 为 `scope_limitation`（`active_strand_count_override_allowed` 分支）登记的 `(realm_id, source_commit_ref, target_container_id)`，其中 `target_container_id` 在本场景即目标 List Space id；不得从页面展示状态推断授权或在制品策略。`active_strand_count_override_allowed=true` 只允许持有相应 override capability 的 actor 绕过目标 List policy；缺少 override 时按上述 enforcement 收口。
 
 `warn` 的稳定诊断是治理 Station 的**服务端结构化操作日志**，不是 Event、current state 或成功 outcome 字段。超限决策时 MUST 使用固定键 `list_wip_limit_exceeded`，并记录完整 `realm_id`、`event_id`、`board_space_id`、`list_space_id`、`strand_id`、`max_active_strand_count`、`count_after` 与 List metadata current 的完整 `{commit_id,stream_position}` revision；实现 MAY 增加本地 trace 字段。该日志不向提交者或 peer 承诺交付，不能作为同步、授权或审计真相源；`committed`／`duplicate` 的 closed outcome 保持原样。exact retry 仍返回原 outcome，不重新求值 WIP，也不要求重发一条日志；如果执行器重发，键及绑定的 `event_id` 不变。日志可在事务完成前写出，因此失败的后续步骤也可能留下同键记录；只有已接受 Event／Commit 才证明写入成功。
 
@@ -78,7 +78,7 @@ workflow placement MUST 属于同一个实际 Realm：
 - Board Space `realm_id` MUST be `R`
 - List Space `realm_id` MUST be `R`
 
-需要跨 Realm 展示时，使用 View / Relation 聚合，不要把 Strand placement current state 写到另一个 Realm 的 Space 中；任何 profile 都不得豁免同 Realm 约束。
+需要跨 Realm 展示时，使用 已授权 Relation 聚合，不要把 Strand placement current state 写到另一个 Realm 的 Space 中；任何 profile 都不得豁免同 Realm 约束。
 
 ## 7. Query
 
@@ -99,4 +99,4 @@ HTTP 的查询参数只有现有 binding 定义的 `include_terminal`、`cursor`
 
 Space hierarchy 是用户结构；Realm link 是安全边界之间的治理 / 发现 / 来源关系。二者不得混用。
 
-例如，机密 Realm 的 `Pricing Strategy` Space 可以通过 View 展示在组织入口，但不能挂到另一个 Realm 的 `/Acme/Projects` Space 下。`R_pricing_confidential` 是否 `governed_by R_acme_org` 是 Realm link 问题，不是 Space parent 问题。
+例如，机密 Realm 的 `Pricing Strategy` Space 可以按授权查询展示在组织入口，但不能挂到另一个 Realm 的 `/Acme/Projects` Space 下。`R_pricing_confidential` 是否 `governed_by R_acme_org` 是 Realm link 问题，不是 Space parent 问题。

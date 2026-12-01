@@ -905,7 +905,7 @@ def check_profile_dependency_graph(lint: Lint) -> None:
 
 
 def check_common_object_field_matrix(lint: Lint) -> None:
-    """Check the derived §3.1 matrix and its conditional View lifecycle cells."""
+    """Check the derived §3.1 object-field matrix."""
 
     matrix = load_json(lint, COMMON_OBJECT_FIELD_MATRIX_PATH)
     prose_path = SPEC_ROOT / "zh" / "models" / "common-fields.md"
@@ -933,43 +933,6 @@ def check_common_object_field_matrix(lint: Lint) -> None:
         prose_rows.append(dict(zip(headers, values)))
     if matrix.get("headers") != headers or matrix.get("rows") != prose_rows:
         lint.fail(COMMON_OBJECT_FIELD_MATRIX_PATH, "derived matrix drifts from common-fields.md §3.1")
-
-    by_field = {row.get("字段"): row for row in prose_rows}
-    view_schema_path = ARTIFACTS / "schemas" / "view.schema.json"
-    view_schema = load_json(lint, view_schema_path)
-    if not isinstance(view_schema, dict):
-        return
-    view_properties = view_schema.get("properties", {})
-    view_required = view_schema.get("required", [])
-    if "state" not in view_required:
-        lint.fail(view_schema_path, "View.state must be explicitly required; missing state is not a valid wire shape")
-    state_property = view_properties.get("state", {}) if isinstance(view_properties, dict) else {}
-    if isinstance(state_property, dict) and "default" in state_property:
-        lint.fail(view_schema_path, "View.state must not declare a default")
-    for raw_field, row in by_field.items():
-        if not isinstance(raw_field, str) or not isinstance(row, dict):
-            continue
-        field = raw_field.strip("`")
-        cell = row.get("View", "")
-        present = field in view_properties
-        if cell.startswith("—") and present:
-            lint.fail(view_schema_path, f"§3.1 View.{field} is not applicable but schema declares it")
-        if not cell.startswith("—") and not present and "/" not in field:
-            lint.fail(view_schema_path, f"§3.1 View.{field} is applicable but schema omits it")
-    state_rule = next(
-        (
-            rule
-            for rule in view_schema.get("allOf", [])
-            if isinstance(rule, dict)
-            and ((rule.get("if") or {}).get("properties") or {}).get("state")
-            == {"const": "tombstoned"}
-        ),
-        None,
-    )
-    if not isinstance(state_rule, dict) or "state_changed_at" not in (
-        (state_rule.get("then") or {}).get("required") or []
-    ):
-        lint.fail(view_schema_path, "View.state_changed_at must be conditionally required for tombstoned")
 
 
 
@@ -1515,7 +1478,7 @@ _EVENT_DERIVED_UUID_WORDING = re.compile(
     flags=re.IGNORECASE,
 )
 _EVENT_DERIVED_UUID_PLACEHOLDER = re.compile(
-    r"ak:(?:actor_profile|audit_binding|audit_session|audit_release|call|circle|event|grant|invite|message|morph|realm|relation|sidecar|space|strand|view):<uuid(?:v7)?>",
+    r"ak:(?:actor_profile|audit_binding|audit_session|audit_release|call|circle|event|grant|invite|message|morph|realm|relation|sidecar|space|strand):<uuid(?:v7)?>",
     flags=re.IGNORECASE,
 )
 _EVENT_DERIVED_SCOPE_UUID_NAME = re.compile(
