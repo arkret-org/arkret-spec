@@ -208,6 +208,19 @@
     },
     "network_from_retained_commit_signer": false,
     "boolean_only_success": false,
+    "own_membership_submit_confirmation": {
+      "realm_purpose": "collaboration",
+      "source": "original_authenticated_human_device_forward",
+      "membership_values": [
+        "knock",
+        "leave"
+      ],
+      "pending_own_leave": "authenticated_terminal_custody_before_confirmation",
+      "anchored_own_leave": "install_terminal_and_invalidate_before_return",
+      "outcome": "exact_original_commit_only",
+      "advances_stream": false,
+      "grants_historical_key_lookup": false
+    },
     "new_wire_carriers": false,
     "new_operations": false,
     "authority_origin": "current_governance_station_original_commit_or_snapshot",

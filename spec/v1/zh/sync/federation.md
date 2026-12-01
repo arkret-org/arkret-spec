@@ -165,6 +165,10 @@ Realm Bot／Ghost 直接由所属 Realm 当前治理方验证 realm_control 中�
 
 **终止托管成员资格的 membership Event（normative）**：使某成员由 effective joined 变为非 joined 的 membership Event（本人或管理员提交的 `ak.member.state{leave|ban}`）被接纳后，该成员在同一 accepted Realm view 里已不是 joined，上文目标集不会包含只因它而持有本 stream 的 Station。发送方 MUST 在事件前该成员为 effective joined 时，为该 Event 额外创建一份指向该成员 routing service（排除本机、按 service 去重）的 intent，其 basis 是 `(realm_id, member_id, 本 Event 的 ref)`；发送前的重验只把「仍是 effective joined」换成「该成员当前 effective membership Event 逐字就是本 Event」，`route(member_id)` 等于冻结 target 等其余 basis 规则不变——该成员随后再次加入或状态再变，本 intent 即 `cancelled_authority_lost`。接收方按事件前状态重验本机托管成员资格（该 `member_id` 在本地为 joined），并要求它是持有 head 的直接后继；保存后以 reducer 推进 membership 与账号摘要。此后该成员不再构成持有依据，本 Station 若再无其它 joined 托管成员，即不再是该 stream 后继 Commit 的目标。该 Station 因这名成员而有的 `ak.peer.committed_event.read.scan.v1` 复制权延续到这条终止 Commit（含）为止：它可按下文「Withheld 链节点」补齐终止 Commit 之前本地缺失的位置（包括因该成员离开而被取消投递的位置），此后不再有复制权。
 
+**普通 Collaboration Realm 的本人终止原件收存（normative）。** 原账号站 H 在已认证的普通 `committed_replication` 单项中，可收存由现任治理站 G 投递、原治理任期接纳的本人普通 `ak.member.state{leave}`。H MUST 验证现任来源、原治理链与签发公钥、Event／Commit 的完整性与坐标、Commit 承诺的历史 Human Device 签名事实，并逐项匹配 H 曾实际转发的冻结 self／peer 原请求、签名、作者、完整账号、设备、Realm 与成员目标。仅单笔普通本人 leave 可用；额外审批、委托、代签、聚合或附带 MLS 材料均不适用。已知竞争原件或矛盾前后继按既有冲突处理。self 成功响应、孤立 ID 或传输 ACK 均不能结束 peer 投递。
+
+H 在同一耐久事务中核实该范围的复制资格。已有需要安装本项的成员区间（含同站其他托管成员）必须走普通连续复制。仅缺本人开流或本人开流尚待锚定时，H 可私有保存完整 Event、Commit 和原签名事实，按账号、stream 及获胜位置记录终止边界，撤销该人该位置以前尚待锚定的开流及其临时成员资格，永久阻止对应旧世代 Welcome 交付；成功提交后才可返回既有 `stored`，精确重送可返回 `duplicate`，传输原样重试沿原幂等合同。回执仅结束 G 对这一项的投递。私有收存不推进 stream head／floor 或 current，不产生读取历史、公钥、群内容或新领取资格，也不得作为已安装副本供查询。未知资格或缺原件时维持原失败。迟到的旧 join、缓存快照、进程重启均不得重开已封口的世代。后来的合法 join 独立开流，其他账号及其投递义务独立求值。仍有正常复制义务时，早先的私有收存不能代替实际安装。[本人提交确认 §2.1](./server-trusted-results.md)
+
 **离站副本与 Realm 终态（normative）**：在安装最后一名 effective joined 托管成员的终止 membership Commit 的同一耐久事务内，接收站 MUST 关闭该 stream 的 live 复制、普通写入代理与实时投影资格；重启、旧 route、迟到 fanout 或历史 backfill 不得恢复资格。同时，在安装任意托管成员的终止 membership Commit（`leave`／`ban`）或新的有效 join Commit 的同一耐久事务内，接收站 MUST 将该成员在该 Realm 下早于当前有效成员世代的未交付 `MlsWelcomeDelivery` 置为永久不可交付终态，防止退群或退群重入后旧世代 Welcome 继续交付；G 断连期间仅延迟尚未到达的新副本同步，不阻塞 H 本地队列中其他健康群与设备消息的正常交付。迟到的 committed replication 必须先核原签、目标及原 claim 绑定。对同身份同字节的已确认或永久失效 Welcome 幂等保留终态；只有既有 Commit 的精确重放按原规则返回 `duplicate`，同身份变更字节沿原冲突规则拒绝。首次补到且已由副本证明属终止成员世代或旧端点时，在保存合法 Commit replica 的同一事务内只登记该 Welcome 的失效终态及去重依据；复制准入所需的原签或 claim 绑定复核失败时沿既有受限审计处理。只有复制准入成立、实际输出所需的本地资格依据尚缺时才暂缓。两者均不阻止保存合法 Commit replica。已有获授权缓存可以按历史政策读取，但 MUST 标明最后已验证状态而非当前 live 状态。该关闭是 membership authority loss，不是 Realm terminal，MUST NOT 合成 terminal Event、终态标签或 successor。重新取得资格只按既有合法 join／bootstrap 合同处理。后续 Realm 终态 Event 的目标集合、冻结 basis 重验、缺口恢复与接收连续性均无特殊豁免；仍有另一名具资格托管成员的站继续按普通规则接收。hard erasure receipt 走独立已登记载体，不受此 Event 复制截止替代。
 
 以上边界由 `ak.vector.federation.terminal_replication_authority.v1` 固定；fixture 不替代真实源站 fanout 与接收事务验收。
@@ -198,7 +202,7 @@ membership history 与 typed current projection重新验证 commit/event/ref、s
 本机托管成员资格与 history/reference/plaintext visibility；sender claim 不能成为授权事实。所需 membership、
 authority chain、predecessor 或 history floor 缺失时 MUST `dependency_missing` 并零写该项。
 
-**成员站 bootstrap（normative）**：唯一例外是本项本身就是本机托管成员自己的有效 join（Realm stream 的 `ak.member.state{join}`
+**成员站 bootstrap（normative）**：开流的唯一例外是本项本身就是本机托管成员自己的有效 join（Realm stream 的 `ak.member.state{join}`
 、定向 invite 的 `ak.invite.accept` 或链接的 `ak.realm_invite_link.accept`），且事件前本 Station 在该 stream 上没有 joined 托管成员：本 Station 尚未持有该
 stream，或持有的 stream 止于其最后一名托管成员的终止 Commit（上文「终止托管成员资格的 membership Event」）。接收方只验证
 source Commit 签名、authority generation 与 Event 绑定（不要求前驱连续，也不按事件前状态重验本机托管成员资格），原子保存 Event、Commit 与派生 membership，并把该 stream 标为**待锚定**：待锚定期间

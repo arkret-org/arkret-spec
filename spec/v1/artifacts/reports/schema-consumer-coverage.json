@@ -1879,6 +1879,9 @@
           "ak.schema.approval_signature.v1",
           "ak.schema.backup_series_erase_confirmation.v1",
           "ak.schema.consent_operations.v1",
+          "ak.schema.content_encryption.v1",
+          "ak.schema.content_encryption_context.v1",
+          "ak.schema.content_recovery_preparation.v1",
           "ak.schema.controller_account_gate_attestation.v1",
           "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
@@ -1887,6 +1890,12 @@
           "ak.schema.realm_actor_create.v1",
           "ak.schema.realm_actor_material.v1",
           "ak.schema.realm_state_snapshot.v1",
+          "ak.schema.recovery_scope_cleanup_request_body.v1",
+          "ak.schema.recovery_scope_cleanup_response_body.v1",
+          "ak.schema.recovery_scope_cleanup_self_response_body.v1",
+          "ak.schema.recovery_scope_cleanup_source.v1",
+          "ak.schema.scope_retirement_delivery_attestation.v1",
+          "ak.schema.scope_retirement_proof.v1",
           "ak.schema.service_operation_dtos.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."

@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:f59c19d9f206266f0f9e2a40a65373cac917514068ae07402cbd7ae40f07447d",
+  "contract_digest": "sha256:b50ee472cb74320607a487594a18218e0fcfdd97f3385d36058c340f2d109ae1",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -119668,7 +119668,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:8679a8800b43eb714d3579d6ef510cee3cf66e5a2efa2a1377c3a1947436c11d"
+      "digest": "sha256:93d990d9aba5da12c16846264b04251f4023fd11d965764892dfa36ef9792e0b"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -119728,7 +119728,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:94e281b50c2b6023b6ea666687a110dbd0df337c9f7512ae002fc6ec43654d98"
+      "digest": "sha256:ca1804e1febcc5db313dce9a6ada0d2e765643c41c8b119a738e8a5c297d76da"
     },
     {
       "file": "operation-clause-registry.json",

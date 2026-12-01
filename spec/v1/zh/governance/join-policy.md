@@ -139,6 +139,8 @@ AND，任一失败即拒绝，不受 component `combinator` 影响；其它 gate
 
 `ak.member.state{membership="knock"}` 是 producer-signed、authority-committed typed Event，MUST NOT 携带申请正文、自由文本、answers、3PID、附件或审核材料。收到这些字段时 receiver MUST 拒绝，而不是存入 shared Realm history。
 
+本人账号站确认原始敲门或本人 leave 的提交结果按[治理结果 §2.1](../sync/server-trusted-results.md)执行。单笔确认只说明 G 已接纳该 Event。后续邀请接受仍由 G 按当时的成员前态、来源和 gate 独立裁决。
+
 当前协议没有 knock 对应的标准申请读取面。产品若需要人工申请流程，必须作为独立治理扩展定义完整的身份、加密、审计、保留期和 SDK 契约；未登记的局部 HTTP wrapper 不属于 v1。
 
 ## 6. 联邦与路由

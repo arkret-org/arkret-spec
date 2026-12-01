@@ -989,5 +989,253 @@
       },
       "expected": "reject"
     }
+  ],
+  "own_membership_cases": [
+    {
+      "name": "knock_no_replica",
+      "action": "knock",
+      "local_interval": "none",
+      "source": "own",
+      "governing_result": "verified",
+      "original_key": true,
+      "expected": "confirm"
+    },
+    {
+      "name": "knock_other_member",
+      "action": "knock",
+      "local_interval": "other",
+      "source": "own",
+      "governing_result": "verified",
+      "original_key": true,
+      "expected": "confirm"
+    },
+    {
+      "name": "withdraw_no_replica",
+      "action": "leave",
+      "local_interval": "none",
+      "source": "own",
+      "governing_result": "verified",
+      "original_key": true,
+      "expected": "confirm"
+    },
+    {
+      "name": "anchored_own_leave",
+      "action": "leave",
+      "local_interval": "own_join",
+      "source": "own",
+      "governing_result": "verified",
+      "original_key": true,
+      "expected": "install"
+    },
+    {
+      "name": "terminal_already_installed",
+      "action": "leave",
+      "local_interval": "own_terminal",
+      "source": "own",
+      "governing_result": "verified",
+      "original_key": true,
+      "expected": "verify_installed"
+    },
+    {
+      "name": "pending_own_join",
+      "action": "leave",
+      "local_interval": "own_pending",
+      "source": "own",
+      "governing_result": "verified",
+      "original_key": true,
+      "expected": "close_pending"
+    },
+    {
+      "name": "unknown_basis",
+      "action": "leave",
+      "local_interval": "unknown",
+      "source": "own",
+      "governing_result": "verified",
+      "original_key": true,
+      "expected": "unavailable"
+    },
+    {
+      "name": "other_target",
+      "action": "knock",
+      "local_interval": "none",
+      "source": "wrong_target",
+      "governing_result": "verified",
+      "original_key": true,
+      "expected": "reject"
+    },
+    {
+      "name": "wrong_device",
+      "action": "leave",
+      "local_interval": "none",
+      "source": "wrong_device",
+      "governing_result": "verified",
+      "original_key": true,
+      "expected": "reject"
+    },
+    {
+      "name": "position_conflict",
+      "action": "knock",
+      "local_interval": "none",
+      "source": "own",
+      "governing_result": "fork",
+      "original_key": true,
+      "expected": "reject"
+    },
+    {
+      "name": "historical_key_absent",
+      "action": "leave",
+      "local_interval": "none",
+      "source": "own",
+      "governing_result": "verified",
+      "original_key": false,
+      "expected": "unavailable"
+    },
+    {
+      "name": "expired_new_attempt",
+      "action": "knock",
+      "local_interval": "none",
+      "source": "own",
+      "governing_result": "unknown_expired",
+      "original_key": true,
+      "expected": "refresh_evidence"
+    },
+    {
+      "name": "lost_reply_after_handoff",
+      "action": "knock",
+      "local_interval": "none",
+      "source": "own",
+      "governing_result": "verified_historical",
+      "original_key": true,
+      "expected": "confirm"
+    },
+    {
+      "name": "no_governing_result",
+      "action": "knock",
+      "local_interval": "none",
+      "source": "own",
+      "governing_result": "unknown",
+      "original_key": true,
+      "expected": "unavailable"
+    },
+    {
+      "name": "admin_leave",
+      "action": "leave",
+      "local_interval": "none",
+      "source": "admin",
+      "governing_result": "verified",
+      "original_key": true,
+      "expected": "ordinary"
+    },
+    {
+      "name": "join_requires_bootstrap",
+      "action": "join",
+      "local_interval": "none",
+      "source": "own",
+      "governing_result": "verified",
+      "original_key": true,
+      "expected": "ordinary"
+    }
+  ],
+  "terminal_custody_cases": [
+    {
+      "name": "before_opening",
+      "input": "authenticated_full",
+      "interval": "none",
+      "proof": "bound",
+      "held": false,
+      "expected": "store_private"
+    },
+    {
+      "name": "pending_opening",
+      "input": "authenticated_full",
+      "interval": "pending",
+      "proof": "bound",
+      "held": false,
+      "expected": "store_private"
+    },
+    {
+      "name": "first_response_lost",
+      "input": "authenticated_full",
+      "interval": "none",
+      "proof": "bound",
+      "held": true,
+      "expected": "duplicate_private"
+    },
+    {
+      "name": "other_member_interval",
+      "input": "authenticated_full",
+      "interval": "normal",
+      "proof": "bound",
+      "held": false,
+      "expected": "install_continuously"
+    },
+    {
+      "name": "anchored_own_interval",
+      "input": "authenticated_full",
+      "interval": "normal",
+      "proof": "bound",
+      "held": false,
+      "expected": "install_continuously"
+    },
+    {
+      "name": "only_self_ack",
+      "input": "self",
+      "interval": "none",
+      "proof": "bound",
+      "held": false,
+      "expected": "reject"
+    },
+    {
+      "name": "wrong_original",
+      "input": "authenticated_full",
+      "interval": "none",
+      "proof": "other",
+      "held": false,
+      "expected": "reject"
+    },
+    {
+      "name": "fork",
+      "input": "authenticated_full",
+      "interval": "none",
+      "proof": "conflict",
+      "held": false,
+      "expected": "reject"
+    },
+    {
+      "name": "missing_fact",
+      "input": "authenticated_full",
+      "interval": "none",
+      "proof": "absent",
+      "held": false,
+      "expected": "reject"
+    },
+    {
+      "name": "late_opening",
+      "input": "opening",
+      "interval": "none",
+      "proof": "bound",
+      "held": false,
+      "position": 41,
+      "terminal_position": 42,
+      "expected": "reject_old_opening"
+    },
+    {
+      "name": "new_opening",
+      "input": "opening",
+      "interval": "none",
+      "proof": "bound",
+      "held": false,
+      "position": 45,
+      "terminal_position": 42,
+      "expected": "normal_opening"
+    },
+    {
+      "name": "covered_by_other_after_custody",
+      "input": "authenticated_full",
+      "interval": "normal",
+      "proof": "bound",
+      "held": true,
+      "expected": "install_continuously"
+    }
   ]
 }

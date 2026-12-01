@@ -90,6 +90,7 @@ def check_governance_result_consumption_roles(lint: Lint) -> None:
         actual = "accept" if accepts_case(rules, case) else "reject"
         if actual != case["expected"]:
             lint.fail(fixture_path, f"{case['name']}: expected {case['expected']}, got {actual}")
+    check_own_membership(lint, path, rules, fixture_path)
     check_snapshot_consumption(lint, path, rules, fixture_path)
 
 
@@ -135,3 +136,56 @@ def check_snapshot_consumption(lint: Lint, path, rules: dict, fixture_path) -> N
     for phrase in ("Current /head", "Exact historical by-ref", "ordinary clients"):
         if phrase.lower() not in description.lower():
             lint.fail(schema_path, f"Snapshot generation description must distinguish {phrase}")
+
+def own_membership_decision(case: dict) -> str:
+    if case["source"] == "admin" or case["action"] not in {"knock", "leave"}:
+        return "ordinary"
+    if case["source"] != "own" or case["governing_result"] == "fork":
+        return "reject"
+    if case["governing_result"] == "unknown_expired":
+        return "refresh_evidence"
+    if case["governing_result"] not in {"verified", "verified_historical"} or not case["original_key"]:
+        return "unavailable"
+    if case["action"] == "knock":
+        return "confirm"
+    return {"none": "confirm", "other": "confirm", "own_join": "install",
+            "own_terminal": "verify_installed", "own_pending": "close_pending"}.get(case["local_interval"], "unavailable")
+
+
+def check_own_membership(lint: Lint, path, rules: dict, fixture_path) -> None:
+    policy = {"realm_purpose": "collaboration", "source": "original_authenticated_human_device_forward",
+              "membership_values": ["knock", "leave"], "anchored_own_leave": "install_terminal_and_invalidate_before_return",
+              "pending_own_leave": "authenticated_terminal_custody_before_confirmation",
+              "outcome": "exact_original_commit_only", "advances_stream": False, "grants_historical_key_lookup": False}
+    if rules.get("own_membership_submit_confirmation") != policy:
+        lint.fail(path, "own membership confirmation must stay bound to the original actor, scope and result")
+    cases = load_json(lint, fixture_path).get("own_membership_cases", [])
+    required = {"knock_no_replica", "knock_other_member", "withdraw_no_replica", "anchored_own_leave",
+                "terminal_already_installed", "pending_own_join", "unknown_basis", "other_target", "wrong_device",
+                "position_conflict", "historical_key_absent", "expired_new_attempt", "lost_reply_after_handoff",
+                "no_governing_result", "admin_leave", "join_requires_bootstrap"}
+    if len(cases) != len(required) or {case["name"] for case in cases} != required:
+        lint.fail(fixture_path, "missing or duplicated own membership confirmation cases")
+    for case in cases:
+        if own_membership_decision(case) != case["expected"]:
+            lint.fail(fixture_path, f"{case['name']}: incorrect membership result")
+
+    items = load_json(lint, fixture_path).get("terminal_custody_cases", [])
+    expected_names = {"before_opening", "pending_opening", "first_response_lost", "other_member_interval",
+                      "anchored_own_interval", "only_self_ack", "wrong_original", "fork", "missing_fact",
+                      "late_opening", "new_opening", "covered_by_other_after_custody"}
+    if len(items) != len(expected_names) or {item["name"] for item in items} != expected_names:
+        lint.fail(fixture_path, "incomplete terminal custody cases")
+    for item in items:
+        if item["input"] == "opening":
+            result = "reject_old_opening" if item["position"] <= item["terminal_position"] else "normal_opening"
+        elif item["input"] != "authenticated_full" or item["proof"] != "bound":
+            result = "reject"
+        elif item["interval"] == "normal":
+            result = "install_continuously"
+        elif item["held"]:
+            result = "duplicate_private"
+        else:
+            result = "store_private"
+        if result != item["expected"]:
+            lint.fail(fixture_path, f"{item['name']}: incorrect peer terminal custody decision")

@@ -231,6 +231,8 @@ peer 以 S2S signature、完整 auditor Account Station 和新鲜 actual-produce
 5. Event producer proof 正确；
 6. `stream_ref` 与 Event effective scope 一致。
 
+向原申请人确认一次本人敲门或普通本人 leave 时，适用[治理结果 §2.1](./server-trusted-results.md)的精确提交合同。该结果不构成对获准 stream 的读取或安装，不能作为第 3 项的前驱；已有本人已锚定成员区间的终止仍须完成上述验证及安装。
+
 消费方只能证明自己获准读取的 stream 没有缺口。它不能、也不得要求证明无权查看的 Sidecar 是否完整；这是一条明确的隐私边界。治理 Station 仍可在接纳前扣留 Event，因此 base v1 不提供独立 omission proof。
 
 ## 7. Snapshot 与 join bootstrap
