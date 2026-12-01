@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:b50ee472cb74320607a487594a18218e0fcfdd97f3385d36058c340f2d109ae1",
+  "contract_digest": "sha256:d099bb222ed7f3edd553da34c47ec7e77e52ae0b1b8120958bed8a698695dc71",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -119728,7 +119728,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:ca1804e1febcc5db313dce9a6ada0d2e765643c41c8b119a738e8a5c297d76da"
+      "digest": "sha256:f42c7cc83cc129be8a968e32a24eb11dae3e597dbc5009c7945fe7a8efedd9c1"
     },
     {
       "file": "operation-clause-registry.json",

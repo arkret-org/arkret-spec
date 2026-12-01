@@ -119,6 +119,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         "duplicate_claim_id_across_roster_rejected", "rejoin_add_requires_matching_membership_commit",
         "leaf_credential_or_proposal_mismatch", "self_projection_over_response_limit",
         "missing_registered_governance_locator",
+        "historical_add_after_leaf_expiry", "new_add_at_leaf_expiry", "historical_add_bad_package_signature",
     }
     names = {row["name"] for row in fixture["cases"]}
     if not required_cases <= names:

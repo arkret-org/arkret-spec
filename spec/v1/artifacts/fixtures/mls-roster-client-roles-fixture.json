@@ -783,6 +783,27 @@
       "expected": {
         "decision": "reject"
       }
+    },
+    {
+      "name": "historical_add_after_leaf_expiry",
+      "given": "The authenticated claim and winning Add were timely. Read the original roster after LeafNode.not_after.",
+      "expected": {
+        "decision": "accept"
+      }
+    },
+    {
+      "name": "new_add_at_leaf_expiry",
+      "given": "First admission is attempted at LeafNode.not_after, before claim expiry.",
+      "expected": {
+        "decision": "reject"
+      }
+    },
+    {
+      "name": "historical_add_bad_package_signature",
+      "given": "Read the original roster at the authenticated historical time with an invalid KeyPackage signature.",
+      "expected": {
+        "decision": "reject"
+      }
     }
   ]
 }

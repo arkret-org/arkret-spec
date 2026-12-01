@@ -320,6 +320,8 @@ key row；缺项、重复、额外 key row 或不同记录绑定 MUST 拒绝。�
 Account／Agent 再核 `claim_attestation.issuer_station_id` 等于目标收件人的权威 Station，Realm actor 则由本站预先验证同 Realm 的领取治理任期及连续交接；该确定性标识投影不是
 方法历史验证。公钥可以因历史轮换而不同。
 
+已接纳 Add 的历史验包 MUST 使用该证据对应的可信时间。G 首次接纳及按原 Commit 复核时，在获胜 Add 的 `committed_at` 核对 RFC KeyPackage 叶有效期，并要求该时刻严格早于领取证明到期时间。读取已签名册时，读取方在 H 原签的 `claimed_at` 核对同一包的叶有效期，仍须核对原叶签名、包签名、完整包摘要、Actor、端点绑定及治理签名。读取或迟到安装当天的时间不能使原获胜结果过期。迟到安装仍按 device-lifecycle §9.2.5 核对当前成员世代和端点授权。历史验证不得用于批准新的 Add。
+
 客户端 MUST 只从持久接纳的自己 Station 认证会话取得该 self 结果，并核对完整 AccountId／
 ActorId 与本次请求的 Realm、scope、group、Genesis、target Commit／epoch、页与 cursor。该
 结果不是可转交第三方的身份权威证明，也不提供可复用的 device/service authorization。客户端
