@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:327c670b2f3701c1477c4e99b879dd251423a4a7a1206c713ffa1ec119985d26",
+  "contract_digest": "sha256:f59c19d9f206266f0f9e2a40a65373cac917514068ae07402cbd7ae40f07447d",
   "encoding_profile_digest": "sha256:656f3db4925043d0853224486cf5930ef7cbb09ed593e343f37c15f74d285ecd",
   "schemas": [
     {
@@ -34826,6 +34826,40 @@
               }
             ]
           },
+          "current_list_title": {
+            "type": "object",
+            "required": [
+              "space_id",
+              "board_space_id",
+              "revision",
+              "metadata_digest",
+              "title"
+            ],
+            "properties": {
+              "space_id": {
+                "$ref": "./event-payload.schema.json#/$defs/space_id"
+              },
+              "board_space_id": {
+                "$ref": "./event-payload.schema.json#/$defs/space_id"
+              },
+              "revision": {
+                "$ref": "./current-state.schema.json#/$defs/revision"
+              },
+              "metadata_digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "current_list_title_batch": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/current_list_title"
+            },
+            "minItems": 1,
+            "maxItems": 64
+          },
           "history_grant": {
             "type": "object",
             "required": [
@@ -34877,13 +34911,44 @@
                   },
                   "additionalProperties": false
                 },
-                "minItems": 1,
+                "minItems": 0,
                 "maxItems": 256,
                 "uniqueItems": true
+              },
+              "sealed_list_titles_base64url": {
+                "type": "string",
+                "minLength": 67,
+                "maxLength": 87382,
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "x-arkret-member-role": "binary_encoding",
+                "description": "Dedicated recipient-sealed current List title batch. HPKE context and current-state checks are specified in content-history section 4. No historical keys."
               }
             },
             "additionalProperties": false,
-            "description": "Original signed grant references an accepted ak.mls.history_request authored by its exact recipient endpoint. The complete recipient, recipient_hpke_key_base64url, history_cut and expires_at equal that request; endpoint authorization remains inside recipient. Issuer disclosure and recipient read authority are independently native-verified, not asserted by an opaque payload reference. HPKE info and aad equal JCS({recipient,recipient_hpke_key_base64url,recipient_key_event_ref,history_cut,expires_at,selector}). sealed_key_base64url is canonical unpadded base64url(enc[32] || ciphertext || tag[16]), exactly 64 or 80 decoded bytes for a 16/32-byte key. Default RFC9180 suite is X25519/HKDF-SHA256/ChaCha20Poly1305, mode Base, seq=0; no wire nonce."
+            "description": "Original signed grant references an accepted ak.mls.history_request authored by its exact recipient endpoint. The complete recipient, recipient_hpke_key_base64url, history_cut and expires_at equal that request; endpoint authorization remains inside recipient. Issuer disclosure and recipient read authority are independently native-verified, not asserted by an opaque payload reference. HPKE info and aad equal JCS({recipient,recipient_hpke_key_base64url,recipient_key_event_ref,history_cut,expires_at,selector}). sealed_key_base64url is canonical unpadded base64url(enc[32] || ciphertext || tag[16]), exactly 64 or 80 decoded bytes for a 16/32-byte key. Default RFC9180 suite is X25519/HKDF-SHA256/ChaCha20Poly1305, mode Base, seq=0; no wire nonce.",
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "sealed_list_titles_base64url"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "entries": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "entries": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
           },
           "recovery_binding": {
             "type": "object",
@@ -35216,6 +35281,16 @@
               },
               "expires_at": {
                 "$ref": "./time.schema.json#/$defs/timestamp"
+              },
+              "current_list_space_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "./event-payload.schema.json#/$defs/space_id"
+                },
+                "uniqueItems": true,
+                "minItems": 1,
+                "maxItems": 64,
+                "description": "Optional current List title request for these Space IDs in the same ordinary Realm. This selection never authorizes historical Event or key disclosure."
               }
             },
             "additionalProperties": false,

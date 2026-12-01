@@ -445,6 +445,20 @@ Device sibling head 正例必须核独立原签且拒完整授权／其它主体
 个人24词的强制全历史保证仅适用于§5的PCR恢复集；本章不承诺普通群聊永久无损保管或仅凭24词恢复全部群聊历史。
 全scope安全收尾是旧endpoint隔离义务，不扩大任何业务scope的历史读取权限，也不改变普通retention。
 
+普通 Realm 的当前 List 标题可以独立于旧 Event 和历史密钥恢复。接收设备可在同一原签 request 的
+`current_list_space_ids` 指定 1..64 个互异的 Space ID。拥有该 Realm 的历史披露权限且能验证、解密当前 List
+元数据的设备，可为该 request 签署独立 grant：`entries=[]`，仅携 `sealed_list_titles_base64url`。
+接纳仍须核验原请求、有效期、当前接收端、双方在该 Realm 的读取资格与签发端披露权限；两种历史策略规则相同。
+此请求只接受列名批次。历史密钥沿用原请求与非空密钥 grant 的读取资格和授权。
+
+批次明文遵循 `content-encryption.schema.json#/$defs/current_list_title_batch`，每行仅含 `space_id`、`board_space_id`、`revision`（当前 Space 行的完整修订）、`metadata_digest` 和 `title`。
+摘要是当前 Space 完整 encrypted_metadata 信封 JCS 的 SHA-256，列名为 1..256 个 Unicode 字符。
+使用 request 的一次性公钥与同一 RFC 9180 套件，info 和 aad 均为 JCS 数组
+`["ak.current_list_titles.v1", recipient_key_event_ref, recipient, history_cut, expires_at]`，时间沿原 grant 的规范编码。
+packed HPKE 最多 65536 字节；超限或尚未解密的列可留待下一请求。签发者逐列核当前 Realm、List 类型和 Board 父关系。
+接收端只从已接纳的 grant 解密，只在自己的授权当前快照中 ID、类型、Board、修订及完整信封摘要匹配时用于个人显示；
+原件解密成功时优先采用原件。缓存按接收 Account/Device 隔离，失权、换号或元数据变更后不得沿用旧显示结果。
+
 recipient先提交原签durable `ak.mls.history_request`，payload为closed history_request，
 以自身current native endpoint的Event key签署recipient／fresh X25519公钥／history_cut／expires_at。
 主体只需该scope的current read资格，可为只读成员；request和recovery检查点采用self_authored_proof，

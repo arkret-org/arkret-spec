@@ -461,6 +461,40 @@ class ContentHistoryContractTest(unittest.TestCase):
             missing = copy.deepcopy(value); del missing["recipient"]["authorization_event_ref"]
             self.invalid("content-encryption.schema.json#/$defs/" + name, missing)
 
+    def test_current_list_batch_is_closed_recipient_only_and_independent_of_history_keys(self):
+        fixture = self.fixture["hpke_grant"]
+        grant = copy.deepcopy(fixture["grant"])
+        request = self._history_request()
+        ids = ["ak:space:" + b64(bytes([1]) + bytes([n]) * 32) for n in (1, 2, 3)]
+        request["current_list_space_ids"] = ids[:2]
+        schema = "content-encryption.schema.json#/$defs/"
+        self.validate(schema + "history_request", request)
+        self.invalid(schema + "history_request", {**request, "current_list_space_ids": [ids[0], ids[0]]})
+        revision = {k: request["history_cut"][k] for k in ("commit_id", "stream_position")}
+        rows = [{"space_id": i, "board_space_id": ids[2], "revision": revision,
+                 "metadata_digest": "sha256:" + "ab" * 32, "title": title}
+                for i, title in zip(ids, ("Inbox", "Done"))]
+        self.validate(schema + "current_list_title_batch", rows)
+        self.invalid(schema + "current_list_title_batch", [{**rows[0], "card_title": "private"}])
+        header = jcs(["ak.current_list_titles.v1", grant["recipient_key_event_ref"], grant["recipient"],
+                      grant["history_cut"], grant["expires_at"]])
+        packed = hpke_seal(bytes([47]) * 32, unb64(request["recipient_hpke_key_base64url"]), header, jcs(rows))
+        sealed = {**grant, "entries": [], "sealed_list_titles_base64url": b64(packed)}
+        self.validate(schema + "history_grant", sealed)
+        self.invalid(schema + "history_grant", {**grant, "entries": []})
+        self.invalid(schema + "history_grant", {**grant, "sealed_list_titles_base64url": b64(packed)})
+        self.assertEqual(json.loads(hpke_open(bytes.fromhex(fixture["recipient_private_hex"]), packed, header)), rows)
+        endpoint = request["recipient"]
+        args = [sealed["recipient_key_event_ref"], request, endpoint["actor_id"], endpoint["endpoint"],
+                endpoint["authorization_event_ref"], endpoint, True, True, True,
+                "2026-11-08T00:00:00.000Z", "2026-11-08T00:01:00.000Z"]
+        self.assertEqual(qualify_history_grant(sealed, *args), endpoint)
+        with self.assertRaises(ValueError):
+            qualify_history_grant(grant, *args)
+        args[1] = self._history_request()
+        with self.assertRaises(ValueError):
+            qualify_history_grant(sealed, *args)
+
     def test_nested_endpoint_authorization_is_authenticated_by_hpke(self):
         case = self.fixture["hpke_grant"]; grant = case["grant"]; entry = grant["entries"][0]
         mutations = {

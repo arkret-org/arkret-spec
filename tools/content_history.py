@@ -199,6 +199,13 @@ def qualify_history_request(request, signer_actor, signer_endpoint, signer_autho
     Event signature key was verified independently; it need not be the MLS key.
     """
     fields = {"recipient", "recipient_hpke_key_base64url", "history_cut", "expires_at"}
+    if "current_list_space_ids" in request:
+        fields.add("current_list_space_ids")
+        ids = request["current_list_space_ids"]
+        if (not isinstance(ids, list) or not 1 <= len(ids) <= 64
+                or not all(isinstance(i, str) and i.startswith("ak:space:") for i in ids)
+                or len(set(ids)) != len(ids) or request["history_cut"]["stream_ref"]["kind"] != "realm"):
+            raise ValueError("invalid current List selection")
     if set(request) != fields or not current_read or request["recipient"] != current_leaf:
         raise ValueError("not the exact current readable endpoint")
     recipient = request["recipient"]
@@ -228,6 +235,13 @@ def qualify_history_grant(grant, accepted_request_ref, accepted_request,
     """
     fields = {"recipient", "recipient_hpke_key_base64url", "recipient_key_event_ref",
               "history_cut", "expires_at", "entries"}
+    if "current_list_space_ids" in accepted_request:
+        fields.add("sealed_list_titles_base64url")
+        packed = unb64(grant.get("sealed_list_titles_base64url", ""))
+        if grant.get("entries") != [] or not 50 <= len(packed) <= 65536 or b64(packed) != grant.get("sealed_list_titles_base64url"):
+            raise ValueError("invalid current List title grant")
+    elif not grant.get("entries"):
+        raise ValueError("empty historical key grant")
     if set(grant) != fields or not issuer_disclose or not selection_authorized:
         raise ValueError("no current disclosure authority for this selection")
     if grant["recipient_key_event_ref"] != accepted_request_ref or any(

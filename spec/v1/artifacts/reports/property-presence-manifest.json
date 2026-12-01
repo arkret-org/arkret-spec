@@ -13,19 +13,19 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 11078,
+    "total_properties": 11087,
     "total_schema_documents": 174,
     "by_presence_class": {
-      "optional": 2566,
+      "optional": 2568,
       "optional_defaulted": 46,
-      "required": 7803,
+      "required": 7808,
       "required_nullable": 384,
-      "tristate": 279
+      "tristate": 281
     },
-    "tristate_occurrences": 279,
-    "tristate_audit_targets": 210,
+    "tristate_occurrences": 281,
+    "tristate_audit_targets": 211,
     "tristate_sdk_dispositions": {
-      "absent_null_equivalent": 199,
+      "absent_null_equivalent": 200,
       "condition_guarded": 11
     }
   },
@@ -116,6 +116,8 @@
     "contact-operations.schema.json/$defs/peer_contact_event_submit_response_body/allOf/0/then/properties/mirror_receipt",
     "contact-operations.schema.json/$defs/peer_contact_event_submit_response_body/allOf/1/then/properties/mirror_receipt",
     "contact-operations.schema.json/$defs/peer_contact_event_submit_response_body/allOf/2/then/properties/mirror_receipt",
+    "content-encryption.schema.json/$defs/history_grant/allOf/0/else/properties/entries",
+    "content-encryption.schema.json/$defs/history_grant/allOf/0/then/properties/entries",
     "content-encryption.schema.json/$defs/recovery_preparation/allOf/1/properties/replacement",
     "content-encryption.schema.json/$defs/recovery_scope_cleanup_self_response_body/allOf/0/if/properties/delivery",
     "current-state.schema.json/$defs/call_roster_entry/allOf/0/if/properties/value",
@@ -978,6 +980,17 @@
         "/$defs/peer_contact_event_submit_response_body/allOf/0/then/properties/mirror_receipt",
         "/$defs/peer_contact_event_submit_response_body/allOf/1/then/properties/mirror_receipt",
         "/$defs/peer_contact_event_submit_response_body/allOf/2/then/properties/mirror_receipt"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "content-encryption.schema.json",
+      "shape": "/$defs/history_grant",
+      "instance_path": "/entries",
+      "occurrences": [
+        "/$defs/history_grant/allOf/0/else/properties/entries",
+        "/$defs/history_grant/allOf/0/then/properties/entries"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -6274,6 +6287,11 @@
         "/$defs/coverage_entry/properties/blob_refs": "required",
         "/$defs/coverage_entry/properties/root_refs": "required",
         "/$defs/coverage_entry/properties/source": "required",
+        "/$defs/current_list_title/properties/board_space_id": "required",
+        "/$defs/current_list_title/properties/metadata_digest": "required",
+        "/$defs/current_list_title/properties/revision": "required",
+        "/$defs/current_list_title/properties/space_id": "required",
+        "/$defs/current_list_title/properties/title": "required",
         "/$defs/custody/properties/custodian_actor_id": "required",
         "/$defs/custody/properties/recipient_key_ref": "required",
         "/$defs/custody/properties/recovery_policy_ref": "required",
@@ -6283,6 +6301,8 @@
         "/$defs/endpoint/properties/signature_key_base64url": "required",
         "/$defs/history_backup_access/properties/root_refs": "required",
         "/$defs/history_backup_access/properties/source": "required",
+        "/$defs/history_grant/allOf/0/else/properties/entries": "tristate",
+        "/$defs/history_grant/allOf/0/then/properties/entries": "tristate",
         "/$defs/history_grant/properties/entries": "required",
         "/$defs/history_grant/properties/entries/items/properties/sealed_key_base64url": "required",
         "/$defs/history_grant/properties/entries/items/properties/selector": "required",
@@ -6291,6 +6311,7 @@
         "/$defs/history_grant/properties/recipient": "required",
         "/$defs/history_grant/properties/recipient_hpke_key_base64url": "required",
         "/$defs/history_grant/properties/recipient_key_event_ref": "required",
+        "/$defs/history_grant/properties/sealed_list_titles_base64url": "optional",
         "/$defs/history_recovery/allOf/0/else/properties/cleanup_completed": "optional",
         "/$defs/history_recovery/allOf/0/if/properties/state": "required",
         "/$defs/history_recovery/allOf/0/then/properties/cleanup_completed": "optional",
@@ -6303,6 +6324,7 @@
         "/$defs/history_recovery/properties/replacement": "required",
         "/$defs/history_recovery/properties/restored_event_count": "required",
         "/$defs/history_recovery/properties/state": "required",
+        "/$defs/history_request/properties/current_list_space_ids": "optional",
         "/$defs/history_request/properties/expires_at": "required",
         "/$defs/history_request/properties/history_cut": "required",
         "/$defs/history_request/properties/recipient": "required",
