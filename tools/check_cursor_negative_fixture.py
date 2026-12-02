@@ -20,7 +20,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "spec" / "v1" / "artifacts" / "fixtures" / "cursor-negative-fixture.json"
 PREFIX = "ak:cursor:"
-MAX_DECODED_BODY_BYTES = 4096
+CURSOR_SCHEMA = ROOT / "spec/v1/artifacts/schemas/cursor.schema.json"
+MAX_DECODED_BODY_BYTES = json.loads(CURSOR_SCHEMA.read_text(encoding="utf-8"))["x-arkret-max-canonical-bytes"]
 MAX_ENCODED_BODY_CHARS = ((MAX_DECODED_BODY_BYTES + 2) // 3) * 4
 VECTOR_ID = "ak.vector.encoding.reject_invalid_cursor.core.v1"
 CASE_ID = "oversized_token"
@@ -64,7 +65,7 @@ def validation_errors(document: Any) -> list[str]:
             f"size branch requires > {MAX_ENCODED_BODY_CHARS}"
         )
     try:
-        decoded = base64.b64decode(encoded, altchars=b"-_", validate=True)
+        decoded = base64.b64decode(encoded + "=" * (-len(encoded) % 4), altchars=b"-_", validate=True)
     except ValueError as error:
         errors.append(f"{CASE_ID} is not valid base64url: {error}")
     else:

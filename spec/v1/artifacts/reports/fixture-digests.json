@@ -166,7 +166,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/cursor-negative-fixture.json",
-      "sha256": "b359038eddfb88ed09b6d077d3cfa49261fe8a670bd7b4a804307dd8b65ab454"
+      "sha256": "9e3a63fd5c8a35e2faa74eaede340f716818f45d342852ef4a9e469408a757c0"
     },
     {
       "path": "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json",

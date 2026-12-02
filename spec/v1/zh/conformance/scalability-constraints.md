@@ -35,7 +35,7 @@ see_also:
 | stream position | unsigned 64-bit | 每条 Realm/Sidecar stream各自从 0 连续递增。 |
 | canonical JSON/CBOR嵌套深度 | 64 | 超限 `structure_depth_exceeded`。 |
 | deterministic CBOR单 map/array项数 | 65,536 | 解码器在分配前检查。 |
-| cursor decoded payload | 64 KiB | cursor 还同时受 transport上限。 |
+| Cursor 解码体 | 4 KiB（4,096 字节，含等号） | 计入完整 canonical JSON 的 UTF-8 字节，包括服务私有字段。前缀与 base64url 编码开销另计；各 transport 仍执行自身更小的上限。 |
 
 ### 2.1 三层大小边界（normative）
 
