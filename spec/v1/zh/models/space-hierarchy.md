@@ -93,7 +93,7 @@ HTTP 的查询参数只有现有 binding 定义的 `include_terminal`、`cursor`
 3. list 不提供隐藏祖先链或 `accessible=false` 节点。客户端 MAY 为已经披露的 parent 引用显示本地“不可用／未加载”提示，但 MUST NOT 推断该 parent 的 metadata、Realm 摘要、上级、可读性或存在性，也不得为补齐导航扩大读取授权。没有已披露 parent 引用时不得合成具名占位节点。该提示不是服务端返回的隐藏 parent。
 4. Realm 摘要只能来自调用方独立获授权的既有 Realm 材料；`SpaceView.realm_id` 仅标明归属，不携带摘要或授予额外读取权。Space 行的 `title` / `encrypted_metadata` 仍遵守其 schema 与既有解密授权；树形展示不增加可见字段。
 
-本裁决撤销原散文中的 `root_space_id` / `depth` / `include_hidden_parent` / `include_realm_summary` 请求合同及 `accessible` / nested `children` 响应承诺；局部导航不被声称为原树查询的无损替换。未来若需要服务端树查询，MUST 先登记精确 operation、schema、binding、bundle、分页／深度／不可读 parent／防枚举规则与 conformance 向量，不得以本节作为未登记接口的依据。
+新增服务端树查询时，MUST 登记对应的 operation、schema、binding、bundle 与 conformance 向量，并定义分页、深度、不可读父节点和防枚举规则。
 
 ## 8. 与 Realm Link 的关系
 

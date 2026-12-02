@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:67164faf528a6e5b584bb552718021d770b026747d4e98e83e7327ad458bb292",
+  "contract_digest": "sha256:8821782b457fef8bce0cd2c9f8182529be83182a7249a923c152e2e41d9313b5",
   "encoding_profile_digest": "sha256:db098e5285f12d39fffca4640d90989bbb25861fcaed85cadd1fd4785ba6d7c7",
   "schemas": [
     {
@@ -39445,7 +39445,7 @@
             "properties": {
               "selector": {
                 "type": "object",
-                "description": "models/pins.md section 4.1 keys the set per pin scope: the subject is the whole closed pin_scope object, kind and id together. The id alone would not do -- pin_scope is a four-branch oneOf, so two scopes of different kinds carrying the same id would collide into one subject, and the subject would not be reversible into the object the payload signed. target_ref is a field on the element value, not part of the subject.",
+                "description": "The selector identifies one pin scope by the complete signed pin_scope object. Each assertion in the selected set carries its own target_ref. See models/pins.md sections 2 and 4.1.",
                 "required": [
                   "kind",
                   "pin_scope"
@@ -103344,7 +103344,7 @@
           },
           "actor_id": {
             "$ref": "./common-ids.schema.json#/$defs/actor_id",
-            "description": "Concrete principal / service / agent did_core_id. v1 forbids actor:*; actor selectors MUST NOT use a wildcard subject."
+            "description": "Compare the complete tagged ActorId. The realm_actor selector further restricts this member to a Realm ActorId."
           },
           "schema_ref": {
             "type": "string"
@@ -111897,8 +111897,7 @@
             },
             "additionalProperties": false
           }
-        },
-        "allOf": []
+        }
       }
     },
     {
@@ -116773,7 +116772,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:8d7f76c39a6b885e18b5945f7bad711169e6ad95eeadeee9b8b9cd4f51e64337"
+      "digest": "sha256:3202428757a29fd8e42819f3ad2f58e6bffe1177fea1ffb1f4f248854e65b76a"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -116789,7 +116788,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:3a1cc567faedadde3ef207bb0825e823763a065ecdddc8719521938e5a095c58"
+      "digest": "sha256:b02160ebc776893160a54aa48b8b8678acf0a1c1d30683b85f6becca603fffed"
     },
     {
       "file": "event-kind-vector-gap-registry.json",

@@ -90,7 +90,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/calendar-rsvp-fixture.json",
-      "sha256": "cec1e03d3bba6cd790f56745a435bdbd656f379cdd06d1c1799f3aaf39fd7240"
+      "sha256": "ad7d76f0a28789492f409e255382f060271f13827de831c6d731750bedc090b3"
     },
     {
       "path": "spec/v1/artifacts/fixtures/call-current-fixture.json",
@@ -486,7 +486,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/sdk-conformance-claim-fixture.json",
-      "sha256": "9b776cd01ae2147f479fb7dc2df108acd78908c8e1a8a240939a5b5d0ec595fc"
+      "sha256": "524bffadc67bac367a14393a859d19d8d1eac357fe56a2dc473a09d1d5625e1f"
     },
     {
       "path": "spec/v1/artifacts/fixtures/sdk-event-type-axes-fixture.json",

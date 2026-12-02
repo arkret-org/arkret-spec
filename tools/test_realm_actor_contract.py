@@ -339,6 +339,22 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertFalse(v.is_valid(bad))
         self.assertFalse(v.is_valid({"kind": "realm", "account_id": {"principal_id": "ak:did_core:webvh:x", "station_id": "ak:did_core:webvh:y"}}))
 
+    def test_actor_resource_requires_the_complete_tagged_identity(self):
+        selector = self.validator("resource-selector")
+        principal = "ak:did_core:webvh:zPrincipal"
+        account = {"kind": "account", "account_id": {"principal_id": principal, "station_id": "ak:did_core:webvh:zStation"}}
+        service = {"kind": "service", "service_id": principal}
+        for identity in [account, service, actor()]:
+            selector.validate({"kind": "actor", "actor_id": identity})
+        selector.validate({"kind": "realm_actor", "actor_id": actor()})
+        for resource in [
+            {"kind": "actor", "actor_id": principal},
+            {"kind": "actor", "actor_id": {"kind": "account", "account_id": {"principal_id": principal}}},
+            {"kind": "realm_actor", "actor_id": account},
+            {"kind": "realm_actor", "actor_id": service},
+        ]:
+            self.assertFalse(selector.is_valid(resource))
+
     def test_ra_stream_initialization_terminal_identity_and_independent_order(self):
         model = ControlModel(token("realm"))
         self.assertIsNone(model.head)

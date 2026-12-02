@@ -4173,7 +4173,7 @@
       "applies_to": [
         "state_resolution"
       ],
-      "description": "Sub-reason for failed_precondition when an Event would deactivate, replace or re-run the accepted ak.mls.genesis of an already activated Realm, Sidecar scope. Activation is a one-way transition with no protocol path back to plaintext. See zh/models/realm-and-space.md section 2.3.",
+      "description": "Sub-reason for failed_precondition when an Event would deactivate, replace or re-run the accepted ak.mls.genesis of an already activated Realm or Sidecar scope. Activation is a one-way transition. See zh/models/realm-and-space.md section 2.5.1.",
       "status": "active"
     },
     {
@@ -4181,7 +4181,7 @@
       "applies_to": [
         "state_resolution"
       ],
-      "description": "Sub-reason for failed_precondition when a Strand / Message / Blob content or metadata write carries plaintext into a scope whose ak.mls.genesis is already accepted. An activated scope accepts only RFC 9420 application ciphertext. See zh/crypto-media/encryption-and-audit.md.",
+      "description": "Sub-reason for failed_precondition when a Strand, Message or Blob content or metadata write, or a plaintext ak.rsvp.set entry.response, is submitted to a scope whose ak.mls.genesis is already accepted. See zh/models/realm-and-space.md section 2.5.1, zh/models/calendar-event.md section 8.2 and zh/crypto-media/encryption-and-audit.md.",
       "status": "active"
     },
     {
@@ -5080,7 +5080,7 @@
         "auth_decision",
         "schema_validation"
       ],
-      "description": "The resource selector attempted to use actor:*. v1 actor selectors MUST name a concrete DID; universal subject grants are not accepted.",
+      "description": "The resource selector attempted to use actor:*. Actor selectors require a complete tagged ActorId.",
       "status": "active"
     },
     {

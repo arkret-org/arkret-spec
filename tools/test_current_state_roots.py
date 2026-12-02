@@ -1,4 +1,4 @@
-"""Public current roots retain the registered reversible Realm gates."""
+"""Validate public current rows and their registered typed selectors."""
 import copy
 import json
 import unittest
@@ -48,6 +48,29 @@ class TypedCurrentRootTests(unittest.TestCase):
         unknown["selector"]["kind"] = "unknown_realm_gate"
         self.assertFalse(self.current.is_valid(unknown))
         self.assertFalse(self.current.is_valid({**row, "unverified_source": True}))
+
+    def test_pin_selector_requires_the_complete_typed_scope(self):
+        scope_ids = {
+            "realm": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
+            "space": "ak:space:AYF9kISN3EO4c1c2LZQghlctBD8FjXKkkpKmZU86tBEk",
+            "strand": "ak:strand:AUWg9ZNZBVNnkaSzPmpzkVewAlUWyhg0zoQttwVeVCzo",
+        }
+        row = self.row("pin", "assertions", [])
+        row["source_stream_ref"]["realm_id"] = scope_ids["realm"]
+        for kind, scope_id in scope_ids.items():
+            with self.subTest(kind=kind):
+                selector = {"kind": "pin", "pin_scope": {"kind": kind, "id": scope_id}}
+                self.current.validate({**row, "selector": selector})
+                self.assertFalse(self.current.is_valid({**row, "selector": f"pin:{kind}:{scope_id}"}))
+                self.assertFalse(self.current.is_valid({**row, "selector": f"pin:{scope_id}"}))
+        for scope in (
+            {"kind": "space", "id": scope_ids["strand"]},
+            {"kind": "circle", "id": scope_ids["space"].replace("ak:space:", "ak:circle:")},
+            {"id": scope_ids["realm"]},
+        ):
+            with self.subTest(scope=scope):
+                selector = {"kind": "pin", "pin_scope": scope}
+                self.assertFalse(self.current.is_valid({**row, "selector": selector}))
 
 
 if __name__ == "__main__":

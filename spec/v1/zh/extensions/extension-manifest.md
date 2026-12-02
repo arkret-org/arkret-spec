@@ -77,8 +77,7 @@ Kernel loader MUST：
 5. 检查声明资源上限不超过 Kernel 硬上限；
 6. 只广告已完整装载且 vectors 通过的 extension/profile。
 
-未知 extension payload 可按 Event requirements 的 criticality 保留或 fail closed，但不得运行未知
-reducer。依赖 closure 任一节点失效时，loader 必须撤下整个受影响 profile 的能力广告。
+接收方 MUST 按 [Schema Registry §6](../conformance/schema-registry.md#6-演进约束) 验证 Event。顶层未声明字段返回 `schema_violation`；具体 payload 的显式扩展槽内，schema 允许而实现未识别的内容仍随 canonical bytes 保留。未知 critical feature 按服务、Realm、kind/schema 或 typed payload 的能力声明 fail closed。未支持的 Event kind 按 [Conformance Profiles §2.1](../conformance/conformance-profiles.md) 处理，MUST NOT 运行未知 reducer。依赖闭包任一节点失效时，loader MUST 撤下整个受影响 profile 的能力广告。
 
 ## 4. Conformance 边界
 

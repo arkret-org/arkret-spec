@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,9 +20,11 @@ from tools.regenerate_sdk_conformance_claim import (
     CLAIM_DOMAIN,
     CLAIM_FIXTURE,
     CONTRACT,
+    CONTRACT_PATH,
     KEY_FIXTURE,
     _b64u_decode,
     _did_key_public_bytes,
+    contract_source_matches,
     main,
     rebuild,
 )
@@ -29,6 +32,20 @@ from tools.regenerate_sdk_conformance_claim import (
 
 def load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def commit_contract(repo: Path, document: dict) -> str:
+    tracked_path = repo / CONTRACT_PATH
+    tracked_path.parent.mkdir(parents=True, exist_ok=True)
+    tracked_path.write_text(json.dumps(document), encoding="utf-8")
+    git = ["git", "-C", str(repo)]
+    subprocess.run([*git, "add", CONTRACT_PATH], check=True, capture_output=True)
+    subprocess.run(
+        [*git, "-c", "user.name=Fixture Test", "-c", "user.email=fixture@example.invalid",
+         "-c", "commit.gpgSign=false", "commit", "-m", "Fixture SDK contract"],
+        check=True, capture_output=True,
+    )
+    return subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
 
 
 class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
@@ -41,6 +58,15 @@ class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
         rebuilt, changed = rebuild(self.contract, self.claim, self.key_fixture)
         self.assertEqual(changed, [])
         self.assertEqual(rebuilt, self.claim)
+
+    def test_claim_required_fields_and_verdict_enum_match_schema(self) -> None:
+        schema = load(CONTRACT.parents[1] / "schemas/sdk-conformance-claim.schema.json")
+        contract = self.contract["sdk_conformance_contract"]
+        clause = schema["$defs"]["clause_claim"]
+        self.assertCountEqual(contract["claim_required_fields"], schema["required"])
+        self.assertCountEqual(contract["clause_claim_required_fields"], clause["required"])
+        self.assertCountEqual(contract["allowed_results"], clause["properties"]["verdict"]["enum"])
+        self.assertFalse(clause["additionalProperties"])
 
     def test_contract_edit_recomputes_all_current_bindings_and_preserves_wrong_binding(self) -> None:
         contract = copy.deepcopy(self.contract)
@@ -101,14 +127,26 @@ class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
     def test_check_and_write_use_temporary_files_and_lf(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             temp = Path(directory)
+            repo = temp / "source"
+            subprocess.run(["git", "init", str(repo)], check=True, capture_output=True)
+            old = commit_contract(repo, self.contract)
             contract_path = temp / "conformance-profiles.json"
             fixture_path = temp / "sdk-conformance-claim-fixture.json"
             key_path = temp / "sdk-conformance-signing-key-fixture.json"
             contract = copy.deepcopy(self.contract)
             contract["sdk_conformance_contract"]["regenerator_probe"] = "changed"
+            new = commit_contract(repo, contract)
+            for revision, expected in ((new, True), (old, False)):
+                self.assertEqual(contract_source_matches(
+                    repo, revision, contract["sdk_conformance_contract"], packaged_check=False,
+                ), expected)
+            claim = copy.deepcopy(self.claim)
+            for case in claim["schema_validation_cases"]:
+                if case.get("semantic_outcome") == "reject_specification_revision":
+                    case["regeneration_overrides"]["specification_revision"] = old
             contract_path.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8", newline="\n")
             fixture_path.write_text(
-                json.dumps(self.claim, ensure_ascii=False, indent=2) + "\n",
+                json.dumps(claim, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
                 newline="\n",
             )
@@ -124,14 +162,37 @@ class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
                 str(fixture_path),
                 "--key-fixture",
                 str(key_path),
+                "--source-repo",
+                str(repo),
             ]
 
-            self.assertEqual(main(["--check", *args]), 1)
             stale = fixture_path.read_bytes()
-            self.assertEqual(main(args), 0)
+            self.assertEqual(main(["--specification-revision", old, *args]), 1)
+            self.assertEqual(fixture_path.read_bytes(), stale)
+            self.assertEqual(main(["--check", "--specification-revision", new, *args]), 1)
+            self.assertEqual(main(["--specification-revision", new, *args]), 0)
             self.assertNotEqual(fixture_path.read_bytes(), stale)
             self.assertEqual(main(["--check", *args]), 0)
             self.assertNotIn(b"\r\n", fixture_path.read_bytes())
+            rebuilt = load(fixture_path)
+            positive = rebuilt["schema_validation_cases"][0]["instance"]
+            self.assertEqual(positive["specification_revision"], new)
+            wrong = next(case for case in rebuilt["schema_validation_cases"]
+                         if case.get("semantic_outcome") == "reject_specification_revision")
+            self.assertEqual(wrong["instance"]["specification_revision"], old)
+            self.assertEqual(wrong["instance"]["contract_digest"], positive["contract_digest"])
+
+            shallow = temp / "shallow"
+            subprocess.run(["git", "clone", "--depth=1", repo.as_uri(), str(shallow)],
+                           check=True, capture_output=True)
+            for packaged in (shallow, temp):
+                self.assertIsNone(contract_source_matches(
+                    packaged, old, contract["sdk_conformance_contract"], packaged_check=True,
+                ))
+                with self.assertRaisesRegex(ValueError, "missing SDK contract commit"):
+                    contract_source_matches(
+                        packaged, old, contract["sdk_conformance_contract"], packaged_check=False,
+                    )
 
 
 if __name__ == "__main__":

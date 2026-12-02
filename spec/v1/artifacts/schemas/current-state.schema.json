@@ -3500,7 +3500,7 @@
       "properties": {
         "selector": {
           "type": "object",
-          "description": "models/pins.md section 4.1 keys the set per pin scope: the subject is the whole closed pin_scope object, kind and id together. The id alone would not do -- pin_scope is a four-branch oneOf, so two scopes of different kinds carrying the same id would collide into one subject, and the subject would not be reversible into the object the payload signed. target_ref is a field on the element value, not part of the subject.",
+          "description": "The selector identifies one pin scope by the complete signed pin_scope object. Each assertion in the selected set carries its own target_ref. See models/pins.md sections 2 and 4.1.",
           "required": [
             "kind",
             "pin_scope"

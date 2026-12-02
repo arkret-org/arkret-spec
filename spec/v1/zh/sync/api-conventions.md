@@ -400,10 +400,9 @@ DPoP 本身不覆盖 request body。`create_handoff` 的 body 完整性由上述
 
 ## 4. 标准 HTTP 成功响应
 
-HTTP 成功响应没有跨 operation 的通用 envelope，也没有通用 `ok` discriminator。每个 operation 必须在 `contract-registry.json#operation_registry.operations[].success_shape_kind` 声明且只声明下列一种成功形态：
+每个 operation MUST 在 `operation_registry.operations[].success_shape_kind` 声明一种成功响应形态。取值和含义见 [contract registry](../../artifacts/registry/contract-registry.json) 的 `operation_registry.success_shape_kind_definitions`。接收方按该行及其 [HTTP binding](../../artifacts/openapi/arkret-service-api.openapi.yaml) 读取正文、流或响应头。例如，同一 Blob 的 GET 返回二进制正文，HEAD 返回元数据头；ServiceDescribe 返回其已登记的 JSON 对象。
 
-- `typed_response`：返回 endpoint-specific JSON 对象；其必填字段必须直接表达业务结果，例如资源标识、closed `status`、计数或逐项结果。响应对象及其递归子对象均 MUST NOT 使用名为 `ok` 的字段；
-- `empty_response`：返回无 entity body 的成功状态；默认使用 HTTP 204，MUST NOT 发送 JSON `{}`、`null` 或 `{ "ok": true }` 作为占位。
+HTTP 成功响应没有跨 operation 的通用 envelope 或 `ok` discriminator。`typed_response` 的必填字段 MUST 直接表达业务结果，例如资源标识、closed `status`、计数或逐项结果；响应对象及其递归子对象均 MUST NOT 使用名为 `ok` 的字段。`empty_response` 默认使用 HTTP 204，MUST NOT 发送 JSON `{}`、`null` 或 `{ "ok": true }` 作为占位。
 
 请求级失败必须走 §5 的非 2xx Problem Details，MUST NOT 在 2xx body 中使用 `ok=false` 表达。多结果操作若允许部分成功，必须以 operation-specific closed `status` 和逐项结果完整表达；例如 Applet transaction 使用 `status ∈ {accepted, partial, rejected}`，而不是把任意布尔值与 `rejected[]` 拼接。
 
@@ -514,19 +513,19 @@ cursor 内部包含一个 `purpose` 字段（客户端不解析；仅供 issuing
 
 | `purpose` | 用途 | 出现位置 |
 | --- | --- | --- |
-| `stream` | 增量同步 / 列表分页的位置承诺。回传方向取决于出现位置（见右列），并非任意位置都支持全部四向。 | **account 聚合流**：`/_arkret/self/account/subscribe` frame 的 `cursor` **仅**作为重连 `after=` 参数回传，是单向 catch-up 起点，**不支持** `before` / `prev_cursor`（account stream 不可反向，见本文 §7.0 与 [`client-sync.md` §2](./client-sync.md)）。**列表分页**：列表接口的请求 cursor 与响应 `prev_cursor` / `next_cursor`——只有这些位置支持 `before` / `prev_cursor` 反向延续。单 stream 扫描不在此列（§7.2）。 |
+| `stream` | 增量同步或列表分页的位置承诺。 | **account 聚合流**：`/_arkret/self/account/subscribe` frame 的 `cursor` 仅作为重连 `after=` 参数回传（[`client-sync.md` §2](./client-sync.md)）。**列表分页**：续页位置由所选 operation 的 binding 登记；双向分页的方向见 §7.0。单 stream 扫描使用位置（§7.2）。 |
 | `barrier` | 读己之所写（RYW）：要求 reader 在 checkpoint 覆盖某个具体 event 之前不返回结果。 | 对应 closed response schema 已登记的写接口 `cursor` 字段、读接口 `X-Arkret-Wait-For` header。 |
 
 ### 7.0 `prev_cursor` / `next_cursor` 含义（绝对方向）
 
-任何返回 cursor 对的响应（列表分页等）使用统一的**绝对方向**约定；`/_arkret/self/account/subscribe` frame 只返回单个 account stream cursor,用于下一次 `after=` 重连：
+当 HTTP binding 提供 `before` / `after` 双向分页时，响应 cursor 使用以下绝对方向：
 
 | 响应字段 | 含义 | 回传给下一次请求 |
 | --- | --- | --- |
 | `prev_cursor` | 朝**更旧事件 / 更早历史**方向的延续位置 | 分页 `before=<prev_cursor>` 取更旧一批 |
 | `next_cursor` | 朝**更新事件 / 更晚未来**方向的延续位置 | 分页 `after=<next_cursor>` 取更新一批 |
 
-绝对方向与请求时所用的参数（`before` / `after` / `order`）和 selector 无关；服务端 MUST 始终按上述含义填充。客户端因此**不**需要记录"上一次请求的 direction"才能正确解释响应 cursor。
+上述双向 binding 的服务端 MUST 按表填充 cursor，不受本次请求方向和排序参数影响。单向列表按该 operation 登记的排序和参数续读；例如 Space 列表的 `next_cursor` 延续当前查询的下一页，不能据其字段名推断按时间排序。
 
 HTTP/JSON binding 的 cursor purpose 位置一致性如下：`purpose=stream` 的 cursor 只可出现在 stream / pagination context（例如 `/_arkret/self/account/subscribe` 的 `after=`、列表接口的分页参数、响应 `prev_cursor` / `next_cursor`）；`purpose=barrier` 的 cursor 只可出现在本文 §8 定义的 RYW barrier context（对应 closed response schema 已登记的写接口 barrier `cursor` 字段、读接口 `X-Arkret-Wait-For` header 或等价投影）。任一 context 收到不匹配的 `purpose` 时，服务端 MUST 返回 `param_invalid`。
 
@@ -540,7 +539,7 @@ HTTP/JSON binding 的 cursor purpose 位置一致性如下：`purpose=stream` �
 
 ### 7.1 列表分页（normative）
 
-所有列表接口 MUST 返回三个字段：
+采用列表 cursor 分页的响应由集合字段、必填 `has_more` 与可选 `next_cursor` 表达。例如：
 
 ```json fragment
 {
@@ -566,7 +565,7 @@ HTTP/JSON binding 的 cursor purpose 位置一致性如下：`purpose=stream` �
 
 **`prev_cursor`**（可选, 双向分页）：仅当接口支持向"更旧"方向翻页时返回。详见 §7.0；不支持双向翻页的接口 MUST NOT 返回 `prev_cursor`。
 
-**Cursor 方向参数** (`before` / `after`)：见本文 §7.0。`before` / `after` 是绝对时间方向（朝更旧 / 朝更新），与响应 `prev_cursor` / `next_cursor` 形成一一对应；所有 v1 列表接口（包括 `ak.self.device_messages.read.list.v1`）MUST 使用这两个方向名，不得引入 `from=` / `start_at=` 等同义别名。单 stream 扫描的方向名是 `after_position` / `before_position`（§7.2），它们是**位置参数**不是 cursor 参数，同样不得引入同义别名。
+**列表续页的请求参数**：客户端 MUST 将原 cursor 逐字回传到该 operation 在 [OpenAPI](../../artifacts/openapi/arkret-service-api.openapi.yaml) 登记的位置，保持与签发时相同的查询范围。`ak.self.space.read.list.v1` 使用 `cursor=<next_cursor>`，`ak.self.device_messages.read.list.v1` 使用 `after=<next_cursor>`。只有登记了双向分页的 binding 才适用 §7.0 的方向对；发送方 MUST NOT 用未登记的参数名代替已登记的位置。单 stream 扫描使用 `after_position` / `before_position`（§7.2）。
 
 服务端 MAY 对 `limit` 设置上限。超过上限时 SHOULD 使用最大允许值或返回 `param_invalid`。
 

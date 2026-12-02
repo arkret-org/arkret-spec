@@ -3,6 +3,7 @@
 import copy
 import itertools
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -11,6 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.artifact_lint import grant_reaction as gate
+from tools.artifact_lint.core import markdown_heading_slug
 from tools.generate_reaction_current_fixture import ACTOR, OTHER, build_fixture, sign_snapshot
 
 
@@ -33,6 +35,26 @@ class ReactionCurrentTest(unittest.TestCase):
         self.assertEqual(current["revision"]["stream_position"], 6)
         self.assertNotIn("assertions", json.dumps(current))
         self.assertNotIn("last_action", json.dumps(current))
+
+    def test_current_state_event_and_glossary_entries_link_to_the_owning_reducer(self):
+        zh = ROOT / "spec/v1/zh"
+        owner = zh / "models/strand-and-message.md"
+        heading = next(
+            line for line in owner.read_text(encoding="utf-8").splitlines()
+            if line.startswith("#### 9.8.3 ")
+        )
+        anchor = markdown_heading_slug(heading.lstrip("# "))
+        for relative_path, prefix in (
+            ("sync/current-state.md", "- `message_reactions`"),
+            ("models/event-and-patch.md", "dot-bearing keyed-set"),
+            ("overview/glossary.md", "| `CRDT`"),
+        ):
+            with self.subTest(path=relative_path):
+                path = zh / relative_path
+                entry = next(line for line in path.read_text(encoding="utf-8").splitlines() if prefix in line)
+                links = re.findall(r"\]\(([^)#]+)#([^)]+)\)", entry)
+                references = {((path.parent / target).resolve(), slug) for target, slug in links}
+                self.assertIn((owner.resolve(), anchor), references)
 
     def test_gap_is_buffered_and_not_used_to_delete_current(self):
         model = gate.ReactionReference(self.fixture["test_keys"])

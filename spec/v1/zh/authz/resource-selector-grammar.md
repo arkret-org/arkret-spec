@@ -128,7 +128,6 @@ selector_term        ::= wildcard_selector
                       | message_selector
                       | relation_selector
                       | event_selector
-                      | actor_selector
                       | schema_selector
                       | policy_selector
                       | invite_selector
@@ -152,9 +151,6 @@ message_selector     ::= "message" ":" realm_part ":" strand_part ":" (message_i
 relation_selector    ::= "relation" ":" realm_part ":" (relation_id | relation_kind | "*")
 
 event_selector       ::= "event" ":" realm_part ":" (event_id | "*")
-
-actor_selector       ::= "actor" ":" did
-                      (* actor wildcard 非法：`actor:*` MUST schema_violation，见 §4.8 / §8.1 *)
 
 schema_selector      ::= "schema" ":" (schema_ref | "*")
 
@@ -187,7 +183,6 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 - `policy_id`：`ak:policy:` 后接 UUIDv7。
 - `invite_id`：`ak:invite:` 后接创建 Event 的44-char suite-tagged完整digest token。
 - `schema_ref`：schema registry id，例如 `ak.schema.strand.v1` 或反向域名 schema id。Shorthand 与 canonical JSON 都只使用 `schema_ref`；parser MUST 拒绝 `schema_id` 等未声明 token。
-- `did`：DID URI。
 - `blob_ref`：Blob typed ID，wire form 为 `ak:blob:` 前缀后接 UUIDv7（blob metadata ID），或 `ak:blob:<suite>:<hex>` content-addressed ref（suite ∈ digest-suite registry active rows，v1 即 `sha256` / `blake3`）。
 - `relation_kind`：关系类型，例如 `contains`、`assigned_to`、`promoted_from_discussion`、`summarized_from`。
 - `object_kind`：标准对象类型。
@@ -292,7 +287,8 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 这些 selector 主要用于管理、审计、schema / policy 更新、邀请和 actor-private 状态：
 
 - `event:<realm>:<event_id>` 匹配特定 Event；`event:<realm>:*` 匹配 Realm 内 Event metadata。读取 Event payload 仍受对象、track、history、redaction 和 E2EE 约束。
-- `actor:<did_core_id>` 匹配 principal / service / agent 的稳定业务身份；不得匹配 handle、邮箱或 OAuth subject。`actor:*` 不是 v1 合法 selector：`resource-selector.schema.json` 要求 `actor_id` 是具体 `did_core_id`，parser / reducer 若遇到 actor wildcard MUST 以 `schema_violation` + `selector_actor_wildcard_forbidden` 拒绝。
+- `kind="actor"` 的 `actor_id` MUST 是[完整 ActorId](../../artifacts/schemas/common-ids.schema.json#/$defs/actor_id)。接收方 MUST 比较目标主体的完整 tagged 对象：Account 包含 principal 和 Station，Service 包含 service_id，Realm Actor 包含所属 Realm 和 principal。§3 的简写不表示这两种主体选择器；不能从裸 DID 推断身份类别、Station 或 Realm。`actor:*` MUST 以 `schema_violation` + `selector_actor_wildcard_forbidden` 拒绝。
+- `ak.realm.actor.manage`、`ak.realm.actor.manager.change` 和 `ak.realm.actor.audit` 的目标是 [Realm Actor §3](../extensions/realm-actors.md#3-接纳权限与审批) 定义的专用资源。`kind="realm_actor"` 选择器只携带 `kind` 和 Realm 型完整 `actor_id`。资源匹配 MUST 核对完整主体及其实际所属 Realm。
 - `policy:<realm>:<policy_id>` 与 `schema:<schema_ref>` 用于 policy / schema 管理授权。canonical JSON 字段名为 `schema_ref`。
 - `invite:<realm>:<invite_id>` 用于邀请创建、查看、撤销或接受。
 
@@ -327,6 +323,13 @@ Canonical JSON 中，多个 `resources[]` 的默认语义是 OR；同一 grant �
 
 ```text
 function matches(target, selector):
+    if selector.kind == "realm_actor":
+        return (target.type == "realm_actor"
+                and selector.actor_id == target.actor_id
+                and selector.actor_id.realm_actor_id.realm_id == target.realm_id)
+    if target.type == "realm_actor":
+        return false
+
     if selector.kind == "*":
         return true
 
@@ -400,7 +403,7 @@ function matches(target, selector):
 
     if selector.kind == "actor":
         return target.type == "actor" and (
-            selector.actor_id == target.did
+            selector.actor_id == target.actor_id
         )
 
     if selector.kind == "policy":
@@ -525,7 +528,7 @@ Facet 是 Realm schema 声明后的 hint 或查询标签，不是对象身份，
 实现 MUST：
 
 - 接受本规范定义的 JSON resource selector。
-- 支持精确 ID、Realm、Space、Strand、Message、Relation、Event、Actor、Policy、Invite、Schema、Blob、Notification、Read Cursor 和 Object 匹配。
+- 支持精确 ID、Realm、Space、Strand、Message、Relation、Event、Actor、专用 Realm Actor、Policy、Invite、Schema、Blob、Notification、Read Cursor 和 Object 匹配。
 - 拒绝非 canonical selector kind：`subject`、`room`、`card`、`board`、`list`。
 - 对非法 selector 返回清晰错误。
 - 拒绝按当前或创建祖先授权的选择器；同一对象仅改变导航位置时，其授权匹配结果 MUST 不变。

@@ -1,18 +1,12 @@
 #!/usr/bin/env python3
-"""Recompute the SDK conformance contract digest and positive claim proofs.
+"""Bind SDK claim cases to a committed contract and re-sign the test inputs.
 
-The signed fixture binds the complete ``sdk_conformance_contract`` object. Any
-contract edit therefore changes its digest and invalidates every positive claim
-case. Regeneration uses the published conformance Ed25519 fixture seed; before
-signing, the derived public key is checked against both the fixture key and the
-claim's ``did:key`` verification method so this tool cannot silently sign with
-unrelated material.
-
-Every case is bound and signed against the current contract, including schema
-negative cases. A case can explicitly preserve one deliberate semantic fault:
-``contract_binding_expect_valid: false`` keeps the wrong digest while signing
-that exact body, and ``signature_expect_valid: false`` replaces the otherwise
-valid signature with its registered canonical base64url mutation.
+After editing the contract, commit it first and pass its full commit hash to
+``--specification-revision``. Use ``--source-repo PATH`` to resolve the fixture's
+commits in a local checkout. The source check uses local Git objects only.
+Check mode verifies the released pins and fixture reproducibility even in a
+source archive or shallow checkout; an explicit source repo requires history.
+Case overrides preserve isolated revision, digest and signature negatives.
 """
 
 from __future__ import annotations
@@ -22,6 +16,9 @@ import base64
 import copy
 import hashlib
 import json
+import os
+import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -35,7 +32,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey 
 
 from tools.artifact_lint.core import canonical_json  # noqa: E402
 
-CONTRACT = ROOT / "spec" / "v1" / "artifacts" / "profiles" / "conformance-profiles.json"
+CONTRACT_PATH = "spec/v1/artifacts/profiles/conformance-profiles.json"
+CONTRACT = ROOT / CONTRACT_PATH
 CLAIM_FIXTURE = (
     ROOT / "spec" / "v1" / "artifacts" / "fixtures" / "sdk-conformance-claim-fixture.json"
 )
@@ -109,6 +107,9 @@ def rebuild(
     if not isinstance(contract.get("contract_digest_computation"), str):
         raise ValueError("sdk_conformance_contract does not declare contract_digest_computation")
 
+    revision = claim_fixture.get("runner", {}).get("specification_revision")
+    if not isinstance(revision, str) or not re.fullmatch(r"(?!0{40}$)[0-9a-f]{40}", revision):
+        raise ValueError("runner.specification_revision must pin a full Git commit")
     cases = claim_fixture.get("schema_validation_cases")
     if not isinstance(cases, list):
         raise ValueError("claim fixture schema_validation_cases must be an array")
@@ -122,6 +123,7 @@ def rebuild(
     )
     digest = "sha256:" + hashlib.sha256(canonical_json(contract).encode("utf-8")).hexdigest()
     rebuilt = copy.deepcopy(claim_fixture)
+    rebuilt["runner"]["contract_digest"] = digest
     changed: list[str] = []
 
     positive_template = next(
@@ -142,13 +144,20 @@ def rebuild(
         proof = instance.get("proof")
         if not isinstance(issuer, dict) or not isinstance(proof, dict):
             raise ValueError(f"positive claim case {name} has no issuer/proof object")
-        before = (instance.get("contract_digest"), proof.get("signature"))
+        before = (
+            instance.get("specification_revision"),
+            instance.get("contract_digest"),
+            proof.get("signature"),
+        )
         instance["issuer"] = copy.deepcopy(template_issuer)
         proof["kid"] = template_kid
         proof["signature_algorithm"] = "Ed25519"
         overrides = case.get("regeneration_overrides", {})
-        if not isinstance(overrides, dict) or set(overrides) - {"contract_digest", "signature"}:
+        if not isinstance(overrides, dict) or set(overrides) - {
+            "contract_digest", "signature", "specification_revision",
+        }:
             raise ValueError(f"claim case {name} has unsupported regeneration_overrides")
+        instance["specification_revision"] = overrides.get("specification_revision", revision)
         digest_override = overrides.get("contract_digest")
         signature_override = overrides.get("signature")
         if digest_override is not None and not isinstance(digest_override, str):
@@ -169,7 +178,7 @@ def rebuild(
         )
         if signature_override is not None:
             proof["signature"] = signature_override
-        after = (instance["contract_digest"], proof["signature"])
+        after = (instance["specification_revision"], instance["contract_digest"], proof["signature"])
         if before != after:
             changed.append(str(name))
 
@@ -184,17 +193,80 @@ def _read_json(path: Path) -> dict[str, Any]:
     return value
 
 
+def contract_source_matches(
+    repo: Path, revision: str, contract: dict[str, Any], *, packaged_check: bool,
+) -> bool | None:
+    """None means only the released fixture pin can be checked in this checkout."""
+    if not re.fullmatch(r"(?!0{40}$)[0-9a-f]{40}", revision):
+        raise ValueError("specification_revision must pin a full Git commit")
+    if packaged_check and not (repo / ".git").exists():
+        return None
+    command = ["git", "--no-replace-objects", "-C", str(repo)]
+    env = {**os.environ, "GIT_NO_LAZY_FETCH": "1"}
+
+    def git(*args: str) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.run([*command, *args], capture_output=True, env=env, check=False)
+
+    kind = git("cat-file", "-t", revision)
+    if (
+        kind.returncode
+        and packaged_check
+        and git("rev-parse", "--is-shallow-repository").stdout.strip() == b"true"
+    ):
+        return None
+    if kind.returncode or kind.stdout.strip() != b"commit":
+        raise ValueError(
+            f"missing SDK contract commit {revision} in {repo}; "
+            "supply a local checkout containing it with --source-repo"
+        )
+    source = git("show", f"{revision}:{CONTRACT_PATH}")
+    if source.returncode:
+        raise ValueError(f"{CONTRACT_PATH} is missing at commit {revision}")
+    historical = json.loads(source.stdout)["sdk_conformance_contract"]
+    return canonical_json(historical) == canonical_json(contract)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail instead of writing")
     parser.add_argument("--contract", type=Path, default=CONTRACT)
     parser.add_argument("--fixture", type=Path, default=CLAIM_FIXTURE)
     parser.add_argument("--key-fixture", type=Path, default=KEY_FIXTURE)
+    parser.add_argument("--source-repo", type=Path, help="local spec checkout containing the pinned commits; requires Git source verification")
+    parser.add_argument("--specification-revision", help="pin the fixture to an existing commit containing the current SDK contract")
     args = parser.parse_args(argv)
 
     fixture = _read_json(args.fixture)
+    contract = _read_json(args.contract)
+    revision = args.specification_revision or fixture["runner"].get("specification_revision", "")
+    try:
+        revisions = {revision: True}
+        for case in fixture["schema_validation_cases"]:
+            if case.get("semantic_outcome") == "reject_specification_revision":
+                mismatched = case.get("regeneration_overrides", {}).get("specification_revision")
+                if not isinstance(mismatched, str) or mismatched == revision:
+                    raise ValueError("revision-negative case must pin a different specification_revision")
+                revisions[mismatched] = False
+        packaged_check = args.check and args.source_repo is None and args.specification_revision is None
+        for source_revision, expected_match in revisions.items():
+            matches = contract_source_matches(
+                args.source_repo or ROOT, source_revision, contract["sdk_conformance_contract"],
+                packaged_check=packaged_check,
+            )
+            if matches is None:
+                print(
+                    f"Historical Git object {source_revision} unavailable; "
+                    "checking released fixture metadata and package contents only."
+                )
+            elif matches != expected_match:
+                relation = "match" if expected_match else "differ from"
+                raise ValueError(f"contract at commit {source_revision} must {relation} the supplied SDK contract")
+    except (ValueError, OSError) as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    fixture["runner"]["specification_revision"] = revision
     rebuilt, changed = rebuild(
-        _read_json(args.contract),
+        contract,
         fixture,
         _read_json(args.key_fixture),
     )
@@ -211,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     args.fixture.write_text(rendered, encoding="utf-8", newline="\n")
-    print(f"regenerated {len(changed)} positive claim case(s): {changed}" if changed else "no change")
+    print(f"regenerated {len(changed)} claim case(s): {changed}" if changed else "no change")
     return 0
 
 

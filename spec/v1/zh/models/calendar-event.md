@@ -179,9 +179,9 @@ Envelope 在 E2EE 下同样是明文，因此 target admission 不构成解密�
 
 `response` / `encrypted_response` 是 oneOf 互斥、必居其一的两个分支，其合法性由目标 Strand scope **是否已有 accepted `ak.mls.genesis` 唯一判定**：
 
-- 该 scope 已激活（存在 accepted `ak.mls.genesis`）时只有 `encrypted_response` 合法，出现明文分支 MUST 以 `mls_activation_required` 拒绝；
+- 该 scope 已激活（存在 accepted `ak.mls.genesis`）时只接受 `encrypted_response`。有权提交的 `ak.rsvp.set` 若形状合法却携带明文 `entry.response`，服务端 MUST 返回 `failed_precondition`，`reason_code=mls_activation_required`，不提交 Event。该判定与 [Realm 加密激活规则](./realm-and-space.md#251-bootstrap-步骤) 相同；
 - 该 scope 尚未激活时两分支均可，但明文 response 需要**双重授权**，缺任一侧 MUST 返回 `unsupported_feature`：Realm policy 侧在 `event-payload.schema.json#/$defs/plaintext_data_class` 的封闭枚举中授予 `rsvp_response`，服务侧在 ServiceDescribe 的 `plaintext_visibility.data_classes` 中声明同一 `rsvp_response`。只有 ServiceDescribe 单侧声明不构成合法授权；
-- 激活是不可逆的：已激活 scope 的任何回到明文分支的写入 MUST 以 `mls_activation_irreversible` 拒绝；已激活但部署拿不到 scope encryption key 时 MUST 返回 `unsupported_feature`，MUST NOT 静默降级为明文分支。
+- 在已激活 scope 中无法取得加密密钥的发送端 MUST 以 `unsupported_feature` 拒绝构造回应，MUST NOT 改发明文。
 
 实现 MUST NOT 用 Calendar 专属开关绕过目标 scope 自身的 MLS 激活状态；v1 不存在"Realm policy 例外允许 plaintext RSVP comment"这一说法。
 
@@ -203,7 +203,7 @@ registry 为该 current state write 登记 `state_projection = set(payload.entry
 
 ### 8.4 Admission
 
-**admission 输入边界（normative）**：服务端 admission MUST 只使用 (a) 本 Event 自身的 shape、(b) Event envelope 的明文字段、(c) reducer 拥有的对象顶层字段（`state`、`schema_refs`、`realm_id` 等），以及 (d) capability / policy 状态。它 MUST NOT 使用任何需要读取 Calendar 子树明文的事实。这样 E2EE Realm 与 plaintext Realm 对同一组 Event 产生**逐项相同**的 canonical accepted set；需要明文的判定一律下沉到 authoring client 的前置条件与 §9 的授权投影。
+**admission 输入边界（normative）**：服务端 admission MUST 只使用 (a) 本 Event 自身的 shape、(b) Event envelope 的明文字段、(c) reducer 拥有的对象顶层字段（`state`、`schema_refs`、`realm_id` 等），以及 (d) capability、policy 与目标 scope 已接纳的 MLS 激活状态。在上述输入相同时，服务端能否读取 Calendar 子树明文 MUST NOT 改变接纳结果。需要明文的判定由 authoring client 的前置条件与 §9 的授权投影执行。
 
 据此，`ak.rsvp.set` 的服务端 admission predicate 是：
 
@@ -211,6 +211,7 @@ registry 为该 current state write 登记 `state_projection = set(payload.entry
 - capability resource MUST 覆盖该精确 Strand / effective scope。**attendee 身份不自动授予 `ak.rsvp.set`**：持有显式 capability 才是授权真源；反之，持有精确 capability 的非 attendee 允许 RSVP，因为 attendees 是 schedule 数据而非授权真源。产品若只允许 attendees 回应，应通过 grant materialization / profile policy 实现，MUST NOT 在 reducer 中暗加身份判断；
 - `occurrence` MUST 过 canonical 语法校验（纯语法，不需要 schedule）；
 - `entry.schedule_basis_refs` 按 §8.1 的三层表处理——shape admission 直接拒绝，target admission 在引用 Event 未到达时 `dependency_missing` pending，basis 有效性不进 admission；
+- 读取目标 scope 的已接纳 MLS 激活状态，按 §8.2 检查明文或加密分支；该步骤只看分支、权限与 scope 状态，无需解密 RSVP。
 - target 不存在、不可见、跨 Realm、非 Calendar、非 active 与 capability denied 的**对外**错误 MUST 服从既有反枚举策略；内部 reason code 可以更细，但 MUST NOT 形成 target existence oracle。
 
 下列判定**明确不属于服务端 admission**，因为它们都需要 Calendar 子树明文：

@@ -29,12 +29,8 @@ Realm 与每个 Sidecar 分别拥有独立 commit stream。当前结果响应携
 **value 形状的唯一命名方式（normative）**：current state 的 value 形状由该 family 的
 `state_writes[].value_schema_ref` 以 JSON Pointer 指向 `current-state.schema.json`
 的一个 `$defs` 成员，**MUST NOT** 另外获得自己的 `ak.schema.*` id。
-`schema-registry.json` 登记的是 **wire schema**——被签名、被传输、被 `payload.schema` 或 DTO
-`$ref` 按 id 引用的对象；current state 的 value 不是其中任何一种，它是 reducer 的输出，
-唯一的读取路径就是那条指针。给某个 value 单独发一个 schema id，会让它看起来像 wire schema，
-并诱导实现按 id 绑定而绕过登记的写入合同。`ak.schema.current_state.v1` 仍然登记，
-因为那是该**文件整体**的 id；`realm_authority_root_value` 曾是唯一带独立 id 的 value 例外，该 id 已撤销；
-它的写入方本来就只引用指针，所以除那个 id 之外没有任何东西被移除。
+`schema-registry.json` 登记被签名、被传输或通过 ID 引用的 wire schema。`ak.schema.current_state.v1`
+标识整份 current-state schema。实现 MUST 通过各 family 写入合同的 `value_schema_ref` 取得其 value 定义。
 
 ## 2. 领域 selector 与 revision
 
@@ -173,7 +169,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
   （见 [`../models/realm-and-space.md` §3.6](../models/realm-and-space.md)）；
 - `space_parent`：以 `space_id` 选择一个 Space 的结构父，值为单成员对象 `{parent_space_id}`（成员可空，null 即 root），**值本身不是裸 null**——本 family 的 compare-and-set 是对已存字段的谓词，裸 null 没有字段可比
   （见 [`../models/realm-and-space.md` §3.5](../models/realm-and-space.md)）；
-- `message_reactions`：以被表态对象的 `payload.target_ref` 选择该 target 的 reaction 断言集合（v1 core 的 target MUST 是同一 effective scope 内的 `ak:message:`，见 [`../models/strand-and-message.md` §9.8.2](../models/strand-and-message.md)）；值是 `keyed-set projection` 的 dot 集合，**不是** `(target_ref, key, members[], count)` 默认视图——后者是它之上的读侧折叠（§9.8.3）；
+- `message_reactions`：用 `payload.target_ref` 选中同一 effective scope 内的目标 Message。治理方按 Commit 顺序归约（`commit-ordered projection`），维护当前有效的 `{actor_id,key,source}` 条目；移除最后一项后仍保留带该次 revision 的空行。收敛、排序与快照规则见 [Strand §9.8.3](../models/strand-and-message.md#983-reaction-的-authority-order-收敛authoritative)。
 - `mls_group`：以 Realm `scope_ref` 选择 MLS group；
 - `realm_authority_root`：singleton，值为 `current-state.schema.json` 的封闭 `realm_authority_root_value`（由各写入方的 `value_schema_ref` 以 JSON Pointer 指向；它没有、也 MUST NOT 有自己的 `ak.schema.*` id，见上节末段与 [`realm-and-space.md` §2.5.1](../models/realm-and-space.md)）；
 - `agent_key`：以 `(agent_id, agent_key_id)` 选择一把 Agent 签名 key 的 registered authorization 投影；

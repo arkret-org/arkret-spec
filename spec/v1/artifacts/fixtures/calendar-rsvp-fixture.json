@@ -34,6 +34,7 @@
     ],
     "semantic_assertion_fields": [
       "semantic_outcome",
+      "expected_error_code",
       "expected_reason_code",
       "expected_projection"
     ]
@@ -1380,15 +1381,16 @@
     {
       "name": "rsvp_privacy_plaintext_branch_rejected_under_e2ee_floor",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
-      "precondition": "target Strand scope has an accepted ak.mls.genesis",
-      "action": "submit ak.rsvp.set carrying entry.response in plaintext",
+      "precondition": "The actor can respond to an active Calendar Strand. The Realm policy and ServiceDescribe both allow the rsvp_response plaintext data class, but the effective scope has an accepted ak.mls.genesis.",
+      "action": "Submit a schema-valid ak.rsvp.set with occurrence=null, one valid schedule basis and entry.response in plaintext.",
       "semantic_outcome": "reject",
-      "expected_reason_code": "schema_violation"
+      "expected_error_code": "failed_precondition",
+      "expected_reason_code": "mls_activation_required"
     },
     {
       "name": "rsvp_privacy_no_silent_plaintext_downgrade",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
-      "precondition": "scope floor is e2ee_required but the client has no scope encryption key",
+      "precondition": "The effective scope has an accepted ak.mls.genesis but the authoring client has no scope encryption key.",
       "action": "attempt ak.rsvp.set",
       "semantic_outcome": "reject",
       "expected_reason_code": "unsupported_feature"
@@ -1405,9 +1407,9 @@
       "name": "rsvp_admission_basis_validity_is_projection_only",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "basis passes shape and target admission, but decryption later shows the referenced update did not touch the calendar subtree, or the set is not the checkpoint the responder observed",
-      "action": "compare the accepted set of an e2ee Realm against a plaintext Realm fed the same events",
+      "action": "Compare admission of the same RSVP with the same public inputs, including response branch, accepted scope activation and authorization, with and without access to the schedule plaintext.",
       "semantic_outcome": "accept",
-      "expected_projection": "both Realms accept the identical canonical set; the discrepancy surfaces only in the authorized projection as unresolved_basis or stale, so a server that happens to read plaintext MUST NOT reject what an e2ee server accepts"
+      "expected_projection": "Both accept. Whether the decrypted schedule validates this basis affects only the authorized projection as unresolved_basis or stale."
     },
     {
       "name": "rsvp_admission_basis_multiple_refs_rejected",
@@ -1438,7 +1440,7 @@
     {
       "name": "rsvp_privacy_plaintext_branch_requires_dual_authorization",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
-      "precondition": "scope floor permits plaintext and both the Realm policy plaintext_data_class enum and the service plaintext_visibility.data_classes declare rsvp_response",
+      "precondition": "The effective scope has no accepted ak.mls.genesis and both the Realm policy plaintext_data_class enum and the service plaintext_visibility.data_classes declare rsvp_response.",
       "action": "submit ak.rsvp.set carrying entry.response in plaintext",
       "semantic_outcome": "accept",
       "expected_projection": "plaintext RSVP is legal only under this combination; the Realm grant and the service declaration are two independent gates and neither alone authorizes it"

@@ -30,7 +30,7 @@ Pin payload 使用 `pin_scope`，MUST NOT 使用裸 `scope` 或 scope-reference 
 
 `pin_scope` 是 projection home，不是安全边界。`kind=space` 时，reducer MUST 解析 Space metadata 的 effective scope；Space 不因此获得独立 membership、policy、history visibility 或 MLS boundary。
 
-该 current state 的 **family 名是 `pin`**（[`current-state-registry.json`](../../artifacts/registry/current-state-registry.json) 的登记行，value schema 见 [`current-state.schema.json#/$defs/current_pin`](../../artifacts/schemas/current-state.schema.json)）。它的 `state_selector.kind` 固定为 `composite`，**唯一分量是 `{"kind":"canonical_json","field":"payload.pin_scope"}`——整个封闭对象按 RFC 8785 canonical JSON 取字节**，因此 special form 渲染为 `pin:<pin_scope.kind>:<pin_scope.id>`，kind 在前、id 在后，从该字符串可逆还原出 `{kind, id}`。**MUST NOT 只取 `.id`**：`pin_scope` 是四分支 `oneOf`，丢掉 `kind` 既不可逆，也会让不同 kind 下同名的 id 撞成同一个 subject。producer、reducer、Current publisher 与 selector validator MUST 从同一 registry row 得到完全相同的 current state id。v1 不注册 pin 专用 typed id——`strand_position` 同样没有，这不影响可逆性，因为分量本身是自带 kind 的封闭对象。
+共享 Pin 的当前状态使用 [`current_pin.selector`](../../artifacts/schemas/current-state.schema.json#/$defs/current_pin/properties/selector)。`kind` 固定为 `pin`，`pin_scope` MUST 携带与原写入相同的完整 `{kind,id}` 对象。三个 Pin 写者都以 `canonical_json(payload.pin_scope)` 为内部定位的唯一分量，规则见 [复合键编码 §9.5.2](../conformance/encoding.md#952-复合键编码)。同一 scope 的不同 `target_ref` 归入同一行。
 
 ## 3. Scope Safety
 
@@ -44,7 +44,7 @@ Pin note 若存在 MUST 使用 `EncryptedPayload` 加密；v1 不提供 plaintex
 
 ### 4.1 收敛（normative）
 
-`pin:<pin_scope.id>` 的 `domain reducer` 是 `keyed-set projection`——该取值属于
+由 §2 的结构化 selector 选中的 Pin 行，其 `domain reducer` 是 `keyed-set projection`——该取值属于
 [`common-fields.md` §2](./common-fields.md) 的封闭枚举，元素的稳定 tag 是
 [`event-and-patch.md` §2.4.2](./event-and-patch.md) 的 canonical Event dot
 `<event_id>:<write_index>`；join 由本节下文给出。其元素是 **pin 断言**：`ak.pin.add`、`ak.pin.remove` 与 `ak.pin.reorder`
