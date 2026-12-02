@@ -8780,50 +8780,6 @@
       }
     },
     {
-      "operation_id": "ak.self.morph.read.list.v1",
-      "success_shape_kind": "typed_response",
-      "response": {
-        "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/MorphPage",
-        "schema_kind": "object",
-        "required": [
-          "realm_id",
-          "morphs",
-          "total_count",
-          "has_more"
-        ],
-        "properties": [
-          "realm_id",
-          "morphs",
-          "total_count",
-          "next_cursor",
-          "has_more"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.self.morph.resource.get.v1",
-      "success_shape_kind": "typed_response",
-      "response": {
-        "schema_ref": "schemas/morph.schema.json#/$defs/document_morph_view",
-        "schema_kind": "object",
-        "required": [
-          "document",
-          "versions",
-          "relations",
-          "comments"
-        ],
-        "properties": [
-          "document",
-          "versions",
-          "relations",
-          "comments",
-          "checkpoint"
-        ],
-        "closed": true
-      }
-    },
-    {
       "operation_id": "ak.self.read_cursor.command.advance.v1",
       "success_shape_kind": "typed_response",
       "request": {

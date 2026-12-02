@@ -1107,11 +1107,6 @@
       "fragment": "35-审批配置的消费合同normative"
     },
     {
-      "page": "models/morph.md",
-      "heading": "5.1 Facet 与标准 Relation / Schema 约束冲突时的仲裁（normative）",
-      "fragment": "51-facet-与标准-relation--schema-约束冲突时的仲裁normative"
-    },
-    {
       "page": "models/pins.md",
       "heading": "4.1 收敛（normative）",
       "fragment": "41-收敛normative"

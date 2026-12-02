@@ -20,7 +20,6 @@ ART = ROOT / 'spec/v1/artifacts'
 TARGETS = (
     ('ak.strand.update', 'strand_patch_payload', 'strand_id', {'metadata.title': 'Title'}),
     ('ak.strand.tracks.update', 'strand_tracks_update_payload', 'strand_id', {'tracks.discussion.enabled': True}),
-    ('ak.morph.update', 'morph_update_payload', 'morph_id', {'metadata.title': 'Title'}),
     ('ak.profile.update', 'actor_profile_update_payload', 'actor_profile_id', {'display_name': 'Name'}),
     ('ak.profile.realm_override', 'profile_realm_override_payload', 'actor_profile_id', {'display_name': 'Name'}),
 )
@@ -59,7 +58,7 @@ class ObjectTargetNamingTest(unittest.TestCase):
                 old['target_ref'] = old.pop(name)
                 self.assertFalse(validator.is_valid(old))
                 self.assertFalse(validator.is_valid({**valid, 'target_ref': valid[name]}))
-                for kind in ('realm', 'message', 'strand', 'morph', 'actor_profile'):
+                for kind in ('realm', 'message', 'strand', 'actor_profile'):
                     if kind != name[:-3]:
                         self.assertFalse(validator.is_valid({**valid, name: token(kind)}))
                 self.assertFalse(validator.is_valid({**valid, name: None}))
@@ -117,7 +116,6 @@ class ObjectTargetNamingTest(unittest.TestCase):
         paths = {
             'strand_patch_payload': ['tracks', 'tracks.synthesis.enabled', 'tracks.discussion.content'],
             'strand_tracks_update_payload': ['tracks', 'tracks.synthesis.content', 'tracks.synthesis.encrypted_content'],
-            'morph_update_payload': ['morph_kind', 'schema_refs', 'stage', 'stage_changed_at'],
             'actor_profile_update_payload': ['resolution', 'resolution.did', 'principal_id', 'actor_kind', 'actor_id'],
             'profile_realm_override_payload': ['resolution', 'resolution.did', 'principal_id', 'actor_kind', 'actor_id', 'encrypted_private_fields'],
         }
@@ -152,7 +150,7 @@ class ObjectTargetNamingTest(unittest.TestCase):
                     self.assertTrue(object_target_contract_errors(documents, catalog))
 
     def test_type_changes_and_missing_target_are_rejected(self):
-        for mutation in ({'$ref': '#/$defs/morph_id'}, {'type': 'string'}, {'$ref': '#/$defs/does_not_exist'}):
+        for mutation in ({'$ref': '#/$defs/space_id'}, {'type': 'string'}, {'$ref': '#/$defs/does_not_exist'}):
             documents = copy.deepcopy(self.documents)
             documents['event-payload.schema.json']['$defs']['strand_patch_payload']['properties']['strand_id'] = mutation
             self.assertTrue(object_target_contract_errors(documents, self.catalog))
@@ -187,11 +185,11 @@ class ObjectTargetNamingTest(unittest.TestCase):
         self.assertTrue(object_target_name_errors(self.documents, 'event-payload.schema.json', 'strand_id', shape, 'strand'))
         proof = {'$ref': './common-ids.schema.json#/$defs/event_id'}
         self.assertEqual(object_target_name_errors(self.documents, 'event-payload.schema.json', 'target_ref', proof, 'event'), [])
-        for kind in ('strand', 'morph', 'actor_profile'):
+        for kind in ('strand', 'actor_profile'):
             self.validator('object_lifecycle_payload').validate({'target_ref': token(kind)})
         reaction = self.validator('reaction_payload')
         reaction.validate({'target_ref': token('message'), 'key': 'like'})
-        reaction.validate({'target_ref': token('morph'), 'key': 'like'})
+        reaction.validate({'target_ref': token('space'), 'key': 'like'})
 
     def test_shared_ref_cannot_become_a_monotype_naming_exemption(self):
         documents = copy.deepcopy(self.documents)

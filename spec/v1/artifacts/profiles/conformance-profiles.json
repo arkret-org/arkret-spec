@@ -2287,7 +2287,6 @@
         "ak.reaction.remove",
         "ak.space.create",
         "ak.relation.create",
-        "ak.morph.create",
         "ak.call.state"
       ],
       "required_schemas": [
@@ -2354,7 +2353,6 @@
           "message",
           "space",
           "relation",
-          "morph",
           "call",
           "media"
         ],
@@ -2747,7 +2745,6 @@
         "ak.schema.realm.v1",
         "ak.schema.strand.v1",
         "ak.schema.message.v1",
-        "ak.schema.morph.v1",
         "ak.schema.relation.v1"
       ],
       "required_fixtures": [],

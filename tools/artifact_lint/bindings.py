@@ -799,7 +799,6 @@ def check_openapi_dedicated_operation_schemas(lint: Lint) -> None:
     projection_components = {
         "ak.self.space.read.list.v1": "SpacePage",
         "ak.self.strand.read.list.v1": "StrandPage",
-        "ak.self.morph.read.list.v1": "MorphPage",
     }
     for operation_id, component_name in projection_components.items():
         operation = find_operation(operation_id)

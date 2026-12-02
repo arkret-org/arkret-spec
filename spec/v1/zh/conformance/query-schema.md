@@ -22,10 +22,16 @@ updated: 2026-11-15
 
 ```json fragment
 {
-  "realm_ids": ["ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"],
-  "object_kinds": ["strand", "message", "morph"],
-  "morph_kinds": ["customer_case"],
-  "facets": ["assignable"],
+  "realm_ids": [
+    "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+  ],
+  "object_kinds": [
+    "strand",
+    "message"
+  ],
+  "facets": [
+    "assignable"
+  ],
   "context_ref": "ak:strand:ATnpmocFhz_fKex3WQSfweBfBfLKp8y4i_EfWE_daew7",
   "filters": [],
   "relation": null,
@@ -39,8 +45,7 @@ updated: 2026-11-15
 字段：
 
 - `realm_ids`: REQUIRED，查询范围。
-- `object_kinds`: OPTIONAL，限制标准对象类型，例如 `realm`、`space`、`strand`、`message`、`morph`、`relation`。对象类型只在这里表达；不得用 `filters.field=type` 作为别名。`card` 是 看板展示形式，不是 canonical object type；Board/List 容器必须表达为 `object_kinds=["space"]` + `filters` 限制 Space `kind`。Board/List 内部 item 查询仍按被投影对象表达，例如 `object_kinds=["strand"]` 并通过 `contains` relation 约束到目标 Space。
-- `morph_kinds`: OPTIONAL，当 `object_kinds` 包含 `morph` 时进一步限制开放对象类型。
+- `object_kinds`: OPTIONAL，限制标准对象类型，例如 `realm`、`space`、`strand`、`message`、`relation`。对象类型只在这里表达；不得用 `filters.field=type` 作为别名。`card` 是 看板展示形式，不是 canonical object type；Board/List 容器必须表达为 `object_kinds=["space"]` + `filters` 限制 Space `kind`。Board/List 内部 item 查询仍按被投影对象表达，例如 `object_kinds=["strand"]` 并通过 `contains` relation 约束到目标 Space。
 - `facets`: OPTIONAL，schema-declared capability hint 过滤。Facet 不替代对象类型，也不绕过授权、schema、policy、`allowed_tracks` action scope 或 E2EE 可见性；查询命中某 facet 不表示调用方获得该 facet 暗示的写入、排序、状态转换或 renderer 能力。
 - `context_ref`: OPTIONAL，`timeline` / `renderer="timeline"` 或 Strand context 的上下文对象引用；它指向业务上下文对象，不指向 RealmCommit。
 - `filters`: OPTIONAL，过滤条件。
@@ -120,7 +125,7 @@ Relation Query 字段：
 - `direction`: REQUIRED，`out` / `in` / `both`。
 - `source_ref`: OPTIONAL，限制 relation 起点；使用与 Relation 相同的 typed object-reference string 或完整 ActorId object。
 - `target_ref`: OPTIONAL，限制 relation 终点；使用相同 `RelationEndpoint` union。Actor 匹配 MUST 包含 Station，不能只按 DID 匹配。`source_actor_id` / `source_realm_id` / `target_actor_id` / `target_realm_id` 不再是并行 wire 字段；所有端点只由 `source_ref` / `target_ref` 表达。
-- endpoint 的 kind 与 carrier 由 `source_ref` / `target_ref` 的闭合 `RelationEndpoint` union 决定，不另设 `source_type` / `target_type` wire 字段。业务分类通过 Realm schema/profile、`metadata.fields`、Relation、labels 或 Morph kind 表达；不得把 `card` / `room` 当作 canonical endpoint kind。
+- endpoint 的 kind 与 carrier 由 `source_ref` / `target_ref` 的闭合 `RelationEndpoint` union 决定，不另设 `source_type` / `target_type` wire 字段。业务分类通过 Realm schema/profile、`metadata.fields`、Relation 或 labels 表达；不得把 `card` / `room` 当作 canonical endpoint kind。
 - `depth`: OPTIONAL，关系展开深度；跨 Realm 规则见 `views.md` Lazy Link。
 
 Strand synthesis 与 discussion 的 relation 查询必须遵守有效 access 授权：
@@ -167,8 +172,8 @@ Projection 只减少返回字段，不提升权限。
 任何对外暴露可互操作 query / search / projection 语义的执行方 MUST:
 
 - 对 query 做 schema validation。
-- 对 Realm、Strand、Message、Morph、Relation和字段做 authorization filtering。
-- 把 `facets` 仅作为过滤条件和 projection hint；不得因 facet 字符串扩大授权、启用未声明 reducer 或绕过 Morph profile validation。
+- 对 Realm、Strand、Message、Relation和字段做 authorization filtering。
+- 把 `facets` 仅作为过滤条件和 projection hint；不得因 facet 字符串扩大授权、启用未声明 reducer或绕过 schema 校验。
 - 对 Strand 的所有 track 按所属 Realm 检查成员资格和历史可见性；synthesis 与 discussion 共享相同读取边界。
 - 对高成本 full_text / relation expansion 限流。
 - 不泄露不可见对象是否存在。

@@ -70,7 +70,7 @@ Applet 是受注册、受授权、可审计的集成服务。它可以：
 Agent 是 Arkret 协作图中以外部 agent 协议进行任务编排的可委派运行时。它可以：
 
 - 在 Realm 内以独立 Actor 身份执行受托动作。
-- 接收外部 agent 协议事件并把结果落点到 Strand / Message / Morph。
+- 接收外部 agent 协议事件并把结果落点到 Strand / Message。
 - 通过 capability + accountability 链表达"哪个 principal 委派 / 谁负责"。
 
 Agent 的对象身份与 Applet 类似（独立 DID，或由 controller principal 授权的 agent signing key），但运行时面向 agent 协议互通，而非外部网络桥接。设备自身没有 DID，不得把 device key 写成受托 device DID。
@@ -85,7 +85,7 @@ Agent 的对象身份与 Applet 类似（独立 DID，或由 controller principa
 ### 3.3 详细规范
 
 - external agent protocol handoff 不属于 Arkret v1 协议面；runtime 可在部署本地使用这类协议，但私有 endpoint/session/status 不进入共享 Realm history。
-- Agent 落点（结果如何写回 Strand / Message / Morph）：[`../overview/current-model.md` §8](../overview/current-model.md)。
+- Agent 落点（结果如何写回 Strand / Message）：[`../overview/current-model.md` §8](../overview/current-model.md)。
 
 ## 4. Blob
 

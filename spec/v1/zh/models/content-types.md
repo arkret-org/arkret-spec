@@ -14,7 +14,7 @@ updated: 2026-08-18
 
 ## 1. 目标
 
-Arkret 的 `message` 标准对象、Strand Description、Strand synthesis / discussion 和可讨论的 Morph 需要承载远比纯文本丰富的内容，包括图片、视频、文件、代码块、地理位置等。本规范定义了结构化的**内容类型系统 (Content Type System)**，使得：
+Arkret 的 `message` 标准对象、Strand Description、Strand synthesis / discussion 需要承载远比纯文本丰富的内容，包括图片、视频、文件、代码块、地理位置等。本规范定义了结构化的**内容类型系统 (Content Type System)**，使得：
 
 - 所有客户端能够以一致的方式渲染各种消息类型
 - 不支持某种内容类型的客户端能通过 `fallback_text` 优雅降级
@@ -24,7 +24,7 @@ Arkret 的 `message` 标准对象、Strand Description、Strand synthesis / disc
 
 ### 2.1 Content 是结构化的，不是裸字符串
 
-Message 的 `content` 字段、`ak.message.create` / `ak.message.revise` Event Envelope 的 `payload.content` 或 `payload.encrypted_content` 字段、Strand Description 的顶层 `content` / `encrypted_content`、Strand synthesis track 的 `tracks.synthesis.content` / `tracks.synthesis.encrypted_content`，以及 Morph 的 `content` / `encrypted_content` 字段 MUST 使用本规范定义的结构化 JSON 格式或其 canonical encrypted envelope，而非依赖客户端猜测渲染方式。
+Message 的 `content` 字段、`ak.message.create` / `ak.message.revise` Event Envelope 的 `payload.content` 或 `payload.encrypted_content` 字段、Strand Description 的顶层 `content` / `encrypted_content`、Strand synthesis track 的 `tracks.synthesis.content` / `tracks.synthesis.encrypted_content` MUST 使用本规范定义的结构化 JSON 格式或其 canonical encrypted envelope，而非依赖客户端猜测渲染方式。
 
 ### 2.2 单一 Content Block 架构
 
@@ -57,7 +57,7 @@ Message envelope 与 Content Block 的层级关系大致如下（Message 顶层�
 
 `ak.message.create` / `ak.message.revise` 的未加密 Event payload MUST 将这个 Content Block 对象放在 `payload.content` 字段中；E2EE payload MUST 将同一对象加密后放在 `payload.encrypted_content`。`strand_id`、`blob_refs` 等字段是 envelope / reducer metadata（Message 主键是顶层 `id`，不是 `message_id`；回复关系由 `replies_to` Relation 表达，物化 Message 对象无 `reply_to_id` 标量字段——`ak.message.create` payload 可携带 `reply_to_id` 作为创建便利，reducer 据此记录该消息的回复指向并投影为 `replies_to` 关系，不要求单独的 canonical `ak.relation` 事件），不能把消息正文直接写成 payload 顶层 `body`。
 
-这里的 `payload` 指 Event Envelope 的 kind-specific 业务载荷容器；`content` 指该 payload 内部写入 Message / Strand / Morph 正文字段的 Content Block，不是 `payload` 的同义词。
+这里的 `payload` 指 Event Envelope 的 kind-specific 业务载荷容器；`content` 指该 payload 内部写入 Message / Strand 正文字段的 Content Block，不是 `payload` 的同义词。
 
 Signal Extension 的 `ak.message.stream` plaintext 是提交前 transient preview，MUST NOT
 验证或物化为 Content Block，也不得进入 Message revision chain、Realm history、搜索索引或
@@ -457,7 +457,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 
 响应投票时，客户端发送 `ak.content.poll.response` Content Block，最小形态为 `{ "kind": "ak.content.poll.response", "body": <fallback>, "poll_response": { "poll_ref": id:message, "selections": array<string> } }`。`poll_ref` MUST 解析到同一 Realm 内已接受且包含目标 `ak.content.poll` block 的 Message；缺失、跨 scope 或不指向 poll 时接收方 MUST 拒绝 response Event。`selections` MUST 非空、无重复，且每个成员都属于该 poll 的闭合 answer-id 集合；去重后的成员数 MUST 不大于 `max_selection_count`。未知 answer 或超选 MUST 整体拒绝，不得过滤、截断或部分计票。
 
-权威计票由已接受的标准 Message Event 流承担。response Event 保留在 canonical Event log 中作为审计事实，并折叠进目标 poll 的 `PollState`；它不物化为时间线中的独立 `MessageState`。poll Morph 或 Relation 只能投影此状态，不得成为第二真相源。canonical block schema 见 [`../conformance/schema-registry.md`](../conformance/schema-registry.md) 与 `artifacts/schemas/content-block-poll.schema.json`；对应一致性向量为 `ak.vector.message.poll_reducer.v1`。
+权威计票由已接受的标准 Message Event 流承担。response Event 保留在 canonical Event log 中作为审计事实，并折叠进目标 poll 的 `PollState`；它不物化为时间线中的独立 `MessageState`。Relation 只能投影此状态，不得成为第二真相源。canonical block schema 见 [`../conformance/schema-registry.md`](../conformance/schema-registry.md) 与 `artifacts/schemas/content-block-poll.schema.json`；对应一致性向量为 `ak.vector.message.poll_reducer.v1`。
 
 #### 4.9.1 改票声明与唯一计票（normative）
 
@@ -573,6 +573,6 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 ## 9. v1 扩展规则
 
 - Emoji / Sticker MUST 作为 `ak.content.image` 或 `ak.content.file` block 表达，并引用 content-addressed blob；v1 **没有**注册 `ak.content.sticker`，`ak.content.*` 前缀只能由 Arkret 注册，因此实现不得自行发明该 kind。客户端不得从未授权 URL 热加载私有表情资源。
-- 投票的 v1 权威来源是已接受的标准 Message Event 流及 §4.9 reducer；可选 `poll` Morph/Relation 只能作确定性投影。其它表单类扩展 MAY 登记独立 Morph profile 并用 Relation 记录关系，但不得覆盖已登记 Event reducer 的状态。
+- 投票的 v1 权威来源是已接受的标准 Message Event 流及 §4.9 reducer；可选 `poll` Relation 只能作确定性投影。
 - URL 预览 MUST 作为可丢弃的 rendering hint 或受控 preview blob 表达。服务端抓取私有链接前必须有用户或 Realm policy 授权，预览服务若接触正文或页面内容，MUST 列入 `plaintext_visible_services`。
 - E2EE 场景下缩略图 SHOULD 由客户端生成并加密上传；服务端生成缩略图前必须被声明为 plaintext-visible service，并遵守 `media-and-blob.md` 的 MIME、缓存和授权规则。

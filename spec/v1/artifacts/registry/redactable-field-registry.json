@@ -79,30 +79,6 @@
         "ak.redaction"
       ],
       "description": "Synthesis track body, encrypted form. Exclusive with tracks.synthesis.content and writable only while the track is active."
-    },
-    {
-      "object_kind": "morph",
-      "schema_ref": "schemas/morph.schema.json",
-      "path": "content",
-      "paired_path": "encrypted_content",
-      "non_terminal_clear_op": "set",
-      "non_terminal_clear_contract": "Set the slot to a ContentBlock whose body is empty, for example {\"kind\":\"ak.content.text\",\"body\":\"\"}. The slot stays present and the Morph stays state=active.",
-      "terminal_clear_event_kinds": [
-        "ak.redaction"
-      ],
-      "description": "Morph body, plaintext form. Exclusive with encrypted_content."
-    },
-    {
-      "object_kind": "morph",
-      "schema_ref": "schemas/morph.schema.json",
-      "path": "encrypted_content",
-      "paired_path": "content",
-      "non_terminal_clear_op": "set",
-      "non_terminal_clear_contract": "Re-authority commit a ContentBlock whose body is empty and set the resulting EncryptedPayload on the slot. The slot stays present and the Morph stays state=active.",
-      "terminal_clear_event_kinds": [
-        "ak.redaction"
-      ],
-      "description": "Morph body, encrypted form. Exclusive with content."
     }
   ]
 }

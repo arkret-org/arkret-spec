@@ -5,7 +5,7 @@
   },
   "allowed_context_definitions": {
     "changelog": "Reference in CHANGELOG.",
-    "interop_module": "Reference in an explicit interop binding (e.g., MIMI interop) where the cross-protocol mapping requires the field.",
+    "interop_module": "Reference in an explicit interop binding (e.g; MIMI interop) where the cross-protocol mapping requires the field.",
     "negative_test": "Reference in negative fixtures / cotest drift tests that assert rejection."
   },
   "context_matching": {
@@ -526,32 +526,6 @@
         }
       ]
     },
-    "morph_payload": {
-      "selectors": [
-        {
-          "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/morph_create_payload",
-          "instance_pointer": "/object",
-          "match_scope": "root"
-        },
-        {
-          "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/morph_update_payload",
-          "instance_pointer": "",
-          "match_scope": "patch"
-        }
-      ]
-    },
-    "morph_update_payload": {
-      "selectors": [
-        {
-          "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/morph_update_payload",
-          "instance_pointer": "",
-          "match_scope": "root"
-        }
-      ]
-    },
     "notification_payload": {
       "selectors": [
         {
@@ -592,12 +566,6 @@
         },
         {
           "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/morph_update_payload",
-          "instance_pointer": "",
-          "match_scope": "root"
-        },
-        {
-          "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/space_patch_payload",
           "instance_pointer": "",
           "match_scope": "root"
@@ -631,12 +599,6 @@
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/strand_create_payload",
-          "instance_pointer": "/object",
-          "match_scope": "descendants"
-        },
-        {
-          "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/morph_create_payload",
           "instance_pointer": "/object",
           "match_scope": "descendants"
         }
@@ -806,17 +768,11 @@
         }
       ]
     },
-    "strand_or_morph_payload_top_level": {
+    "strand_payload_top_level": {
       "selectors": [
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/strand_create_payload",
-          "instance_pointer": "/object",
-          "match_scope": "root"
-        },
-        {
-          "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/morph_create_payload",
           "instance_pointer": "/object",
           "match_scope": "root"
         }
@@ -1706,24 +1662,6 @@
       }
     },
     {
-      "id": "allowed_morph_types",
-      "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
-      "rejection_level": "hard_reject",
-      "replacement": "allowed_morph_kinds",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "External-standard fields named type are allowed only at exact paths registered in classification-field-registry.json; all other registered contexts MUST reject the field.",
-      "match": {
-        "kind": "field",
-        "values": [
-          "allowed_morph_types"
-        ]
-      }
-    },
-    {
       "id": "allowed_object_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
       "since_revision": "2026-07-26",
@@ -1877,7 +1815,7 @@
         "changelog",
         "negative_test"
       ],
-      "notes": "Composite Content Block MUST use the field name `parts` (matching schemas/message.schema.json, schemas/event-payload.schema.json, schemas/strand.schema.json, and schemas/morph.schema.json). The temporary `blocks` spelling was rejected because it over-constrained the concept to document layout blocks; the canonical wire name is `parts`, and `blocks` MUST NOT appear in current content_block_composite wire. See zh/models/content-types.md §4.10.",
+      "notes": "Composite Content Block MUST use the field name `parts` (matching schemas/message.schema.json, schemas/event-payload.schema.json, schemas/strand.schema.json). The temporary `blocks` spelling was rejected because it over-constrained the concept to document layout blocks; the canonical wire name is `parts`, and `blocks` MUST NOT appear in current content_block_composite wire. See zh/models/content-types.md §4.10.",
       "match": {
         "kind": "field",
         "values": [
@@ -2156,24 +2094,6 @@
       }
     },
     {
-      "id": "denied_morph_types",
-      "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
-      "rejection_level": "hard_reject",
-      "replacement": "denied_morph_kinds",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "External-standard fields named type are allowed only at exact paths registered in classification-field-registry.json; all other registered contexts MUST reject the field.",
-      "match": {
-        "kind": "field",
-        "values": [
-          "denied_morph_types"
-        ]
-      }
-    },
-    {
       "id": "denied_object_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
       "since_revision": "2026-07-26",
@@ -2327,7 +2247,7 @@
         "changelog",
         "negative_test"
       ],
-      "notes": "When the plaintext counterpart is `content`, the encrypted counterpart is `encrypted_content` (Strand, Message, Morph). Generic `encrypted_payload` remains valid for non-content carriers such as identity and reaction payloads.",
+      "notes": "When the plaintext counterpart is `content`, the encrypted counterpart is `encrypted_content` (Strand, Message). Generic `encrypted_payload` remains valid for non-content carriers such as identity and reaction payloads.",
       "match": {
         "kind": "field",
         "values": [
@@ -2498,42 +2418,6 @@
       }
     },
     {
-      "id": "fields.lifecycle",
-      "context": "morph_payload",
-      "since_revision": "2026-05-23",
-      "rejection_level": "hard_reject",
-      "replacement": "stage (top-level Morph field) or state",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "Reserved-name guard mirror for Morph: 'lifecycle' is reserved for the state axis.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "fields.lifecycle"
-        ]
-      }
-    },
-    {
-      "id": "fields.progress_state",
-      "context": "morph_payload",
-      "since_revision": "2026-05-23",
-      "rejection_level": "hard_reject",
-      "replacement": "stage (top-level Morph field)",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "Reserved-name guard mirror for Morph.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "fields.progress_state"
-        ]
-      }
-    },
-    {
       "id": "fields.rank",
       "context": "relation_payload",
       "since_revision": "2026-05-23",
@@ -2566,78 +2450,6 @@
         "kind": "path",
         "values": [
           "fields.rank"
-        ]
-      }
-    },
-    {
-      "id": "fields.stage",
-      "context": "morph_payload",
-      "since_revision": "2026-05-23",
-      "rejection_level": "hard_reject",
-      "replacement": "stage (top-level Morph field)",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "Morph MUST carry stage at the top level (required field). Mirror of the strand_payload fields.stage constraint.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "fields.stage"
-        ]
-      }
-    },
-    {
-      "id": "fields.stage_changed_at",
-      "context": "morph_payload",
-      "since_revision": "2026-05-23",
-      "rejection_level": "hard_reject",
-      "replacement": "stage_changed_at (top-level Morph field, reducer-derived)",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "Morph stage_changed_at is reducer-derived and lives at the top level.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "fields.stage_changed_at"
-        ]
-      }
-    },
-    {
-      "id": "fields.stage_note",
-      "context": "morph_payload",
-      "since_revision": "2026-05-23",
-      "rejection_level": "hard_reject",
-      "replacement": "Message on an associated discussion track that references the ak.morph.stage.set event",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "Reserved-name sister-guard for Morph fields.stage_reason. Same forbidden surface as Strand.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "fields.stage_note"
-        ]
-      }
-    },
-    {
-      "id": "fields.stage_reason",
-      "context": "morph_payload",
-      "since_revision": "2026-05-23",
-      "rejection_level": "hard_reject",
-      "replacement": "Message on an associated discussion track that references the ak.morph.stage.set event",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "Reserved-name guard mirror for Morph. Stage transitions carry no reason field; rationale belongs in a discussion-track Message that references the ak.morph.stage.set event.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "fields.stage_reason"
         ]
       }
     },
@@ -2723,7 +2535,7 @@
         "changelog",
         "negative_test"
       ],
-      "notes": "Capability grant constraints that contain one concrete identifier kind use `_ids`, not `_refs`. Polymorphic container constraints allowed_from_container_refs / allowed_to_container_refs use `_refs` because they may identify Space, Strand, or Morph containers.",
+      "notes": "Capability grant constraints that contain one concrete identifier kind use `_ids`, not `_refs`. Polymorphic container constraints allowed_from_container_refs / allowed_to_container_refs use `_refs` because they may identify Space or Strand containers.",
       "match": {
         "kind": "field",
         "values": [
@@ -3141,42 +2953,6 @@
       }
     },
     {
-      "id": "morph_type",
-      "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
-      "rejection_level": "hard_reject",
-      "replacement": "morph_kind",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "External-standard fields named type are allowed only at exact paths registered in classification-field-registry.json; all other registered contexts MUST reject the field.",
-      "match": {
-        "kind": "field",
-        "values": [
-          "morph_type"
-        ]
-      }
-    },
-    {
-      "id": "morph_types",
-      "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
-      "rejection_level": "hard_reject",
-      "replacement": "morph_kinds",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "External-standard fields named type are allowed only at exact paths registered in classification-field-registry.json; all other registered contexts MUST reject the field.",
-      "match": {
-        "kind": "field",
-        "values": [
-          "morph_types"
-        ]
-      }
-    },
-    {
       "id": "not_after",
       "context": "wire_schema_or_payload",
       "since_revision": "2026-05-24",
@@ -3573,24 +3349,6 @@
       }
     },
     {
-      "id": "patch:morph_kind",
-      "context": "morph_update_payload",
-      "since_revision": "2026-06-22",
-      "rejection_level": "hard_reject",
-      "replacement": "ak.morph.create",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "ak.morph.update payload's patch MUST NOT include path 'morph_kind'. morph_kind is create-locked by ak.morph.create; attempts to mutate it after create fail closed with reason morph_kind_immutable.",
-      "match": {
-        "kind": "patch_path",
-        "values": [
-          "morph_kind"
-        ]
-      }
-    },
-    {
       "id": "patch:stage",
       "context": "strand_patch_payload",
       "since_revision": "2026-05-23",
@@ -3601,25 +3359,6 @@
         "negative_test"
       ],
       "notes": "ak.strand.update payload's patch MUST NOT include path 'stage' or 'stage_changed_at'. Stage transitions are single-source: only ak.strand.stage.set may mutate these fields. The wire-level guard is the same pattern as forbidding ak.message.create from carrying revision_root — a forbidden patch path on an otherwise-shared payload class. cotest scanners MUST flag any patch op whose path matches /^stage(_changed_at)?$/. See zh/models/strand-and-message.md §3.2 reducer hard constraint 5.",
-      "match": {
-        "kind": "patch_path",
-        "values": [
-          "stage",
-          "stage_changed_at"
-        ]
-      }
-    },
-    {
-      "id": "patch:stage",
-      "context": "morph_update_payload",
-      "since_revision": "2026-05-23",
-      "rejection_level": "hard_reject",
-      "replacement": "ak.morph.stage.set event",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "ak.morph.update payload's patch MUST NOT include path 'stage' or 'stage_changed_at'. Stage transitions are single-source: only ak.morph.stage.set may mutate these fields. See zh/models/common-fields.md §5.3.3 reducer hard constraint 6 and zh/models/morph.md §2.",
       "match": {
         "kind": "patch_path",
         "values": [
@@ -3727,13 +3466,11 @@
         "changelog",
         "negative_test"
       ],
-      "notes": "v1 has exactly one approval mode, before_commit, and no proposal object: approval evidence binds either an authored Event or one registered operation request body (zh/authz/constraint-schema.md section 9.2.3). These four names are the removed proposal-mode spellings -- the constraint field, its earlier type spelling, the approval_mode value and the approval binding id -- and there is no replacement field, so no rename target is registered. Reintroducing any of them as a constraint field, an approval_mode value, a Morph kind or an evidence member MUST hard_reject.",
+      "notes": "v1 has exactly one approval mode, before_commit, and no proposal object: approval evidence binds either an authored Event or one registered operation request body (zh/authz/constraint-schema.md section 9.2.3). These four names are the removed proposal-mode spellings -- the constraint field, its earlier type spelling, the approval_mode value and the approval binding id -- and there is no replacement field, so no rename target is registered. Reintroducing any of them as a constraint field, an approval_mode value, or an evidence member MUST hard_reject.",
       "match": {
         "kind": "field",
         "values": [
           "proposal_id",
-          "proposal_morph_kind",
-          "proposal_morph_type",
           "proposal_then_approve"
         ]
       }
@@ -4650,7 +4387,7 @@
         "changelog",
         "negative_test"
       ],
-      "notes": "The reserved stage field is limited to the protocol 8-value Strand/Morph progress axis.",
+      "notes": "The reserved stage field is limited to the protocol 8-value Strand progress axis.",
       "match": {
         "kind": "field",
         "values": [
@@ -4696,7 +4433,7 @@
     },
     {
       "id": "summary",
-      "context": "strand_or_morph_payload_top_level",
+      "context": "strand_payload_top_level",
       "since_revision": "2026-06-01",
       "rejection_level": "hard_reject",
       "replacement": "metadata.summary or encrypted_metadata",
@@ -4704,7 +4441,7 @@
         "changelog",
         "negative_test"
       ],
-      "notes": "Strand and Morph user-readable summary is metadata. It MUST NOT be a top-level object wire field; in MLS / E2EE scopes it travels inside encrypted_metadata unless the Realm explicitly opts into plaintext metadata.",
+      "notes": "Strand user-readable summary is metadata. It MUST NOT be a top-level object wire field; in MLS / E2EE scopes it travels inside encrypted_metadata unless the Realm explicitly opts into plaintext metadata.",
       "match": {
         "kind": "field",
         "values": [
@@ -4750,7 +4487,7 @@
     },
     {
       "id": "title",
-      "context": "strand_or_morph_payload_top_level",
+      "context": "strand_payload_top_level",
       "since_revision": "2026-06-01",
       "rejection_level": "hard_reject",
       "replacement": "metadata.title or encrypted_metadata",
@@ -4758,7 +4495,7 @@
         "changelog",
         "negative_test"
       ],
-      "notes": "Strand and Morph user-readable title is metadata. It MUST NOT be a top-level object wire field; in MLS / E2EE scopes it travels inside encrypted_metadata unless the Realm explicitly opts into plaintext metadata.",
+      "notes": "Strand user-readable title is metadata. It MUST NOT be a top-level object wire field; in MLS / E2EE scopes it travels inside encrypted_metadata unless the Realm explicitly opts into plaintext metadata.",
       "match": {
         "kind": "field",
         "values": [

@@ -560,8 +560,6 @@ components:
       $ref: ../schemas/directory-operations.schema.json#/$defs/directory_resolve_realm_request_body
     DirectorySearchRealmsRequestBody:
       $ref: ../schemas/directory-operations.schema.json#/$defs/directory_search_realms_request_body
-    DocumentMorphView:
-      $ref: ../schemas/morph.schema.json#/$defs/document_morph_view
     EffectiveGrantSnapshot:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/EffectiveGrantSnapshot
     ErasureReceiptPackage:
@@ -731,8 +729,6 @@ components:
       $ref: ../schemas/mls-roster-authority.schema.json#/$defs/roster_read_response_body
     MlsSelfRosterAuthorityReadResponseBody:
       $ref: ../schemas/mls-roster-authority.schema.json#/$defs/self_roster_read_response_body
-    MorphPage:
-      $ref: ../schemas/service-operation-dtos.schema.json#/$defs/MorphPage
     OrganizationRegistrationChallenge:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallenge
     OrganizationRegistrationChallengeRequestBody:
@@ -4517,119 +4513,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StrandWatchCurrentResponseBody'
-  /_arkret/self/realms/{realm_id}/morphs:
-    get:
-      operationId: ak.self.morph.read.list
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      - HttpMessageSignature: []
-        SourceServiceId: []
-        DestinationServiceId: []
-      summary: List Morph lifecycle projection rows for a Realm.
-      description: 'Extension read surface over reducer-maintained Morph lifecycle
-
-        projection state. It is a derived read model, not a canonical truth
-
-        source.
-
-        '
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.morph.read.list.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1morphs/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1morphs/get/parameters/0/schema
-            values:
-            - ak.self.morph.read.list.v1
-      - name: realm_id
-        in: path
-        required: true
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
-      - name: include_terminal
-        in: query
-        required: false
-        schema:
-          type: boolean
-          default: false
-        description: Include terminal rows such as redacted Morphs.
-      - name: cursor
-        in: query
-        required: false
-        schema:
-          type: string
-          pattern: ^ak:cursor:[A-Za-z0-9_-]+$
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 500
-      responses:
-        '200':
-          description: Morph lifecycle projection rows visible to the caller.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MorphPage'
-  /_arkret/self/realms/{realm_id}/morphs/{morph_id}:
-    get:
-      operationId: ak.self.morph.resource.get
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      - HttpMessageSignature: []
-        SourceServiceId: []
-        DestinationServiceId: []
-      summary: Read a single document Morph projection.
-      description: 'Optional extension read surface for a single Morph with
-
-        morph_kind=document. Returns authorized body, versions, relations,
-
-        comments, and cursor-presence read-model data. Canonical truth remains
-
-        the accepted Morph, Relation, Message, and cursor Event history.
-
-        '
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.morph.resource.get.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1morphs~1{morph_id}/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1morphs~1{morph_id}/get/parameters/0/schema
-            values:
-            - ak.self.morph.resource.get.v1
-      - name: realm_id
-        in: path
-        required: true
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
-      - name: morph_id
-        in: path
-        required: true
-        schema:
-          $ref: ../schemas/morph.schema.json#/properties/id
-      responses:
-        '200':
-          description: Document Morph projection visible to the caller.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DocumentMorphView'
   /_arkret/self/blob/upload:
     post:
       operationId: ak.self.blob.upload.create

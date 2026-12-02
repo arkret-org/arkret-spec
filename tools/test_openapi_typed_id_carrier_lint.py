@@ -159,7 +159,7 @@ class OpenApiTypedIdCarrierLintTest(unittest.TestCase):
                 "type": "string",
                 "pattern": (
                     f"^(ak:(realm|space):{EVENT_TOKEN}"
-                    f"|ak:morph:{RETIRED_UUIDV8}|did:.+)$"
+                    f"|ak:strand:{RETIRED_UUIDV8}|did:.+)$"
                 ),
             }
 
@@ -169,7 +169,7 @@ class OpenApiTypedIdCarrierLintTest(unittest.TestCase):
         )
         self.assertTrue(
             any(
-                "validates event-derived ak:morph with a UUID payload" in failure
+                "validates event-derived ak:strand with a UUID payload" in failure
                 for failure in failures
             ),
             failures,
@@ -183,12 +183,12 @@ class OpenApiTypedIdCarrierLintTest(unittest.TestCase):
         def mutate(document: dict) -> None:
             document["components"]["schemas"]["MutationProbe"] = {
                 "type": "string",
-                "pattern": f"^ak:morph:{RETIRED_UUIDV8}$",
+                "pattern": f"^ak:strand:{RETIRED_UUIDV8}$",
             }
             document["components"]["schemas"]["MutationProbeHolder"] = {
                 "type": "object",
                 "properties": {
-                    "morph_id": {
+                    "strand_id": {
                         "allOf": [{"$ref": "#/components/schemas/MutationProbe"}]
                     }
                 },
@@ -200,7 +200,7 @@ class OpenApiTypedIdCarrierLintTest(unittest.TestCase):
         )
         self.assertTrue(
             any(
-                "validates event-derived ak:morph with a UUID payload" in failure
+                "validates event-derived ak:strand with a UUID payload" in failure
                 for failure in failures
             ),
             failures,
@@ -271,11 +271,11 @@ class OpenApiTypedIdCarrierLintTest(unittest.TestCase):
 
     def test_union_expansion_reports_one_payload_per_kind(self) -> None:
         branches = lint_artifacts.typed_id_payload_branches(
-            f"^ak:(realm|space|morph):{EVENT_TOKEN}$"
+            f"^ak:(realm|space|strand):{EVENT_TOKEN}$"
         )
         self.assertEqual(
             branches,
-            [("realm", EVENT_TOKEN), ("space", EVENT_TOKEN), ("morph", EVENT_TOKEN)],
+            [("realm", EVENT_TOKEN), ("space", EVENT_TOKEN), ("strand", EVENT_TOKEN)],
         )
 
     def test_nested_union_expansion_keeps_each_payload(self) -> None:

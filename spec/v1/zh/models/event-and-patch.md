@@ -149,7 +149,6 @@ API 约束字段表示更新目标；不得把数字数组下标或 selector seg
 
 - Message: `content`、`encrypted_content`
 - Strand: `content`、`encrypted_content`、`tracks.synthesis.content`、`tracks.synthesis.encrypted_content`
-- Morph: `content`、`encrypted_content`
 
 上述逐对象清单的机读投影是
 [`redactable-field-registry.json`](../../artifacts/registry/redactable-field-registry.json)；本节与该 registry

@@ -75,54 +75,6 @@
       }
     },
     {
-      "name": "realm_schema_accepts_closed_morph_kind_profile",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_schema_payload",
-      "expect_valid": true,
-      "instance": {
-        "value": {
-          "schema_refs": [
-            "ak.schema.realm.v1",
-            "ak.schema.message.v1"
-          ],
-          "morph_kind_profiles": {
-            "task": {
-              "allowed_facets": [
-                "assignable"
-              ],
-              "writable_fields": [
-                "title"
-              ],
-              "required_schema_refs": [
-                "ak.schema.message.v1"
-              ],
-              "required_capability_actions": [
-                "ak.morph.update"
-              ]
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "realm_schema_rejects_unknown_morph_profile_dimension",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_schema_payload",
-      "expect_valid": false,
-      "first_expected_error": "contains:allow_all_fields",
-      "instance": {
-        "value": {
-          "schema_refs": [
-            "ak.schema.realm.v1",
-            "ak.schema.message.v1"
-          ],
-          "morph_kind_profiles": {
-            "task": {
-              "allow_all_fields": true
-            }
-          }
-        }
-      }
-    },
-    {
       "name": "realm_schema_rejects_set_without_core_realm_schema",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_schema_payload",
       "expect_valid": false,

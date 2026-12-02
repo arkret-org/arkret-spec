@@ -273,13 +273,6 @@
       "description": "Canonical registry of Arkret-defined MLS GroupContext extension codepoints in the private-use range."
     },
     {
-      "name": "morph_kind_decision_table",
-      "file": "registry/morph-kind-decision-table.json",
-      "kind": "decision_table",
-      "source_role": "canonical",
-      "description": "Canonical merge precedence + conflict rules for the four Morph kind declaration sources (schema_refs, realm morph_kind_profiles, morph_kind, facets). Referenced normatively from zh/models/morph.md §4."
-    },
-    {
       "name": "normative_clauses",
       "file": "registry/normative-clause-registry.json",
       "kind": "normative_clause_registry",

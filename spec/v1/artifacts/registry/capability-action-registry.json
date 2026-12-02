@@ -848,74 +848,6 @@
       "event_mapping_kind": "same_name"
     },
     {
-      "action": "ak.morph.archive",
-      "category": "morph",
-      "risk_tier": "medium",
-      "required_constraints": [],
-      "target_event_kinds": [
-        "ak.morph.archive"
-      ],
-      "profile": null,
-      "event_mapping_kind": "same_name"
-    },
-    {
-      "action": "ak.morph.create",
-      "category": "morph",
-      "risk_tier": "medium",
-      "required_constraints": [
-        "allowed_morph_kinds"
-      ],
-      "target_event_kinds": [
-        "ak.morph.create"
-      ],
-      "profile": null,
-      "event_mapping_kind": "same_name"
-    },
-    {
-      "action": "ak.morph.read",
-      "category": "morph",
-      "risk_tier": "low",
-      "required_constraints": [],
-      "target_event_kinds": [],
-      "profile": null,
-      "event_mapping_kind": "non_event_surface"
-    },
-    {
-      "action": "ak.morph.restore",
-      "category": "morph",
-      "risk_tier": "medium",
-      "required_constraints": [],
-      "target_event_kinds": [
-        "ak.morph.restore"
-      ],
-      "profile": null,
-      "event_mapping_kind": "same_name"
-    },
-    {
-      "action": "ak.morph.stage.set",
-      "category": "morph",
-      "risk_tier": "low",
-      "required_constraints": [],
-      "target_event_kinds": [
-        "ak.morph.stage.set"
-      ],
-      "profile": null,
-      "event_mapping_kind": "same_name"
-    },
-    {
-      "action": "ak.morph.update",
-      "category": "morph",
-      "risk_tier": "medium",
-      "required_constraints": [
-        "allowed_write_fields"
-      ],
-      "target_event_kinds": [
-        "ak.morph.update"
-      ],
-      "profile": null,
-      "event_mapping_kind": "same_name"
-    },
-    {
       "action": "ak.notification.ack",
       "category": "personal",
       "risk_tier": "low",
@@ -939,8 +871,7 @@
       "risk_tier": "medium",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.strand.archive",
-        "ak.morph.archive"
+        "ak.strand.archive"
       ],
       "profile": null,
       "event_mapping_kind": "polymorphic_object"
@@ -989,7 +920,6 @@
       "required_constraints": [],
       "target_event_kinds": [
         "ak.strand.restore",
-        "ak.morph.restore",
         "ak.space.restore"
       ],
       "profile": null,
@@ -1001,8 +931,7 @@
       "risk_tier": "low",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.strand.stage.set",
-        "ak.morph.stage.set"
+        "ak.strand.stage.set"
       ],
       "profile": null,
       "event_mapping_kind": "polymorphic_object"
@@ -1353,11 +1282,6 @@
         "ak.mls.history_grant",
         "ak.moderation.decision",
         "ak.moderation.decision.lift",
-        "ak.morph.archive",
-        "ak.morph.create",
-        "ak.morph.restore",
-        "ak.morph.stage.set",
-        "ak.morph.update",
         "ak.organization.moderation_policy",
         "ak.policy.action",
         "ak.policy.set",
@@ -1448,12 +1372,6 @@
         "ak.mls.history_grant",
         "ak.moderation.decision",
         "ak.moderation.decision.lift",
-        "ak.morph.archive",
-        "ak.morph.create",
-        "ak.morph.read",
-        "ak.morph.restore",
-        "ak.morph.stage.set",
-        "ak.morph.update",
         "ak.object.archive",
         "ak.object.read",
         "ak.object.read_content",
@@ -2253,9 +2171,6 @@
         "ak.message.redact.own",
         "ak.reaction.add",
         "ak.reaction.remove",
-        "ak.morph.create",
-        "ak.morph.update",
-        "ak.morph.stage.set",
         "ak.relation.create",
         "ak.relation.update",
         "ak.relation.tombstone",

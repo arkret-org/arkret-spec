@@ -263,7 +263,7 @@
         },
         "context_ref": {
           "type": "string",
-          "pattern": "^(ak:(realm|space|strand|message|morph|relation):[A-Za-z0-9_-]{44}|did:.+)$",
+          "pattern": "^(ak:(realm|space|strand|message|relation):[A-Za-z0-9_-]{44}|did:.+)$",
           "description": "Optional timeline / renderer context object reference. This is not a RealmCommit."
         },
         "projection": {
@@ -294,14 +294,6 @@
           "$ref": "#/$defs/view_renderer"
         },
         "object_kinds": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "morph_kinds": {
           "type": "array",
           "minItems": 1,
           "items": {
@@ -409,12 +401,6 @@
           }
         },
         "object_kinds": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "morph_kinds": {
           "type": "array",
           "items": {
             "type": "string"

@@ -1904,20 +1904,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.morph.read.list.v1",
-      "http_alias": "GET /_arkret/self/realms/{realm_id}/morphs",
-      "operation_specific": [],
-      "description": "No operation-specific error codes beyond the universal failure surface.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.morph.resource.get.v1",
-      "http_alias": "GET /_arkret/self/realms/{realm_id}/morphs/{morph_id}",
-      "operation_specific": [],
-      "description": "Optional extension read surface for a single document Morph projection; it is a derived read model, not a canonical truth source, and carries no domain-specific reply shape beyond the universal failure surface.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.self.read_cursor.command.advance.v1",
       "http_alias": "POST /_arkret/self/read-cursors",
       "operation_specific": [

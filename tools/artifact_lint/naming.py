@@ -598,8 +598,6 @@ def registry_metadata_key_errors(file_name: str, document: Any) -> list[str]:
                     roots.append((f"/operation_registry/operations/{index}/auth_requirements", row["auth_requirements"]))
     elif file_name == "content-encryption-registry.json":
         required_root(("realm_actor_native_custody",))
-    elif file_name == "morph-kind-decision-table.json":
-        required_root(())
 
     def visit(pointer: str, node: Any) -> None:
         if isinstance(node, dict):

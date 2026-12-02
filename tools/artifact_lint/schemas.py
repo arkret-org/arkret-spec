@@ -4437,7 +4437,7 @@ def check_fsm_state_reachability(lint: Lint) -> None:
     with an `effect_projection` -- four names the authority-commit change
     removed. All three inputs came back absent, three `or {}` swallowed that,
     and the gate reported success over four normative paragraphs
-    (`models/morph.md`, `models/realm-and-space.md`,
+    (`models/realm-and-space.md`,
     `models/strand-and-message.md`) that name `transition_contracts` as the
     source of truth for object lifecycle transitions. A gate whose input
     vanished does not become a no-op; it becomes a false witness, because

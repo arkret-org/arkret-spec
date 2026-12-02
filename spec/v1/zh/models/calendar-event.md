@@ -19,14 +19,14 @@ see_also:
 
 ## 1. 模型与激活
 
-Calendar event 是一个带 Calendar schedule 子树的 Strand，而不是新的顶层对象 kind。事件标题、描述、议程和附件继续由 Strand / Message / Morph / Relation 表达；日程语义由 Strand metadata 中的 schedule 子树表达。实现 MUST NOT 新增 calendar 专用 typed id。可视化日历、gantt 或 agenda 是 客户端派生展示，而不是新的真相源。
+Calendar event 是一个带 Calendar schedule 子树的 Strand，而不是新的顶层对象 kind。事件标题、描述、议程和附件继续由 Strand / Message / Relation 表达；日程语义由 Strand metadata 中的 schedule 子树表达。实现 MUST NOT 新增 calendar 专用 typed id。可视化日历、gantt 或 agenda 是 客户端派生展示，而不是新的真相源。
 
 `ak.profile.calendar_event.v1` 只表示**实现 conformance profile**，MUST NOT 被写入对象 metadata 充当对象 kind 或 schema 激活标记。
 
 **唯一激活路径（normative）**：Calendar Strand 的 `schema_refs[]` MUST 包含 `ak.schema.calendar_event.v1`，schedule 数据 MUST 位于单一命名空间 `metadata.fields.calendar`，且该子树 MUST 完整通过 [`calendar-event.schema.json`](../../artifacts/schemas/calendar-event.schema.json) 校验。
 
 - **双向共现**：schema ref 与 `metadata.fields.calendar` 子树 MUST 在 **post-patch 对象**上同时出现或同时不出现。只删 ref 保留子树、或只删子树保留 ref，均 MUST 以 `schema_violation` reason=`calendar_activation_mismatch` 拒绝。
-- 容器 self-schema `ak.schema.strand.v1` MUST NOT 出现在 `schema_refs[]`（与 [`morph.md` §4](./morph.md) 同一规则）。
+- 容器 self-schema `ak.schema.strand.v1` MUST NOT 出现在 `schema_refs[]`。
 - 扁平 `metadata.fields.start` / `end` / `timezone` / `all_day` / `recurrence` / `attendees`，以及 `metadata.fields.profile` / `profile_refs`，都 MUST 被 Strand schema 拒绝。实现 MUST NOT 通过"存在若干字段"推断 Calendar 语义。
 - 写入 Calendar 子树的 `ak.strand.create` / `ak.strand.update` MUST 由 event-kind registry 选择其封闭 payload class，并在治理 Station 接纳时对 post-patch Strand 的 `schema_refs[]` ↔ `metadata.fields.calendar` 双向共现与完整 Calendar 子树执行校验；replay 重跑同一已登记 reducer/schema 版本，不读取不存在的 per-Event `requirements` carrier。
 - profile-aware validator MUST 对 create 与 post-patch 的完整子树做全对象校验，而不是只校验被 patch 触及的字段。

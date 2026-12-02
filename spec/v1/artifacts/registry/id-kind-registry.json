@@ -557,22 +557,6 @@
       "identity_authority": "producer_signature"
     },
     {
-      "kind": "morph",
-      "category": "core_object",
-      "status": "active",
-      "wire_form": "ak:morph:<44-char-event-token>",
-      "referenceability": [
-        "relation_endpoint",
-        "notification_source"
-      ],
-      "description": "Morph object ID",
-      "id_form": "event_derived",
-      "identity_authority": "event",
-      "genesis_event_kinds": [
-        "ak.morph.create"
-      ]
-    },
-    {
       "kind": "notification",
       "category": "derived_projection",
       "status": "active",

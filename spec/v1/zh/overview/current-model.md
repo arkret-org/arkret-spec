@@ -25,7 +25,7 @@ Arkret 不是把某个产品的对象名搬进协议，而是把常见协作产�
 | Trello Board / List / Card | `Space(kind=board)` / `Space(kind=list)` / `Strand`，位置由 `ak.strand.move` 与派生 `contains` Relation 表达 | 拖拽写回对应协作对象。 |
 | Jira issue / workflow status / issue links | `Strand` / 顶层 `stage`（8 值）+ 本地 `metadata.fields.<domain>_status` / `Relation(depends_on, blocks, assigned_to, references...)` | Jira-style workflow status 不等于 `state`；`metadata.fields.status` 也不是互操作真相。 |
 | Watchers、订阅、勿扰 | `ak.strand.watch.set` current state + actor-private push rules / DND | Watch 不是访问权；静音不改变别人是否能读对象。 |
-| 小程序 / Bot / 集成服务 | Applet、Agent、Ghost Actor、Morph / Relation 扩展 | 安装一个客户端或插件不等于创建 protocol principal。 |
+| 小程序 / Bot / 集成服务 | Applet、Agent、Ghost Actor、Relation 扩展 | 安装一个客户端或插件不等于创建 protocol principal。 |
 | 用户与自己 AI Agents 的 Realm-context 私密工作区 | 独立 `Agent Sidecar` 对象与 native Sidecar scope；H 按主人签署的私有启用记录及自有 Agent 当前资格确定 desired roster，独立 MLS 直接绑定 Sidecar | Sidecar 不是Direct Conversation 或第四个 Track。 |
 
 ## 2. Strand 是统一协作对象
@@ -36,9 +36,9 @@ Arkret 不是把某个产品的对象名搬进协议，而是把常见协作产�
 - `tracks` 的 key：定义 Strand 当前启用的能力轨道（key 是 track 稳定名）
 - `tracks.<name>.is_primary=true`：可显式定义默认主入口；若未显式设置且存在 key `synthesis`，默认主入口派生为 `synthesis`
 - `state`（active/archived/redacted）= 物理生命周期；`stage`（draft/proposed/planned/in_progress/blocked/done/cancelled/superseded，可选）= 业务进度。两者正交，分别由 `ak.strand.archive` 家族与 `ak.strand.stage.set` 维护。详见 [`models/common-fields.md` §5.3](../models/common-fields.md)。
-- 业务语义通过 Realm schema/profile、`metadata.fields`、Relation、labels、Morph type 或 facet 表达
+- 业务语义通过 Realm schema/profile、`metadata.fields`、Relation、labels 或 facet 表达
 
-Jira / Trello 一类产品里的细粒度 workflow status（例如 QA、Review、Ready for release）不是新的协议字段。跨实现互操作在 Strand 携带 `stage` 时只依赖 8 个粗粒度值；细粒度状态是本地产品语义，由 domain-named `metadata.fields.<domain>_status` 或 Morph schema 字段承载（v1 没有 Realm workflow profile carrier，见 [`models/common-fields.md` §5.3.4](../models/common-fields.md)），并在需要跨 Realm dashboard 聚合时由客户端映射回 `stage`。
+Jira / Trello 一类产品里的细粒度 workflow status（例如 QA、Review、Ready for release）不是新的协议字段。跨实现互操作在 Strand 携带 `stage` 时只依赖 8 个粗粒度值；细粒度状态是本地产品语义，由 domain-named `metadata.fields.<domain>_status`承载（v1 没有 Realm workflow profile carrier，见 [`models/common-fields.md` §5.3.4](../models/common-fields.md)），并在需要跨 Realm dashboard 聚合时由客户端映射回 `stage`。
 
 ## 3. Strand 的标准 Track
 
@@ -91,9 +91,8 @@ Agent 的标准落点为：
 
 - `Strand`：长期任务、决策、方案、研究等可持续对象
 - `Message`：discussion 中的即时沟通或补充结论
-- `Morph` / `Blob`：长报告、代码包、外部 transcript 或二进制成果
 
-推荐做法是先将 agent 结果沉淀到带有明确 Realm schema/profile 或业务 `metadata.fields` 的 Strand，再按需要附加 Message / Morph / Blob 引用。
+推荐做法是先将 agent 结果沉淀到带有明确 Realm schema/profile 或业务 `metadata.fields` 的 Strand，再按需要附加 Message / Blob 引用。
 
 ## 9. 统一读法
 
@@ -111,7 +110,7 @@ Arkret v1 的统一读法是：
 
 | 功能 | 推荐落点 | 说明 |
 | --- | --- | --- |
-| Checklist / subtask | 需要独立负责人、截止时间、评论或审计时用子 `Strand` + `Relation(contains / depends_on / blocks)`；仅作为正文清单时用 content / profile-defined Morph | 不新增通用 `ChecklistItem` core 对象，避免与 Strand/Morph 重叠。 |
+| Checklist / subtask | 需要独立负责人、截止时间、评论或审计时用子 `Strand` + `Relation(contains / depends_on / blocks)`；仅作为正文清单时用 content | 不新增通用 `ChecklistItem` core 对象，避免与 Strand 重叠。 |
 | 自定义字段 | `fields` + Realm schema/profile | 字段名、类型、必填性与迁移由 schema 声明；facet 只做 UI hint。 |
 | 自动化 / Butler / Jira automation | Applet / Agent / policy-bound automation profile | 自动化触发的共享变化以 signed Event 落地，而不是只写投影缓存。 |
 | Watchers / assignment / mention | `ak.strand.watch.set`、`Relation(assigned_to)`、结构化 mention node | 访问权先由 Realm scope 判断，再叠加通知偏好。 |

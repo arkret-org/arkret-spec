@@ -14,7 +14,7 @@ updated: 2026-11-15
 
 本文集中定义 Arkret 协作图中的**治理对象**：
 
-- **Schema**：标准对象 / Morph kind / facet / event 的结构与约束。
+- **Schema**：标准对象 / facet / event 的结构与约束。
 - **Policy**（`ak:policy:`）：access / encryption / retention / federation / moderation 等运行时策略。
 - **Capability Grant**（`ak:grant:`）：授权委派。
 - **Invite**（`ak:invite:`）：Realm 加入引导。
@@ -30,7 +30,6 @@ updated: 2026-11-15
 Schema 约束：
 
 - 标准对象类型
-- Morph kind 和 facets
 - `fields`
 - relation type
 - allowed actions
@@ -54,9 +53,9 @@ v1 schema id 是 create-once 的不可变定义，不存在 `ak.schema.update` E
 
 ### 2.2 Schema Evolution
 
-Schema evolution MUST be additive by default，且通过新的 versioned schema id 表达，不修改既有定义。通用 evolution 约束（新字段优先 optional、既有字段不得静默改变语义、reducer 与客户端 MUST 保留 schema 允许的未识别字段、UI 遇未知 Morph kind SHOULD 降级、标准对象不得阻止自定义 Morph kind 等）以 [morph.md §6](./morph.md) 为单一权威源，本节不重复列举，避免漂移。
+Schema 演进默认 MUST 保持增量兼容，通过新的 versioned schema id 表达变化。实现 MUST 保留 schema 允许的未识别字段。
 
-完整迁移与兼容声明规则另见 [morph.md §6](./morph.md) 与 [`../conformance/conformance-profiles.md`](../conformance/conformance-profiles.md)。
+完整迁移与兼容声明规则另见 [`../conformance/conformance-profiles.md`](../conformance/conformance-profiles.md)。
 
 ### 2.3 Schema 在 Realm 中的应用
 
@@ -66,9 +65,7 @@ Schema 引用的写入路径：
 
 - Realm create：通过 `ak.realm.create.payload.object.schema_refs` 设置初值。
 - Realm update：通过 `ak.realm.schema` state event 更新引用集合。
-- Morph：通过 `morph.schema_refs[]` 引用具体类型 schema（详见 [morph.md §4](./morph.md) 顺序 1）。
 
-Realm-scoped Morph kind 收紧声明 `morph_kind_profiles` 与 `schema_refs` 同载：由 `ak.realm.schema` state event 的 closed `realm_schema_payload.value` 写入 `realm_schema` current state（机器真源为 [`event-payload.schema.json#/$defs/realm_schema_payload`](../../artifacts/schemas/event-payload.schema.json)，writable_by 见 [`../../artifacts/registry/morph-kind-decision-table.json`](../../artifacts/registry/morph-kind-decision-table.json) order=2）。声明形态为 `map<morph_kind, profile>`，每个 profile 至多包含四个收紧维度（与 decision table notes 一致，全部可选、只能收紧不得放宽 [morph.md §4](./morph.md) 顺序 1 的声明）：`allowed_facets[]`（可暴露 facet 子集）、`writable_fields[]`（可写字段子集）、`required_schema_refs[]`（必需 schema refs）、`required_capability_actions[]`（必需 capability action）。未知 profile 字段由 schema 直接拒绝；未声明某 `morph_kind` 时按空收紧处理（纯顺序 1，不得自动放宽）；放宽尝试在 Realm accept 时 MUST 以顶层 code=`morph_profile_widens_schema_ref` 拒绝（422），不得降级为通用 `schema_violation`。
 
 ## 3. Policy
 

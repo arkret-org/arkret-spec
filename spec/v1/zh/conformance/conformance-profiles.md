@@ -52,7 +52,7 @@ ak.profile.<name>.v<major>
 | Extension（v1 interop） | 在 v1 stable catalog 中可独立声明，但**只在显式 opt-in 时启用**。未声明的实现遇到这些能力 MUST fail closed。 | `ak.profile.encoding.cbor.v1`、`ak.profile.hash.blake3.v1`（编码 / 哈希 扩展：只有对端显式声明后才启用，未声明一侧遇到该编码或哈希 MUST fail closed）。 |
 | Interop staging extension | **不属于 v1 core interop floor**，跟踪外部演进标准；声明 v1 core 的实现 MAY 完全省略。 | MIMI interop、Applet integration、Agent protocol bridge 等；这些 profile 在外部标准定型后将被稳定版本固定取代。 |
 
-Document、File、Poll 在 v1 MVP 中默认是 Morph profile 或 extension profile，不是 core 标准对象。实现不得因为未来可能标准化这些类型，就在 v1 wire contract 中要求对端支持专用对象类型。
+Document、File、Poll 在 v1 MVP 中默认是 extension profile，不是 core 标准对象。实现不得因为未来可能标准化这些类型，就在 v1 wire contract 中要求对端支持专用对象类型。
 
 Core identity conformance 要求 DID Core 解析 / 验证抽象、`did:webvh:1.0`（v1 core 唯一 human 注册锚及 MTI/default service adapter）、`did:web`（只作显式 no-history service adapter；human 注册 MUST 以 `unsupported_did_method` 早拒绝）与 `did:key`（用于 deterministic local expansion、设备/Agent 密钥与 service evidence）。human anchor 的封闭集合只有 `did:webvh`，且 `principal_registration_anchor` 只有 `webvh_registration` 正例；`did:key` 与 `did:web` 均有早拒绝负例。角色资格 MUST 从 `did-method-adapter-registry.json` 的 active adapter 客观属性与 `role_requirements` 推导；profile 的 `allowed_principal_methods` 与 `allowed_service_methods` 是该推导结果的受检副本，不是独立真相源。承担外部身份接纳/解析的 Station、Registry 与独立审计角色 MUST 支持 `did:webvh:1.0` witness / SCID / entry hash chain 验证；full/e2ee 客户端消费自己 Station 的结果，保留 subject、账号、用途与端到端密钥绑定检查，不重放方法历史，MLS roster 也无例外：own Station 验 frozen closure，客户端消费精确 self 公钥结果并独立验治理 manifest、逐条收件站 claim 证明及 RFC leaf，必验 `ak.vector.mls.roster_client_roles.v1`；自己 Station 的首次接入、重连与认证绑定变化也 MUST 按 [server-trusted-results §1.2](../sync/server-trusted-results.md#12-普通客户端的-station-接入normative) 执行，不能以接入为由恢复历史 verifier。符合性验证须覆盖正常首次接入、预配身份不符、认证权威变化、持久状态重载、并发不同绑定不得覆盖和陌生 redirect 拒绝。以下方法证据验证规则约束接纳该外部证据的服务器/审计角色；method evidence 中的 `parameters.method` MUST 精确等于 `did:webvh:1.0`，缺失或未知版本 MUST `unsupported_did_method`，不得按“当前最新版”解释。组织高保证实现 SHOULD 声明 `ak.profile.organization_high_assurance_identity.v1` 并要求 `did:webvh` witness evidence threshold ≥ 1；`watchers` 只按 adapter 登记为 accepted-but-not-consumed，不参与 authorization。AT Protocol 互通实现 SHOULD 额外声明 `ak.profile.public_network_identity.v1` 并支持 `did:plc` adapter；该 adapter 只产生外部 interop claim，不扩展 v1 principal 创建 allowlist。
 
@@ -64,13 +64,13 @@ v1 的首轮互操作验收 SHOULD 拆成三个可运行闭环：
 
 `minimal_client`、`full_client`、`station` 等实现 profile 通过声明所支持的闭环（`chat_mvp` / `kanban_mvp`）表达能力；未声明的闭环不得被对端视为默认可用。希望仅做聊天产品而不实现 board/list 的客户端，应声明 `chat_mvp` 而不实现 `kanban_mvp`，并在 `rejected_event_kinds` 中明确拒绝 board/list 相关 kind。
 
-`chat_mvp` 与 `kanban_mvp` 不要求实现任意 Morph renderer、任意 facet reducer 或插件 UI。它们只需要按声明 profile 保留未知 Morph / facet 字段、同步相关 Event、核对 schema 与自己 Station 返回的 capability 结果，并在必须展示时提供 generic Morph fallback。任何依赖特定 `morph_kind` 或 facet 的交互能力 MUST 由额外 profile 显式声明。
+客户端按声明的 profile 同步 Event、校验 schema 并核对 Station 返回的 capability。
 
 Profile 不支持某个标准能力时的默认行为：
 
 - 写入接收方收到 active 标准 Event kind 时，若该 kind 不在本实现声明的 supported_event_kinds / profile 范围内，且该实现负责该 Realm 的 accepted history，MUST 返回 `unsupported_feature`、`unsupported_event_kind`、`schema_violation` 或 quarantine，不得把未知标准事件 accepted 后静默丢给 reducer。
 - 只读客户端或 projection 服务遇到未实现但已 accepted 的标准 Event kind，MAY 保留 raw event、显示 generic fallback 或把对应 projection 标记为 incomplete；不得声称已完整执行该 kind 的 reducer 语义。
-- 未知 Morph type、未知非 critical extension field 和未声明 renderer 可以保留并忽略，但不能影响授权、排序、状态机、redaction、E2EE、notification 或 state hash。
+- 未知非 critical extension field 和未声明 renderer 可以保留并忽略，但不能影响授权、排序、状态机、redaction、E2EE、notification 或 state hash。
 - current-v1 Event 不携带通用 `requirements` 或 `critical_extensions` carrier；顶层出现这些成员必须按封闭 Event schema 以 `schema_violation` 拒绝。写入方只能提交 registry 已登记的 Event kind 与对应 payload class；负责接纳的治理 Station 对本地未实现的已登记 wire feature / producer class 返回 `unsupported_feature` 或该 registry 指定的稳定错误，不得把未实现语义当作可忽略扩展。未来若激活通用 critical capability，必须在同一 contract release 提供具体 schema、typed model、criticality/preservation 规则、生产 consumer 与正负向量。
 - `rejected_event_kinds` 表示 profile 必须拒绝或不接收的 wire scope / kind。`optional_extensions` 表示可以不提供交互能力；它不授权实现静默接受依赖该 extension 的 critical Event。
 
@@ -198,8 +198,7 @@ MUST 支持：
 - service discovery
 - event 拉取 / backfill
 - 本地查询和 projection
-- 基础 Strand / Realm / Message / Morph / Relation / Event 解码
-- 未知 Morph / facet 字段保留和 generic fallback，不要求专用 renderer
+- 基础 Strand / Realm / Message / Relation / Event 解码
 - capability 检查结果处理
 - cursor 分页
 - 标准错误响应
@@ -922,7 +921,7 @@ SHOULD 支持：
 - downgrade / unsupported feature tests
 - unknown-field rejection / extension-slot preservation tests
 
-所有 profile MUST 能按 `../models/common-fields.md` 与各对象专属文件（`realm-and-space.md` / `strand-and-message.md` / `morph.md` / `relation.md` / `event-and-patch.md` 等）解码和验证其声明支持的核心对象字段。实现 MUST 拒绝 canonical object schema 未声明的未知字段，对具体 schema 显式声明的 `x_*` 槽中的未识别内容 MUST 保留，并覆盖“schema 未声明字段被拒绝”与“已声明扩展槽内容在 hash/signature 校验、存储、联邦转发、backfill 后仍存在”的测试。current-v1 没有通用 critical-extension carrier；实现不得用私有 DTO 或测试 matcher 补出一个。实现 MUST reject 类型错误、必填字段缺失、非法 enum、非法 ID/hash/timestamp/cursor pattern，以及违反条件必填规则的对象。标准 Event 必须加载 `event-kind-registry.json` 与 `event-payload.schema.json`，确认每个 active durable kind 都有可执行 payload 校验路径。
+所有 profile MUST 能按 `../models/common-fields.md` 与各对象专属文件（`realm-and-space.md` / `strand-and-message.md` / `relation.md` / `event-and-patch.md` 等）解码和验证其声明支持的核心对象字段。实现 MUST 拒绝 canonical object schema 未声明的未知字段，对具体 schema 显式声明的 `x_*` 槽中的未识别内容 MUST 保留，并覆盖“schema 未声明字段被拒绝”与“已声明扩展槽内容在 hash/signature 校验、存储、联邦转发、backfill 后仍存在”的测试。current-v1 没有通用 critical-extension carrier；实现不得用私有 DTO 或测试 matcher 补出一个。实现 MUST reject 类型错误、必填字段缺失、非法 enum、非法 ID/hash/timestamp/cursor pattern，以及违反条件必填规则的对象。标准 Event 必须加载 `event-kind-registry.json` 与 `event-payload.schema.json`，确认每个 active durable kind 都有可执行 payload 校验路径。
 
 所有 profile MUST 按 `conformance-vectors.md` 覆盖 canonical JSON、hash、signature binding、Ed25519 detached JWS fixture、HLC 和 cursor 的基础向量。Events API、Full Client 与 E2EE Client MUST 额外覆盖 event digest；Events API 节点 SHOULD 覆盖 event-batch receipt digest；E2EE Client 和 Station MUST 覆盖 encrypted envelope digest。
 

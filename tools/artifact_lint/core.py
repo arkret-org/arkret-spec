@@ -184,9 +184,6 @@ FULL_MARKDOWN_EXAMPLE_SCHEMAS = {
         1: "schemas/strand.schema.json",
         4: "schemas/message.schema.json",
     },
-    "spec/v1/zh/models/morph.md": {
-        1: "schemas/morph.schema.json",
-    },
     "spec/v1/zh/models/relation.md": {
         1: "schemas/relation.schema.json",
     },
@@ -653,8 +650,6 @@ SHARED_PAYLOAD_DISPATCH: set[tuple[str, str]] = {
     ("ak.invite.cancel", "invite_cancel_payload"),
     ("ak.invite.create", "invite_create_payload"),
     ("ak.invite.revoke", "invite_revoke_payload"),
-    ("ak.morph.archive", "object_lifecycle_payload"),
-    ("ak.morph.restore", "object_lifecycle_payload"),
     ("ak.reaction.add", "reaction_payload"),
     ("ak.reaction.remove", "reaction_payload"),
     ("ak.realm.profile", "realm_profile_payload"),

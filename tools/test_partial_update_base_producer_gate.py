@@ -126,7 +126,7 @@ class PartialUpdateBaseProducerTest(_GateHarness):
                 "actor_profile",
                 "capability_grant",
                 "mls_group",
-                "morph",
+                "strand",
                 "realm_authority_root",
                 "relation",
                 "space",

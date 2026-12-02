@@ -84,7 +84,7 @@
         "type": "string",
         "pattern": "^ak\\.schema\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v[0-9]+$"
       },
-      "description": "Optional authoritative schema set for profile-defined metadata.fields subtrees. Unlike Morph, a plain Strand carries no profile subtree and omits this field entirely; when present it MUST list at least one profile schema id. The container self-schema ak.schema.strand.v1 MUST NOT appear here. Every listed profile schema and its metadata.fields namespace MUST co-occur in both directions: the ref without the subtree and the subtree without the ref are both schema_violation, evaluated on the post-patch object by the registered event-kind payload class and reducer. Current-v1 has no per-Event requirements.schema[] carrier.",
+      "description": "Optional authoritative schema set for profile-defined metadata.fields subtrees. A plain Strand carries no profile subtree and omits this field entirely; when present it MUST list at least one profile schema id. The container self-schema ak.schema.strand.v1 MUST NOT appear here. Every listed profile schema and its metadata.fields namespace MUST co-occur in both directions: the ref without the subtree and the subtree without the ref are both schema_violation, evaluated on the post-patch object by the registered event-kind payload class and reducer. Current-v1 has no per-Event requirements.schema[] carrier.",
       "$comment": "Bidirectional co-presence for concrete profiles is enforced in allOf below; see zh/models/strand-and-message.md."
     },
     "agent_participation": {
@@ -248,7 +248,7 @@
       }
     },
     {
-      "$comment": "The container self-schema is not a business schema and MUST NOT appear in schema_refs (same rule as morph.md).",
+      "$comment": "The container self-schema is not a business schema and MUST NOT appear in schema_refs.",
       "if": {
         "required": [
           "schema_refs"
@@ -465,7 +465,153 @@
   ],
   "$defs": {
     "content_block": {
-      "$ref": "./morph.schema.json#/$defs/content_block"
+      "type": "object",
+      "required": [
+        "kind",
+        "body"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/content_kind"
+        },
+        "body": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "plain",
+            "markdown",
+            "prosemirror_json"
+          ],
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "strand.schema.json#/$defs/content_block/properties/format",
+            "owner": "strand.schema.json#/$defs/content_block/properties/format",
+            "values": [
+              "plain",
+              "markdown",
+              "prosemirror_json"
+            ]
+          }
+        },
+        "formatted_body": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/content_block"
+          }
+        }
+      },
+      "additionalProperties": true,
+      "not": {
+        "$comment": "Reject discriminator field `type`, composite child array name `blocks`, and byte-count field `size`; canonical content blocks use `kind`, composite children use `parts`, and byte counts use `size_bytes`.",
+        "anyOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "required": [
+              "blocks"
+            ]
+          },
+          {
+            "required": [
+              "size"
+            ],
+            "$comment": "byte counts use size_bytes"
+          }
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ak.content.composite",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "strand.schema.json#/$defs/content_block/allOf/0/if/properties/kind",
+                  "owner": "strand.schema.json#/$defs/content_block/allOf/0/if/properties/kind",
+                  "values": [
+                    "ak.content.composite"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "parts"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ak.content.long_text",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "strand.schema.json#/$defs/content_block/allOf/1/if/properties/kind",
+                  "owner": "strand.schema.json#/$defs/content_block/allOf/1/if/properties/kind",
+                  "values": [
+                    "ak.content.long_text"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/content_block_long_text"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ak.content.text",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "strand.schema.json#/$defs/content_block/allOf/2/if/properties/kind",
+                  "owner": "strand.schema.json#/$defs/content_block/allOf/2/if/properties/kind",
+                  "values": [
+                    "ak.content.text"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "maxLength": 262144,
+                "description": "Inline text body. Authoritative bound is 256 KiB UTF-8 bytes enforced by a byte validator; maxLength is a not-wider code-point fast bound. Longer bodies MUST use ak.content.long_text (zh/models/content-types.md section 4.1.4)."
+              }
+            }
+          }
+        }
+      ]
     },
     "strand_metadata": {
       "type": "object",
@@ -846,6 +992,12 @@
         }
       },
       "additionalProperties": false
+    },
+    "content_kind": {
+      "$ref": "./event-payload.schema.json#/$defs/content_kind"
+    },
+    "content_block_long_text": {
+      "$ref": "./event-payload.schema.json#/$defs/content_block_long_text"
     }
   },
   "unevaluatedProperties": false

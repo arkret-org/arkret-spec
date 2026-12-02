@@ -20,7 +20,7 @@ Arkret 的权限模型采用 capability 思路，而不是只依赖成员关系�
 
 这样做的原因是：
 
-- `strand`、`message`、`realm`、`morph` 的动作集不同。
+- `strand`、`message`、`realm` 的动作集不同。
 - Strand 的所有 track 共享所属 Realm 的成员和历史边界。
 - agent 必须被精细授权。
 - 授权变化必须可审计。
@@ -77,8 +77,20 @@ ID 语义：
   "id": "ak:grant:AU1_A5a8MMz_OdxEleQlWPFn-ljdJteaJv3ZZ9APkcrZ",
   "schema": "ak.schema.capability.v1",
   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-  "issuer_id": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:z6qRDFWgaBgTY3UGDLivJztno","station_id":"ak:did_core:webvh:z6mkfixtureissuerstation"}},
-  "subject": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:z8NNMm8UHw7JcDSuuZd34UisF","station_id":"ak:did_core:webvh:z6mkfixturestation"}},
+  "issuer_id": {
+    "kind": "account",
+    "account_id": {
+      "principal_id": "ak:did_core:webvh:z6qRDFWgaBgTY3UGDLivJztno",
+      "station_id": "ak:did_core:webvh:z6mkfixtureissuerstation"
+    }
+  },
+  "subject": {
+    "kind": "account",
+    "account_id": {
+      "principal_id": "ak:did_core:webvh:z8NNMm8UHw7JcDSuuZd34UisF",
+      "station_id": "ak:did_core:webvh:z6mkfixturestation"
+    }
+  },
   "issuer_authority_refs": [
     {
       "kind": "realm_root",
@@ -89,29 +101,21 @@ ID 语义：
   ],
   "authority_depth": 1,
   "authority_root_ref": {
-      "kind": "realm_root",
-      "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-      "authority_event_ref": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrqv",
-      "authority_generation": "0"
+    "kind": "realm_root",
+    "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+    "authority_event_ref": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrqv",
+    "authority_generation": "0"
   },
   "actions": [
     "ak.strand.read",
     "ak.strand.update",
-    "ak.message.create",
-    "ak.morph.read",
-    "ak.morph.update"
+    "ak.message.create"
   ],
   "resources": [
     {
       "kind": "object",
       "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
       "object_kind": "strand",
-      "match_scope": "realm_wide"
-    },
-    {
-      "kind": "morph",
-      "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-      "morph_kind": "document",
       "match_scope": "realm_wide"
     }
   ],
@@ -124,7 +128,12 @@ ID 语义：
     {
       "constraint_kind": "field_access",
       "effect": "allow",
-      "allowed_write_fields": ["metadata.title", "metadata.summary", "content", "metadata.fields.review_status"]
+      "allowed_write_fields": [
+        "metadata.title",
+        "metadata.summary",
+        "content",
+        "metadata.fields.review_status"
+      ]
     }
   ],
   "issued_at": "2026-04-26T00:00:00.000Z",
@@ -253,7 +262,6 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 - `space`
 - `strand`
 - `message`
-- `morph`
 - `object`
 - `relation`
 - `event`
@@ -266,7 +274,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 - `blob`
 - `*`（wildcard，见 [`resource-selector-grammar.md` §3.1](./resource-selector-grammar.md)）
 
-资源选择器应把 Space（`kind=board/list/...`）、Strand track、Morph type 和 Relation kind 表达为 canonical resource selector + typed constraint，而不是把它们当成新的 selector kind。Strand 的业务语义通过 schema/profile、`metadata.fields`、Relation、labels、Morph type 或 facet 约束表达，不放在顶层字段上。
+资源选择器应把 Space（`kind=board/list/...`）、Strand track 和 Relation kind 表达为 canonical resource selector + typed constraint，而不是把它们当成新的 selector kind。Strand 的业务语义通过 schema/profile、`metadata.fields`、Relation、labels 或 facet 约束表达，不放在顶层字段上。
 
 ## 5. 动作集合
 
@@ -285,7 +293,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 | 类别 | 形态 | 标准示例 |
 | --- | --- | --- |
 | **聚合 admin 动作** | 一个 action 覆盖多条 Realm policy facet event kinds | `ak.realm.admin` → registry 中声明的 Realm policy facet events；`ak.policy.manage` → `ak.policy.*` 与 `ak.realm.policy_*` 系列 |
-| **polymorphic 对象动作** | 一个 action 同时覆盖 Strand / Morph / Space 等同语义 event | `ak.object.archive` → `{ak.strand.archive, ak.morph.archive}`；`ak.object.restore` → `{ak.strand.restore, ak.morph.restore, ak.space.restore}`；`ak.object.stage.set` → `{ak.strand.stage.set, ak.morph.stage.set}` |
+| **polymorphic 对象动作** | 一个 action 同时覆盖 Strand / Space 等同语义 event | `ak.object.archive` → `{ak.strand.archive}`；`ak.object.restore` → `{ak.strand.restore, ak.space.restore}`；`ak.object.stage.set` → `{ak.strand.stage.set}` |
 | **scope 后缀变体** | action 按主体、目标子集或语义相邻的 event 子集细分授权；可映射到一个异名 event，也可映射到多个紧密相关 event | `ak.message.revise.own` → `ak.message.revise`；`ak.call.join` → `{ak.call.create, ak.call.state}` |
 | **操作动词动作（`event_mapping_kind="operation_verb"`）** | action token 命名为操作 / 命令动词，与 target event kind 名形态不同；reducer admission 经 `target_event_kinds` 解析，逐字命中 `actions[]` 规则照常适用，且不带聚合 admin 语义 | `ak.message.redact` → `{ak.message.redact, ak.redaction}` |
 
@@ -386,15 +394,11 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 - `ak.space.archive`
 - `ak.space.restore`
 - `ak.space.tombstone`
-- `ak.morph.read`
-- `ak.morph.create`(默认 required constraint:`allowed_morph_kinds`)
-- `ak.morph.update`(默认 required constraint:`allowed_write_fields`)
 
 Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation 管理。`ak.strand.update` 的 `allowed_write_fields` MUST 把 Strand Description（`content` / `encrypted_content`）与 Synthesis track 正文（`tracks.synthesis.content` / `tracks.synthesis.encrypted_content`）当作互不蕴含的独立路径：允许写其中一组 MUST NOT 自动允许另一组。`ak.strand.tracks.update` 只管理 track 的启用、primary、profile、template 与 track-local metadata，MUST NOT 用来写 Description 或 Synthesis 正文。Message 正文写入须同时通过 Realm 成员资格与 action 授权检查。
 
 普通 Realm 中调整 Chat 分类由目标 Strand 的 `ak.strand.update` 控制，`allowed_write_fields` 必须覆盖整体 `topic`；混合 patch 中的其它字段分别授权。目标 Topic 读取与完整前像要求见 [Strand and Message §9.4.6](../models/strand-and-message.md#946-普通-realm-的-chat-分类与-topic-排序)。此动作不要求 `ak.space.update`。
 
-Morph 权限粒度与 Strand 平行(`ak.morph.read` / `ak.morph.create` / `ak.morph.update` 对应 `ak.strand.read` / `ak.strand.create` / `ak.strand.update`),通过 `allowed_morph_kinds` constraint 进一步限定可创建或操作的 `morph_kind`。
 
 ### 5.3 Discussion 与消息动作
 
@@ -501,8 +505,6 @@ effective_expires_at = min(global_allow_temporal.expires_at[]?)
 | `denied_object_kinds` | `kind_restriction` | — | `denied_object_kinds`（命中即拒绝该对象类型） |
 | `allowed_space_kinds` | `kind_restriction` | — | `allowed_space_kinds`（限定 Space 的 kind，例如 board / list / swimlane）|
 | `denied_space_kinds` | `kind_restriction` | — | `denied_space_kinds` |
-| `allowed_morph_kinds` | `kind_restriction` | — | `allowed_morph_kinds` |
-| `denied_morph_kinds` | `kind_restriction` | — | `denied_morph_kinds` |
 | `allowed_facets` | `kind_restriction` | — | `allowed_facets` |
 | `denied_facets` | `kind_restriction` | — | `denied_facets` |
 | `allowed_strand_ids` | `scope_limitation` | — | `allowed_strand_ids` |
@@ -550,7 +552,7 @@ effective_expires_at = min(global_allow_temporal.expires_at[]?)
 
 `discussion` 不是独立资源类型。需要限制 discussion track 时，使用 `allowed_object_kinds=["strand"]` 和 `allowed_tracks=["discussion"]`；MUST NOT 引入按 track profile 名称授权的 v1 grant 字段。`tracks.<name>.profile` 只是 Strand track 的语义/profile hint，MUST NOT 单独授予读取、发送或成员权限。
 
-Facet 只在 grant 显式包含 `allowed_facets` / `denied_facets` 这类 typed constraint 时作为范围收窄条件参与第 7 步 constraints 判断；未声明 facet constraint 的 grant 不会因为目标对象具有 `stateful`、`assignable` 或其他 facet 而自动允许或自动拒绝。`facet=stateful` 不引入独立授权动作：修改 Morph `state` 仍 MUST 命中 `ak.morph.update` 或具体 reducer 注册的更具体 action、目标 resource selector、`allowed_morph_kinds`、字段写约束和其他有效 constraints。JSON Schema 不承载通用 before→after transition policy。若 grant 允许 `ak.morph.update` 且没有字段/类型/策略拒绝，缺少 `allowed_facets=["stateful"]` 本身 MUST NOT 成为拒绝理由；若 grant 显式声明 `allowed_facets` 且目标 facets 不匹配，则 constraint 不满足。
+Facet 只在 grant 显式包含 `allowed_facets` / `denied_facets` 这类 typed constraint 时作为范围收窄条件参与第 7 步 constraints 判断；未声明 facet constraint 的 grant 不会因为目标对象具有 `stateful`、`assignable` 或其他 facet 而自动允许或自动拒绝。显式声明的 facet constraint MUST 与目标匹配。
 
 `required_claims[]` 中每个 claim 条目 MUST 明确绑定 `issuer` 或 `trusted_issuers[]`；`subject_matches_actor` 未出现时按 `true` 求值。实现 MUST NOT 接受只有 `claim_kind` 而无发行者边界的 claim grant。
 
@@ -609,10 +611,10 @@ v1 只有 `before_commit` 一种审批模式，顺序固定为三步，MUST NOT 
 
 给 agent 授权时 MUST 默认：
 
-- 只授予明确 Realm / Strand / Message / Morph 范围。
+- 只授予明确 Realm / Strand / Message 范围。
 - 只授予所需动作。
 - 对 registry 要求 `expires_at` 的高风险 action 授予有限时效；其余 action 以撤销链与 lifecycle 级联为失效控制（§8）。
-- 只授予该 agent 任务所需的最小可写字段、可写 track 和可写 Morph 类型集合。
+- 只授予该 agent 任务所需的最小可写字段和可写 track。
 - 对 high action 按 action registry 与 profile 要求 controller / responsible actor approval。
 
 高风险模式包括：
@@ -658,7 +660,7 @@ canonical 展开表:
 **Agent 全局 ceiling 的子集判定（normative）。** `POST /_arkret/self/agents` 的 `requested_scope` 是必填且创建后 immutable；改变或扩大该值必须创建新的 Agent principal。其后接受的 `ak.agent.key.authorize.payload.agent_key_scope`、Realm-scoped grant 与 session request 都 MUST 是该 ceiling 的收窄子集，而非必须与其完全相等。Participation 不派生 grant，也不进入本子集关系；它在动作时作为额外 deny gate 独立求值。子集判定固定如下：
 
 - `actions[]`：子项逐字包含于父 ceiling；不得依靠 action family、前缀或 subsumption 补回未列 action。
-- `resources[]`：子项中的每个 selector 必须被至少一个父 selector 覆盖。`operation` / `service` 只覆盖同 kind 且对应 `operation` / `service_id` 相同或父字段省略的服务资源；这两种服务 selector 不得携带内容字段。内容 kind 固定为 `realm` / `space` / `strand` / `message` / `morph` / `object` / `relation` / `event` / `actor` / `schema` / `policy` / `invite` / `notification` / `read_cursor` / `blob`，不得把 `operation` / `service` 或 `*` 当作内容 kind。父 `kind=realm` 覆盖匹配 Realm 内的全部上述 Realm-local content kinds；其它父 content kind 只覆盖同 kind。父省略 `realm_id` 表示跨 Realm ceiling wildcard，省略精确 ref 表示该 kind / Realm 内 wildcard；父声明的字段必须与子项逐字相同。grant 的 `space_id` / `strand_id` / `message_id` / `morph_id` / `object_ref` / `relation_id` / `event_id` / `actor_id` / `schema_ref` / `policy_id` / `invite_id` / `blob_ref` 分别映射为 ceiling selector 的 `resource_ref`（`schema_ref` 使用同名 ceiling 字段）后再判定；`notification` / `read_cursor` 仅按 `realm_id` 收窄。没有内容 selector 时，只表示 provision ceiling 未额外限制后续 grant 的具体内容资源；它不授予内容 wildcard，实际资源仍必须来自独立 Realm grant。
+- `resources[]`：子项中的每个 selector 必须被至少一个父 selector 覆盖。`operation` / `service` 只覆盖同 kind 且对应 `operation` / `service_id` 相同或父字段省略的服务资源；这两种服务 selector 不得携带内容字段。内容 kind 固定为 `realm` / `space` / `strand` / `message` / `object` / `relation` / `event` / `actor` / `schema` / `policy` / `invite` / `notification` / `read_cursor` / `blob`，不得把 `operation` / `service` 或 `*` 当作内容 kind。父 `kind=realm` 覆盖匹配 Realm 内的全部上述 Realm-local content kinds；其它父 content kind 只覆盖同 kind。父省略 `realm_id` 表示跨 Realm ceiling wildcard，省略精确 ref 表示该 kind / Realm 内 wildcard；父声明的字段必须与子项逐字相同。grant 的 `space_id` / `strand_id` / `message_id` / `object_ref` / `relation_id` / `event_id` / `actor_id` / `schema_ref` / `policy_id` / `invite_id` / `blob_ref` 分别映射为 ceiling selector 的 `resource_ref`（`schema_ref` 使用同名 ceiling 字段）后再判定；`notification` / `read_cursor` 仅按 `realm_id` 收窄。没有内容 selector 时，只表示 provision ceiling 未额外限制后续 grant 的具体内容资源；它不授予内容 wildcard，实际资源仍必须来自独立 Realm grant。
 - `constraints[]`：provision ceiling 中的每条 constraint 都是全局 mandatory constraint；key authorization、grant/session 的有效求值必须继续与其做 AND。任何下游 scope 不得删除或放宽这些 constraint，可以增加更严格的 constraint。若下游对象无法直接承载该 constraint，authz evaluator 仍必须从 immutable provision state 注入并强制执行；不可解析时 fail closed。
 
 **Ceiling 权威绑定与私有披露（normative）。** Provisioning MUST 只把 `requested_scope_digest` 固定到 Agent DID accepted create-locked bootstrap history entry 1 中唯一 `ArkretPrincipalControlRealm.serviceEndpoint`；entry 0 不含 PCR binding 或该 digest。该 endpoint 的闭合四元组见 [`../identity/key-management.md` §4.1](../identity/key-management.md)，公开 DID Document 与可解析历史 MUST NOT 包含完整 `requested_scope`。digest 固定为 `sha256(canonical_json({"agent_id": <Agent DID>, "controller_principal_id": <controller principal core>, "kind": "ak.agent.requested_scope_commitment.v1", "requested_scope": <完整 AgentKeyScope>}))`。完整 scope 只通过 controller 签名的 [`agent-requested-scope-disclosure.schema.json`](../../artifacts/schemas/agent-requested-scope-disclosure.schema.json) 私有出示：disclosure MUST 绑定 verifier DID、audience、presentation request、不可预测 challenge 与不超过 300 秒的接收窗口；proof MUST 覆盖去掉 `proofs` 后的完整对象。Receiver MUST 在 authorizing Event / grant 的 accepted-at 时点解析 Agent DID history，验证 disclosure 的当前 controller proof、单次 challenge、audience/freshness，重算 digest 与公开 commitment 相等，再以披露 scope 执行本节子集判定。只读 service-local Agent record、当前时刻 DID document、调用方自报 scope 或未绑定 verifier/challenge 的缓存均不构成权威证据。首次 accepted binding 后任何 DID update 若删除或改变 `realm_id`、`controller_did`、`authorization_ref` 或 `requested_scope_digest`，该 Agent binding 对新 key/grant/session MUST fail closed；需要改变 ceiling 必须 provision 新 Agent DID。成功验证的披露 MAY 仅以加密 verifier-private evidence 缓存，并由 accepted-at digest/controller lifecycle 约束；不得把完整 scope 复制到 pairing code、通知、runtime private key、Realm plaintext、durable Event 或其它公开记录。
@@ -914,7 +916,7 @@ profile-gated 动作沿用同一原则：出现在 schedule、roster 或成员�
 自有 Agent 在上述各步之外还 MUST 执行 [owned-agent-authority.md](./owned-agent-authority.md) 的 controller 当前上界、原签自有来源范围、共享父 quota 与当前 Agent 管理 policy。此 AND gate 覆盖所有普通 grant、membership-derived reading、query/delivery/未来访问材料，不因另有一条 ALLOWED 路径、省略 parent ref 或旧 session 而豁免。
 12. 应用 revoke 和 superseding 规则。
 
-Facets 不属于独立授权输入。算法 MUST NOT 在上述步骤之外读取 Morph facets、页面展示模式 或 track profile 来授予、拒绝或升级权限。第 7 步若检查 Realm schema、Morph profile 或 reducer policy，只能读取其中明确声明的字段规则、状态机 或 policy 条件；MUST NOT 把 facets 本身当作状态机、动作或授权规则。
+Facets 不属于独立授权输入。算法 MUST NOT 在上述步骤之外读取 facets、页面展示模式 或 track profile 来授予、拒绝或升级权限。第 7 步若检查 Realm schema 或 reducer policy，只能读取其中明确声明的字段规则、状态机 或 policy 条件；MUST NOT 把 facets 本身当作状态机、动作或授权规则。
 
 ### 18.1 高频交互的 O(1) 快速路径
 

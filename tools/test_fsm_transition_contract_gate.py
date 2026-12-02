@@ -6,7 +6,7 @@ authority-commit clean break. The break renamed everything it reads:
 registry, `cell_writes[].cell_family` and `effect_projection` off each write.
 None of those names survived. Three `or {}` absorbed the first three, the write
 loop then iterated an empty dict, and the gate returned without a word -- while
-`zh/models/morph.md`, `zh/models/realm-and-space.md` and
+`zh/models/realm-and-space.md` and
 `zh/models/strand-and-message.md` each still say, verbatim, that object
 lifecycle transitions have their source of truth in `transition_contracts`.
 

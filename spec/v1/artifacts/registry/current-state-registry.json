@@ -257,9 +257,9 @@
       "consumption": {
         "class": "admission_input",
         "consumed_by": [
-          "models/morph.md §4"
+          "models/governance-objects.md §4"
         ],
-        "note": "morph_kind_profiles narrows a Morph's facets, writable fields and required capability, and validation reads it."
+        "note": "Realm schema declares the schema references used in this Realm."
       }
     },
     {
@@ -630,18 +630,6 @@
           "crypto-media/device-lifecycle.md §14.1"
         ],
         "note": "The revocation-pending gate on new live authorization reads this set, and the SecurityRotationTransaction of §2.2 resumes from the element it created. Folding it against the covering command result is what yields revoked / rejected."
-      }
-    },
-    {
-      "state_kind": "morph",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/current_morph",
-      "consumption": {
-        "class": "admission_input",
-        "consumed_by": [
-          "zh/models/morph.md",
-          "zh/models/common-fields.md section 5.2"
-        ],
-        "note": "The object's own current value. Its state member gates every later write on the object: a lifecycle write checks the pre-state and an ordinary write is refused while the object is not active, so reading it decides admission."
       }
     },
     {

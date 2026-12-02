@@ -413,11 +413,6 @@
       "expected": "reject"
     },
     {
-      "rule_id": "NC-CLASSIFICATION-001",
-      "candidate": "morph_kind_type",
-      "expected": "reject"
-    },
-    {
       "rule_id": "NC-FIELDCASE-001",
       "candidate": "nextKeyHashes",
       "expected": "reject"
@@ -551,11 +546,6 @@
     {
       "rule_id": "NC-HASH-001",
       "candidate": "hashtag_count",
-      "expected": "accept"
-    },
-    {
-      "rule_id": "NC-CLASSIFICATION-001",
-      "candidate": "morph_kind",
       "expected": "accept"
     },
     {

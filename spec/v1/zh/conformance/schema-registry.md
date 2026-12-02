@@ -18,7 +18,7 @@ sidebar:
 > 下方 §2 schema id 表与 §4 event kind 表是**人工维护的阅读节选**，并非穷尽清单；两者与机器 registry 不一致时一律 **以 JSON registry 为准**。"本文定义"的措辞仅指文档级别的展示视图。穷尽且 canonical 的清单是 `artifacts/registry/*.json`（站点经 MDX 组件 `<EventKindTable/>` / `<SchemaViewer/>` 等直接渲染这些 JSON）。
 > 修改流程:`contract-registry.json` → `tools/artifact_pipeline.py generate` → 刷新各 `*-registry.json`。pipeline 不改写本文 md 表；新增 / 改名概念时如需在本节节选表体现，MUST 手工同步对应行，但本节表的滞后**不**改变「JSON registry 为唯一真源」这一结论。
 
-字段级结构定义见 `../models/common-fields.md` 及各对象专属文件（`realm-and-space.md` / `strand-and-message.md` / `morph.md` / `relation.md` / `actor.md` / `governance-objects.md` / `private-objects.md` / `event-and-patch.md`）。
+字段级结构定义见 `../models/common-fields.md` 及各对象专属文件（`realm-and-space.md` / `strand-and-message.md` / `relation.md` / `actor.md` / `governance-objects.md` / `private-objects.md` / `event-and-patch.md`）。
 
 机器可读真源(authoritative，本文表格只是其投影):
 
@@ -47,7 +47,6 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | --- | --- | --- |
 | `ak.schema.event.v1` | `schemas/event-envelope.schema.json` | schema id 用 `event` 保持协议对象名，文件名用 `event-envelope` 对齐 wire envelope 术语；不得机械推导为 `event.schema.json`。 |
 | `ak.schema.capability.v1` | `schemas/capability-grant.schema.json` | id 简化为 `capability`，文件保留 `capability-grant` 以区别于其他 capability 相关 schema（grant-constraint、resource-selector 等）。 |
-| `ak.schema.morph.customer_risk.v1` | `schemas/morph-customer-risk.schema.json` | id 用 dot 分段（`morph.customer_risk`），文件用 dash（`morph-customer-risk`）；对应规则是 "schema id 里的每段都换成 dash"。其它 dotted-id schema 适用同一规则。 |
 | `ak.schema.agent_pairing_bootstrap.v1` | `schemas/agent-operations.schema.json#/$defs/agent_pairing_bootstrap` | 与 `ak.schema.agent_operations.v1` 共用文件，但必须解析 `fragment` 指向的bootstrap 子 schema（含 runtime_identity），不得加载顶层 DTO `oneOf` bundle。 |
 
 新增 schema 时如果出现不能机械推导的命名，必须把对应关系登记到 `contract-registry.json` 的 `schemas[]` 条目，并在此表格补充一行；不得只改文件名。
@@ -116,7 +115,6 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | `ak.schema.strand.v1` | Strand |
 | `ak.schema.message.v1` | Message |
 | `ak.schema.content_block_poll.v1` | Poll Content Block |
-| `ak.schema.morph.v1` | Morph |
 | `ak.schema.relation.v1` | Relation |
 | `ak.schema.policy.v1` | Policy |
 | `ak.schema.invite.v1` | Invite |
@@ -211,10 +209,6 @@ Signal plaintext payload kind（`ak.presence` / `ak.typing` / `ak.receipt.read` 
 
 | event type | payload |
 | --- | --- |
-| `ak.morph.create` | Morph create |
-| `ak.morph.update` | Morph patch |
-| `ak.morph.archive` | Morph archive |
-| `ak.morph.restore` | Morph restore |
 | `ak.message.create` | Message create |
 | `ak.message.revise` | Message edit patch |
 | `ak.message.redact` | Message-scoped redaction |

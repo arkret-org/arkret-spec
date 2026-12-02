@@ -157,7 +157,7 @@ genesis `purpose` 到 materialized 字段的投影是完全确定的，MUST 逐�
 
 genesis 的五值 `purpose` 枚举与 materialized `fields.purpose` 的三值枚举**不是同一个枚举**；普通 Collaboration 不发明新的 `fields.purpose` 取值，也不得仅凭字段缺省就认定类别。
 
-**核心 schema 与激活集合（normative）**：materialized Realm 的 `schema_refs` 必填，由 genesis reducer 初始化为唯一已注册核心 schema `["ak.schema.realm.v1"]`。不存在 `ak.realm.schema` facet 时，有效集合就是该核心 schema，**不得为未注册 schema 发明默认值**。`ak.realm.schema.payload.value.schema_refs` 是后续激活集合的唯一作者入口，采用**完整替换**语义：每次更新 MUST 显式包含核心 schema，其它成员 MUST 是已注册 `ak.schema.*.vN`；未知 / 未注册 id 与缺核心 schema 均 fail closed。materialized `schema_refs` MUST 与当前 accepted `realm_schema` 集合精确一致，不存在 genesis 集合与 facet 集合的不透明 union。`realm_schema.value` 的 `morph_kind_profiles` 等其它配置仍按各自已有闭合合同验证。
+**核心 schema 与激活集合（normative）**：materialized Realm 的 `schema_refs` 必填，由 genesis reducer 初始化为唯一已注册核心 schema `["ak.schema.realm.v1"]`。不存在 `ak.realm.schema` facet 时，有效集合就是该核心 schema，**不得为未注册 schema 发明默认值**。`ak.realm.schema.payload.value.schema_refs` 是后续激活集合的唯一作者入口，采用**完整替换**语义：每次更新 MUST 显式包含核心 schema，其它成员 MUST 是已注册 `ak.schema.*.vN`；未知 / 未注册 id 与缺核心 schema 均 fail closed。materialized `schema_refs` MUST 与当前 accepted `realm_schema` 集合精确一致，不存在 genesis 集合与 facet 集合的不透明 union。
 
 旧 minimal-metadata MLS profile 不在 v1 注册集合，且 profile 不是 Realm `schema_refs` 的合法成员。接收方 MUST 将带此旧标记的 genesis、schema 更新或未经验证的本地旧投影视为不受支持并 fail closed；客户端 MUST NOT 把它静默解释为普通 Realm 后继续提交 Event、MLS Commit 或应用密文。既存历史数据只能在验证其现行治理 genesis 与 current schema 后按普通 Realm 继续；不能通过删除缓存中的旧标记来伪造一次升级，也不定义兼容性双读路径。
 
@@ -492,7 +492,7 @@ schema 层只有一个 `ak.schema.realm.v1`；按 **用途** 把 Realm 分成两
 
 ```
 Realm（ak.schema.realm.v1，schema 层统一）
-├── Collaboration Realm        ← 多方业务协作（Strand / Message / Space / Morph / Relation）
+├── Collaboration Realm        ← 多方业务协作（Strand / Message / Space / Relation）
 │   ├── Internal Collaboration Realm   ← 仅本信任域成员
 │   └── External Collaboration Realm   ← 含跨信任域成员
 └── Principal Control Realm    ← 单 principal 身份基础设施流（device / session / KeyPackage / profile / consent / contact fact / DM binding）
@@ -508,7 +508,7 @@ Realm（ak.schema.realm.v1，schema 层统一）
   - `created_by` 从 create envelope 的完整 `actor_id` 派生；`governance_station_id` 明确指定 generation-0 治理 Station。RealmCommit 必须由该 generation 的治理 Station service identity 签署，并通过 service DID 的 historical method evidence 验证。
   - genesis `security_class = "high_assurance"`；effective `federation_policy ∈ {closed, restricted, quarantine}` 来自 profile/policy projection。
   - effective `history_access = "since_join"`。同Actor新endpoint保留原Actor的genesis join floor；历史按content-history.md的获权根／DEK恢复，不以新Add时间截断。控制baseline不得冒充全部原历史。
-- 事件类型由 `ak.profile.principal_control_realm.v1` 的 allowlist 约束（该 profile 的适用条件是 genesis `purpose ∈ {principal_control, agent_control}`，不是它出现在某个可编辑集合里）：只接受 identity resolution / device / session / KeyPackage / recovery / profile / consent / contact fact / direct conversation binding 等身份基础设施 event；普通 Message / Strand / Space / Morph / Relation / Call 协作 event MUST `principal_control_event_kind_forbidden`。allowlist 是**闭合**的：正文要求写入 PCR 的每个 kind MUST 出现在其中，反之亦然；`ak.identity.resolution.update`（[`../identity/identity-did.md` §4.2](../identity/identity-did.md)）与 `ak.contact.scope.update`（[`../identity/contact-and-direct-conversation.md` §3](../identity/contact-and-direct-conversation.md)）同属该 allowlist。
+- 事件类型由 `ak.profile.principal_control_realm.v1` 的 allowlist 约束（该 profile 的适用条件是 genesis `purpose ∈ {principal_control, agent_control}`，不是它出现在某个可编辑集合里）：只接受 identity resolution / device / session / KeyPackage / recovery / profile / consent / contact fact / direct conversation binding 等身份基础设施 event；普通 Message / Strand / Space / Relation / Call 协作 event MUST `principal_control_event_kind_forbidden`。allowlist 是**闭合**的：正文要求写入 PCR 的每个 kind MUST 出现在其中，反之亦然；`ak.identity.resolution.update`（[`../identity/identity-did.md` §4.2](../identity/identity-did.md)）与 `ak.contact.scope.update`（[`../identity/contact-and-direct-conversation.md` §3](../identity/contact-and-direct-conversation.md)）同属该 allowlist。
 - Agent 作为独立 principal 使用自己的 PCR，不得复用 controller PCR id。Agent DID 与 PCR id 的绑定、controller delegation、`actor_id` / `executed_by` authoring 和 agent/controller 控制事实落点以 [`identity/key-management.md` §4.1](../identity/key-management.md) 为权威；Agent lifecycle 的 `actor_id` 必须是 exact account variant，service variant、同 principal 异 Station 的替代或 payload principal mirror 不匹配均 fail closed。realm id 本身按 §2.5.0 通则从 genesis Event 派生，**实现私有的 deterministic id 派生不是验证证据**。Profile allowlist 虽包含 Agent PCR 与 controller PCR 两组 agent-control kind，reducer 必须按 `agent_control_event_placement` 再做落点约束，不能把 allowlist 并集解释成跨 principal 通用写权限。
 - 跨 principal 写入（另一个 principal 的 device / session 状态）MUST `unauthorized` reject。
 - **Human PCR 固定治理（normative）**：以 accepted Human `registration_anchor` 创世、完整 unit／receipt 固定主体来源与完整 Account／PCR／Station 绑定。创世与所有 current governor MUST 为该 Account 的 Station；`ak.realm.governance_station.change` 及跨站冻结、迁入、acceptance、激活均零效果拒绝，不能通过后续委托或 profile 改判。合法同 Station endpoint／key／部署更新不推进治理任期。该限制不改变设备、MLS、recovery、session 与最终 CAS 检查。完整资格合同见 [`authority-commit-log.md` §8.1](../sync/authority-commit-log.md#81-pcr-治理归属与交接资格normative)。
@@ -609,7 +609,7 @@ Schema id: `ak.schema.space.v1`
 | `updated_by` | no | `ActorId` |  | 最近更新者。 |
 | `updated_at` | no | `timestamp` | 不早于 `created_at`。 | 最近更新时间。 |
 
-Space 是 v1 标准协作容器中唯一把顶层 `kind` 用作产品 / 容器子类型的对象：`board`、`list`、`folder` 等都在 Space.kind 表达。Realm 不按 kind 分裂安全边界；Strand 的业务分类也不放顶层 kind，必须通过 schema/profile、`metadata.fields`、Relation、labels、Morph type 或 facet 表达。
+Space 是 v1 标准协作容器中唯一把顶层 `kind` 用作产品 / 容器子类型的对象：`board`、`list`、`folder` 等都在 Space.kind 表达。Realm 不按 kind 分裂安全边界；Strand 的业务分类也不放顶层 kind，必须通过 schema/profile、`metadata.fields`、Relation、labels 或 facet 表达。
 
 ### 3.2.1 Space metadata 的 MLS 载体（normative）
 
@@ -636,7 +636,7 @@ Topic 使用独立的 `Space.kind=topic`，与 `list`、`board` 并列；不是 
 - **同步与联邦**：Space metadata 跟随 home Realm 同步。parent 与 child MUST 属于同一 authority-committed Realm state。
 - **加密**：Space metadata 与结构事实绑定其所属 Realm，由该 Realm 的 MLS 激活状态决定内容保护。
 - **导航**：Space hierarchy 是产品结构树 / DAG。遍历每个 Space 节点时 MUST 独立校验该节点 home Realm 的可见性。
-- **默认资源边界**：创建 Strand / Morph / Blob 引用等资源时，客户端 MUST 显式写入 `realm_id` ；新资源 MUST 使用当前 Space 的 `realm_id`；scope MUST 在该 Realm 中独立授权。
+- **默认资源边界**：创建 Strand / Blob 引用等资源时，客户端 MUST 显式写入 `realm_id` ；新资源 MUST 使用当前 Space 的 `realm_id`；scope MUST 在该 Realm 中独立授权。
 
 ### 3.4 Lifecycle 与 Cascade 规则
 
@@ -705,7 +705,7 @@ publisher 与 selector validator MUST 从同一 registry row 得到完全相同�
 | `rank` | yes | `string` | 目标 List 内 canonical rank。 |
 | `expected_position` | no | `object{list_space_id: id:space, rank: string}` | 可选 CAS 完整前像；两个成员均必填，与当前已定位值形状相同，字段集封闭。 |
 
-Strand / Morph / Space 的 create payload 均不定义 `initial_relations`。Strand 创建后若要首次放置到 Board/List，producer MUST 在 create receipt 确认 event-derived `strand_id` 后单独提交 `ak.strand.move`；首次 Event 的 position current state 前像是不存在 / `null`，payload 省略 `from_space_id` 与 `expected_position`，并与后续 Event 使用相同的独立授权、可选 CAS 前置与 WIP 后像判定。create 成功而 Event 失败时，已创建的未定位 Strand 仍是合法状态；修正后只重试 Event，不得重建或撤销 Strand。派生 `contains` 仍只由当前 position current state 投影，不得合成 canonical Relation Event。
+Strand / Space 的 create payload 均不定义 `initial_relations`。Strand 创建后若要首次放置到 Board/List，producer MUST 在 create receipt 确认 event-derived `strand_id` 后单独提交 `ak.strand.move`；首次 Event 的 position current state 前像是不存在 / `null`，payload 省略 `from_space_id` 与 `expected_position`，并与后续 Event 使用相同的独立授权、可选 CAS 前置与 WIP 后像判定。create 成功而 Event 失败时，已创建的未定位 Strand 仍是合法状态；修正后只重试 Event，不得重建或撤销 Strand。派生 `contains` 仍只由当前 position current state 投影，不得合成 canonical Relation Event。
 
 Board、List 与 Strand 的实际 `realm_id` MUST 相同；创建、首次 move、后续 move 和 reorder 均无 profile 例外。已可验证的跨 Realm placement MUST `failed_precondition / space_realm_mismatch`；普通 move / reparent MUST NOT 修改 Realm。 跨 Realm 展示可以通过已授权 Relation 和查询聚合完成，但不得把目标 Realm 的读权隐式带入源 Realm。
 

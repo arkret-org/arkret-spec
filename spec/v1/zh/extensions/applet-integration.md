@@ -35,16 +35,15 @@ Applet 是一个受注册、受授权、可审计的集成服务。它可以：
 - 把外部事件转换为 Arkret event
 - 在获得明确授权时以受托 agent / device 方式执行操作
 
-Applet / Agent / Morph / Ghost Actor 的选择边界如下，实现 MUST 按最窄概念建模：
+Applet / Agent / Ghost Actor 的选择边界如下，实现 MUST 按最窄概念建模：
 
 | 场景 | 首选模型 | 不应使用 |
 | --- | --- | --- |
-| 高频外部事件桥接、多用户镜像、需要 namespace / capability 撤销 / portal Realm | Applet + Ghost Actor | Morph 直接表示外部用户；Agent session 长期常驻 |
-| 单次或低频外部对象导入、内容不可信、只需保留原文与映射证据 | Morph / Relation | Ghost Actor 写入协作历史 |
+| 高频外部事件桥接、多用户镜像、需要 namespace / capability 撤销 / portal Realm | Applet + Ghost Actor | Agent session 长期常驻 |
+| 单次或低频外部对象导入、内容不可信、只需保留原文与映射证据 | Relation | Ghost Actor 写入协作历史 |
 | AI / 自动化长任务、需要状态回流、产物归档、可取消会话 | Agent protocol session | Applet masquerading 成人类 actor |
 | 外部人类用户在 Arkret 内可被 mention / 授权 / 审计 | Ghost Actor（标记 managed_by_applet） | 伪装为 native principal DID |
 
-同一外部实体可以在不同上下文下产生 Morph 记录和 Ghost Actor，但二者 MUST 通过显式 Relation / provenance 字段连接，不能让 projection 自由猜测它们是同一主体。
 
 ## 2. 与 Matrix Appservice 的对应关系
 
@@ -181,7 +180,6 @@ Applet 进入某个 Realm 的 capability MUST 由该 Realm owner、Realm admin �
     "ak.object.read",
     "ak.strand.create",
     "ak.applet.bridge_error",
-    "ak.morph.create",
     "ak.message.create",
     "ak.relation.create"
   ],
@@ -325,7 +323,6 @@ Handle namespace 适用于外部用户或 location 的人类入口。
     "actions": [
       "ak.strand.create",
       "ak.applet.bridge_error",
-      "ak.morph.create",
       "ak.message.create",
       "ak.relation.create"
     ]
@@ -358,7 +355,7 @@ Base URL 来自 registration 的 `base_url`。
 
 **`ak.applet.*` 标识符的两类用途（normative 区分）**：`ak.applet.*` 前缀的标识符根据上下文分属两个互不混淆的命名空间，实现不得把二者当作同一对象：
 
-- **Event kind（进 Realm history）**：`ak.applet.registration` 与 `ak.applet.bridge_error`。这些是 durable Arkret Event，进入 Realm history，由 reducer 按 schema 校验；`ak.applet.bridge_error` payload 以 `artifacts/schemas/event-payload.schema.json` 与 `applet-schema.md` §7 为权威。Applet runtime 的调用进度、私有 session id、opaque params/detail 与实现状态只属于 operation response/stream 或部署本地状态，MUST NOT 写入共享 Realm history；跨实现有意义的业务结果必须落为既有 Event、Strand、Message、Morph、Relation 或封闭的 result artifact。
+- **Event kind（进 Realm history）**：`ak.applet.registration` 与 `ak.applet.bridge_error`。这些是 durable Arkret Event，进入 Realm history，由 reducer 按 schema 校验；`ak.applet.bridge_error` payload 以 `artifacts/schemas/event-payload.schema.json` 与 `applet-schema.md` §7 为权威。Applet runtime 的调用进度、私有 session id、opaque params/detail 与实现状态只属于 operation response/stream 或部署本地状态，MUST NOT 写入共享 Realm history；跨实现有意义的业务结果必须落为既有 Event、Strand、Message、Relation 或封闭的 result artifact。
 - **operation_id（HTTP，不进 history）**：本节表中的 edge operations、§4b 的 install/revoke operations，以及 §9.1 的 `ak.self.applet.ghost.command.preview.v1` / `ak.self.applet.ghost.command.provision.v1` 是 HTTP API operation 标识符，只描述 Arkret 节点 ↔ Applet 或 self/admin aggregate operation 的请求/响应绑定，本身不是 wire Event，不进入 Realm history。
 
 `ak.edge.applet.command.transaction.v1` 在 v1 artifacts 中只作为 operation_id 存在，指 §7.3 的 transaction push HTTP 调用；它 MUST NOT 作为 durable Event kind 或 transaction-origin Event 写入 Realm history。transaction push 的幂等记录属于 Applet service / transport audit log；Applet 写入 Arkret 的事实由具体 Event Envelope 的 signed `applet_id`、适用 `external_ref`、event signature 与其正式 admission 表达；普通业务另携真实 `authorization_ref`／capability grant，原生 series 维护按§7.3.1禁止业务 grant 替身。

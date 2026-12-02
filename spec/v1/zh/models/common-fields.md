@@ -84,9 +84,9 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
   3. **外部锚点判据**：wire、normative canonical JSON 与 Arkret 可执行 artifact DSL 中的 `type` 轴字段 MUST 有逐路径外部锚点，且 `dispatch_authority="external_standard"`。默认 `arkret_extensions_allowed=false`；DID Core Service的唯一已登记profile owner可为true，但MUST同时携带可解析的exact `extension_authority`，terminal值与canonical注册值逐字相等，MUST NOT扩散到其它type字段或开放任意私有分派。真正的 JSON Schema `type` vocabulary keyword 由 parser 上下文排除；Arkret mini-schema 的值形状声明使用 `value_shape`。
   4. **同轴与顺序判据**：同一概念不得并存不同后缀轴；无法从 stem 判断的正交概念必须用 `semantic_axis` / `distinct_from` 显式声明。任何 tier 字段必须有有限值、严格全序和比较语义。
 
-  因而 Event Envelope 的唯一事件 discriminator 是 `kind`；`morph_kind`、`service_kind` 与 `claim_kind` 均为 Arkret 自有分派。MLS `proposal_type`、WebRTC session description `type`、W3C DID/Data Integrity raw object `type` 与 IANA/HTTP `media_type` / `content_type` 只在 registry 登记的精确路径保留，不形成全局例外。
+  因而 Event Envelope 的唯一事件 discriminator 是 `kind`；`service_kind` 与 `claim_kind` 均为 Arkret 自有分派。MLS `proposal_type`、WebRTC session description `type`、W3C DID/Data Integrity raw object `type` 与 IANA/HTTP `media_type` / `content_type` 只在 registry 登记的精确路径保留，不形成全局例外。
 - 时间边界命名约定：有效期下界统一使用 `not_before`，有效期上界统一使用 `expires_at`；缓存或派生结果的失效时间使用带领域前缀的 `cache_expires_at`。新增 wire 字段不得使用 `valid_from`、`valid_until` 或 `not_after` 作为同义别名。**已登记外部标准命名例外**：[`calendar-event.md` §4.2](./calendar-event.md) 的 recurrence 终止字段名为 `until`，不是 `expires_at`。它不是绝对 instant，也不是对象级有效期上界，而是 RFC 8984 `RecurrenceRule.until` 的 snake_case 映射——按事件 `timezone` + `tzdb_version` 解释的 local 终止界，与 occurrence 的 local start 做 `<=` 比较。沿用外部标准名是有意取舍，MUST NOT 改名为 `expires_at`；反之，新增的对象级有效期上界字段仍 MUST 使用 `expires_at`，MUST NOT 借用 `until`。除 `not_before`、上述 recurrence `until` 与逐路径登记的外部 literal 外，date-time wire 字段 MUST 使用 `_at` 形态；不得自行增加 `_until` 等同义形态。v1 不保留裸 `timestamp` 字段名的 interop 例外。
-- `state` / `status` / `stage` 命名约定：`state` 表示所属对象或资源的当前状态，可以是领域 FSM 值或已登记事实的确定性投影；`stage` 表示 Strand / Morph 的业务进度，与 `state` 正交；`status` 是领域局部的状态字段，closed DTO 内无歧义时可用裸名，并列不同领域状态时使用 `account_status`、`delivery_status` 等限定名。同名不构成共享枚举或通用 FSM，不按状态由谁推进决定名称。各字段的完整边界与权威入口以 §5 及所属对象合同为准；不得从名称推导合法操作、迁移或额外的目标状态字段。
+- `state` / `status` / `stage` 命名约定：`state` 表示所属对象或资源的当前状态，可以是领域 FSM 值或已登记事实的确定性投影；`stage` 表示 Strand 的业务进度，与 `state` 正交；`status` 是领域局部的状态字段，closed DTO 内无歧义时可用裸名，并列不同领域状态时使用 `account_status`、`delivery_status` 等限定名。同名不构成共享枚举或通用 FSM，不按状态由谁推进决定名称。各字段的完整边界与权威入口以 §5 及所属对象合同为准；不得从名称推导合法操作、迁移或额外的目标状态字段。
 - `created_by` / `creator_*` 命名约定：业务对象的创建／更新元数据使用 `created_by` / `updated_by`，由 reducer 从 Event `actor_id` 派生。v1 另有两个已登记用途：[MLS Genesis](../crypto-media/encryption-and-audit.md) 的 `creator_leaf_authority` 绑定创世加密树的创建者叶；[Realm 邀请链接定义投影](../../artifacts/schemas/realm-invite-link.schema.json#/$defs/definition_value) 的 `creator_actor_id` 取自对应创建 Event 的 `actor_id`。该前缀不得用于新增字段。
 - 哈希字段命名三词词汇表：算法/函数族选择器使用 `<noun>_algorithm`（枚举字符串，例如 `digest_algorithm: "sha256"`）；任意字节的不透明哈希输出使用 `<noun>_digest`（wire 形态必须是自描述 `<alg>:<hex>`）；树状 / Merkle / 累加器的根使用 `<noun>_root`（同样是 `<alg>:<hex>`，区别在于单独验证还需配套包含证明）。**wire 字段名 MUST NOT 以"hash"结尾（不论是 `_hash` 后缀还是 `hash_profile`、`hash_algorithm` 等同义形态）**；算法选择器只能使用 `<noun>_algorithm`，字节输出只能使用 `<noun>_digest`。复合 commitment 对象使用 `<noun>_commitment`：外层名描述语义，内部以 `algorithm` + `root` 或 `digest` 表达字节材料；外层 MUST NOT 再追加 `_digest` 后缀。Event proof 绑定 canonical Event bytes 的字段名是 `event_digest`；非 Event 通用 detached proof 使用 `payload_digest`，其说明必须写明被 digest 覆盖的 canonical payload。
 - 签名 proof 中表示签名 key DID URL 的字段统一为 `verification_method`，不得使用 `signed_by`。协议级密钥标识使用 `key_id`；JOSE/JWK 逐字结构按已登记的精确外部 owner 保留标准 `kid` / `alg`。Arkret 自有签名字段使用 `signature` 或带角色的 `<role>_signature`，MUST NOT 缩写为 `sig`；v1 不定义另一套紧凑签名 tuple，不能仅凭新 schema 的自有声明授予缩写例外。若需要表达消息或通知中的发送主体，使用带角色的 `sender_actor_id`；展示名称使用 `sender_actor_display_name`，不得用裸 `sender` 承载 DID。
@@ -290,7 +290,7 @@ expected_<role>_<kind>_id
 
 - canonical materialized object 自身 primary identity 字段 MUST 使用 `id`，不得写成 `strand_id` / `message_id` / `actor_profile_id` 等带对象名前缀的字段。Actor / user-facing identity 在 v1 中由 Actor Profile 表达：Profile 对象自身仍使用 `id`，其授权主体 DID 另用 `principal_id`。
 - Realm State Snapshot 是签名协议 artifact，自身使用 closed `snapshot_id`；其它对象如需引用它必须使用各自 schema 登记的 typed ref。v1 不登记独立 Snapshot chunk payload 或由 `realm_state_snapshot_ref` 构造的泛化引用层。
-- Event Envelope、Receipt、Attestation、Key Backup、Applet 等协议 artifact 或非通用 materialized object MAY 使用 `<artifact>_id` 作为自身标识（例如 `event_id`、`receipt_id`、`attestation_id`、`backup_id`、`applet_id`），因为这些对象经常与 `realm_id`、`actor_id`、`policy_id`、`device_id` 等并列并进入签名 transcript，需要在混合上下文中消歧。该例外不得反向用于 Realm / Space / Strand / Message / Morph / Relation /  Policy / Actor Profile 等普通 canonical object。
+- Event Envelope、Receipt、Attestation、Key Backup、Applet 等协议 artifact 或非通用 materialized object MAY 使用 `<artifact>_id` 作为自身标识（例如 `event_id`、`receipt_id`、`attestation_id`、`backup_id`、`applet_id`），因为这些对象经常与 `realm_id`、`actor_id`、`policy_id`、`device_id` 等并列并进入签名 transcript，需要在混合上下文中消歧。该例外不得反向用于 Realm / Space / Strand / Message / Relation /  Policy / Actor Profile 等普通 canonical object。
 - 单一具体 kind MUST 在字段名中出现 kind slug，例如 `space_id`、`parent_space_id`、`policy_id`、`retention_policy_id`。
 - protocol responsibility subject 的 carrier 与可验证主体类别必须同时反映在字段名：principal/service/Station/hardware module 的 `DidCoreId` 分别使用 `<role>_principal_id` / `<role>_service_id` / `<role>_station_id` / `<role>_hardware_module_id`；完整 account 使用 `<role>_account_id: AccountId`；account/service/realm actor 使用 `<role>_actor_id: ActorId`。`actor_id`、`principal_id`、`agent_id` 等主体词本身已闭合 carrier 的既有 canonical 字段继续保留。
 - `DidCoreId` 只提供稳定 core carrier，不证明它属于 principal、Station、其它 service 或 hardware module。主体类别必须先由 schema/registry 与 admission evidence 闭合，字段名随后如实表达；需要实际解析 DID 时另用 `<role>_did`。`holder` / `controller` 是高风险责任角色，必须使用上述显式形态，禁止裸名。
@@ -310,7 +310,7 @@ reference material 不以 JSON string 为必要条件。已由专属合同登记
 
 新增字段若只允许一个具体 canonical materialized object kind，且不是上述因果、proof、schema/profile、content-addressed 或 profile-scoped reference，MUST 使用 `_id` 而不是 `_ref`。
 
-**操作目标的判定边界（normative）**：以 canonical payload 定义中的目标字段为判定单元，先递归展开其 terminal constraint，再判断具体 kind；事件名或某一使用分支的局部收窄不改变共享字段的命名。独立的专用单态 payload 不继承通用 patch 的 `target_ref` 名称：`ak.strand.update` 与 `ak.strand.tracks.update` 使用 `strand_id`，`ak.morph.update` 使用 `morph_id`，`ak.profile.update` 与 `ak.profile.realm_override` 使用 `actor_profile_id`，均不接受旧名或双字段形态。Actor Profile 是普通物化对象 kind `actor_profile`，不属于扩展 Profile 引用例外；Realm override 的生效边界仍为 `target_realm_id`。
+**操作目标的判定边界（normative）**：以 canonical payload 定义中的目标字段为判定单元，先递归展开其 terminal constraint，再判断具体 kind；事件名或某一使用分支的局部收窄不改变共享字段的命名。独立的专用单态 payload 不继承通用 patch 的 `target_ref` 名称：`ak.strand.update` 与 `ak.strand.tracks.update` 使用 `strand_id`，`ak.profile.update` 与 `ak.profile.realm_override` 使用 `actor_profile_id`，均不接受旧名或双字段形态。Actor Profile 是普通物化对象 kind `actor_profile`，不属于扩展 Profile 引用例外；Realm override 的生效边界仍为 `target_realm_id`。
 
 共享 `object_lifecycle_payload`、audit 的多类目标与 Watch audit 的 Strand 局部约束继续使用同一多态字段；Reaction 保留 §9.8.2 的 Profile 扩展目标合同（见 [strand-and-message.md](./strand-and-message.md)），EncryptedPayload routing context 的 Event 目标仍属于 Event reference。`object_target_naming` 门禁从 canonical registry 的 typed state selector 推导操作目标角色，检查其 canonical payload 类型与具体 kind／后缀；未由该角色覆盖的字段仍须按本节逐项语义复审，不能把这道门禁视为所有 `_ref` 的通用裁决。
 
@@ -359,8 +359,8 @@ Arkret 自有 W3C DID 字段 MUST 使用对象中角色唯一且显然的 `did`�
 | `created_at` | yes | `timestamp` | 不能作为因果真相。 | 创建时间。 |
 | `updated_by` | no | `ActorId` | 更新时 SHOULD 设置。 | 最近更新主体。 |
 | `updated_at` | no | `timestamp` | MUST be no earlier than `created_at`。 | 最近更新时间。 |
-| `state_changed_at` | R when state≠active | `timestamp` | **Reducer-derived,actor 不可信:** 所有具有 `state` 字段的对象（Space / Strand / Message / Morph / Relation）当 `state != active` 时 MUST 写入（逐对象必填性矩阵见 §3.1，统一标记 `R when state≠active`）;reducer **MUST** 忽略任何 wire payload 中 actor-supplied 的 `state_changed_at` 值。权威值为 `max(Event.created_at, accepting_committed_at)`，其中 `accepting_committed_at` 来自直接接受该 Event 的确切 RealmCommit；所有 shared durable Event 都有该值。MUST be no earlier than `created_at`,MUST ≤ `updated_at`(当后者存在时)。 | 最近一次 state 转换时间。 |
-| `stage` | conditional | `enum` | 适用对象自己的 schema 声明本字段时可用（v1 适用对象 = Strand / Morph，详见 §5.3）；二者在通用 schema 中均可省略，具体 profile MAY 收紧为必填。取值为 §5.3 的协议级 8 值枚举。**禁止与 `state` 混用**：`stage` 表达业务进度，`state` 表达物理生命周期，两者正交。Strand 的 `metadata.fields.stage` / `metadata.fields.lifecycle` / `metadata.fields.progress_state` / `metadata.fields.stage_reason`，以及 Morph 的 `fields.stage` / `fields.lifecycle` / `fields.progress_state` / `fields.stage_reason` 等同名/近名 wire 路径 MUST 被拒绝。stage 变更的"为什么"解释通过 discussion track Message 表达，不在对象字段中携带。 | 业务进度阶段。 |
+| `state_changed_at` | R when state≠active | `timestamp` | **Reducer-derived,actor 不可信:** 所有具有 `state` 字段的对象（Space / Strand / Message / Relation）当 `state != active` 时 MUST 写入（逐对象必填性矩阵见 §3.1，统一标记 `R when state≠active`）;reducer **MUST** 忽略任何 wire payload 中 actor-supplied 的 `state_changed_at` 值。权威值为 `max(Event.created_at, accepting_committed_at)`，其中 `accepting_committed_at` 来自直接接受该 Event 的确切 RealmCommit；所有 shared durable Event 都有该值。MUST be no earlier than `created_at`,MUST ≤ `updated_at`(当后者存在时)。 | 最近一次 state 转换时间。 |
+| `stage` | conditional | `enum` | 适用对象自己的 schema 声明本字段时可用（v1 适用对象 = Strand，详见 §5.3）；二者在通用 schema 中均可省略，具体 profile MAY 收紧为必填。取值为 §5.3 的协议级 8 值枚举。**禁止与 `state` 混用**：`stage` 表达业务进度，`state` 表达物理生命周期，两者正交。Strand 的 `metadata.fields.stage` / `metadata.fields.lifecycle` / `metadata.fields.progress_state` / `metadata.fields.stage_reason` 等同名/近名 wire 路径 MUST 被拒绝。stage 变更的"为什么"解释通过 discussion track Message 表达，不在对象字段中携带。 | 业务进度阶段。 |
 | `stage_changed_at` | conditional | `timestamp` | **Reducer-derived，actor 不可信：** 适用对象 `stage` 字段每次实际变更时 MUST 写入；Strand 缺少 `stage` 时 MUST NOT 单独出现。reducer **MUST** 忽略 wire payload 的 actor-supplied 值，以触发该 transition 的 `ak.<kind>.stage.set` event 的 `created_at` 覆盖写入。MUST be no earlier than `created_at`。same-value self-transition（stage 值未变）reducer MUST NOT 更新本字段。 | 最近一次 stage 转换时间。 |
 | `labels` | no | `array<string>` | SHOULD 小写短标签。 | 用户或系统标签。 |
 | `fields` | no | `object` | 字段 schema 由对象类型自身的 `schema_refs` 决定。 | 扩展字段；v1 唯一标准扩展容器。 |
@@ -403,34 +403,34 @@ duration 字符串（例如 join policy 的 `application_ttl`），不受本表�
 - **Universal**：所有 durable canonical object 都用。
 - **Authorship**：协作图对象记录创建 / 更新主体；与 reducer 派生关系紧密。
 - **Lifecycle**：物理生命周期（active / archived / tombstoned / ...），与 `ak.<kind>.archive` / `restore` / `tombstone` 系列 event 配对。
-- **Progress**：业务进度（v1 仅 Strand / Morph），与 `ak.<kind>.stage.set` event 配对。
+- **Progress**：业务进度（v1 仅 Strand），与 `ak.<kind>.stage.set` event 配对。
 
-| 字段 | 组 | Realm | Space | Strand | Message | Morph | Relation | Policy | Blob meta | Capability Grant | Invite | Read Cursor | Notification | Actor Profile | Sidecar |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | Universal | Y | Y | Y | Y | Y | Y | Y | —（见 `blob_ref`，§3.2 第 2 类） | Y | Y | Y | Y | Y | Y |
-| `schema` | Universal | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `realm_id` | Universal | —（Realm 自身即边界，无 `realm_id` 字段，schema 拒绝） | Y | Y | Y | Y | Y | O | O | O | Y | Y | O | O | Y |
-| `created_by` | Authorship | Y | Y | Y | Y (reducer-derived from Event `actor_id`) | Y | Y | Y | Y | — (see `issuer_id`) | — (see `inviter_account_id`) | — (see `actor_id`) | — (see `actor_id`) | — (see `principal_id`) | — (see `controller_account_id`，见附注) |
-| `created_at` | Authorship | Y | Y | Y | Y | Y | Y | Y | Y | —（见 `issued_at`，§3.2） | Y | —（仅 `updated_at`，见 §3.2） | Y | Y | Y |
-| `updated_by` | Authorship | O | O | O | O | O | O | O | O | O | O | — | — | O | — |
-| `updated_at` | Authorship | O | O | O | O | O | O | O | O | O | O | Y | O | O | O |
-| `state` | Lifecycle | —（Realm 终态由 lifecycle facet 表达，schema 拒绝） | O | O | Y | O | O | — | — | — | Y（流程状态轴，见附注） | — | Y（actor-private 处理轴，见附注） | — (see `status`，mirrors account status) | Y（reducer 派生轴，含 `suspended`，见附注） |
-| `state_changed_at` | Lifecycle | —（Realm 终态由 lifecycle facet 表达，schema 拒绝） | R when state≠active | R when state≠active | R when state≠active | R when state≠active | R when state≠active | — | — | — | — | — | — | — | R when state≠active |
-| `stage` | Progress | — | — | O | — | O | — | — | — | — | — | — | — | — | — |
-| `stage_changed_at` | Progress | — | — | R per `ak.strand.stage.set` | — | R per `ak.morph.stage.set` | — | — | — | — | — | — | — | — | — |
-| `labels` | Universal | — | O | — | — | — | — | — | — | — | — | — | — | — | — |
-| `fields` / `metadata.fields` | Universal | O | O | O (`metadata.fields`) | O (`metadata.fields`) | O (主要载荷) | O | — | — | — | — | — | — | — (see `profile_fields`) | — |
+| 字段 | 组 | Realm | Space | Strand | Message | Relation | Policy | Blob meta | Capability Grant | Invite | Read Cursor | Notification | Actor Profile | Sidecar |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | Universal | Y | Y | Y | Y | Y | Y | —（见 `blob_ref`，§3.2 第 2 类） | Y | Y | Y | Y | Y | Y |
+| `schema` | Universal | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `realm_id` | Universal | —（Realm 自身即边界，无 `realm_id` 字段，schema 拒绝） | Y | Y | Y | Y | O | O | O | Y | Y | O | O | Y |
+| `created_by` | Authorship | Y | Y | Y | Y (reducer-derived from Event `actor_id`) | Y | Y | Y | — (see `issuer_id`) | — (see `inviter_account_id`) | — (see `actor_id`) | — (see `actor_id`) | — (see `principal_id`) | — (see `controller_account_id`，见附注) |
+| `created_at` | Authorship | Y | Y | Y | Y | Y | Y | Y | —（见 `issued_at`，§3.2） | Y | —（仅 `updated_at`，见 §3.2） | Y | Y | Y |
+| `updated_by` | Authorship | O | O | O | O | O | O | O | O | O | — | — | O | — |
+| `updated_at` | Authorship | O | O | O | O | O | O | O | O | O | Y | O | O | O |
+| `state` | Lifecycle | —（Realm 终态由 lifecycle facet 表达，schema 拒绝） | O | O | Y | O | — | — | — | Y（流程状态轴，见附注） | — | Y（actor-private 处理轴，见附注） | — (see `status`，mirrors account status) | Y（reducer 派生轴，含 `suspended`，见附注） |
+| `state_changed_at` | Lifecycle | —（Realm 终态由 lifecycle facet 表达，schema 拒绝） | R when state≠active | R when state≠active | R when state≠active | R when state≠active | — | — | — | — | — | — | — | R when state≠active |
+| `stage` | Progress | — | — | O | — | — | — | — | — | — | — | — | — | — |
+| `stage_changed_at` | Progress | — | — | R per `ak.strand.stage.set` | — | — | — | — | — | — | — | — | — | — |
+| `labels` | Universal | — | O | — | — | — | — | — | — | — | — | — | — | — |
+| `fields` / `metadata.fields` | Universal | O | O | O (`metadata.fields`) | O (`metadata.fields`) | O | — | — | — | — | — | — | — (see `profile_fields`) | — |
 
 附注：
 
 - Realm 使用通用 `created_by` 字段；其额外语义是 Realm create event 的 authorizing principal，并作为 genesis member bootstrap 主体（见 §4.1 / §4.2 与 [`realm-and-space.md` §2.5](./realm-and-space.md#25-akrealmcreate-reducer-bootstrapnormative)）。
 - Capability Grant / Invite / Read Cursor / Notification / Actor Profile 用领域特有的 authorship 字段（`issuer_id` / `inviter_account_id` / `actor_id` / `principal_id`），各对象 schema 内部独立约束；本表对应格写"—"是因为它们不使用通用 `created_by`，并不表示没有创建主体记录。
 - Read Cursor / Notification 是 actor-private 状态：`realm_id` 在 Read Cursor 上必填（`read-cursor.schema.json` 列入 `required[]`），在 Notification 上可选（允许 actor-scoped 视图省略）；`updated_by` 均不适用——这些对象由系统派生或 actor 本人推进。
-- **`state_changed_at` reducer-derived 总括 MUST（单一真源）**：任何承载物理 lifecycle `state` 轴的对象（Space / Strand / Message / Morph / Relation）在 `state != active` 时 MUST 写入 `state_changed_at`；该字段一律 **reducer-derived，actor MUST NOT 携带**。安全转换使用 §3 定义的 `max(Event.created_at, accepting RealmCommit.committed_at)`，普通转换只使用 `Event.created_at`；actor wire 值 MUST 被忽略（详见 §5.1）。各对象专属文件的 `state_changed_at` 行不必重复声明该 reducer-derived 约束，以本条为权威。本条不适用于 Notification / Invite 的 `state` 轴——它们由 Arkret 推进但不属于 §5.1 通用 lifecycle 状态机（见下条）。
-- Space、Strand 与 Morph 的可选 `state` 缺省时解释为 `active`；状态转换由 §5.1 的 lifecycle Event 决定。
+- **`state_changed_at` reducer-derived 总括 MUST（单一真源）**：任何承载物理 lifecycle `state` 轴的对象（Space / Strand / Message / Relation）在 `state != active` 时 MUST 写入 `state_changed_at`；该字段一律 **reducer-derived，actor MUST NOT 携带**。安全转换使用 §3 定义的 `max(Event.created_at, accepting RealmCommit.committed_at)`，普通转换只使用 `Event.created_at`；actor wire 值 MUST 被忽略（详见 §5.1）。各对象专属文件的 `state_changed_at` 行不必重复声明该 reducer-derived 约束，以本条为权威。本条不适用于 Notification / Invite 的 `state` 轴——它们由 Arkret 推进但不属于 §5.1 通用 lifecycle 状态机（见下条）。
+- Space、Strand 的可选 `state` 缺省时解释为 `active`；状态转换由 §5.1 的 lifecycle Event 决定。
 - Notification 的 `state` 是 schema required 字段（enum `unread / read / dismissed / archived`）：它承载 actor-private 的通知处理轴，属于 §5 的对象当前状态，**不是命名例外**；Notification 无 `state_changed_at`。Invite 的 `state` 同为 schema required，承载邀请流程的当前状态（见 [`governance-objects.md` §5](./governance-objects.md)）。二者各自服从所属领域合同，不从共用 `state` 名称推导通用 lifecycle 状态机。
-- `stage_changed_at` 仅 Strand / Morph 适用，且仅当 `stage` 存在并真正发生 stage 变更时写入；同值 self-transition reducer MUST NOT 更新（详见 §3 与 §5.3）。
-- `labels` 仅适用于 Space。Realm / Strand / Message / Morph / Relation /  Policy / Blob meta / Capability Grant / Invite / Read Cursor / Notification / Actor Profile 的标签语义由各自的 schema-specific 字段（如 `tags`、`reason`、`category`）或扩展容器承担，避免与 Space labels 投影冲突。
+- `stage_changed_at` 仅 Strand 适用，且仅当 `stage` 存在并真正发生 stage 变更时写入；同值 self-transition reducer MUST NOT 更新（详见 §3 与 §5.3）。
+- `labels` 仅适用于 Space。Realm / Strand / Message / Relation /  Policy / Blob meta / Capability Grant / Invite / Read Cursor / Notification / Actor Profile 的标签语义由各自的 schema-specific 字段（如 `tags`、`reason`、`category`）或扩展容器承担，避免与 Space labels 投影冲突。
 - `fields` 是协作对象的扩展容器；Strand / Message 的用户可读扩展放入 `metadata.fields` 或 `encrypted_metadata`，不得作为顶层 `fields`；Policy / Blob meta / Capability Grant / Invite / Read Cursor / Notification 不暴露开放扩展容器。
 - **Realm 无 materialized `state` 字段**：Realm 的 `archived` / `frozen` / `tombstoned` / `destroyed` 由各自的领域 Event 与 current state 表达，`realm.schema.json` 拒绝 `state` / `state_changed_at`。读取面 MAY 把 `ak.realm.tombstone` 与 `ak.realm.destroy` 均显示为 `realm_terminal_state`，并用 `terminal_kind=tombstone|destroy` 区分 successor 迁移与永久关闭；不得把该显示状态写回 Realm 对象。
 - **Agent Sidecar（`ak:sidecar:`）authorship 与 state 特例**：Sidecar 不使用通用 `created_by` / `updated_by`；其 authorship 是 exact controller account（`controller_account_id`，create-locked、由 H 核验原签主人完整账号），create / update 主体由 reducer 从 controller account / 私有启用与生命周期 checkpoint 派生（`agent-sidecar.schema.json` 无 `created_by` / `updated_by`）。本表对应格写"—"与 Capability Grant / Invite 同理——不表示没有创建主体记录。Sidecar 的 `state`（`active` / `suspended` / `tombstoned`）是**reducer-derived 特例生命周期轴**：`suspended` 不属于 §5 通用物理 lifecycle 枚举（见 §5 附注），无 actor-authored `ak.sidecar.update/archive/restore`；`state_changed_at` 取触发派生转换的已接受 Event timestamp。合法 / 非法迁移封闭表见 [`sidecar.md` §7](./sidecar.md)。Sidecar 无 `labels` / `stage` / `stage_changed_at` / 顶层 `fields` 扩展容器。
@@ -441,7 +441,7 @@ duration 字符串（例如 join policy 的 `application_ttl`），不受本表�
 
 按结构角色把对象分三类，各自的顺序如下：
 
-1. **canonical materialized object**（Realm / Space / Strand / Message / Morph / Relation /  Policy / Actor Profile 等）字段簇顺序 SHOULD 为：
+1. **canonical materialized object**（Realm / Space / Strand / Message / Relation /  Policy / Actor Profile 等）字段簇顺序 SHOULD 为：
    1. identity：`id`、`schema`
    2. scope / container：`realm_id`、`space_id`、`strand_id`、其它 parent refs（如 `parent_space_id`）
    3. object discriminator / 引用：`kind`、`rank`、`schema_refs`
@@ -554,7 +554,7 @@ duration 字符串（例如 join policy 的 `application_ttl`），不受本表�
 `did ≅ did_core_id + method-specific resolution` 只是 adapter 语义，不是字符串拼接格式。只有已登记 DID method adapter 可以从 `did` 投影 `did_core_id`；普通业务代码 MUST NOT 自行拆解或反向构造。一个 `did` 投影到的 `did_core_id` 必须唯一。DID URL 不属于 `did`：`verification_method` 等 DID URL 必须在验证 `did` 后由相同 adapter 处理，禁止把 fragment 直接拼到 `did_core_id`。实现 MUST NOT 以字符串前缀判断 DID URL controller；比较前必须由 adapter 解析 DID URL，并验证其 base `did` 到目标 `did_core_id` 的唯一投影关系。
 
 `did_core_id` 是 Arkret 的稳定主体标识，`did` 是其当前 DID resolution material；二者都不是普通协作对象 ID。标准协作对象（Realm / Space /
-Strand / Message / Morph / Relation /  Policy / Grant / Invite / Blob 等）MUST 使用
+Strand / Message / Relation /  Policy / Grant / Invite / Blob 等）MUST 使用
 `ak:<kind>:` typed ID 作为对象 ID；设备也不是 actor 主体，其标识是
 `device_id`（`ak:device:<uuidv7>`），没有设备 DID。
 
@@ -665,7 +665,7 @@ Realm 的 materialized membership 共用唯一状态集 `join / knock / leave / 
 其它 Actor 分支使用完整 ActorId；不得回退到裸 DID。
 ## 5. 状态字段的命名边界
 
-common 只定义 `state` 与 `stage` 两个共享概念。`state` 是所属对象/资源的当前状态，既可以是 FSM 值，也可以是多个已登记事实的确定性投影；同名不表示共享枚举、current state 或一个通用 FSM。`stage` 是 Strand/Morph 的业务进度，与 `state` 正交。
+common 只定义 `state` 与 `stage` 两个共享概念。`state` 是所属对象/资源的当前状态，既可以是 FSM 值，也可以是多个已登记事实的确定性投影；同名不表示共享枚举、current state 或一个通用 FSM。`stage` 是 Strand 的业务进度，与 `state` 正交。
 
 `status` 是领域局部字段；closed DTO 内无歧义时可使用，多个领域结果并列时使用 `account_status`、`delivery_status` 等明确名字。这里不按“谁拥有状态”给同名字段分配全局状态机。Agent selector 的绑定与撤销只由 [actor §3.2](./actor.md) 定义。
 
@@ -675,7 +675,7 @@ common 只定义 `state` 与 `stage` 两个共享概念。`state` 是所属对�
 
 ### 5.1 对象状态的权威入口
 
-合法操作由对象自己的定义定位到 event-kind registry 的 effect、领域迁移校验与组合规则，不得根据字段名或 Event 拼写推断，也不得把业务状态机复制成 current state 状态模型或第二份可逆性标签。Realm 见 [realm-and-space §2.6](./realm-and-space.md)，Strand/Message 见 [strand-and-message](./strand-and-message.md)，其它对象分别见 [morph](./morph.md)、[relation](./relation.md)、[sidecar](./sidecar.md)。存在 `state` 不意味着支持 archive/restore。
+合法操作由对象自己的定义定位到 event-kind registry 的 effect、领域迁移校验与组合规则，不得根据字段名或 Event 拼写推断，也不得把业务状态机复制成 current state 状态模型或第二份可逆性标签。Realm 见 [realm-and-space §2.6](./realm-and-space.md)，Strand/Message 见 [strand-and-message](./strand-and-message.md)，其它对象分别见 [relation](./relation.md)、[sidecar](./sidecar.md)。存在 `state` 不意味着支持 archive/restore。
 
 `state_changed_at` 仍是 reducer-derived：安全转换取 `max(Event.created_at, accepting RealmCommit.committed_at)`，其中 accepting RealmCommit 是唯一确认序列里直接接受该命令的确切位置；普通转换只取 `created_at`。actor 不得通过 payload 改写它。对象缺失不表示 active；缺 create/依赖时按同步规则保留 pending_causal_apply/replay 并按目标建索引，不得成功丢弃操作。依赖、snapshot 或可验证 visibility 材料到达后重新执行同一校验；证明永久不可见时沿 dependency_missing / capability_denied / history_not_visible 报告，不得记为 applied。
 
@@ -711,10 +711,9 @@ Realm 没有 materialized `state` 字段（§5.1 表末），因此 `ak.realm.ar
 | 对象 | 是否声明 `stage` | 必填语义 | 触发 event |
 | --- | --- | --- | --- |
 | `Strand` | yes | create payload MUST 省略；需要进度轴时由首条 `ak.strand.stage.set` 初始化。普通业务 Strand SHOULD 在创建后初始化，DM 主 Strand MAY 一直省略 | `ak.strand.stage.set` |
-| `Morph` | yes | create payload MUST 省略；generic mirror/data Morph MAY 一直无进度轴。v1 没有任何 carrier 能要求 create payload 携带顶层 `stage`：Realm `morph_kind_profiles` 只收紧 `fields.*` / facets / capability action（[morph.md §4](./morph.md)），`schema_refs[]` 只验业务字段 | `ak.morph.stage.set` |
 | Realm / Space / Message / Relation /  Policy / ... | no | — | — |
 
-适用对象自己的 schema MUST 显式枚举允许值；`strand.schema.json` 与 `morph.schema.json` MUST 把 `stage` 声明为可选字段，且 `stage_changed_at` MUST NOT 在缺少 `stage` 时单独出现。Morph 缺失 stage 时，首条 `ak.morph.stage.set` 是初始化而非从某个隐含默认值迁移；可取任一注册值，之后才应用普通转换规则。不适用对象 MUST NOT 暴露 `stage` 顶层字段。**未来如有新对象需要 stage 轴**,扩展时 MUST 同步在本节登记。
+适用对象自己的 schema MUST 显式枚举允许值；`strand.schema.json` MUST 把 `stage` 声明为可选字段，且 `stage_changed_at` MUST NOT 在缺少 `stage` 时单独出现。
 
 #### 5.3.2 协议级枚举（8 值，固定）
 
@@ -749,7 +748,7 @@ Realm 没有 materialized `state` 字段（§5.1 表末），因此 `ak.realm.ar
 **v1 不提供可互操作的 Realm workflow profile。** 没有 profile object、安装 / 更新 Event、capability、current state family 或 `transition_contracts` 条目能声明 workflow state、state 到 stage 的映射或 transition matrix；实现 MUST NOT 把 Realm 私有 metadata key、部署配置文件、数据库表或服务端硬编码 transition matrix 当作这样的 carrier——它们没有 signed authority、authority-commit basis、版本与跨 Station 语义，两个 conforming 实现据此会对同一条 `ak.<kind>.stage.set` 得出不同 admission 结果。
 
 - actor 通过 `ak.<kind>.stage.set` 直接推进 stage，reducer 只执行 §5.3.3 硬约束；本节不给任何实现“按 profile 收紧”的许可。
-- 细粒度 workflow state（“In Dev / Reviewing / QA”等）是本地产品关注点：放在 domain-named `metadata.fields.<domain>_status`（bare `status` 是 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json) 的 hard-reject 保留名）或 Morph schema 字段里，不进入 canonical Event admission，跨实现不保证一致解释。
+- 细粒度 workflow state（“In Dev / Reviewing / QA”等）是本地产品关注点：放在 domain-named `metadata.fields.<domain>_status`（bare `status` 是 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json) 的 hard-reject 保留名）中，不进入 canonical Event admission，跨实现不保证一致解释。
 - 跨 Realm / 跨实现只认 8 值 `stage`：维护本地细粒度状态的产品 SHOULD 在本地状态变化时由客户端另发 `ak.<kind>.stage.set` 写入对应粗粒度值；dashboard 只聚合 `stage`（同一个 `stage=in_progress` bucket 涵盖各产品自定义的“In Dev / Reviewing / QA”）。
 
 Rationale（informative）：内建状态模型、领域转移表与写入者在 canonical registry 冻结；Realm policy 不能动态定义新的 current state 模型或覆盖内建目标。per-Realm profile 只可按已有注册合同收窄取值和业务约束。
@@ -789,7 +788,6 @@ ak:realm:<44-char-event-token>
 ak:space:<event-token>
 ak:strand:<event-token>
 ak:message:<event-token>
-ak:morph:<event-token>
 ak:relation:<event-token>
 ak:actor_profile:<event-token>
 ak:event:<event-token>

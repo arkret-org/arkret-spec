@@ -66,7 +66,7 @@ class FixedRegistryMetadataTest(unittest.TestCase):
         }
 
     def test_current_registered_metadata_is_snake_case(self):
-        for name in ("contract-registry.json", "content-encryption-registry.json", "morph-kind-decision-table.json"):
+        for name in ("contract-registry.json", "content-encryption-registry.json"):
             document = json.loads((prose.ARTIFACTS / "registry" / name).read_text(encoding="utf-8"))
             self.assertEqual(registry_metadata_key_errors(name, document), [], name)
 
@@ -92,8 +92,6 @@ class FixedRegistryMetadataTest(unittest.TestCase):
         self.assertEqual(registry_metadata_key_errors("contract-registry.json", document), [])
 
     def test_normative_keyword_as_metadata_key_is_not_prose(self):
-        self.assertTrue(registry_metadata_key_errors("morph-kind-decision-table.json", {"conflict": [{"MUST_NOT": "widen"}]}))
-        self.assertEqual(registry_metadata_key_errors("morph-kind-decision-table.json", {"conflict": [{"must_not": "widen"}]}), [])
 
 
 if __name__ == "__main__":

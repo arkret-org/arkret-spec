@@ -230,9 +230,6 @@
       "$ref": "#/$defs/current_direct_conversation_binding"
     },
     {
-      "$ref": "#/$defs/current_morph"
-    },
-    {
       "$ref": "#/$defs/current_policy_action"
     },
     {
@@ -2574,7 +2571,7 @@
     },
     "current_realm_schema": {
       "type": "object",
-      "description": "Per-Realm declaration of the Realm-scoped Morph kind tightening (models/governance-objects.md section 4). Singleton: the Realm is given by the Event envelope, which conformance/encoding.md section 9.5.1 forbids repeating in the subject.",
+      "description": "Per-Realm declaration of schema references (models/governance-objects.md section 4). Singleton: the Realm is given by the Event envelope, which conformance/encoding.md section 9.5.1 forbids repeating in the subject.",
       "required": [
         "selector",
         "source_stream_ref",
@@ -4537,54 +4534,6 @@
         },
         "value": {
           "$ref": "#/$defs/device_revocation_proposals_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "current_morph": {
-      "type": "object",
-      "description": "Registered projection of one Morph object (zh/models/morph.md). ak.morph.create writes the whole object and the dedicated ak.morph.archive / restore / tombstone kinds move its state member through the mapping zh/models/common-fields.md section 5.2 fixes. The subject carries the object id because only the create Event derives it from its own event_id; every later write names it in the payload.",
-      "required": [
-        "selector",
-        "source_stream_ref",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind",
-            "morph_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "morph",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_morph/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_morph/properties/selector/properties/kind",
-                "values": [
-                  "morph"
-                ]
-              }
-            },
-            "morph_id": {
-              "type": "string",
-              "pattern": "^ak:morph:[A-Za-z0-9_-]{44}$"
-            }
-          },
-          "additionalProperties": false
-        },
-        "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./morph.schema.json"
         }
       },
       "additionalProperties": false,

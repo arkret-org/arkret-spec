@@ -196,9 +196,9 @@ class TypedIdPayloadFormLintTest(unittest.TestCase):
 
     def test_one_polluted_union_branch_is_rejected_alone(self) -> None:
         failures = self._pattern(
-            f"^(ak:(realm|space):{EVENT_TOKEN}|ak:morph:[0-9a-f-]+)$"
+            f"^(ak:(realm|space):{EVENT_TOKEN}|ak:strand:[0-9a-f-]+)$"
         )
-        self._assert_rejected(failures, "validates ak:morph with payload")
+        self._assert_rejected(failures, "validates ak:strand with payload")
         self.assertFalse(
             any("ak:realm with payload" in failure for failure in failures), failures
         )

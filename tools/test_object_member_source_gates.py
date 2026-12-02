@@ -15,7 +15,7 @@ from tools.artifact_lint import redactable_fields as frontier_gate
 EVENT_KINDS = gate.EVENT_KIND_REGISTRY
 REDUCER_PATHS = gate.REDUCER_MANAGED_PATH_REGISTRY
 
-MORPH_UPDATE = "ak.morph.update"
+STRAND_UPDATE = "ak.strand.update"
 
 
 def _row(registry: dict, kind: str) -> dict:
@@ -25,7 +25,7 @@ def _row(registry: dict, kind: str) -> dict:
     raise AssertionError(f"{kind} is not a registered Event kind")
 
 
-def _write(registry: dict, kind: str, family: str = "morph") -> dict:
+def _write(registry: dict, kind: str, family: str = "strand") -> dict:
     for write in _row(registry, kind).get("state_writes") or ():
         if write.get("state_family") == family:
             return write
@@ -98,7 +98,7 @@ class ReducerManagedPathSolveTest(_Harness):
 
         errors = self._newly_reported({REDUCER_PATHS: forbid_fields_on_space})
         self.assertTrue(any("ak.space.update" in item for item in errors), errors)
-        self.assertFalse(any("ak.morph.update" in item for item in errors), errors)
+        self.assertFalse(any("ak.strand.update" in item for item in errors), errors)
 
     def test_reaching_under_a_banned_path_is_refused(self) -> None:
         """``created_by`` is reducer-managed, so ``created_by.account_id`` is not a way in.
@@ -111,7 +111,7 @@ class ReducerManagedPathSolveTest(_Harness):
         """
 
         def reach_under_a_banned_path(document: dict) -> None:
-            write = _write(document, MORPH_UPDATE)
+            write = _write(document, STRAND_UPDATE)
             write["state_projection"]["allowed_paths"].append("created_by.account_id")
 
         self.assertNewFailure({EVENT_KINDS: reach_under_a_banned_path}, "allowed_paths")
@@ -136,13 +136,13 @@ class ReducerManagedPathSolveTest(_Harness):
         """
 
         def drop_the_value_schema(document: dict) -> None:
-            _write(document, MORPH_UPDATE).pop("value_schema_ref")
+            _write(document, STRAND_UPDATE).pop("value_schema_ref")
 
         self.assertNewFailure({EVENT_KINDS: drop_the_value_schema}, "value_schema_ref")
 
     def test_the_family_and_the_value_schema_must_agree(self) -> None:
         def disagree(document: dict) -> None:
-            _object_row(document, "morph")["state_family"] = "realm_profile"
+            _object_row(document, "strand")["state_family"] = "realm_profile"
 
         self.assertNewFailure({REDUCER_PATHS: disagree}, "state_family")
 
@@ -166,7 +166,7 @@ class ValueMemberClosureTest(_Harness):
         """
 
         def drop_the_producer(document: dict) -> None:
-            write = _write(document, MORPH_UPDATE)
+            write = _write(document, STRAND_UPDATE)
             write["derived_members"] = [
                 item for item in write["derived_members"] if item.get("name") != "updated_by"
             ]
@@ -177,7 +177,7 @@ class ValueMemberClosureTest(_Harness):
         """``state_changed_at`` belongs to the one registered transition carrier."""
 
         def add_a_second_producer(document: dict) -> None:
-            _write(document, MORPH_UPDATE)["derived_members"].append(
+            _write(document, STRAND_UPDATE)["derived_members"].append(
                 {"name": "state_changed_at", "derivation": "object_state_transition_time"}
             )
 
@@ -185,7 +185,7 @@ class ValueMemberClosureTest(_Harness):
 
     def test_create_input_cannot_claim_a_reducer_managed_field(self) -> None:
         def author_creator(document: dict) -> None:
-            write = _write(document, "ak.morph.create")
+            write = _write(document, "ak.strand.create")
             write["state_projection"]["value_projection"]["members"].append({
                 "name": "created_by",
                 "field": "payload.object.created_by",
@@ -195,7 +195,7 @@ class ValueMemberClosureTest(_Harness):
 
     def test_a_later_write_may_not_re_derive_a_create_locked_member(self) -> None:
         def re_derive_at_update(document: dict) -> None:
-            write = _write(document, MORPH_UPDATE)
+            write = _write(document, STRAND_UPDATE)
             write["retained_members"] = [
                 name for name in write["retained_members"] if name != "created_at"
             ]
@@ -214,7 +214,7 @@ class ValueMemberClosureTest(_Harness):
         """
 
         def stop_retaining(document: dict) -> None:
-            write = _write(document, MORPH_UPDATE)
+            write = _write(document, STRAND_UPDATE)
             write["retained_members"] = [
                 name for name in write["retained_members"] if name != "created_at"
             ]
@@ -223,7 +223,7 @@ class ValueMemberClosureTest(_Harness):
 
     def test_a_member_may_not_hold_two_roles_on_one_write(self) -> None:
         def derive_and_retain(document: dict) -> None:
-            _write(document, MORPH_UPDATE)["retained_members"].append("updated_by")
+            _write(document, STRAND_UPDATE)["retained_members"].append("updated_by")
 
         self.assertNewFailure({EVENT_KINDS: derive_and_retain}, "updated_by")
 
@@ -231,7 +231,7 @@ class ValueMemberClosureTest(_Harness):
         """The coverage frontier is declared, so it cannot be widened silently."""
 
         def declare_maintenance_without_a_value(document: dict) -> None:
-            row = _object_row(document, "morph")
+            row = _object_row(document, "strand")
             row.pop("value_schema_ref")
             row["value_schema_open_gap_owner"] = "probe"
 

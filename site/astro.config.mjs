@@ -271,7 +271,6 @@ document.addEventListener("astro:after-swap", boot);
                 "realm-and-space",
                 "strand-and-message",
                 "sidecar",
-                "morph",
                 "relation",
                 "actor",
                 "governance-objects",

@@ -94,8 +94,8 @@ class RedactableFieldLintTest(unittest.TestCase):
         self._row(registry, "strand", "content")["paired_path"] = "encrypted_content"
         registry["redactable_fields"].append(
             {
-                "object_kind": "morph",
-                "schema_ref": "schemas/morph.schema.json",
+                "object_kind": "strand",
+                "schema_ref": "schemas/strand.schema.json",
                 "path": "metadata",
                 "paired_path": "encrypted_metadata",
                 "non_terminal_clear_op": "set",
@@ -115,7 +115,7 @@ class RedactableFieldLintTest(unittest.TestCase):
 
     def test_unset_as_clear_path_is_rejected(self) -> None:
         registry = self._mutate()
-        self._row(registry, "morph", "content")["non_terminal_clear_op"] = "unset"
+        self._row(registry, "strand", "content")["non_terminal_clear_op"] = "unset"
         errors = self._run(registry)
         self.assertTrue(
             any("MUST keep a non-terminal clear path" in error for error in errors), errors
@@ -138,9 +138,9 @@ class RedactableFieldLintTest(unittest.TestCase):
 
     def test_duplicate_row_is_rejected(self) -> None:
         registry = self._mutate()
-        registry["redactable_fields"].append(copy.deepcopy(self._row(registry, "morph", "content")))
+        registry["redactable_fields"].append(copy.deepcopy(self._row(registry, "strand", "content")))
         errors = self._run(registry)
-        self.assertTrue(any("duplicates (morph, content)" in error for error in errors), errors)
+        self.assertTrue(any("duplicates (strand, content)" in error for error in errors), errors)
 
 
 class RedactableFieldErrorCodeBindingTest(unittest.TestCase):

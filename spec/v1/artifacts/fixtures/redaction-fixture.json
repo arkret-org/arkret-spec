@@ -6,7 +6,7 @@
   "schema_validation_cases": [
     {
       "name": "strand_redacted_with_plaintext_content_rejected",
-      "vector_id": "ak.vector.redaction.strand_morph_redacted_content_slot_absent.v1",
+      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
       "first_expected_error": "contains:should not be valid under {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}, {'required': ['tracks'], 'properties': {'tracks': {'required': ['synthesis'], 'properties': {'synthesis': {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}]}}}}}]}",
@@ -37,7 +37,7 @@
     },
     {
       "name": "strand_redacted_with_encrypted_content_rejected",
-      "vector_id": "ak.vector.redaction.strand_morph_redacted_content_slot_absent.v1",
+      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
       "first_expected_error": "contains:should not be valid under {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}, {'required': ['tracks'], 'properties': {'tracks': {'required': ['synthesis'], 'properties': {'synthesis': {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}]}}}}}]}",
@@ -86,7 +86,7 @@
     },
     {
       "name": "strand_redacted_with_synthesis_track_plaintext_content_rejected",
-      "vector_id": "ak.vector.redaction.strand_morph_redacted_content_slot_absent.v1",
+      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
       "first_expected_error": "contains:should not be valid under {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}, {'required': ['tracks'], 'properties': {'tracks': {'required': ['synthesis'], 'properties': {'synthesis': {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}]}}}}}]}",
@@ -117,7 +117,7 @@
     },
     {
       "name": "strand_redacted_with_synthesis_track_encrypted_content_rejected",
-      "vector_id": "ak.vector.redaction.strand_morph_redacted_content_slot_absent.v1",
+      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
       "first_expected_error": "contains:should not be valid under {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}, {'required': ['tracks'], 'properties': {'tracks': {'required': ['synthesis'], 'properties': {'synthesis': {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}]}}}}}]}",
@@ -166,7 +166,7 @@
     },
     {
       "name": "strand_redacted_post_state_both_slots_absent_accepted",
-      "vector_id": "ak.vector.redaction.strand_morph_redacted_content_slot_absent.v1",
+      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": true,
       "instance": {
@@ -200,7 +200,7 @@
     },
     {
       "name": "strand_archived_keeps_content_slot_accepted",
-      "vector_id": "ak.vector.redaction.strand_morph_redacted_content_slot_absent.v1",
+      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": true,
       "instance": {
@@ -219,146 +219,6 @@
               "body": "archive is reversible and MUST NOT clear synthesis track content"
             }
           }
-        },
-        "state": "archived",
-        "state_changed_at": "2026-04-26T00:05:00.000Z",
-        "created_by": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "created_at": "2026-04-26T00:00:00.000Z"
-      }
-    },
-    {
-      "name": "morph_redacted_with_plaintext_content_rejected",
-      "vector_id": "ak.vector.redaction.strand_morph_redacted_content_slot_absent.v1",
-      "schema_ref": "schemas/morph.schema.json",
-      "expect_valid": false,
-      "first_expected_error": "contains:should not be valid under {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}]}",
-      "instance": {
-        "id": "ak:morph:AWa1nPTHRs4Qn2xLGxu9Kx3lVMxvJvyzFbGkGm2M8Qkd",
-        "schema": "ak.schema.morph.v1",
-        "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
-        "schema_refs": [
-          "ak.schema.morph.customer_risk.v1"
-        ],
-        "morph_kind": "customer_risk",
-        "content": {
-          "kind": "ak.content.text",
-          "body": "morph body that redaction MUST have cleared"
-        },
-        "state": "redacted",
-        "state_changed_at": "2026-04-26T00:05:00.000Z",
-        "created_by": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "created_at": "2026-04-26T00:00:00.000Z"
-      }
-    },
-    {
-      "name": "morph_redacted_with_encrypted_content_rejected",
-      "vector_id": "ak.vector.redaction.strand_morph_redacted_content_slot_absent.v1",
-      "schema_ref": "schemas/morph.schema.json",
-      "expect_valid": false,
-      "first_expected_error": "contains:should not be valid under {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}]}",
-      "instance": {
-        "id": "ak:morph:AWa1nPTHRs4Qn2xLGxu9Kx3lVMxvJvyzFbGkGm2M8Qkd",
-        "schema": "ak.schema.morph.v1",
-        "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
-        "schema_refs": [
-          "ak.schema.morph.customer_risk.v1"
-        ],
-        "morph_kind": "customer_risk",
-        "encrypted_content": {
-          "version": "1.0",
-          "content_type": "application/vnd.arkret.morph+json",
-          "encryption_context": {
-            "epoch": "7",
-            "group_state_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
-            "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-            "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-            "protection": {
-              "root_refs": [
-                "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-              ],
-              "blob_refs": [],
-              "backup_refs": [
-                "ak:backup:019a0000-0000-7000-8000-000000000001"
-              ]
-            }
-          },
-          "ciphertext": "bW9ycGhDaXBoZXJ0ZXh0",
-          "encryption_scheme": "ak.encryption.epoch_content_aead.v1"
-        },
-        "state": "redacted",
-        "state_changed_at": "2026-04-26T00:05:00.000Z",
-        "created_by": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "created_at": "2026-04-26T00:00:00.000Z"
-      }
-    },
-    {
-      "name": "morph_redacted_post_state_both_slots_absent_accepted",
-      "vector_id": "ak.vector.redaction.strand_morph_redacted_content_slot_absent.v1",
-      "schema_ref": "schemas/morph.schema.json",
-      "expect_valid": true,
-      "instance": {
-        "id": "ak:morph:AWa1nPTHRs4Qn2xLGxu9Kx3lVMxvJvyzFbGkGm2M8Qkd",
-        "schema": "ak.schema.morph.v1",
-        "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
-        "schema_refs": [
-          "ak.schema.morph.customer_risk.v1"
-        ],
-        "morph_kind": "customer_risk",
-        "state": "redacted",
-        "state_changed_at": "2026-04-26T00:05:00.000Z",
-        "created_by": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "created_at": "2026-04-26T00:00:00.000Z",
-        "updated_by": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "updated_at": "2026-04-26T00:05:00.000Z"
-      }
-    },
-    {
-      "name": "morph_archived_keeps_content_slot_accepted",
-      "vector_id": "ak.vector.redaction.strand_morph_redacted_content_slot_absent.v1",
-      "schema_ref": "schemas/morph.schema.json",
-      "expect_valid": true,
-      "instance": {
-        "id": "ak:morph:AWa1nPTHRs4Qn2xLGxu9Kx3lVMxvJvyzFbGkGm2M8Qkd",
-        "schema": "ak.schema.morph.v1",
-        "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
-        "schema_refs": [
-          "ak.schema.morph.customer_risk.v1"
-        ],
-        "morph_kind": "customer_risk",
-        "content": {
-          "kind": "ak.content.text",
-          "body": "archive is reversible and MUST NOT clear the content slot"
         },
         "state": "archived",
         "state_changed_at": "2026-04-26T00:05:00.000Z",

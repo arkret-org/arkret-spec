@@ -14,15 +14,14 @@ updated: 2026-12-01
 
 Realm 中的内置页面按实际 Realm、Space、Strand 或其他标准对象定位。客户端从已授权的协作对象生成展示，可切换展示、筛选或排序。不同成员看到的内容和可执行的操作取决于各自的权限。页面内操作若改变共享对象，必须向该对象提交对应事件。v1 不定义可保存、同步或发布的自定义视图对象。个人导航、无障碍和外观偏好遵循[客户端偏好](../discovery/client-preferences.md)。
 
-### 1.1 Query SHOULD 优先面向 Strand / Message / Morph
+### 1.1 Query SHOULD 优先面向 Strand / Message
 
 页面查询 SHOULD 优先使用标准对象类型：
 
 - `strand`
 - `message`
-- `morph`
 
-Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation 表达。只有开放对象才主要依赖 `morph_kind`。
+Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation 表达。
 
 ### 1.2 权限必须逐对象、按 effective scope 与 action scope 裁剪
 
@@ -56,10 +55,21 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
 
 ```json fragment
 {
-  "object_kinds": ["strand", "morph"],
-  "facets": ["reviewable"],
+  "object_kinds": [
+    "strand"
+  ],
+  "facets": [
+    "reviewable"
+  ],
   "filters": [
-    { "field": "metadata.fields.status", "operator": "in", "value": ["todo", "in_progress"] }
+    {
+      "field": "metadata.fields.status",
+      "operator": "in",
+      "value": [
+        "todo",
+        "in_progress"
+      ]
+    }
   ],
   "relation": {
     "kind": "depends_on",
@@ -67,7 +77,10 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
     "depth": 2
   },
   "order_by": [
-    { "field": "updated_at", "direction": "desc" }
+    {
+      "field": "updated_at",
+      "direction": "desc"
+    }
   ],
   "limit": 100
 }
@@ -137,7 +150,6 @@ Board projection MUST NOT 默认显示 Realm 中的全部 Strand。实现 MUST �
 
 Board 展示由客户端按 §3.2 从已授权对象图本地派生，不登记独立的 v1 wire response 类型，也不要求服务端提供通用投影 HTTP 入口。
 
-单个 document Morph 的受托读取面是 `GET /_arkret/self/realms/{realm_id}/morphs/{morph_id}`（operation `ak.self.morph.resource.get.v1`）。响应 schema 为 `schemas/morph.schema.json#/$defs/document_morph_view`，用于返回授权可见的 `document`、`versions`、`relations` 与 `comments` 派生数据；它不是 document 的 canonical state，客户端仍以 Morph/Relation/Message/Event 历史做校验。可选 `checkpoint` 仅在 Station 能提供与这些已接纳来源绑定的真实 state digest 时返回，不得仅根据 stream heads 构造摘要。
 
 该读取面 MUST NOT 解密、聚合或投影加密 Signal；`ak.presence.v1` 的在线状态不是文档坐标。客户端只能按已经登记的 Signal payload 契约本地派生授权可见的临时状态。当前 v1 没有登记文档协作光标 payload，本读取面不提供也不宣称支持文档光标。
 
@@ -157,7 +169,7 @@ Strand context timeline 可以混合：
 
 ## 5. Graph / Tree Projection
 
-Graph projection 可展开 Strand、Morph、Message、Board 等对象之间的 Relation。
+Graph projection 可展开 Strand、Message、Board 等对象之间的 Relation。
 
 去中心化网络中，Realm 构成严格权限边界。Projection executor 在执行带有 `depth` 的深度查询时，遇到跨 Realm 引用 MUST 截断并返回 Lazy Link，不能自动跨 Realm 拼接图谱。
 
@@ -182,6 +194,5 @@ Graph projection 可展开 Strand、Morph、Message、Board 等对象之间的 R
 - Query JSON schema 见 [`../conformance/query-schema.md`](../conformance/query-schema.md)。
 - Strand / Message 规则见 [strand-and-message.md](./strand-and-message.md)。
 - Realm / Space 语义见 [realm-and-space.md](./realm-and-space.md)。
-- Morph / facets 见 [morph.md](./morph.md)。
 - Relation 基数与跨 Realm 见 [relation.md](./relation.md)。
 - 页面展示字段只是 UI hint，不能扩大读取权限。

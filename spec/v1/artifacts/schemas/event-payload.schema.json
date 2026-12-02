@@ -825,7 +825,6 @@
                   "space",
                   "strand",
                   "message",
-                  "morph",
                   "object",
                   "relation",
                   "event",
@@ -848,7 +847,6 @@
                     "space",
                     "strand",
                     "message",
-                    "morph",
                     "object",
                     "relation",
                     "event",
@@ -890,7 +888,6 @@
                         "space",
                         "strand",
                         "message",
-                        "morph",
                         "object",
                         "relation",
                         "event",
@@ -911,7 +908,6 @@
                           "space",
                           "strand",
                           "message",
-                          "morph",
                           "object",
                           "relation",
                           "event",
@@ -1981,7 +1977,7 @@
     },
     "call_create_payload": {
       "type": "object",
-      "description": "Genesis payload for ak.call.create. call_id is omitted and derived by retyping the accepted Event id. Signaling, media tokens, Morph bindings, and state deltas MUST reference only an already accepted create.",
+      "description": "Genesis payload for ak.call.create. call_id is omitted and derived by retyping the accepted Event id. Signaling, media tokenss, and state deltas MUST reference only an already accepted create.",
       "required": [
         "initial_state"
       ],
@@ -4058,7 +4054,7 @@
     },
     "cross_object_redaction_target_ref": {
       "type": "string",
-      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|morph|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$",
+      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$",
       "description": "Cross-object ak.redaction object target. Identical to object_ref except that ak:message: is removed from the typed-object alternation: Message is the only object with a registered object-scoped redact kind, so a Message MUST enter state=redacted through ak.message.redact and MUST NOT be the target of a cross-object ak.redaction (models/common-fields.md 5.2)."
     },
     "device_authorize_payload": {
@@ -7014,204 +7010,6 @@
       },
       "additionalProperties": false
     },
-    "morph_create_payload": {
-      "type": "object",
-      "description": "Create payload uses the Morph object schema for wire validation. Semantic validation MUST require payload.object.created_by to match the top-level actor_id and payload.object.created_at to match the top-level created_at before acceptance. stage and stage_changed_at are forbidden on create; the optional business stage axis is initialized only by ak.morph.stage.set.",
-      "required": [
-        "object"
-      ],
-      "properties": {
-        "object": {
-          "allOf": [
-            {
-              "$ref": "./morph.schema.json"
-            },
-            {
-              "not": {
-                "required": [
-                  "id"
-                ],
-                "$comment": "zh/models/common-fields.md: the object id is derived from this create Event's own event_id; carrying it in the payload is schema_violation reason object_id_not_event_derived."
-              }
-            },
-            {
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "stage"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "stage_changed_at"
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
-    "morph_id": {
-      "type": "string",
-      "pattern": "^ak:morph:[A-Za-z0-9_-]{44}$"
-    },
-    "morph_stage_set_payload": {
-      "type": "object",
-      "description": "Payload class for ak.morph.stage.set. Mutates Morph.stage / Morph.stage_changed_at. Intentionally carries no reason field — see the shared stage-set contract in zh/models/common-fields.md §5.3 and zh/models/morph.md §2.",
-      "required": [
-        "morph_id",
-        "stage"
-      ],
-      "properties": {
-        "morph_id": {
-          "type": "string",
-          "pattern": "^ak:morph:[A-Za-z0-9_-]{44}$"
-        },
-        "stage": {
-          "type": "string",
-          "enum": [
-            "draft",
-            "proposed",
-            "planned",
-            "in_progress",
-            "blocked",
-            "done",
-            "cancelled",
-            "superseded"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "event-payload.schema.json#/$defs/morph_stage_set_payload/properties/stage",
-            "owner": "event-payload.schema.json#/$defs/morph_stage_set_payload/properties/stage",
-            "values": [
-              "draft",
-              "proposed",
-              "planned",
-              "in_progress",
-              "blocked",
-              "done",
-              "cancelled",
-              "superseded"
-            ]
-          }
-        },
-        "expected_stage": {
-          "type": "string",
-          "enum": [
-            "draft",
-            "proposed",
-            "planned",
-            "in_progress",
-            "blocked",
-            "done",
-            "cancelled",
-            "superseded"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "event-payload.schema.json#/$defs/morph_stage_set_payload/properties/expected_stage",
-            "owner": "event-payload.schema.json#/$defs/morph_stage_set_payload/properties/expected_stage",
-            "values": [
-              "draft",
-              "proposed",
-              "planned",
-              "in_progress",
-              "blocked",
-              "done",
-              "cancelled",
-              "superseded"
-            ]
-          }
-        }
-      },
-      "not": {
-        "$comment": "Stage-set guard shared by the concrete Strand and Morph payload classes.",
-        "anyOf": [
-          {
-            "required": [
-              "stage_reason"
-            ]
-          },
-          {
-            "required": [
-              "stage_note"
-            ]
-          },
-          {
-            "required": [
-              "stage_explanation"
-            ]
-          },
-          {
-            "required": [
-              "stage_comment"
-            ]
-          },
-          {
-            "required": [
-              "reason"
-            ]
-          },
-          {
-            "required": [
-              "note"
-            ]
-          }
-        ]
-      },
-      "additionalProperties": false
-    },
-    "morph_update_payload": {
-      "type": "object",
-      "description": "Payload class for ak.morph.update. Patches ordinary Morph fields on the Morph identified by morph_id. morph_kind is create-locked by ak.morph.create and MUST NOT appear in patch; stage and stage_changed_at are single-sourced by ak.morph.stage.set.",
-      "required": [
-        "morph_id",
-        "patch"
-      ],
-      "properties": {
-        "morph_id": {
-          "$ref": "#/$defs/morph_id"
-        },
-        "patch": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/patch"
-            },
-            {
-              "propertyNames": {
-                "not": {
-                  "enum": [
-                    "morph_kind",
-                    "schema_refs",
-                    "stage",
-                    "stage_changed_at"
-                  ],
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "event-payload.schema.json#/$defs/morph_update_payload/properties/patch/allOf/1/propertyNames/not",
-                    "owner": "event-payload.schema.json#/$defs/morph_update_payload/properties/patch/allOf/1/propertyNames/not",
-                    "values": [
-                      "morph_kind",
-                      "schema_refs",
-                      "stage",
-                      "stage_changed_at"
-                    ]
-                  }
-                }
-              }
-            }
-          ]
-        },
-        "expected_state_digest": {
-          "$ref": "#/$defs/digest"
-        }
-      },
-      "additionalProperties": false
-    },
     "non_empty_string": {
       "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
     },
@@ -7220,7 +7018,7 @@
     },
     "object_lifecycle_payload": {
       "type": "object",
-      "description": "Generic lifecycle payload for the Strand / Morph archive-restore-tombstone kinds. The target object is single-sourced by target_ref. The payload does NOT carry the target state: zh/models/common-fields.md section 5.2 maps the event kind itself to the state -- archive -> archived, restore -> active, tombstone -> tombstoned -- and the reducer produces it through the object_lifecycle_state derivation. An author-suppliable target state would put the object's `state` member, which universal_forbidden_patch_paths reserves for the reducer, back inside the author region through a second door, and would make ak.morph.archive able to spell a restore.",
+      "description": "Generic lifecycle payload for the Strand archive-restore-tombstone kinds. The target object is single-sourced by target_ref. The payload does NOT carry the target state: zh/models/common-fields.md section 5.2 maps the event kind itself to the state -- archive -> archived, restore -> active, tombstone -> tombstoned -- and the reducer produces it through the object_lifecycle_state derivation. An author-suppliable target state would put the object's `state` member, which universal_forbidden_patch_paths reserves for the reducer, back inside the author region through a second door, and would make ak.strand.archive able to spell a restore.",
       "required": [
         "target_ref"
       ],
@@ -7236,7 +7034,7 @@
     },
     "object_ref": {
       "type": "string",
-      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|message|morph|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$"
+      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|message|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$"
     },
     "organization_moderation_policy_state_payload": {
       "type": "object",
@@ -10333,48 +10131,6 @@
                 }
               },
               "description": "Complete replacement set of activated schema ids. Members MUST be registered ak.schema.*.vN ids; unknown or unregistered ids fail closed. ak.schema.realm.v1 MUST be a member of every accepted value."
-            },
-            "morph_kind_profiles": {
-              "type": "object",
-              "propertyNames": {
-                "pattern": "^[a-z][a-z0-9_.-]{0,127}$"
-              },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "allowed_facets": {
-                    "type": "array",
-                    "uniqueItems": true,
-                    "items": {
-                      "$ref": "#/$defs/non_empty_string"
-                    }
-                  },
-                  "writable_fields": {
-                    "type": "array",
-                    "uniqueItems": true,
-                    "items": {
-                      "$ref": "#/$defs/non_empty_string"
-                    }
-                  },
-                  "required_schema_refs": {
-                    "type": "array",
-                    "uniqueItems": true,
-                    "items": {
-                      "type": "string",
-                      "pattern": "^ak\\.schema\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v[0-9]+$"
-                    }
-                  },
-                  "required_capability_actions": {
-                    "type": "array",
-                    "uniqueItems": true,
-                    "items": {
-                      "type": "string",
-                      "pattern": "^ak\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*$"
-                    }
-                  }
-                },
-                "additionalProperties": false
-              }
             }
           },
           "additionalProperties": false
@@ -10747,7 +10503,7 @@
         }
       },
       "not": {
-        "$comment": "Stage-set guard shared by the concrete Strand and Morph payload classes. Reason-style fields are forbidden; rationale belongs in a discussion-track Message.",
+        "$comment": "Stage-set guard shared by the concrete Strand payload classes. Reason-style fields are forbidden; rationale belongs in a discussion-track Message.",
         "anyOf": [
           {
             "required": [

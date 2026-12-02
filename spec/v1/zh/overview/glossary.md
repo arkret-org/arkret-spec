@@ -31,7 +31,7 @@ see_also:
 
 ## 2. 核心术语
 
-> **排序说明**：本表按术语**主题分组**排列（身份 / 边界对象 / 事件与同步 / 授权 / 服务角色等），便于按语义聚类阅读，**不是** canonical 对象序。canonical 对象清单及其权威顺序（Realm / Agent Sidecar / Space（含 Board/List）/ Strand / Message / Relation / Morph / Event / Capability）以 [`index.md` §1](../index.md) 为准；§6 等引用对象集合时以该清单为锚点。
+> **排序说明**：本表按术语**主题分组**排列（身份 / 边界对象 / 事件与同步 / 授权 / 服务角色等），便于按语义聚类阅读，**不是** canonical 对象序。canonical 对象清单及其权威顺序（Realm / Agent Sidecar / Space（含 Board/List）/ Strand / Message / Relation / Event / Capability）以 [`index.md` §1](../index.md) 为准；§6 等引用对象集合时以该清单为锚点。
 
 *Table 1. 术语表（normative）。本表行内的大写规范关键字（MUST / MUST NOT 等）具规范约束力；声明"以本条为单一锚点"的条目即为该约束的 canonical 权威位置。这是 [normative-language.md §4](../conformance/normative-language.md) 容器表默认 informative 规则的已登记例外。*
 
@@ -56,7 +56,7 @@ see_also:
 | Administrative Identifier | 管理标识角色 | 外部体系字符串（组织账号、计费账号、员工编号等）作为**组织本地管理标识**所扮演的角色；不出协议线，不得作为协议主体、grant subject 或 Event actor。 |
 | Display Name | 显示名 | UI 展示用名称，可变且不可用于 ACL、grant、审计归因或发送者验证。 |
 | Realm | 协作边界 | security/sync/auth/E2EE 边界。授权、policy、membership、history visibility、同步、加密、federation 都以 Realm 为根。`ak:realm:` 永远是边界，不承担产品导航树职责。底层只有一个 schema `ak.schema.realm.v1`；按用途分为 Principal Control Realm 与 Collaboration Realm 两类（见 [`models/realm-and-space.md` §2.8](../models/realm-and-space.md)）。 |
-| Collaboration Realm | 协作 Realm（角色） | Realm 的一种用途，承载多方业务协作状态（Strand / Message / Space / Morph / Relation 等）。与 Principal Control Realm 互补。按是否含跨信任域成员再分 Internal / External 两类。 |
+| Collaboration Realm | 协作 Realm（角色） | Realm 的一种用途，承载多方业务协作状态（Strand / Message / Space / Relation 等）。与 Principal Control Realm 互补。按是否含跨信任域成员再分 Internal / External 两类。 |
 | Internal Collaboration Realm | 域内协作 Realm | Collaboration Realm 的一种：`federation_policy ∈ {closed, restricted}` 且成员仅来自本部署 trust domain。组织主网络上的普通项目 / 团队 Realm 默认属于此类。 |
 | External Collaboration Realm | 跨域协作 Realm | Collaboration Realm 的一种：含跨信任域成员（external Organization DID / external principal）。Sovereign deployment 中其 policy 受 `ak.profile.sovereign_deployment.v1` 进一步约束（allowlist federation、独立 enclave、E2EE、deny-default applet/agent；见 [`sync/sovereign-deployment.md` §4](../sync/sovereign-deployment.md)）。 |
 | RealmActorId | Realm 受管主体标识 | Applet Bot／Ghost 的 RealmId＋独立 DID core；不随治理 Station 改变，不具有独立 PCR。 |
@@ -76,8 +76,7 @@ see_also:
 | Board | 看板 | `ak:space: kind=board`，组织一组 List Space 与其他 Space 的工作流容器。 |
 | List | 列 / 泳道 | `ak:space: kind=list`，挂到 Board Space 下、承载 Strand 位置关系的列容器。**与包装词 `List` 的消歧（normative）**：SDK 读模型包装词表（`*List` / `*Row` / `*View` 一族）也含 `List`（`AgentPage` = agent 的集合）。二者靠位置区分——`kind=list` 是 **Space 的取值**，`*List` 是**类型名末词**。为防止真实碰撞，Space 的集合类型 MUST NOT 命名为 `SpaceList`；需要表达 Space 集合时使用 `SpaceView` 的集合或带领域主语的名字（如 `BoardChildList`）。v1 当前不存在同时可读作两义的名字。 |
 | Message | 消息对象 | 发生在 Strand discussion 轨道中的即时沟通与补充记录。 |
-| Morph | 开放对象 | 标准对象扩展框架，承载非固定业务类型的可声明对象。 |
-| Facet | 能力标签 / 配置切面（**两义，按语境区分**） | **义一（Morph facet）**：Morph / Profile 的能力提示（如 container / schedulable / renderable），由 `allowed_facets` / `denied_facets` 承载。它**不是独立授权输入**——[`../authz/capabilities.md` §6.2](../authz/capabilities.md) 的"Facets 不属于独立授权输入"只约束本义。**义二（Realm facet event）**：Realm 配置的一个切面槽位，拥有专属 Event kind 与 current state Family（如 `ak.realm.join_rule` → `realm_join_rule`）；bootstrap facet / lifecycle facet / per-facet policy event 均属此义，它们**是**授权闭包的组成部分，与义一的"不参与授权"不冲突，因为两者作用于不同对象层。新增 normative 文本使用本词时 MUST 由上下文或限定词（Morph facet / Realm facet event）明确所指。 |
+| Facet | 能力标签 / 配置切面（**两义，按语境区分**） | **义一（对象 facet）**：Profile 的能力提示（如 container / schedulable / renderable），由 `allowed_facets` / `denied_facets` 承载。它**不是独立授权输入**——[`../authz/capabilities.md` §6.2](../authz/capabilities.md) 的"Facets 不属于独立授权输入"只约束本义。**义二（Realm facet event）**：Realm 配置的一个切面槽位，拥有专属 Event kind 与 current state Family（如 `ak.realm.join_rule` → `realm_join_rule`）；bootstrap facet / lifecycle facet / per-facet policy event 均属此义，它们**是**授权闭包的组成部分，与义一的"不参与授权"不冲突，因为两者作用于不同对象层。新增 normative 文本使用本词时 MUST 由上下文或限定词（对象 facet / Realm facet event）明确所指。 |
 | Relation | 关系边 | 对象间有向关系定义，如 `contains`、`mentions`、`depends_on`。 |
 | Event | 协议事件 | 协议传播和验证的基础事实单元（Envelope 的内容承载形式）。 |
 | Event Envelope | 事件外壳 | `event_id`、`actor_id`、`kind`、`payload`、`producer_proof` 等字段的签名封包。 |
@@ -173,7 +172,7 @@ see_also:
 | Patch | 字段增量（`ak.schema.patch.v1`） | `ak.schema.patch.v1` field 增量 payload 格式，统一表达 canonical object 字段级更新；路径与 op 规则见 [`event-and-patch.md` §4](../models/event-and-patch.md)。新对象的字段更新槽 SHOULD 通过 Patch 表达，不再造单字段 update event。 |
 | Push terminology layering | push / notification / notify / wakeup 词汇分层 | 四个词在 v1 严格分层，不互换：**Push** = transport 层（push gateway 投递）；**Notification** = projection object（`ak.notification` current state value，inbox 派生对象）；**Notify** = push rule action（`ak.push_rules` 的 action enum 值）；**Wakeup** = payload disclosure class（`ak.profile.push_gateway.blind_wakeup.v1` 等 wakeup 信封）。Normative prose MUST 按上述分层选词。 |
 | Display naming | display_name / title 命名规则 | `display_name` 用于 actor / user-facing identity profile 以及 device record 的用户可读设备名（可变、UI-only，无唯一性约束）；`title` 用于结构对象 Realm / Space 的人类可读名（可变、无唯一性约束）。v1 内两个字段不互改；新增 wire 字段按对象类别选用，不得用 `name`、`device_label` 等别名替代（见 [`common-fields.md` §3](../models/common-fields.md)）。 |
-| Home Realm | 主 Realm | 对象 `realm_id` 字段指向的 Realm；每个 object 有 exactly one home Realm，是该对象 metadata 授权、policy、capability、E2EE key 的根。Space、Strand、Message、Morph 等 canonical object 均通过 `realm_id` 解析 home Realm。 |
+| Home Realm | 主 Realm | 对象 `realm_id` 字段指向的 Realm；每个 object 有 exactly one home Realm，是该对象 metadata 授权、policy、capability、E2EE key 的根。Space、Strand、Message 等 canonical object 均通过 `realm_id` 解析 home Realm。 |
 | Group (capability subject) | 大写 Group（授权主体集合） | 大写 **Group** 表示作为 capability grant subject 的 principal / actor 集合（即"一组主体被授予同一 capability"），与 **MLS group**（小写，MLS 加密会话）无关。当两者并列出现时，prose MUST 加限定词：`capability subject Group` vs `MLS group`，不得仅写裸 `group`。 |
 | Provision vs Register vs Install | provision / register / install 用词分工 | 三者不互换：**provision** = principal 主体一等创建（如 `ak.self.agent.command.provision.v1`），主体身份进入协议线；**registration** = service / applet 描述符接入（如 `ak.applet.registration`），描述符进入 directory / registry；**install** = client-side 软件安装（应用商店安装、桌面安装），**不**进入 wire。Normative prose 描述 protocol 主体生命周期时 MUST 使用 provision，不得写 "install agent"。 |
 | InstallPlan | Applet 安装计划 | `ak.self.applet.install.command.preview.v1` 返回、`ak.self.applet.command.install.v1` 重新计算并用 `plan_digest` 绑定的 canonical plan。机器契约为 `ak.schema.applet_install_plan.v1`（[`schemas/applet-install-plan.schema.json`](../../artifacts/schemas/applet-install-plan.schema.json)）；`plan_digest` 按 [`applet-schema.md` §1b](../extensions/applet-schema.md) 对省略自身后的 InstallPlan canonical JSON 计算。 |

@@ -32,25 +32,7 @@ sidebar:
 
 默认多人会议 SHOULD 使用 SFU。
 
-## 3. Call Morph
-
-会议或通话 SHOULD 用标准 Morph 表示：
-
-```json fragment
-{
-  "morph_kind": "call",
-  "realm_id": "ak:realm:...",
-  "title": "Design review",
-  "fields": {
-    "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
-    "mode": "sfu",
-    "state": "ringing",
-    "started_at": null,
-    "ended_at": null
-  }
-}
-```
-Morph 中的 `call_id` 只是对已创建 Call 的引用；Morph 不创建 Call，也不得在 `ak.call.create` accepted 前先行发布。
+## 3. 通话生命周期
 
 `state`（通话生命周期，完整枚举、合法转换与终态见 §4.2）：
 
@@ -78,7 +60,7 @@ Morph 中的 `call_id` 只是对已创建 Call 的引用；Morph 不创建 Call�
   }
 }
 ```
-create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，因而使用与 Event 相同的 33-octet / 44-character content-bound token。只有在这条 Event accepted 后，才能签发媒体 token、发送 offer/answer/candidate/focus_join 信令、创建引用该 Call 的 Morph，或提交 `ak.call.state`。接收方对未解析到 accepted create 的任何引用 MUST fail closed，不得为裸 `call_id` 自动建立占位 Call。
+create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，因而使用与 Event 相同的 33-octet / 44-character content-bound token。只有在这条 Event accepted 后，才能签发媒体 token、发送 offer/answer/candidate/focus_join 信令，或提交 `ak.call.state`。接收方对未解析到 accepted create 的任何引用 MUST fail closed，不得为裸 `call_id` 自动建立占位 Call。
 
 后续状态以 durable event 记录：
 
@@ -333,7 +315,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 - `payload.visible_notice` MUST 显式为 `true`；客户端 MUST 对所有参会者显示录制中。
 - `payload.capture_metadata` MUST NOT 携带 `recording_start_event_id` 或 `transcript_start_event_id`：本 Event 的 ID 依赖 payload digest，写入自身 ID 会形成无解自引用。`capture_metadata.retention.consent_confirmed` MUST 为 `true`，否则 reducer 在创建 capture 领域状态 current state 前拒绝 `recording_consent_required`。Event 完成 digest / ID 校验后，reducer 按 `capture_kind` 把完整 accepted Event identity 写入对应 projected artifact current state；该 receiver-derived 字段不属于原 Event preimage。start event 原子写入 capture FSM 与独立 artifact current state，不能先进入捕获态再补交同意事实。
 - recording Start 的 `capture_metadata.key_ref` MUST 按 §5.3 冻结同接纳截点的真实 accepted winning MLS state；pending result 复制该 exact 引用。该字段不适用于 transcript Start，不替代原 consent、capability、当前 Service 或原签门。
-- `payload.recording_id` MUST 是该录制 artifact lifecycle 的稳定 opaque string，并进入 recording key exporter Context；缺失时 recording start event MUST `schema_violation` reject。它不是 `ak:*` typed ID；最终持久化产物仍通过 Arkret blob / Morph / artifact 引用暴露。由于 `recording_id` 是跨实现密钥派生输入（进入 §5 第 3 步的 `Context`），其 canonical 形态 MUST 由 `ak.call.state` recording start event 一次性固定并逐字节保留：取值 MUST 为 ASCII 子集 `[A-Za-z0-9._-]`、长度 1–128 字节；发送方写入后该字符串即为 canonical，**接收方 MUST NOT 做任何 normalize**（大小写折叠、Unicode NFC/NFKC、trim、re-encode 等），并 MUST 在所有引用该录制的 event / key 派生中逐字节复用 start event 的原值。任何对 `recording_id` 的本地规范化都会令派生出的 recording key 与发送方分裂、导致解密失败。
+- `payload.recording_id` MUST 是该录制 artifact lifecycle 的稳定 opaque string，并进入 recording key exporter Context；缺失时 recording start event MUST `schema_violation` reject。它不是 `ak:*` typed ID；最终持久化产物仍通过 Arkret blob / artifact 引用暴露。由于 `recording_id` 是跨实现密钥派生输入（进入 §5 第 3 步的 `Context`），其 canonical 形态 MUST 由 `ak.call.state` recording start event 一次性固定并逐字节保留：取值 MUST 为 ASCII 子集 `[A-Za-z0-9._-]`、长度 1–128 字节；发送方写入后该字符串即为 canonical，**接收方 MUST NOT 做任何 normalize**（大小写折叠、Unicode NFC/NFKC、trim、re-encode 等），并 MUST 在所有引用该录制的 event / key 派生中逐字节复用 start event 的原值。任何对 `recording_id` 的本地规范化都会令派生出的 recording key 与发送方分裂、导致解密失败。
 - 手动停止录制不注册独立 `ak.call.recording.stop` event；holder of `ak.call.record` 通过 `ak.call.state` 写 `recording_transition={recording_id,from:"recording",to:"stopped"}`。若同时携带 `recording_transition.capture_metadata`，其中的 `recording_start_event_id` 继续指向该段的 `ak.call.recording.start` 作为 provenance；该 capture metadata 写入独立 artifact current state，不进入 FSM transition op。`stopped` 是该录制段的终态，不要求产生 artifact；若 backend 已经产出可用 artifact，后续 MAY 以同一 `recording_start_event_id` 写 `to="ready"`，否则保持 `stopped`。
 - 同一通话允许多段录制。`ready` / `failed` / `stopped` 之后再次进入 `recording` 时，MUST 先接受新的 `ak.call.recording.start`，且新的 `recording_id` MUST 不同于该 call 任何既有 recording start 的 `recording_id`。物化投影 MAY 只展示最新捕获态，但历史段以各自 `ak.call.recording.start` 与后续 `ak.call.state` event 保持可审计。
 - 录制 artifact MUST 作为 encrypted Blob 或受控 media object 存储。
@@ -347,7 +329,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 - 录制结果 MUST 通过现有 `ak.call.state.recording_transition` 发布。`to="ready"` 的 `capture_metadata` MUST 是唯一 closed `{artifact}`，artifact MUST 符合 `call-recording-artifact.schema.json`。Realm/Call/recording_id、真实 start、原 init capability、produced_by、exporter label/context 和当前权限 MUST 与 accepted source 对齐。`blob_ref` 承诺 exact stored ciphertext bytes，MUST NOT 再携同原像 content_digest/ciphertext_digest；下载按该 ref 验字节，再独立执行 AEAD/AAD。duration/media_type/retention 等仅在 artifact 内，查询索引从其只读派生，外层镜像 MUST 拒绝。ready 原件 MUST 由原 recorder/current Media Service 真实签署，并使用现有已验证及保留的 `HistoricalProducerSignerFact::Service` 绑定当前 Event、Commit、fact digest、原签名和当前 installation/grant 门；仅声明 actor/executed_by 或放一个 producer_proof 字段不构成证据。该 Service 对完整 artifact/BlobRef 作签名责任承诺。ciphertext 可由既有合格 uploader 搬运，uploader 不必等于 producer，也不因此证明谁生产或加密；不得为重复身份门另造 Service 上传能力。原 start 的 consent 事实和当前 retention/policy/legal-hold 门仍全部必需；ready 不得重开撤回同意。stopped 不要求产物，failed 保留原 failure 诊断而 MUST NOT 携 artifact、明文片段或 backend URL。v1 不注册独立 recording.result/stop kind。
 录制与转写的 `failure_reason_code` 共用封闭 core 集：`media_negotiation_timeout` / `permission_denied` / `backend_unavailable` / `media_source_unavailable` / `storage_failed` / `policy_revoked` / `consent_withdrawn` / `integrity_failed`。扩展值 MUST 使用 `x_` 前缀并匹配 `^x_[a-z0-9_]{1,62}$`；其它值 MUST `schema_violation`。
 
-- 转写需要 `ak.call.transcribe`，转写文本应作为 Morph 或 Artifact，并遵守同一 Realm policy。
+- 转写需要 `ak.call.transcribe`，转写文本应作为 Artifact，并遵守同一 Realm policy。
 
 ### 5.1 转写生命周期（normative）
 

@@ -63,7 +63,7 @@ v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subk
 | `temporal` | `edit_window` | extension | `applies_to_actions=["ak.message.revise.own"]` + `message_edit_window` 限定自助编辑窗口。 | `ak.profile.chat_mvp.v1` |
 | `temporal` | `redact_window` | extension | `applies_to_actions=["ak.message.redact.own"]` + `message_redact_window` 限定自助撤回窗口。 | `ak.profile.chat_mvp.v1` |
 | `field_access` | （省略 = 列表比较） | core | 写入面 `allowed_write_fields` / `denied_write_fields`（§4.1 / §4.2）与读取面 `allowed_read_fields` / `denied_read_fields` / `sensitive_fields` / `sensitive_handling`（§4.3）。 | core |
-| `kind_restriction` | — | core | 对象类型 / Realm kind / Morph type / facet 限制。 | core |
+| `kind_restriction` | — | core | 对象类型 / Realm kind / facet 限制。 | core |
 | `scope_limitation` | （省略 = 普通 scope） | core | Realm / Strand / track 范围。 | core |
 | `scope_limitation` 带 `allowed_relation_kinds` / `allowed_*_container_refs` | — | extension | 看板 / 容器移动范围。 | `ak.profile.kanban_mvp.v1` |
 | `authority_control` | — | core | 再授权深度、路径、`authority_scope` 等。 | core |
@@ -178,7 +178,7 @@ Account Authority MUST 绑定 exact issuer、完整 AccountId（含 Station）�
 
 #### 3.2.2 合格活动与最小状态（normative）
 
-合格活动的封闭 action 集合由 `capability_action_registry.constraint_evaluation_contract.session_budget_contract.activity_actions` 登记：成功接受的消息创建／修改／撤回、reaction、Morph／Relation／RSVP 业务修改，以及成功交付的内容读取。接受写入或完成交付的服务 MUST 已验证当前 session holder、实际 action／scope 与完整授权；单纯通过认证、拒绝／失败、exact replay、后台同步扫描／订阅／轮询、read cursor／receipt／notification ack、presence、凭据 refresh、连接 heartbeat 与客户端活动声明都不得更新活动时间。未登记 action 不计入，不能凭客户端“前台”标志增加资格。同一业务读取若由自动化发起，仍只证明服务使用，不能据此声称人类在场；普通后台同步使用的扫描／订阅面不在此集合。
+合格活动的封闭 action 集合由 `capability_action_registry.constraint_evaluation_contract.session_budget_contract.activity_actions` 登记：成功接受的消息创建／修改／撤回、reaction、Relation／RSVP 业务修改，以及成功交付的内容读取。接受写入或完成交付的服务 MUST 已验证当前 session holder、实际 action／scope 与完整授权；单纯通过认证、拒绝／失败、exact replay、后台同步扫描／订阅／轮询、read cursor／receipt／notification ack、presence、凭据 refresh、连接 heartbeat 与客户端活动声明都不得更新活动时间。未登记 action 不计入，不能凭客户端“前台”标志增加资格。同一业务读取若由自动化发起，仍只证明服务使用，不能据此声称人类在场；普通后台同步使用的扫描／订阅面不在此集合。
 
 issuer 只在经认证的既有部署内执行路径上确认成功 outcome 后，以自身可信接受时间单调更新 last activity；不接受客户端时间或迟到服务报告中的历史时间倒填。服务间无法取得该确认时保留原事实或报 unknown，不伪造新公开活动上报 API。一个逻辑操作的重试只算第一次，不因重放重新更新时间。并发更新与会话终结必须串行化：先检查旧状态、有效期、当前撤销与 issuer 会话策略，再接受活动；已经到期／撤销的会话不能被本次请求、迟到 outcome、refresh 或重启复活。接收较旧结果不得回退 last activity；不能可靠恢复的状态按 unknown。
 
@@ -266,28 +266,20 @@ duration 使用 schema 定义的非负整数分量（年、月、周、日、时
   "allowed_object_kinds": [
     "strand",
     "message",
-    "morph",
     "space"
   ],
   "allowed_space_kinds": [
     "board",
     "list"
   ],
-  "allowed_morph_kinds": [
-    "document",
-    "customer_case"
-  ],
   "allowed_facets": [
     "stateful",
     "replyable",
     "documentable"
-  ],
-  "denied_morph_kinds": [
-    "credential"
   ]
 }
 ```
-`allowed_object_kinds` 只按对象类型收窄范围，不赋予能力。v1 中所有 Realm 同属一种安全边界、无 kind 区分，**不存在 Realm-kind 维度的约束**。需按结构收窄请用 `allowed_space_kinds`。**结构容器（看板、列、泳道、calendar bucket 等）由 Space 对象承担**——使用 `allowed_space_kinds` 收窄到 Space.kind（例如 `["board", "list"]` 或 profile 注册的新 kind）；allowed_space_kinds 不会把 Space 升级为独立 membership 或 E2EE 边界（Space 永远透明回退到所属 Realm）。Strand 没有顶层模式或业务分类约束；业务语义 SHOULD 通过 Realm schema/profile、`metadata.fields`、Relation、labels、Morph type 或 facet 约束表达。`allowed_facets` 只按 Realm schema / Morph profile 已声明的 facet hint 继续收窄范围，不授予写入、排序、状态转换或 renderer 能力，也不替代 `allowed_object_kinds` / `allowed_morph_kinds`。Morph 语义 SHOULD 通过 `allowed_morph_kinds` 和显式 profile 继续细分。
+`allowed_object_kinds` 只按对象类型收窄范围，不赋予能力。v1 中所有 Realm 同属一种安全边界、无 kind 区分，**不存在 Realm-kind 维度的约束**。需按结构收窄请用 `allowed_space_kinds`。**结构容器（看板、列、泳道、calendar bucket 等）由 Space 对象承担**——使用 `allowed_space_kinds` 收窄到 Space.kind（例如 `["board", "list"]` 或 profile 注册的新 kind）；allowed_space_kinds 不会把 Space 升级为独立 membership 或 E2EE 边界（Space 永远透明回退到所属 Realm）。Strand 没有顶层模式或业务分类约束；业务语义 SHOULD 通过 Realm schema/profile、`metadata.fields`、Relation、labels 或 facet 约束表达。`allowed_facets` 只按 Realm schema 已声明的 facet hint 继续收窄范围，不授予写入、排序、状态转换或 renderer 能力，也不替代 `allowed_object_kinds`。
 
 ## 6. 范围限制
 
@@ -338,7 +330,7 @@ duration 使用 schema 定义的非负整数分量（年、月、周、日、时
 ```
 `scope_limitation` 约束中的 `allowed_from_container_refs` / `allowed_to_container_refs` MUST 在授权判定中早于 operation 生效。这里的 container 是结构容器概念，不是新的对象类型或 ID 前缀；v1 标准容器由 Space 承担（例如 Board / List / 泳道）。目标 List 禁止写入、WIP 超限且无 override、或 `relation_kind` 不在 allow list 时，`ak.strand.move` 不得直接生效。
 
-`allowed_space_ids` / `denied_space_ids` MUST 使用 `ak:space:` ID；`allowed_from_container_refs` / `allowed_to_container_refs` 表达可移出 / 可移入的结构容器，也 MUST 使用 `ak:space:`（或 profile 明确声明的 `ak:strand:` / `ak:morph:` 容器对象）。Realm-wide 范围收窄应写在 resource selector 的 `realm:` 维度，不得把 `ak:realm:` 塞进 Space 或 container 字段。
+`allowed_space_ids` / `denied_space_ids` MUST 使用 `ak:space:` ID；`allowed_from_container_refs` / `allowed_to_container_refs` 表达可移出 / 可移入的结构容器，也 MUST 使用 `ak:space:`（或 profile 明确声明的 `ak:strand:` 容器对象）。Realm-wide 范围收窄应写在 resource selector 的 `realm:` 维度，不得把 `ak:realm:` 塞进 Space 或 container 字段。
 
 ### 6.4 服务出口与 presign 范围
 
@@ -804,7 +796,7 @@ MUST NOT 互用 nonce，也 MUST NOT 把一方的满足自动换算成另一方�
 `approval_mode` 的值集恰为 `{"before_commit"}`。v1 没有第二种审批模式，也没有任何「先立提案对象、
 再批准该对象」的路径：审批绑定的目标只能是 §9.2.3 的两支之一。已被移除的提案模式字段与
 绑定名由 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json)
-`hard_reject`，MUST NOT 以任何 `constraint_subkind=approval` 字段、Morph kind 或 evidence 成员
+`hard_reject`，MUST NOT 以任何 `constraint_subkind=approval` 字段 或 evidence 成员
 重新出现。`approval_threshold` / `timeout` 保留；没有独立 proposal 状态的 v1 不定义
 `auto_reject_on_timeout`，该成员不在 closed constraint 中，MUST `schema_violation`。
 
@@ -1379,8 +1371,7 @@ field_access 的 admit／deny 与§16.2.1的敏感读输出是两项独立义务
   "subject": "ak:did_core:webvh:z7JFwDcjH8CMYDmNUkUBhGpNN",
   "actions": [
     "ak.object.read",
-    "ak.strand.create",
-    "ak.morph.create"
+    "ak.strand.create"
   ],
   "resources": [
     {
@@ -1497,16 +1488,11 @@ Grant envelope 字段、签名规则与必填性以
     "effect": "allow",
     "allowed_object_kinds": [
       "strand",
-      "morph",
       "space"
     ],
     "allowed_space_kinds": [
       "board",
       "list"
-    ],
-    "allowed_morph_kinds": [
-      "document",
-      "customer_case"
     ],
     "allowed_facets": [
       "stateful",

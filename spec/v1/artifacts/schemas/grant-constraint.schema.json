@@ -360,18 +360,6 @@
         "type": "string"
       }
     },
-    "allowed_morph_kinds": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "denied_morph_kinds": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
     "allowed_space_kinds": {
       "type": "array",
       "items": {
@@ -512,14 +500,14 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^ak:(space|strand|morph):[A-Za-z0-9_-]{44}$"
+        "pattern": "^ak:(space|strand):[A-Za-z0-9_-]{44}$"
       }
     },
     "allowed_to_container_refs": {
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^ak:(space|strand|morph):[A-Za-z0-9_-]{44}$"
+        "pattern": "^ak:(space|strand):[A-Za-z0-9_-]{44}$"
       }
     },
     "active_strand_count_override_allowed": {

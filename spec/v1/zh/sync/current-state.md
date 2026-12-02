@@ -145,7 +145,6 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
 - `strand_watch`：以 `(strand_id, watcher_actor_id)` 选择 watch current value；值是
   `null` 或 `{level, level_public?}`，`expected_value` 只作 whole-value CAS，不进入结果；
 - `strand`：以 `strand_id` 选择 Strand；
-- `morph`、`space`：各以同名 `<kind>_id` 选择该对象的当前值，值就是对象自身的
   封闭 schema；`relation` 以封闭的 `payload.primary_conflict_domain`（single-component
   `canonical_json` composite）选择一个可直接写关系域，值是带 event-derived RelationId 的完整 Relation。
   create/update/tombstone 都写同一 domain subject并由 payload 的 exact `expected_commit_id` CAS；
@@ -160,7 +159,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
   Agent mode read 必须已获授权知道 exact Agent AccountId，不能用 guessed ID 探测私人参与；返回的 mode
   不授予 selector/profile 披露或第三方唤醒权。权限不足、不可见、未知或跨 Realm 统一
   `not_found`，不得通过 absence 分支枚举状态；generation/head/selector 不匹配一律 fail closed；
-  带物理 lifecycle 的四族（`morph` / `relation` / `space` /
+  带物理 lifecycle 的四族（`relation` / `space` /
   `strand`）的 `state` 成员**只由**专用 `ak.<kind>.archive` / `.restore` / `.tombstone` 写入，
   reducer 按 [`../models/common-fields.md` §5.2](../models/common-fields.md) 的 kind → state 映射
   以 `object_lifecycle_state` 产出，payload 不携带目标状态；普通 update MUST NOT 复活终态。
@@ -227,7 +226,7 @@ Realm、selector、generation 与来源，再重新确认并签新 Event；不�
 exact accepted Event replay 返回原 Commit，不重做当前 CAS，也不复活旧授权。
 
 **`expected_state_digest` 的摘要输入（normative）**：以 `expected_state_digest` 声明前态的 kind（`actor_profile`、
-Realm authority root、Morph、Space、Strand、Relation 等单值 family）一律使用同一算法：
+Realm authority root、Space、Strand、Relation 等单值 family）一律使用同一算法：
 `expected_state_digest = "sha256:" || lowercase_hex(SHA-256(RFC8785_JCS(v)))`，其中 `v` 是接纳事务冻结的该
 current state 的**完整当前 value**，逐字等于其 `value_schema_ref` 下的物化值（含 reducer 派生成员，
 不含 `revision`、`source_stream_ref` 或 selector），摘要输入**不加** domain 前缀。不相等时以不带 `reason_code`

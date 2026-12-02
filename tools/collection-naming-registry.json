@@ -233,16 +233,6 @@
     },
     {
       "file": "service-operation-dtos.schema.json",
-      "pointer": "/$defs/MorphPage",
-      "collection_field": "morphs",
-      "companion_fields": [
-        "has_more",
-        "next_cursor"
-      ],
-      "reason": "projection morph list paginates morphs"
-    },
-    {
-      "file": "service-operation-dtos.schema.json",
       "pointer": "/$defs/SpacePage",
       "collection_field": "spaces",
       "companion_fields": [

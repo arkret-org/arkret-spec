@@ -39,7 +39,7 @@ Arkret 采用 **Station + signed Event + identity registry + client-side project
 
 Arkret 不设置独立的第三方分发服务器角色。跨主体、跨组织传播通过参与方 Station 之间的同步与联邦完成。
 
-协作数据层使用 Realm 作为复制与授权边界。普通 Strand、Space、Message、Relation 事件均进入所属 Realm 的提交流。Morph 的扩展能力由 Realm schema 或 Morph profile 显式声明，facets 只提供查询提示。Morph MUST NOT 绕过标准对象的 kind、capability 或 reducer 规则。
+协作数据层使用 Realm 作为复制与授权边界。普通 Strand、Space、Message、Relation 事件均进入所属 Realm 的提交流。
 
 ### 2.0 容器选型参考（Container Selection Reference）
 
@@ -454,7 +454,7 @@ Arkret 固定以下架构取向：
 - 房间不是唯一世界模型
 - 消息也不是唯一原子单元
 - UI 不需要从聊天历史里推业务状态
-- 协议直接允许 Strand、Realm、Message、Morph 和 Relation 成为一等对象
+- 协议直接允许 Strand、Realm、Message 和 Relation 成为一等对象
 
 ## 6. 信任边界
 
@@ -572,12 +572,12 @@ Arkret 不打算做“两套系统”：
 
 - AI 写入的对象能被人类审阅
 - 人类创建的对象能被 AI 理解和引用
-- 卡片型 Strand、Message、Relation 和其他 Morph 对象可以互相链接
+- 卡片型 Strand、Message、Relation可以互相链接
 - 所有沉淀都能投影成可操作界面
 
 因此协议**不**定义统一的 agent memory subsystem。Agent 的运行时上下文（prompt、scratchpad、向量索引、缓存等）由各 agent runtime 自行管理，协议不约束其形式。协议只负责两件事：
 
-- **可审计长期沉淀**：agent 需要跨会话保留的结论、决策、研究、代码或报告 SHOULD 写成 agent 签名的 Event，落到 Strand / Message / Morph / Blob，进入 Realm 账本，与人类协作沉淀共用同一份事实层。
+- **可审计长期沉淀**：agent 需要跨会话保留的结论、决策、研究、代码或报告 SHOULD 写成 agent 签名的 Event，落到 Strand / Message / Blob，进入 Realm 账本，与人类协作沉淀共用同一份事实层。
 - **受控外部知识访问**：agent 可读取的 Realm、对象或派生摘要 MUST 通过显式的 capability grant 声明 `scope` 与 `visibility` 约束，受 capability 与 Realm policy 约束。
 
 这里"可审计长期沉淀"用 SHOULD，只约束**是否选择把某条沉淀落账**;它与下文 agent 署名的 MUST 相互独立——"沉淀可选"**不蕴含**"署名可选"。一旦选择以 Event 落账(尤其代表人类写入共享对象),署名规则即无条件适用:
@@ -596,7 +596,7 @@ Arkret v1 固定以下方向：
 - search / View projection 默认是客户端本地派生体验；受托搜索服务只能作为可选扩展
 - blob 是独立内容层
 - capability 是独立决策层
-- agent 输出通过 Message、卡片型 Strand、Morph、Relation 或 agent protocol session event 成为可审计协议事实
+- agent 输出通过 Message、卡片型 Strand、Relation 或 agent protocol session event 成为可审计协议事实
 - 同一数据既服务人类 UI，也服务 agent 上下文
 - confidentiality 与 portability 也是明确协议平面，而不是部署细节
 

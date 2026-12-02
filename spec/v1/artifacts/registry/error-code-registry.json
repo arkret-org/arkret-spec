@@ -1466,7 +1466,7 @@
       "code": "failed_precondition",
       "http_status": 409,
       "scope": "both",
-      "description": "Reducer state-machine or typed CAS precondition failed. A stale typed revision writes nothing and does not carry a generic current/current_state Problem extension; authorized current is obtained only through a separately registered read. Other failures may carry a registered reason_code in the {strand,space,morph}_not_active / _not_archived or {strand,space,morph,message,relation}_already_terminal families, or an object-specific reason such as space_parent_cycle. See zh/models/common-fields.md §5.1 and zh/sync/current-state.md §2.",
+      "description": "Reducer state-machine or typed CAS precondition failed. A stale typed revision writes nothing and does not carry a generic current/current_state Problem extension; authorized current is obtained only through a separately registered read. Other failures may carry a registered reason_code in the {strand,space}_not_active / _not_archived or {strand,space,message,relation}_already_terminal families, or an object-specific reason such as space_parent_cycle. See zh/models/common-fields.md §5.1 and zh/sync/current-state.md §2.",
       "type_uri": "https://arkret.org/problems/failed_precondition",
       "title": "Failed precondition",
       "status": "active"
@@ -1796,24 +1796,6 @@
         "service_call"
       ],
       "activation_condition": "Promote recording_denied to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "morph_profile_widens_schema_ref",
-      "http_status": 422,
-      "scope": "both",
-      "description": "Morph profile attempted to widen or replace schema_ref in a way that violates create-locked morph type rules.",
-      "type_uri": "https://arkret.org/problems/morph_profile_widens_schema_ref",
-      "title": "Morph profile widens schema ref",
-      "status": "active"
-    },
-    {
-      "code": "morph_kind_immutable",
-      "http_status": 422,
-      "scope": "both",
-      "description": "A Morph update attempted to change an immutable morph_kind after creation.",
-      "type_uri": "https://arkret.org/problems/morph_kind_immutable",
-      "title": "Morph kind immutable",
-      "status": "active"
     },
     {
       "code": "applet_already_registered",
@@ -4200,7 +4182,7 @@
       "applies_to": [
         "state_resolution"
       ],
-      "description": "Sub-reason for failed_precondition when a Strand / Message / Morph / Blob content or metadata write carries plaintext into a scope whose ak.mls.genesis is already accepted. An activated scope accepts only RFC 9420 application ciphertext. See zh/crypto-media/encryption-and-audit.md.",
+      "description": "Sub-reason for failed_precondition when a Strand / Message / Blob content or metadata write carries plaintext into a scope whose ak.mls.genesis is already accepted. An activated scope accepts only RFC 9420 application ciphertext. See zh/crypto-media/encryption-and-audit.md.",
       "status": "active"
     },
     {
@@ -4238,33 +4220,6 @@
         "state_resolution"
       ],
       "description": "The referenced moderation state cannot be verified as a complete valid projection. Read, write, and distribute paths MUST fail closed. See zh/governance/content-moderation.md.",
-      "status": "active"
-    },
-    {
-      "code": "morph_already_terminal",
-      "applies_to": [
-        "event_envelope",
-        "auth_decision"
-      ],
-      "description": "`ak.redaction` targeting a Morph is rejected because the target Morph is already in terminal state `redacted`.",
-      "status": "active"
-    },
-    {
-      "code": "morph_not_active",
-      "applies_to": [
-        "event_envelope",
-        "auth_decision"
-      ],
-      "description": "`ak.morph.archive` / `ak.morph.update` rejected because the target Morph is not in `active` state.",
-      "status": "active"
-    },
-    {
-      "code": "morph_not_archived",
-      "applies_to": [
-        "event_envelope",
-        "auth_decision"
-      ],
-      "description": "`ak.morph.restore` rejected because the target Morph is not in `archived` state.",
       "status": "active"
     },
     {
@@ -4377,7 +4332,7 @@
       "applies_to": [
         "event_envelope"
       ],
-      "description": "An `ak.schema.patch.v1` `$op=\"unset\"` addressed a redactable content-carrier slot. The normative path set is registry/redactable-field-registry.json (Message / Morph content pairs; Strand Description and synthesis content pairs) plus any Realm-schema field marked `redactable: true`; the description here is not the criterion. Absence of a content slot on the materialized object is reserved for `never authored` and `cleared by redaction`, so an ordinary update MUST NOT remove it. This is a slot-existence rule, not a capability boundary: `$op=\"set\"` on the same path is ordinary authoring and MUST be accepted even when the new value carries an empty body, and no patch op can reproduce the whole-object, terminal, audit-committed effect of redaction. `metadata`, `encrypted_metadata`, `metadata.title`, `metadata.summary` and paths under `metadata.fields` are NOT covered and MUST accept `$op=\"unset\"`. See zh/models/event-and-patch.md §4.2.4.",
+      "description": "An `ak.schema.patch.v1` `$op=\"unset\"` addressed a redactable content-carrier slot. The normative path set is registry/redactable-field-registry.json (Message content pairs; Strand Description and synthesis content pairs) plus any Realm-schema field marked `redactable: true`; the description here is not the criterion. Absence of a content slot on the materialized object is reserved for `never authored` and `cleared by redaction`, so an ordinary update MUST NOT remove it. This is a slot-existence rule, not a capability boundary: `$op=\"set\"` on the same path is ordinary authoring and MUST be accepted even when the new value carries an empty body, and no patch op can reproduce the whole-object, terminal, audit-committed effect of redaction. `metadata`, `encrypted_metadata`, `metadata.title`, `metadata.summary` and paths under `metadata.fields` are NOT covered and MUST accept `$op=\"unset\"`. See zh/models/event-and-patch.md §4.2.4.",
       "status": "active"
     },
     {

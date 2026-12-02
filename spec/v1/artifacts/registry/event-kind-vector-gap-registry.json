@@ -30,21 +30,6 @@
       "rationale": "Moderation decision lift lacks a directly searchable vector."
     },
     {
-      "event_kind": "ak.morph.restore",
-      "priority": "normal",
-      "rationale": "Morph restore transition lacks a directly searchable vector."
-    },
-    {
-      "event_kind": "ak.morph.stage.set",
-      "priority": "normal",
-      "rationale": "Morph stage transition lacks a directly searchable vector."
-    },
-    {
-      "event_kind": "ak.morph.update",
-      "priority": "normal",
-      "rationale": "The earlier lexical scan counted required_capability_actions as Event evidence. Once permission lists are excluded, this existing kind has no directly searchable admission/vector evidence. This row records the preexisting coverage gap; it does not change the protocol or claim that the Event is covered."
-    },
-    {
       "event_kind": "ak.realm.plaintext_visible_services",
       "priority": "critical",
       "rationale": "Plaintext service visibility and bootstrap gating lack a directly searchable vector."

@@ -39,7 +39,6 @@ SCALAR_PARAMETER_REFS = {
     "snapshot_id": "common-ids.schema.json#/$defs/realm_snapshot_id",
     "transaction_id": "recovery-authority.schema.json#/$defs/transaction_id",
     "receipt_id": "erasure-receipt-operations.schema.json#/$defs/receipt_id",
-    "morph_id": "morph.schema.json#/properties/id",
     "strand_id": "strand.schema.json#/properties/id",
     "backup_id": "agent-operations.schema.json#/$defs/backup_id",
     "series_id": "agent-operations.schema.json#/$defs/backup_series_id",

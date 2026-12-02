@@ -240,7 +240,7 @@ Arkret v1 core conformance 要求如下：
 - **Cache-only,不解析替代 `did:web` document**：对既有 `did:webvh` identity，fallback 期间 resolver MAY 返回此前已验证的本地 cache；MUST NOT 把同 hosting domain 拼成另一条 `did:web` identity。独立注册的 `did:web` human anchor 仍按自己的 adapter/trust profile 处理，两者不能互换。
 - 该 fallback 只决定**需要 current DID authority** 的操作能否消费 cached method evidence；它不得成为 human PCR、device、capability、MLS、membership、session 或 account lifecycle 的全局运行模式。下列集合只描述 resolver 自己可提供的 current-DID 结果：
   - Allowed: 已缓存 DID Document 的本地展示(handle 解析、display name 渲染)
-  - Allowed: 已缓存对象的本地展示(已存在的 Strand / Message / Space / Morph 渲染)
+  - Allowed: 已缓存对象的本地展示(已存在的 Strand / Message / Space 渲染)
   - Allowed: 已缓存对象的本地搜索 / 本地索引查询
   - Allowed: 已收到 snapshot 的签名校验与 `current_state_entries` 比对，或 RealmCommit 的 `commit_id` 重算（分别按各自承诺规则用于本地一致性自检；重算成功本身不授予权限）
   - Out of scope: Event/RealmCommit ingress、联邦 transaction、client sync、capability freshness、session、Snapshot witness 与账号操作继续验证各自 accepted authority；它们不得仅因 resolver degraded 被拒绝

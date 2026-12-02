@@ -30,10 +30,10 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 
 | Registry | 计数（CI 校验，与 registry 精确一致） | Canonical 文件 |
 | --- | --- | --- |
-| Event kind（active） | 133 | `artifacts/registry/event-kind-registry.json` |
-| Schema | 233 | `artifacts/registry/schema-registry.json` |
-| Typed ID kind | 45 | `artifacts/registry/id-kind-registry.json` |
-| Service operation | 218 | `artifacts/registry/operation-registry.json` |
+| Event kind（active） | 128 | `artifacts/registry/event-kind-registry.json` |
+| Schema | 231 | `artifacts/registry/schema-registry.json` |
+| Typed ID kind | 44 | `artifacts/registry/id-kind-registry.json` |
+| Service operation | 216 | `artifacts/registry/operation-registry.json` |
 | Claimable conformance profile | 57 | `artifacts/profiles/conformance-profiles.json` |
 | Profile id references | 76 | `artifacts/profiles/conformance-profiles.json` |
 

@@ -16,8 +16,8 @@ FIELDS = ('max_duration', 'max_session_duration', 'inactivity_timeout')
 ACTIVITY_ACTIONS = [
     'ak.message.create', 'ak.message.revise', 'ak.message.revise.own',
     'ak.message.redact', 'ak.message.redact.own', 'ak.reaction.add',
-    'ak.reaction.remove', 'ak.morph.create', 'ak.morph.update',
-    'ak.morph.stage.set', 'ak.relation.create', 'ak.relation.update',
+    'ak.reaction.remove',
+    'ak.relation.create', 'ak.relation.update',
     'ak.relation.tombstone', 'ak.rsvp.set', 'ak.object.read_content',
     'ak.self.blob.resource.get.v1',
 ]

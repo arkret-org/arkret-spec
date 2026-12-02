@@ -118,14 +118,6 @@
       ]
     },
     {
-      "document": "spec/v1/zh/models/morph.md",
-      "schema_ref": "morph.schema.json#",
-      "external_field_mentions": [
-        "event_id",
-        "morph_kind_profiles"
-      ]
-    },
-    {
       "document": "spec/v1/zh/models/private-objects.md",
       "schema_ref": "notification.schema.json#",
       "external_field_mentions": []

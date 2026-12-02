@@ -157,8 +157,8 @@ class ReducerManagedPathLintTest(unittest.TestCase):
 
     def test_unknown_event_kind_owner_is_rejected(self) -> None:
         registry = self._mutate()
-        morph = self._object(registry, "morph")
-        morph["forbidden_patch_paths"][0]["owner"] = "ak.morph.retype"
+        strand = self._object(registry, "strand")
+        strand["forbidden_patch_paths"][0]["owner"] = "ak.strand.retype"
         errors = self._run(registry)
         self.assertTrue(
             any("unknown or inactive event kind" in error for error in errors), errors

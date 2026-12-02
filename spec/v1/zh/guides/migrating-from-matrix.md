@@ -16,7 +16,7 @@ updated: 2026-07-13
 
 Matrix 的核心抽象是 **room + event graph + homeserver federation**，重点服务实时通信、群聊、桥接和开放联邦。
 
-Arkret 的核心抽象是 **signed Event + 逐 stream authority commit log + Realm + Space + Strand + Message + Morph + Relation + capability**（canonical 对象清单以 [`index.md` §1](../index.md) 为准），其中 Realm 是 security boundary、Space 是结构容器（Board / List / 等），重点服务可审计的协作对象、任务、看板、agent 协作和多视图投影。
+Arkret 的核心抽象是 **signed Event + 逐 stream authority commit log + Realm + Space + Strand + Message + Relation + capability**（canonical 对象清单以 [`index.md` §1](../index.md) 为准），其中 Realm 是 security boundary、Space 是结构容器（Board / List / 等），重点服务可审计的协作对象、任务、看板、agent 协作和多视图投影。
 
 因此二者可以互联或桥接，但协议根不同。
 
@@ -24,7 +24,7 @@ Arkret 的核心抽象是 **signed Event + 逐 stream authority commit log + Rea
 
 | 维度 | Matrix | Arkret |
 | --- | --- | --- |
-| 数据根 | Room 内事件流与 room state。 | Realm 内授权 Event 集合，归约为 Realm、Strand、Message、Morph、Relation；看板与列容器是独立的 Space 对象（`ak:space:`），永远住在某 Realm 内。 |
+| 数据根 | Room 内事件流与 room state。 | Realm 内授权 Event 集合，归约为 Realm、Strand、Message、Relation；看板与列容器是独立的 Space 对象（`ak:space:`），永远住在某 Realm 内。 |
 | 主要用途 | 即时通信、群聊、VoIP 信令、桥接通信网络。 | 协作对象、任务/看板、聊天/话题、agent 协作、审计工作流。 |
 | 服务器模型 | Homeserver 是用户账号、room 参与和联邦传播的核心服务。 | Station 是 principal 控制或显式委托的服务边界；Events、Sync、Blob、Policy 分层。 |
 | 真相源 | Room event graph 与状态解析。 | Actor/device/service 签名 Event Envelope，加上 Realm reducer；搜索和 View projection 都是派生层。 |
@@ -59,7 +59,7 @@ Arkret Applet 的差异不是简单“更强”，而是粒度不同：
 Matrix 可以通过 bot、appservice 或 bridge 接入 AI，但 AI 不是 Matrix 的协议根对象。Arkret 从对象模型开始就把 agent 纳入：
 
 - agent 可以是 principal、Actor、capability subject。
-- agent 输出可以写入 Message、Strand、Morph 或 Relation。
+- agent 输出可以写入 Message、Strand 或 Relation。
 - agent 权限采用窄范围、短时效、可撤销、可审计（规范见 [`identity/key-management.md`](../identity/key-management.md) §3 agent key）。
 - agent 间协作场景可以显式升级到外部 agent 协议桥接或企业私有 agent API，并将 session、status、artifact、result 回写 Arkret。
 - Arkret 把协作事实、授权边界、审计摘要和最终结果放入协议账本，不把每个 token 或 tool call 都建模为 durable Event。
@@ -197,7 +197,7 @@ Arkret 比 Matrix 多覆盖的：DID-rooted inception、principal control event 
 
 Matrix 可以承载很多非聊天数据，但它的协议根仍是 room event。
 
-Arkret 从一开始把 Strand、Realm、Space、Message、Morph 和 Relation 都作为协作对象处理；看板与列容器是 Space（`ak:space:`），住在 Realm 内但本身不是安全边界。聊天只是讨论 projection 的一种常见场景，不是所有业务状态的唯一载体。
+Arkret 从一开始把 Strand、Realm、Space、Message 和 Relation 都作为协作对象处理；看板与列容器是 Space（`ak:space:`），住在 Realm 内但本身不是安全边界。聊天只是讨论 projection 的一种常见场景，不是所有业务状态的唯一载体。
 
 ### 5.2 Power level 与 capability
 
@@ -205,7 +205,7 @@ Matrix power level 适合 room 内角色治理。
 
 Arkret capability 更适合细粒度协作系统：
 
-- 可以限定 Realm、Space、Strand、Message、Morph、Relation，以及 `space.kind`、字段、时间、设备、速率、审批条件。
+- 可以限定 Realm、Space、Strand、Message、Relation，以及 `space.kind`、字段、时间、设备、速率、审批条件。
 - 可以委托给 agent、Applet、设备、组织角色或外部服务。
 - 可撤销、可审计，并与持久治理策略分离。
 

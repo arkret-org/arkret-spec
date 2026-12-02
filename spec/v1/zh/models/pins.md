@@ -18,7 +18,7 @@ see_also:
 
 ## 1. 范围
 
-Shared pin 是进入 Realm reducer 的共享投影事实，用于把 Message、Strand、Morph、Relation 或其它可引用对象固定在某个共享范围中。个人保存 / 收藏不使用 shared pin；它们由 [personal-productivity.md](./personal-productivity.md) 的 account data 表达。
+Shared pin 是进入 Realm reducer 的共享投影事实，用于把 Message、Strand、Relation 或其它可引用对象固定在某个共享范围中。个人保存 / 收藏不使用 shared pin；它们由 [personal-productivity.md](./personal-productivity.md) 的 account data 表达。
 
 **架构决策（normative boundary）**：Pin 有意不建模为 `Relation.kind=pinned`。Relation 表达对象之间可查询、可参与图遍历的语义边；Pin 表达某个 projection home 的有序 UI roster，`pin_scope` 不是关系端点或安全边界，且 reorder 是高频 CAS 排序操作。把 Pin 放入 Relation 会让 UI 排序边进入通用关系图、改变 graph query / relation-kind registry 语义并混淆 scope。实现 MUST 使用本文件的 pin current state 与三类 event，MUST NOT 以 `Relation` 代替 shared Pin。
 
@@ -36,7 +36,7 @@ Pin payload 使用 `pin_scope`，MUST NOT 使用裸 `scope` 或 scope-reference 
 
 Pin MUST 按原始目标已接纳的 Realm 和调用者的读取权核验，拒绝跨 Realm 的目标且不得泄露其存在性。
 
-Pin note 若存在 MUST 使用 `EncryptedPayload` 加密；v1 不提供 plaintext-visible note 分支。需要公开说明时应创建普通 Message / Morph 并 pin 该对象，不得把 Pin 元数据变成额外明文通道。
+Pin note 若存在 MUST 使用 `EncryptedPayload` 加密；v1 不提供 plaintext-visible note 分支。需要公开说明时应创建普通 Message 并 pin 该对象，不得把 Pin 元数据变成额外明文通道。
 
 ## 4. Events
 

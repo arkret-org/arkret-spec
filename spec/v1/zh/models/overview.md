@@ -19,7 +19,7 @@ see_also:
 
 ## 1. 目标
 
-Arkret 的核心数据模型是一张以 Realm 为边界、以标准对象和开放 Morph 共同组成的可审计协作图。本目录定义协作图中所有标准对象的语义、字段、行为与互相之间的关系。
+Arkret 的核心数据模型是一张以 Realm 为边界、以标准对象组成的可审计协作图。本目录定义协作图中所有标准对象的语义、字段、行为与互相之间的关系。
 
 阅读建议：
 
@@ -42,7 +42,6 @@ DID 的使用边界见 [common-fields.md §4.1](./common-fields.md#41-did-适用
 | `ak:space:` | Space | 产品结构容器与导航节点（project / folder / board / list / section ...），通过 `realm_id` 解析安全边界 | [realm-and-space.md](./realm-and-space.md) |
 | `ak:strand:` | Strand | 统一协作主对象（task / decision / incident / channel ...） | [strand-and-message.md](./strand-and-message.md) |
 | `ak:message:` | Message | Strand `discussion` track 时间线消息 | [strand-and-message.md](./strand-and-message.md) |
-| `ak:morph:` | Morph | 开放形态对象，承载扩展业务类型 | [morph.md](./morph.md) |
 | `ak:relation:` | Relation | 一等关系对象（contains / replies_to / depends_on ...） | [relation.md](./relation.md) |
 | `ak:actor_profile:` | Actor Profile | Actor 在协作图中的展示镜像 | [actor.md](./actor.md) |
 | `ak:event:` | Event | 签名事件，reducer 输入与审计事实 | [event-and-patch.md](./event-and-patch.md) |
@@ -55,7 +54,7 @@ DID 的使用边界见 [common-fields.md §4.1](./common-fields.md#41-did-适用
 | `ak:capability:` | Capability Definition | abstract capability definition reference（非签名 grant；签名 grant 用 `ak:grant:`）。真源见 [`id-kind-registry.json` `capability` 条目](../../artifacts/registry/id-kind-registry.json)。 | [governance-objects.md](./governance-objects.md) |
 | `ak:grant:` | Capability Grant | 授权委派 | [governance-objects.md](./governance-objects.md) |
 | `ak:invite:` | Invite | Realm 加入引导 | [governance-objects.md](./governance-objects.md) |
-| `ak.schema.*` | Schema | 标准对象 / Morph type / facet / event 的结构与约束 | [governance-objects.md](./governance-objects.md) |
+| `ak.schema.*` | Schema | 标准对象 / facet / event 的结构与约束 | [governance-objects.md](./governance-objects.md) |
 
 ### 2.3 派生 / 私有对象
 
@@ -95,7 +94,6 @@ flowchart TB
         direction TB
         Space["ak:space:<br/>kind=board / list / ..."]
         Strand["ak:strand:"]
-        Morph["ak:morph:"]
         Msg["ak:message:<br/>(discussion 时间线)"]
         Rel["ak:relation:"]
 
@@ -103,7 +101,6 @@ flowchart TB
         Space -- "parent_space_id（同 Realm）" --> Space
         Strand -- "tracks.discussion" --> Msg
         Rel -. "from_ref / to_ref" .-> Strand
-        Rel -. "from_ref / to_ref" .-> Morph
         Rel -. "from_ref / to_ref" .-> Space
     end
 
@@ -146,22 +143,13 @@ Space 层级通过 Space 自己的 `parent_space_id` + `ak.space.parent` 表达�
 
 - `strand`：统一协作主对象。它承载 `metadata.title` / `metadata.summary` / `content` 等基础字段，并通过 track primary 解析规则决定默认进入哪个 track。
 - `message`：Strand `discussion` track 中的消息。
-- `morph`：开放形态对象，用于业务扩展、未知类型和实验对象。
 - `space`：Realm 内部的结构容器（`kind=board` / `kind=list` / 其他 profile 注册的形态）。
 
 标准对象 MAY 暴露 schema/profile 已声明的 `facets` 来辅助展示或查询，但它的核心职责不依赖 facets 才成立。实现不得要求标准对象先声明 facet 才能承认其主语义。
 
-### 3.3 Morph 是开放对象
-
-`morph` 表示协议未固化为标准类型的协作对象，适合插件、未来标准类型实验、外部系统镜像、低频弱互操作扩展数据。
-
-Morph 的可见能力可以由 Realm schema / Morph profile 声明，并通过 `facets` 暴露给 客户端、本地搜索或插件。实现遇到未知标准类型 SHOULD fail closed；遇到未知 Morph facet SHOULD 保留数据，但不得让未知 facet 绕过 schema、capability、policy 或 encryption 约束。
-
-Facet 字符串本身不是规范性 reducer 或授权来源。任何会改变写入权限、状态转换、排序、包含关系、事件有效性或跨实现 wire 行为的能力，MUST 由明确 schema/profile/event kind/capability action 定义。详情见 [morph.md](./morph.md)。
-
 ### 3.4 Relation 是一等对象
 
-跨对象语义 MUST 使用 `relation` 表达，而不是藏在对象字段里。Relation 连接的是对象引用：标准字段 `from_ref` / `to_ref` 指向 canonical 对象的 `ak:<kind>:` typed ID，合法端点 kind 的权威集合（`realm` / `space` / `actor_profile` / `strand` / `message` / `morph` / `relation` / `event` / `blob`）见 [relation.md §1](./relation.md) 与 [relation.schema.json](../../artifacts/schemas/relation.schema.json)。Actor 端点 MUST 直接使用该 actor 的完整结构化 ActorId（包括 Station 归属），MUST NOT 使用裸 DID 或字符串化 JSON；`ak:actor_profile:` 只表示展示镜像对象，不能代替 Actor 端点（见 [common-fields.md §4.1](./common-fields.md#41-did-适用边界)）。
+跨对象语义 MUST 使用 `relation` 表达，而不是藏在对象字段里。Relation 连接的是对象引用：标准字段 `from_ref` / `to_ref` 指向 canonical 对象的 `ak:<kind>:` typed ID，合法端点 kind 的权威集合（`realm` / `space` / `actor_profile` / `strand` / `message` / `relation` / `event` / `blob`）见 [relation.md §1](./relation.md) 与 [relation.schema.json](../../artifacts/schemas/relation.schema.json)。Actor 端点 MUST 直接使用该 actor 的完整结构化 ActorId（包括 Station 归属），MUST NOT 使用裸 DID 或字符串化 JSON；`ak:actor_profile:` 只表示展示镜像对象，不能代替 Actor 端点（见 [common-fields.md §4.1](./common-fields.md#41-did-适用边界)）。
 
 跨 Realm 引用规则、结构性 Relation 的本地约束（如 `contains` / `belongs_to` 不可跨 Realm）见 [relation.md](./relation.md)。
 
@@ -182,8 +170,6 @@ Realm 内置投影读取已授权业务对象，使用查询、筛选和排序�
 - 新字段优先 optional。
 - 既有字段不得静默改变语义。
 - reducer 和客户端 MUST 保留 schema 允许但实现未识别的字段（canonical envelope 层 schema 未声明的字段按 [event-and-patch.md](./event-and-patch.md) §2.2 拒绝），但 MUST NOT 让这些字段绕过 capability、schema、policy 或加密约束。
-- UI 遇到未知 Morph type SHOULD 降级为 generic Morph card。
-- 标准对象不得阻止 Realm 定义自定义 Morph type。
 
 ## 4. 阅读路径（Reading Paths）
 
@@ -196,7 +182,6 @@ Realm 内置投影读取已授权业务对象，使用查询、筛选和排序�
 | Realm 边界、看板 / 列 / 容器、位置语义 | [realm-and-space.md](./realm-and-space.md) |
 | Agent Sidecar 独立对象、派生 access、backing scope 与 private context | [sidecar.md](./sidecar.md) |
 | Strand / track / discussion / Message | [strand-and-message.md](./strand-and-message.md) |
-| Morph 类型、facets、扩展 | [morph.md](./morph.md) |
 | Relation 基数、跨 Realm、冲突 | [relation.md](./relation.md) |
 | Actor、Actor Profile | [actor.md](./actor.md) |
 | Schema / Policy / Capability Grant / Invite | [governance-objects.md](./governance-objects.md) |

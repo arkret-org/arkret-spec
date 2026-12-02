@@ -53,10 +53,9 @@
             "realm",
             "strand",
             "thread",
-            "message",
-            "morph"
+            "message"
           ],
-          "description": "Read-scope discriminator from the same family as read-cursor.schema.json; each schema declares its own supported subset (receipt additionally supports message/morph; cursor additionally supports space). kind='thread' selects the reply sub-timeline rooted at a message (zh/discovery/read-receipts.md §5); thread is a projection selector, not a first-class protocol object.",
+          "description": "Read-scope discriminator from the same family as read-cursor.schema.json; each schema declares its own supported subset (receipt additionally supports message; cursor additionally supports space). kind='thread' selects the reply sub-timeline rooted at a message (zh/discovery/read-receipts.md §5); thread is a projection selector, not a first-class protocol object.",
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
             "authority": "read-receipt.schema.json#/properties/read_scope/properties/kind",
@@ -65,14 +64,13 @@
               "realm",
               "strand",
               "thread",
-              "message",
-              "morph"
+              "message"
             ]
           }
         },
         "object_ref": {
           "type": "string",
-          "pattern": "^ak:(realm|strand|message|morph):[A-Za-z0-9_-]{44}$",
+          "pattern": "^ak:(realm|strand|message):[A-Za-z0-9_-]{44}$",
           "description": "Required when kind is anything other than 'realm'. Thread read scopes reference the root message."
         },
         "track_name": {
@@ -271,33 +269,6 @@
             "properties": {
               "object_ref": {
                 "pattern": "^ak:message:[A-Za-z0-9_-]{44}$"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "morph",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "read-receipt.schema.json#/properties/read_scope/allOf/4/if/properties/kind",
-                  "owner": "read-receipt.schema.json#/properties/read_scope/allOf/4/if/properties/kind",
-                  "values": [
-                    "morph"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "properties": {
-              "object_ref": {
-                "pattern": "^ak:morph:[A-Za-z0-9_-]{44}$"
               }
             }
           }

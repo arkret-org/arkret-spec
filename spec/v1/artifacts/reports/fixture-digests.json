@@ -214,7 +214,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/event-kind-payload-coverage-fixture.json",
-      "sha256": "36c50c29d7bfadc462e9a43642812d56bb65bf90ce7ee0def0a4f0b18a2d42bb"
+      "sha256": "3d36c70847fb2194e677542440be954402e1de32492eedd7275b2460bb3092d2"
     },
     {
       "path": "spec/v1/artifacts/fixtures/event-payload-value-closure-fixture.json",
@@ -458,7 +458,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/redaction-fixture.json",
-      "sha256": "17fba984c44a065c0cd14d653c104382244406047a7c498abe705cd97ad13fc0"
+      "sha256": "40b37a8ad78a4991f3a46a067e1e3aab9ebae7b3be0b9d97515bf0cb8c85abbc"
     },
     {
       "path": "spec/v1/artifacts/fixtures/registered-atomic-unit-and-watch-audit-fixture.json",

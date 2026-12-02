@@ -73,7 +73,7 @@ see_also:
 | Trello 看板 / 列 / 卡片 | Board/List 是 Space.kind；卡片是 Strand；拖拽位置是 `ak.strand.move` / Relation 派生投影。 | `models/realm-and-space.md`、`models/views.md` |
 | Jira issue / workflow / issue links | Issue 对应 Strand；粗粒度进度是 `stage`；细粒度 workflow 由 Realm profile 声明；依赖、阻塞、指派是 Relation。 | `models/strand-and-message.md`、`models/relation.md`、`models/common-fields.md` |
 | Watchers / 通知规则 / 勿扰 | Watch current state 决定是否关注；push rule 决定如何投递；DND 和 blocklist 属于 actor-private account data。 | `models/strand-and-message.md` §8、`discovery/push-notifications.md`、`discovery/client-preferences.md` |
-| 小程序 / Bot / Agent / 外部集成 | Applet/Agent 是扩展主体或服务；共享结果仍要落为 Event、Strand、Message、Morph 或 Relation。外部 runtime 的私有协议 session 不进入 Arkret 共享 history。 | `extensions/applet-integration.md`、`models/extension-objects.md` |
+| 小程序 / Bot / Agent / 外部集成 | Applet/Agent 是扩展主体或服务；共享结果仍要落为 Event、Strand、Message 或 Relation。外部 runtime 的私有协议 session 不进入 Arkret 共享 history。 | `extensions/applet-integration.md`、`models/extension-objects.md` |
 
 ## 3. 核心概念边界
 
@@ -84,11 +84,10 @@ see_also:
 - Organization 是一种 Principal，负责治理、签发、服务委派和官方背书。
 - Organization 不是 Realm；Realm 是协作数据边界。
 
-### 3.2 Realm / Standard Objects / Morph / 内置投影
+### 3.2 Realm / Standard Objects / 内置投影
 
 - Realm 是复制、授权、schema、policy、membership、history visibility 和 E2EE 的边界。
 - Strand、Message 和 Realm workflow 容器是协议标准对象，拥有明确主语义和 reducer。
-- Morph 是开放对象，用于 schema / profile 扩展类型；facets 是 schema/profile 声明后的能力提示和查询标签，不是对象身份，也不是授权、状态机、排序或 reducer 语义的唯一来源。
 - Strand 通过 track primary 解析规则选择默认入口；`synthesis` / `discussion` track 分别承载独立正式记录正文与 Message 讨论时间线。Strand 顶层 `content` 始终是 Description，不属于任何 track。各 track 沿用所属 Realm 的访问边界；写入权限仍可由 action、字段及 track constraints 收窄。
 - 内置页面从已授权的业务对象派生。
 
@@ -153,7 +152,6 @@ see_also:
 | `models/strand-and-message.md` | Strand（统一协作主对象）、tracks（synthesis / discussion）、Watch / 通知订阅模型（`watches` Relation + server_revision_cas current state + 投影脱敏）、Message、chat 模式、冲突收敛、ephemeral 信号。 |
 | `models/calendar-event.md` | Calendar Strand 的 `schema_refs` 激活、schedule fields、LocalDateTime 半开区间、RFC 8984 recurrence v1 子集、TZDB 版本绑定、schedule revision checkpoint、attendees 与 `ak.rsvp.set` 完整 entry 收敛。 |
 | `models/sidecar.md` | Agent Sidecar 独立对象、Event-derived 身份、native scope、Realm-scoped desired/effective 派生集合、独立 MLS、context view 映射、存在性隐私与专用 UI 不变量。 |
-| `models/morph.md` | Morph 开放对象、`morph_kind` 合并优先级、标准 facets、schema evolution。 |
 | `models/relation.md` | Relation 一等关系、标准 `relation_kind` 与基数、跨 Realm 规则、关系记录与应用规则边界、冲突处理。 |
 | `models/actor.md` | Actor 与 Actor Profile、`actor_kind`、accountability。 |
 | `models/agent-interaction.md` | Realm-scoped Agent 公开／私人模式、controller-only current/CAS、成员披露边界、消息路由、共享执行门及私有上下文隔离。 |

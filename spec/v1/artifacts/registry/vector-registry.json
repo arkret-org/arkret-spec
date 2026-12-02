@@ -4137,13 +4137,13 @@
       ]
     },
     {
-      "vector_id": "ak.vector.redaction.strand_morph_redacted_content_slot_absent.v1",
+      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "status": "active",
       "domain": "redaction",
       "applies_to_fixtures": [
         "redaction-fixture.json"
       ],
-      "description": "Strand state=redacted forbids both its Description pair (content / encrypted_content) and tracks.synthesis content pair; Morph forbids its content pair. An object carrying any applicable slot alongside state=redacted MUST fail its schema, the redact post-state with all slots absent MUST validate, and state=archived MUST keep the slots legal.",
+      "description": "Strand state=redacted forbids both its Description pair (content / encrypted_content) and tracks.synthesis content pair.. An object carrying any applicable slot alongside state=redacted MUST fail its schema, the redact post-state with all slots absent MUST validate, and state=archived MUST keep the slots legal.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/redaction-fixture.json"
       ]

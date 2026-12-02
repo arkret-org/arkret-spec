@@ -65,11 +65,11 @@ REASON_CODE = "patch_unset_redactable_field"
 
 # The prose bullet list is `- <ObjectName>: `path`、`path``; the trailing bullet
 # delegates Realm-defined fields to the Realm schema and carries no path.
-PROSE_BULLET_RE = re.compile(r"^- (Message|Strand|Morph): (.+)$", re.MULTILINE)
+PROSE_BULLET_RE = re.compile(r"^- (Message|Strand): (.+)$", re.MULTILINE)
 
 BACKTICK_TOKEN_RE = re.compile(r"`([^`]+)`")
 
-PROSE_OBJECT_KINDS = {"Message": "message", "Strand": "strand", "Morph": "morph"}
+PROSE_OBJECT_KINDS = {"Message": "message", "Strand": "strand"}
 
 # zh/models/event-and-patch.md section 4.2.5: unset is the removal op, so it can
 # never be a row's declared clear path.
@@ -201,7 +201,7 @@ def check_redactable_field_registry(lint: Lint) -> None:
         object_kind = row["object_kind"]
         path = row["path"]
         if object_kind not in set(PROSE_OBJECT_KINDS.values()):
-            lint.fail(REGISTRY_PATH, f"{label}.object_kind must be one of message, strand, morph")
+            lint.fail(REGISTRY_PATH, f"{label}.object_kind must be one of message, strand")
             continue
         if not isinstance(path, str) or not path:
             lint.fail(REGISTRY_PATH, f"{label}.path must be a non-empty string")
@@ -333,7 +333,7 @@ def _check_error_code_description(lint: Lint) -> None:
                 "instead of carrying an illustrative path list",
             )
         for forbidden in ("metadata.summary", "encrypted_metadata"):
-            if f"strand.{forbidden}" in description or f"morph.{forbidden}" in description:
+            if f"strand.{forbidden}" in description:
                 lint.fail(
                     ERROR_CODE_PATH,
                     f"{REASON_CODE}.description still names {forbidden} as a protected path",
@@ -415,7 +415,7 @@ def _check_row_value_coverage(
     `value_schema_open_gap_owner` mutually exclusive, which made naming the
     family value and naming the owner of what is still open the same slot. That
     held only while an unregistered family was the only kind of gap. Registering
-    the five object families closed the family half for Circle, Morph, Space and
+    the five object families closed the family half for Circle, Space and
     Strand while leaving members with no producer -- `mls_group_id`,
     `stage`, `schema_refs`, `scope_circle_id` -- and under the old rule the only
     way to name the value was to delete the sentence that said so. So the rule

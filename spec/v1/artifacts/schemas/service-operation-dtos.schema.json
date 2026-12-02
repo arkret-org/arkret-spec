@@ -134,9 +134,6 @@
       "$ref": "#/$defs/OrganizationRegistrationRevokeRequestBody"
     },
     {
-      "$ref": "#/$defs/MorphPage"
-    },
-    {
       "$ref": "#/$defs/SpacePage"
     },
     {
@@ -565,7 +562,7 @@
         },
         "resource": {
           "type": "object",
-          "description": "Optional resource selector (Realm / Strand / Space / Morph / etc.)."
+          "description": "Optional resource selector (Realm / Strand / Space / etc.)."
         },
         "context": {
           "type": "object",
@@ -2438,175 +2435,6 @@
         }
       },
       "description": "Read-model edge backing a Strand assigned_to Relation. relation_id is needed by clients to tombstone the assignment; actor_id mirrors the Relation to_ref."
-    },
-    "MorphPage": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "realm_id",
-        "morphs",
-        "total_count",
-        "has_more"
-      ],
-      "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "morphs": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/MorphView"
-          }
-        },
-        "total_count": {
-          "type": "integer",
-          "minimum": 0,
-          "x-arkret-member-role": "count"
-        },
-        "next_cursor": {
-          "type": "string",
-          "pattern": "^ak:cursor:[A-Za-z0-9_-]+$"
-        },
-        "has_more": {
-          "type": "boolean"
-        }
-      },
-      "x-arkret-name-role": "page"
-    },
-    "MorphView": {
-      "type": "object",
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "$comment": "common-fields.md 5.3.1: stage_changed_at MUST NOT appear without stage. Tested on the string form because the nullable convention lets both members be present-and-null.",
-          "if": {
-            "required": [
-              "stage_changed_at"
-            ],
-            "properties": {
-              "stage_changed_at": {
-                "type": "string"
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "stage"
-            ],
-            "properties": {
-              "stage": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      ],
-      "required": [
-        "morph_id",
-        "realm_id",
-        "morph_kind",
-        "state"
-      ],
-      "properties": {
-        "morph_id": {
-          "type": "string",
-          "pattern": "^ak:morph:[A-Za-z0-9_-]{44}$"
-        },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "morph_kind": {
-          "type": "string"
-        },
-        "title": {
-          "oneOf": [
-            {
-              "$ref": "string-profiles.schema.json#/$defs/display_text_512"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "state": {
-          "type": "string",
-          "enum": [
-            "active",
-            "archived",
-            "redacted"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/MorphView/properties/state",
-            "owner": "service-operation-dtos.schema.json#/$defs/MorphView/properties/state",
-            "values": [
-              "active",
-              "archived",
-              "redacted"
-            ]
-          }
-        },
-        "state_changed_at": {
-          "$ref": "./time.schema.json#/$defs/nullable_timestamp"
-        },
-        "stage": {
-          "oneOf": [
-            {
-              "type": "string",
-              "enum": [
-                "draft",
-                "proposed",
-                "planned",
-                "in_progress",
-                "blocked",
-                "done",
-                "cancelled",
-                "superseded"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/MorphView/properties/stage/oneOf/0",
-                "owner": "service-operation-dtos.schema.json#/$defs/MorphView/properties/stage/oneOf/0",
-                "values": [
-                  "draft",
-                  "proposed",
-                  "planned",
-                  "in_progress",
-                  "blocked",
-                  "done",
-                  "cancelled",
-                  "superseded"
-                ]
-              }
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Business-progression stage from the domain current state; null or absent when the object has never been written by ak.<kind>.stage.set. Orthogonal to the physical lifecycle in state (common-fields.md 5.3)."
-        },
-        "stage_changed_at": {
-          "$ref": "./time.schema.json#/$defs/nullable_timestamp",
-          "description": "Reducer-derived timestamp of the most recent stage transition; MUST NOT be present without stage (common-fields.md 5.3.1)."
-        },
-        "created_by": {
-          "oneOf": [
-            {
-              "$ref": "./common-ids.schema.json#/$defs/actor_id"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "created_at": {
-          "$ref": "./time.schema.json#/$defs/nullable_timestamp"
-        },
-        "updated_at": {
-          "$ref": "./time.schema.json#/$defs/nullable_timestamp"
-        }
-      },
-      "x-arkret-name-role": "view"
     },
     "SpacePage": {
       "type": "object",
