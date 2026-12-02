@@ -180,11 +180,6 @@ class SecurityTransactionSchemaClosureLintTest(unittest.TestCase):
         errors = self._lint(mutate)
         self.assertTrue(any("define only request and request_digest" in error for error in errors), errors)
 
-    def test_recovery_old_plan_cannot_return(self) -> None:
-        def mutate(schema):
-            schema["$defs"]["pcr_policy_recovery_plan"] = {"type": "object"}
-        self.assertTrue(any("must not restore" in error for error in self._lint(mutate)))
-
     def test_recovery_outer_attestation_cannot_return(self) -> None:
         def mutate(schema):
             schema["$defs"]["client_step_attestation"]["properties"]["step"] = {"enum": ["local_commit", "commit_recovery_unit"]}

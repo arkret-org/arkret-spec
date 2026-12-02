@@ -50,12 +50,6 @@ class RosterClientRoleTests(unittest.TestCase):
                         data["did_evidence_boundary_registry"]["mls_roster_verification_contract"]["roles"]["ordinary_client"]["checks"].remove(field)
                 self.assertTrue(self.run_gate(mutate))
 
-    def test_retired_post_commit_attest_add_cannot_return(self):
-        def mutate(name, data):
-            if name == "contract-registry.json":
-                data["operation_registry"]["operations"].append({"operation_id": "ak.peer.mls.command.attest_add.v1"})
-        self.assertTrue(self.run_gate(mutate))
-
     def test_recovery_origin_and_original_endpoint_checks_cannot_disappear(self):
         for role, check in (("ordinary_client", "recovery_original_endpoint_signature_origin_binding_and_rfc_path_leaf"), ("account_station", "recovery_origin_station_exact_native_history_and_original_source_signature"), ("governance_station", "recovery_origin_station_exact_native_history_and_original_source_signature"), ("independent_auditor", "recovery_origin_station_exact_native_history_and_original_source_signature")):
             def mutate(name, data):

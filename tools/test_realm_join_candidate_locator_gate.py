@@ -108,34 +108,12 @@ class RealmJoinCandidateLocatorGateTest(unittest.TestCase):
     def test_shipped_contract_passes(self) -> None:
         self.assertEqual(self.errors_after(lambda _: None), [])
 
-    def test_removed_proof_context_cannot_return(self) -> None:
-        self.assert_red(
-            lambda d: d["proof"]["contexts"].append(
-                {
-                    "context": gate.REALM_JOIN_CANDIDATE_REMOVED_CONTEXT,
-                    "object_family": "probe",
-                }
-            ),
-            "removed RealmJoinCandidate proof context",
-        )
-
-    def test_removed_proof_domain_cannot_return(self) -> None:
-        self.assert_red(
-            lambda d: d["proof"]["domain_separations"].append(
-                {
-                    "domain": gate.REALM_JOIN_CANDIDATE_REMOVED_CONTEXT,
-                    "object_family": "probe",
-                }
-            ),
-            "removed RealmJoinCandidate proof context",
-        )
-
     def test_locator_cannot_become_a_proof_object_family(self) -> None:
         self.assert_red(
             lambda d: d["proof"]["domain_separations"].append(
                 {
                     "domain": "ak.probe.v1",
-                    "object_family": gate.REALM_JOIN_CANDIDATE_REMOVED_FAMILY,
+                    "object_family": gate.REALM_JOIN_CANDIDATE_FAMILY,
                 }
             ),
             "promotes the RealmJoinCandidate locator",

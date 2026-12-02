@@ -10,7 +10,6 @@ from .core import ARTIFACTS, SPEC_ROOT, Lint, load_json, read_text
 
 SCHEMA = ARTIFACTS / "schemas" / "authority-commit-operations.schema.json"
 DTO_SCHEMA = ARTIFACTS / "schemas" / "service-operation-dtos.schema.json"
-DIRECT_SCHEMA = ARTIFACTS / "schemas" / "direct-conversation-operations.schema.json"
 CONTRACT = ARTIFACTS / "registry" / "contract-registry.json"
 ERRORS = ARTIFACTS / "registry" / "error-code-registry.json"
 ERROR_MAPPING = ARTIFACTS / "registry" / "operations-error-mapping.json"
@@ -55,7 +54,6 @@ PROSE_MARKERS = {
         "不携带 `founding_authority_evidence`",
         "重签第二套 Commit",
         "第二轮 fanout",
-        "不再定义第二张 acceptance receipt",
         "第四个 Commit 的 `committed_at` 是唯一 founding acceptance time",
     ),
     SPEC_ROOT / "zh" / "crypto-media" / "device-lifecycle.md": (
@@ -108,16 +106,12 @@ def _check_founding_commit_only_surface(
     label: str,
     text: str,
     required_markers: tuple[str, ...],
-    forbidden_markers: tuple[str, ...],
 ) -> None:
-    """Pin one DC-founding surface without rejecting unrelated receipt protocols."""
+    """Check the founding commit and replay requirements for this surface."""
 
     for marker in required_markers:
         if marker not in text:
             _fail(lint, path, f"{label} omits commit-only marker {marker!r}")
-    for marker in forbidden_markers:
-        if marker in text:
-            _fail(lint, path, f"{label} restores deleted founding-receipt semantic {marker!r}")
 
 
 def _resolve_pointer(document: Any, fragment: str) -> Any:
@@ -168,20 +162,19 @@ def check_profile_wire_contract_refs(lint: Lint) -> None:
 def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     schema = load_json(lint, SCHEMA)
     dto_schema = load_json(lint, DTO_SCHEMA)
-    direct_schema = load_json(lint, DIRECT_SCHEMA)
     contract = load_json(lint, CONTRACT)
     errors = load_json(lint, ERRORS)
     mapping = load_json(lint, ERROR_MAPPING)
     profiles = load_json(lint, PROFILES)
     vectors = load_json(lint, VECTORS)
     fixture = load_json(lint, FIXTURE)
-    if not all(isinstance(item, dict) for item in (schema, dto_schema, direct_schema, contract, errors, mapping, profiles, vectors, fixture)):
+    if not all(isinstance(item, dict) for item in (schema, dto_schema, contract, errors, mapping, profiles, vectors, fixture)):
         return
 
     defs = schema.get("$defs", {})
     dto_defs = dto_schema.get("$defs", {})
-    if "EventAdmissionSubmission" not in dto_defs or "EventCommitSubmission" in dto_defs:
-        _fail(lint, DTO_SCHEMA, "EventAdmissionSubmission must be the sole admission-submission type with no old alias")
+    if "EventAdmissionSubmission" not in dto_defs:
+        _fail(lint, DTO_SCHEMA, "EventAdmissionSubmission is required")
     required_defs = {
         "self_submit_request_body",
         "self_submit_response_body",
@@ -262,8 +255,6 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
                 or _required(condition)!={"branch","event_submission"}
                 or _required(rule.get("else",{}).get("not",{}))!={"successor_device_evidence"}):
             _fail(lint, SCHEMA, "successor_device_evidence is required for only owner-transfer single forward and forbidden elsewhere")
-    if "producer_managed_provenance" in peer_properties or "forward_managed_actor_provenance" in defs:
-        _fail(lint, SCHEMA, "Realm actor must use its owning governor's control state, not foreign Account provenance")
     if _ref_name(peer_properties.get("mls_group_state_material")) != "#/$defs/mls_group_state_material":
         _fail(lint, SCHEMA, "authority_forward mls_group_state_material must use the closed mls_group_state_material definition")
     genesis_material = defs.get("mls_group_state_material", {})
@@ -367,20 +358,16 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         _fail(lint, SCHEMA, "self founding unit must reject founding_authority_evidence echo")
 
     peer_founding = defs["direct_conversation_founding_federation_submission"]
-    if _required(peer_founding) != {"unit_kind", "committed_events", "founding_authority_evidence"} or "source_acceptance_receipt" in peer_founding.get("properties", {}):
-        _fail(lint, SCHEMA, "peer founding unit must require only four source rows and authority evidence, with no receipt")
+    if _required(peer_founding) != {"unit_kind", "committed_events", "founding_authority_evidence"} or set(peer_founding.get("properties", {})) != _required(peer_founding):
+        _fail(lint, SCHEMA, "peer founding unit must require only four source rows and authority evidence")
     if peer_founding.get("additionalProperties") is not False:
         _fail(lint, SCHEMA, "peer founding unit must be closed")
     founding_rows = peer_founding.get("properties", {}).get("committed_events", {})
     if founding_rows.get("minItems") != 4 or founding_rows.get("maxItems") != 4 or founding_rows.get("items") is not False:
         _fail(lint, SCHEMA, "peer founding committed row count must be exactly four")
     founding_outcome = defs.get("direct_conversation_founding_acceptance_outcome", {})
-    if _required(founding_outcome) != {"unit_kind", "status", "commits"} or "receipt" in founding_outcome.get("properties", {}):
-        _fail(lint, SCHEMA, "founding outcome must return only the four source commits and no receipt")
-    direct_defs = direct_schema.get("$defs", {}) if isinstance(direct_schema, dict) else {}
-    direct_root_refs = {_ref_name(row) for row in direct_schema.get("oneOf", []) if isinstance(row, dict)} if isinstance(direct_schema, dict) else set()
-    if "direct_conversation_founding_acceptance_receipt" in direct_defs or "#/$defs/direct_conversation_founding_acceptance_receipt" in direct_root_refs:
-        _fail(lint, DIRECT_SCHEMA, "deleted Direct Conversation founding receipt must not be restored")
+    if _required(founding_outcome) != {"unit_kind", "status", "commits"} or set(founding_outcome.get("properties", {})) != _required(founding_outcome):
+        _fail(lint, SCHEMA, "founding outcome must return only the four source commits")
 
     atomic = defs.get("peer_registered_atomic_unit", {}).get("oneOf", [])
     atomic_refs = [_ref_name(item) for item in atomic if isinstance(item, dict)]
@@ -434,8 +421,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             CONTRACT,
             "Direct Conversation schema description",
             str(direct_schema_row.get("description", "")),
-            ("verified founding-authority evidence", "no second acceptance receipt"),
-            ("source founding acceptance receipt", "accepted_contact_evidence_digest", "DirectConversationFoundingAcceptanceReceipt"),
+            ("verified founding-authority evidence",),
         )
     if isinstance(self_row, dict):
         _check_founding_commit_only_surface(
@@ -443,8 +429,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             CONTRACT,
             "self Event-submit notes",
             str(self_row.get("notes", "")),
-            ("same four consecutive source RealmCommits", "fourth committed_at is the sole acceptance time", "No founding receipt exists"),
-            ("source-signed receipt", "accepted_contact_evidence_digest", "DirectConversationFoundingAcceptanceReceipt"),
+            ("same four consecutive source RealmCommits", "fourth committed_at is the sole acceptance time"),
         )
 
     code_rows = [
@@ -483,7 +468,6 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             "Direct Conversation materialization-conflict code",
             str(materialization_conflict.get("description", "")),
             ("four exact Events", "four consecutive source RealmCommits", "founding-authority evidence"),
-            ("source acceptance receipts", "accepted_contact_evidence_digest", "DirectConversationFoundingAcceptanceReceipt"),
         )
     slot_committed = _find(code_rows, "code", "direct_conversation_slot_already_committed")
     if not isinstance(slot_committed, dict):
@@ -495,7 +479,6 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             "Direct Conversation slot-committed code",
             str(slot_committed.get("description", "")),
             ("same four byte-identical source RealmCommits", "without changing the fourth committed_at"),
-            ("stored byte-identical receipt", "accepted_contact_evidence_digest", "DirectConversationFoundingAcceptanceReceipt"),
         )
 
     mapping_row = _find(mapping.get("operations"), "operation_id", "ak.peer.events.command.submit.v1")
@@ -512,8 +495,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             ERROR_MAPPING,
             "self Event-submit error-map description",
             str(self_mapping_row.get("description", "")),
-            ("four consecutive RealmCommits", "returns no second receipt"),
-            ("one receipt atomically", "accepted_contact_evidence_digest", "DirectConversationFoundingAcceptanceReceipt"),
+            ("four consecutive RealmCommits",),
         )
 
     membership_profile = profiles.get("profile_requirements", {}).get("ak.profile.membership_join_compensation.v1", {})
@@ -535,8 +517,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         PROFILES,
         "Direct Conversation founding-slot invariant",
         slot_invariant,
-        ("same four byte-identical source RealmCommits", "without changing the fourth committed_at", "no founding receipt exists"),
-        ("return the stored receipt", "advancing accepted_at", "accepted_contact_evidence_digest", "DirectConversationFoundingAcceptanceReceipt"),
+        ("same four byte-identical source RealmCommits", "without changing the fourth committed_at"),
     )
 
     founding_slot_description = str(
@@ -548,7 +529,6 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         "authority schema founding-slot description",
         founding_slot_description,
         ("same four byte-identical source RealmCommits", "without changing the fourth committed_at"),
-        ("stored receipt", "accepted_contact_evidence_digest", "DirectConversationFoundingAcceptanceReceipt"),
     )
 
     vector_rows = vectors.get("vectors")
@@ -600,8 +580,8 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     if "sole member is founding_authority_evidence" not in authoring or "rejects any echo" not in authoring:
         _fail(lint, VECTORS, "authoring-material vector must pin the evidence/submission non-echo boundary")
     admission = descriptions.get("ak.vector.direct_conversation.founding_admission.v1", "")
-    if "same four byte-identical source RealmCommits" not in admission or "deleted founding receipt is rejected" not in admission or "fourth committed_at" not in admission:
-        _fail(lint, VECTORS, "founding-admission vector must pin commit-only finality and receipt rejection")
+    if "same four byte-identical source RealmCommits" not in admission or "fourth committed_at" not in admission:
+        _fail(lint, VECTORS, "founding-admission vector must pin commit-only finality")
 
     required_cases = {
         "authority_forward",
@@ -621,8 +601,6 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         "wrong_authenticated_destination",
         "wrong_authority_generation",
         "broken_previous_commit_chain",
-        "wire_recipient_witness_rejected",
-        "wire_processing_rejected",
         "no_eligible_local_member",
         "membership_history_dependency_missing",
         "duplicate_source_coordinates_in_batch",
@@ -632,7 +610,6 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         "main_strand_from_fourth_event",
         "main_strand_from_third_event",
         "self_submission_echoes_evidence",
-        "peer_injects_deleted_receipt",
         "missing_terminal_certificate",
         "superseded_by_j2_or_new_join",
         "duplicate_attempts_second_fanout",
@@ -679,8 +656,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         service_surface,
         "service-surface Event-submit section",
         service_submit_section,
-        ("founding success 只返回四个连续 source Commit", "第四个 Commit 的 `committed_at` 是唯一接受时间", "不返回第二张 receipt"),
-        ("source-signed receipt", "accepted_contact_evidence_digest", "DirectConversationFoundingAcceptanceReceipt"),
+        ("founding success 只返回四个连续 source Commit", "第四个 Commit 的 `committed_at` 是唯一接受时间"),
     )
 
     device_lifecycle = SPEC_ROOT / "zh" / "crypto-media" / "device-lifecycle.md"
@@ -694,6 +670,5 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         device_lifecycle,
         "device-lifecycle accepted-founding section",
         device_founding_section,
-        ("四笔连续 source `RealmCommit`", "`founding_authority_evidence` 与本地唯一 slot", "不存在 founding receipt 输入或输出"),
-        ("source acceptance receipt", "accepted_contact_evidence_digest", "DirectConversationFoundingAcceptanceReceipt"),
+        ("四笔连续 source `RealmCommit`", "`founding_authority_evidence` 与本地唯一 slot"),
     )

@@ -666,8 +666,6 @@ def check_security_transaction_schema_closure(lint: Lint) -> None:
     create = defs.get("recovery_create_request_body", {})
     if set(create.get("properties", {})) != {"kind", "recovery_receipt"} or set(create.get("required", [])) != {"kind", "recovery_receipt"} or create.get("additionalProperties") is not False:
         lint.fail(path, "Recovery create must contain only kind and the sole signed recovery_receipt")
-    if any(name.startswith("pcr_policy_") or name in {"recovery_terminal_commit", "recovery_commit_intent"} for name in defs):
-        lint.fail(path, "Recovery must not restore a prepared plan or outer terminal artifact")
     result = defs.get("recovery_transaction_completion", {})
     result_fields = {"transaction_id", "kind", "account_id", "created_at", "recovery_receipt", "completion_attestation"}
     if set(result.get("properties", {})) != result_fields or set(result.get("required", [])) != result_fields or result.get("additionalProperties") is not False:

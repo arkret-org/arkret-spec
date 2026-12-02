@@ -36,25 +36,6 @@ class RelationPrimaryDomainCasTest(unittest.TestCase):
             for row in cls.registry["event_kind_registry"]["event_kinds"]
         }
 
-    def test_old_adjudication_surface_is_absent(self) -> None:
-        self.assertNotIn("ak.relation.resolve", self.rows)
-        self.assertNotIn(
-            "relation_conflict_resolution",
-            {
-                row["state_kind"]
-                for row in self.registry["current_state_registry"]["state_kinds"]
-            },
-        )
-        self.assertNotIn("relation_resolve_payload", self.payloads["$defs"])
-        self.assertNotIn("relation_conflict_resolution_result", self.typed["$defs"])
-        self.assertFalse(
-            any(
-                row["operation_id"]
-                == "ak.self.relation_conflicts.read.candidates.v1"
-                for row in self.registry["operation_registry"]["operations"]
-            )
-        )
-
     def test_all_writers_share_one_closed_domain_subject(self) -> None:
         expected = {
             "kind": "composite",

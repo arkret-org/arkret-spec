@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:6032b63f6c0431b5f8f084286a4353129db44e0ab1642b3328579d39881e1178",
+  "contract_digest": "sha256:f34e3a58ae088e85e003adf1be8063bec6ba4a622422eea5aa5b19b628ceda47",
   "encoding_profile_digest": "sha256:db098e5285f12d39fffca4640d90989bbb25861fcaed85cadd1fd4785ba6d7c7",
   "schemas": [
     {
@@ -116932,7 +116932,7 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:ed7bdeb1ff7a2b2057d2a16ecb244d42276aaae7a5fcf160bb1bf0b41aec41ff"
+      "digest": "sha256:2541a5b4c3a39daf97608d545b798da8c79dea3bb065aa23c4c144ee2f38061a"
     }
   ],
   "openapi": {

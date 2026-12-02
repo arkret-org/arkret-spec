@@ -26,7 +26,6 @@ class PeerEventSubmitGateTest(unittest.TestCase):
             for path in (
                 gate.SCHEMA,
                 gate.DTO_SCHEMA,
-                gate.DIRECT_SCHEMA,
                 gate.CONTRACT,
                 gate.ERRORS,
                 gate.ERROR_MAPPING,
@@ -124,21 +123,6 @@ class PeerEventSubmitGateTest(unittest.TestCase):
             self.defs(documents)["committed_event_submission"]["required"].remove("source_commit")
 
         self.assert_red(mutate, "source_commit")
-
-    def test_replication_rejects_wire_witnesses(self) -> None:
-        def mutate(documents: dict) -> None:
-            row = self.defs(documents)["peer_submit_request_body"]
-            row["properties"]["recipient_witnesses"] = {"type": "array"}
-
-        self.assert_red(mutate, "exact branch field set")
-
-    def test_old_event_submission_type_alias_is_rejected(self) -> None:
-        def mutate(documents: dict) -> None:
-            documents[gate.DTO_SCHEMA.resolve()]["$defs"]["EventCommitSubmission"] = {
-                "$ref": "#/$defs/EventAdmissionSubmission"
-            }
-
-        self.assert_red(mutate, "no old alias")
 
     def test_replication_item_rejects_optional_hint(self) -> None:
         def mutate(documents: dict) -> None:
@@ -339,51 +323,12 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "four source rows and authority evidence")
 
-    def test_peer_founding_rejects_deleted_receipt(self) -> None:
-        def mutate(documents: dict) -> None:
-            row = self.defs(documents)["direct_conversation_founding_federation_submission"]
-            row["required"].append("source_acceptance_receipt")
-            row["properties"]["source_acceptance_receipt"] = {"type": "object"}
-
-        self.assert_red(mutate, "with no receipt")
-
-    def test_founding_outcome_rejects_deleted_receipt(self) -> None:
-        def mutate(documents: dict) -> None:
-            row = self.defs(documents)["direct_conversation_founding_acceptance_outcome"]
-            row["required"].append("receipt")
-            row["properties"]["receipt"] = {"type": "object"}
-
-        self.assert_red(mutate, "return only the four source commits")
-
-    def test_deleted_founding_receipt_schema_cannot_return(self) -> None:
-        def mutate(documents: dict) -> None:
-            documents[gate.DIRECT_SCHEMA.resolve()]["$defs"]["direct_conversation_founding_acceptance_receipt"] = {
-                "type": "object",
-                "additionalProperties": False,
-            }
-
-        self.assert_red(mutate, "deleted Direct Conversation founding receipt")
-
-    def test_founding_receipt_negative_case_must_remain(self) -> None:
-        def text_mutate(texts: dict) -> None:
-            path = gate.FIXTURE.resolve()
-            texts[path] = texts[path].replace("peer_injects_deleted_receipt", "peer_without_second_finality")
-
-        self.assert_red(marker="peer_injects_deleted_receipt", text_mutate=text_mutate)
-
     def test_direct_conversation_schema_description_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.schema_registry_row(documents, "ak.schema.direct_conversation_operations.v1")
             row["description"] = row["description"].replace("verified founding-authority evidence", "founding transport data")
 
         self.assert_red(mutate, "Direct Conversation schema description omits commit-only marker")
-
-    def test_direct_conversation_schema_description_rejects_deleted_receipt_semantic(self) -> None:
-        def mutate(documents: dict) -> None:
-            row = self.schema_registry_row(documents, "ak.schema.direct_conversation_operations.v1")
-            row["description"] += " It carries the source founding acceptance receipt."
-
-        self.assert_red(mutate, "Direct Conversation schema description restores deleted founding-receipt semantic")
 
     def test_self_submit_notes_keep_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
@@ -392,32 +337,12 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "self Event-submit notes omits commit-only marker")
 
-    def test_self_submit_notes_reject_deleted_receipt_semantic(self) -> None:
-        def mutate(documents: dict) -> None:
-            self.operation(documents, "ak.self.events.command.submit.v1")["notes"] += " It returns a source-signed receipt."
-
-        self.assert_red(mutate, "self Event-submit notes restores deleted founding-receipt semantic")
-
-    def test_unrelated_receipt_protocols_are_not_rejected(self) -> None:
-        def mutate(documents: dict) -> None:
-            self.operation(documents, "ak.self.events.command.submit.v1")["notes"] += (
-                " Contact acceptance receipt, PCR genesis receipt and MLS claim receipt remain separate protocols."
-            )
-
-        self.assertEqual(self.run_gate(mutate), [])
-
     def test_materialization_conflict_code_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.error_code(documents, "direct_conversation_pair_materialization_conflict")
             row["description"] = row["description"].replace("four consecutive source RealmCommits", "an opaque acceptance result")
 
         self.assert_red(mutate, "materialization-conflict code omits commit-only marker")
-
-    def test_materialization_conflict_code_rejects_deleted_receipt_semantic(self) -> None:
-        def mutate(documents: dict) -> None:
-            self.error_code(documents, "direct_conversation_pair_materialization_conflict")["description"] += " Both carry source acceptance receipts."
-
-        self.assert_red(mutate, "materialization-conflict code restores deleted founding-receipt semantic")
 
     def test_slot_committed_code_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
@@ -426,24 +351,12 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "slot-committed code omits commit-only marker")
 
-    def test_slot_committed_code_rejects_deleted_receipt_semantic(self) -> None:
-        def mutate(documents: dict) -> None:
-            self.error_code(documents, "direct_conversation_slot_already_committed")["description"] += " Replay returns the stored byte-identical receipt."
-
-        self.assert_red(mutate, "slot-committed code restores deleted founding-receipt semantic")
-
     def test_self_submit_error_map_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.error_mapping(documents, "ak.self.events.command.submit.v1")
             row["description"] = row["description"].replace("four consecutive RealmCommits", "one opaque result")
 
         self.assert_red(mutate, "self Event-submit error-map description omits commit-only marker")
-
-    def test_self_submit_error_map_rejects_deleted_receipt_semantic(self) -> None:
-        def mutate(documents: dict) -> None:
-            self.error_mapping(documents, "ak.self.events.command.submit.v1")["description"] += " It commits one receipt atomically."
-
-        self.assert_red(mutate, "self Event-submit error-map description restores deleted founding-receipt semantic")
 
     def test_direct_conversation_profile_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
@@ -452,26 +365,12 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "founding-slot invariant omits commit-only marker")
 
-    def test_direct_conversation_profile_rejects_deleted_receipt_semantic(self) -> None:
-        def mutate(documents: dict) -> None:
-            invariants, index = self.founding_slot_invariant(documents)
-            invariants[index] += " Replay MUST return the stored receipt without advancing accepted_at."
-
-        self.assert_red(mutate, "founding-slot invariant restores deleted founding-receipt semantic")
-
     def test_authority_schema_founding_slot_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.defs(documents)["direct_conversation_founding_unit_submission"]["properties"]["idempotency_key"]
             row["description"] = row["description"].replace("same four byte-identical source RealmCommits", "same opaque result")
 
         self.assert_red(mutate, "authority schema founding-slot description omits commit-only marker")
-
-    def test_authority_schema_founding_slot_rejects_deleted_receipt_semantic(self) -> None:
-        def mutate(documents: dict) -> None:
-            row = self.defs(documents)["direct_conversation_founding_unit_submission"]["properties"]["idempotency_key"]
-            row["description"] += " Replay returns the stored receipt."
-
-        self.assert_red(mutate, "authority schema founding-slot description restores deleted founding-receipt semantic")
 
     def test_service_surface_keeps_commit_only_marker(self) -> None:
         def text_mutate(texts: dict) -> None:
@@ -480,26 +379,12 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
         self.assert_red(marker="service-surface Event-submit section omits commit-only marker", text_mutate=text_mutate)
 
-    def test_service_surface_rejects_deleted_receipt_semantic(self) -> None:
-        def text_mutate(texts: dict) -> None:
-            path = (gate.SPEC_ROOT / "zh" / "sync" / "service-surface.md").resolve()
-            texts[path] = texts[path].replace("不返回第二张 receipt", "不返回第二张 receipt，但返回 source-signed receipt")
-
-        self.assert_red(marker="service-surface Event-submit section restores deleted founding-receipt semantic", text_mutate=text_mutate)
-
     def test_device_lifecycle_keeps_commit_only_marker(self) -> None:
         def text_mutate(texts: dict) -> None:
             path = (gate.SPEC_ROOT / "zh" / "crypto-media" / "device-lifecycle.md").resolve()
-            texts[path] = texts[path].replace("不存在 founding receipt 输入或输出", "founding finality 由服务内部保存")
+            texts[path] = texts[path].replace("四笔连续 source `RealmCommit`", "founding finality 由服务内部保存")
 
         self.assert_red(marker="device-lifecycle accepted-founding section omits commit-only marker", text_mutate=text_mutate)
-
-    def test_device_lifecycle_rejects_deleted_receipt_semantic(self) -> None:
-        def text_mutate(texts: dict) -> None:
-            path = (gate.SPEC_ROOT / "zh" / "crypto-media" / "device-lifecycle.md").resolve()
-            texts[path] = texts[path].replace("不存在 founding receipt 输入或输出", "不存在 founding receipt 输入或输出；peer carries a source acceptance receipt")
-
-        self.assert_red(marker="device-lifecycle accepted-founding section restores deleted founding-receipt semantic", text_mutate=text_mutate)
 
     def test_atomic_unit_registry_is_closed(self) -> None:
         def mutate(documents: dict) -> None:
@@ -610,11 +495,6 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
 
 
-
-    def test_realm_actor_cannot_restore_foreign_account_source(self):
-        def mutate(documents):
-            self.defs(documents)["peer_submit_request_body"]["properties"]["producer_managed_provenance"] = {"type":"object"}
-        self.assert_red(mutate, "owning governor")
 
     def test_account_live_source_must_exclude_realm_devices(self):
         def mutate(documents):

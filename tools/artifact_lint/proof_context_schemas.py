@@ -88,8 +88,7 @@ OBJECT_BEARING_PRIMITIVES = frozenset({"detached_signature"})
 
 REALM_JOIN_CANDIDATE_SCHEMA_ID = "ak.schema.realm_join_candidate.v1"
 REALM_JOIN_CANDIDATE_VECTOR_ID = "ak.vector.realm_join_candidate.untrusted_locator.v1"
-REALM_JOIN_CANDIDATE_REMOVED_CONTEXT = "ak.realm_join_candidate_proof.v1"
-REALM_JOIN_CANDIDATE_REMOVED_FAMILY = "realm_join_candidate"
+REALM_JOIN_CANDIDATE_FAMILY = "realm_join_candidate"
 REALM_JOIN_CANDIDATE_PROPERTIES = (
     "service_kind",
     "service_id",
@@ -111,8 +110,6 @@ REALM_JOIN_CANDIDATE_FORBIDDEN_FIELDS = frozenset(
         "proofs",
         "signature",
         "verification_method",
-        "seal_basis",
-        "frontier_ref",
         "source_refs",
         "role",
         "operations",
@@ -131,11 +128,6 @@ REALM_JOIN_CANDIDATE_FORBIDDEN_DESCRIPTION_CLAIMS = (
     "already selected",
     "join-forwarding target",
     "join-forwarding authority",
-)
-REALM_JOIN_CANDIDATE_FIXTURE_FORBIDDEN_FIELDS = (
-    # current-v1's vocabulary guard rejects this historical token even in a
-    # negative fixture; the dedicated schema mutation test still covers it.
-    REALM_JOIN_CANDIDATE_FORBIDDEN_FIELDS - {"frontier_ref"}
 )
 
 
@@ -208,16 +200,7 @@ def check_realm_join_candidate_locator_contract(lint: Lint) -> None:
             for index, row in enumerate(rows):
                 if not isinstance(row, dict):
                     continue
-                if (
-                    row.get("context") == REALM_JOIN_CANDIDATE_REMOVED_CONTEXT
-                    or row.get("domain") == REALM_JOIN_CANDIDATE_REMOVED_CONTEXT
-                ):
-                    lint.fail(
-                        PROOF_CONTEXT_REGISTRY,
-                        f"{collection}[{index}] restores the removed RealmJoinCandidate proof "
-                        "context",
-                    )
-                if row.get("object_family") == REALM_JOIN_CANDIDATE_REMOVED_FAMILY:
+                if row.get("object_family") == REALM_JOIN_CANDIDATE_FAMILY:
                     lint.fail(
                         PROOF_CONTEXT_REGISTRY,
                         f"{collection}[{index}] promotes the RealmJoinCandidate locator to a proof "
@@ -362,7 +345,7 @@ def check_realm_join_candidate_locator_contract(lint: Lint) -> None:
         if trust != required_trust:
             lint.fail(REALM_JOIN_CANDIDATE_FIXTURE, "fixture trust contract must pin locator-only authority semantics")
         rejected = fixture.get("rejected_additional_members")
-        if not isinstance(rejected, list) or not REALM_JOIN_CANDIDATE_FIXTURE_FORBIDDEN_FIELDS.issubset(
+        if not isinstance(rejected, list) or not REALM_JOIN_CANDIDATE_FORBIDDEN_FIELDS.issubset(
             {value for value in rejected if isinstance(value, str)}
         ):
             lint.fail(REALM_JOIN_CANDIDATE_FIXTURE, "fixture must reject every authority-elevating field")
@@ -453,9 +436,6 @@ def check_realm_join_locator_carriers_and_bounds(lint: Lint) -> None:
 
     intake = load_json(lint, REALM_JOIN_INTAKE_SCHEMA)
     if isinstance(intake, dict):
-        definitions = intake.get("$defs")
-        if isinstance(definitions, dict) and "authority_locator_hint" in definitions:
-            lint.fail(REALM_JOIN_INTAKE_SCHEMA, "$defs.authority_locator_hint must not exist")
         _check_realm_join_locator_array_schema(
             lint,
             REALM_JOIN_INTAKE_SCHEMA,

@@ -181,8 +181,7 @@ class PartialUpdateBaseProducerTest(_GateHarness):
     def test_an_empty_sweep_is_a_failure_not_a_pass(self) -> None:
         def mutate(registry: dict) -> None:
             for row in registry["event_kinds"]:
-                if "state_writes" in row:
-                    row["cell_writes"] = row.pop("state_writes")
+                row.pop("state_writes", None)
 
         reported = self._newly_reported(mutate)
         self.assertEqual(len(reported), 1, reported)

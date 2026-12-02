@@ -382,7 +382,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
-      "sha256": "8be46ad5e756dc9bbe4a1ae361959fb48f6f179d18e11777ce35ee4cb9c4162d"
+      "sha256": "0a92461ddb33ea9c9fc60bea62bfee083e837576756529c4c59a0017c05b709f"
     },
     {
       "path": "spec/v1/artifacts/fixtures/privacy-security-fixture.json",
@@ -446,7 +446,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-join-candidate-locator-fixture.json",
-      "sha256": "28f4ca3a17601d83359cba614ead2f9b79d4266026adecf005148abbc571188d"
+      "sha256": "685f433a22bf4a0b23dbfc63cdeb4b3fbcc21a61c65f9cdf537f9a4ba482ac8f"
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-organization-fixture.json",

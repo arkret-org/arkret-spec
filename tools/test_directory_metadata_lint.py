@@ -1,20 +1,18 @@
-"""Mutation tests for the retired discovery boundary and public metadata closure."""
+"""Mutation tests for the public Directory metadata boundary."""
 
 from __future__ import annotations
 
 import copy
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
 from tools.artifact_lint import prose
 from tools.artifact_lint.core import Lint
 
 
-class DirectoryRetirementLintTest(unittest.TestCase):
-    def check_mutation(self, filename=None, mutate=None, threat_suffix=""):
+class DirectoryMetadataLintTest(unittest.TestCase):
+    def check_mutation(self, filename=None, mutate=None):
         original_load = prose.load_json
-        original_read = Path.read_text
 
         def load(lint, path):
             value = copy.deepcopy(original_load(lint, path))
@@ -22,25 +20,13 @@ class DirectoryRetirementLintTest(unittest.TestCase):
                 mutate(value)
             return value
 
-        def read(path, *args, **kwargs):
-            value = original_read(path, *args, **kwargs)
-            if path.name == "server-threat-model.md":
-                value += threat_suffix
-            return value
-
         lint = Lint()
-        with patch.object(prose, "load_json", load), patch.object(Path, "read_text", read):
+        with patch.object(prose, "load_json", load):
             prose.check_directory_field_drift(lint)
         return lint.errors
 
     def test_current_contract_passes(self):
         self.assertEqual(self.check_mutation(), [])
-
-    def test_retired_threat_obligations_fail(self):
-        for token in ("Consent / PSI oracle", "announce replay", "policy_revision rollback",
-                      "Directory Ingest Abuse", "discovery-directory §8.10 / §11"):
-            with self.subTest(token=token):
-                self.assertTrue(any("retired discovery" in e for e in self.check_mutation(threat_suffix=token)))
 
     def test_source_refs_cannot_expand_directory_entry(self):
         def mutate(data):

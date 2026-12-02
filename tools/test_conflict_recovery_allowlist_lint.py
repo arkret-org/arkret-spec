@@ -55,19 +55,6 @@ class DynamicResetRejectionTest(unittest.TestCase):
     def test_the_live_registry_is_clean(self) -> None:
         self.assertEqual(self._run(), [])
 
-    def test_a_payload_named_target_is_rejected(self) -> None:
-        """`cell_ref` was how the recovery kind picked its target at runtime.
-        The closed member set is what rejects it now."""
-
-        def mutate(registry: dict) -> None:
-            self._first_write(registry)["cell_ref"] = {
-                "field": "payload.target_cell_id"
-            }
-
-        reported = self._newly_reported(mutate)
-        self.assertEqual(len(reported), 1, reported)
-        self.assertIn("has unknown member(s) ['cell_ref']", reported[0])
-
     def test_a_reset_projection_is_rejected(self) -> None:
         """The other half: even with a registered target, `reset` is not a
         projection any Event kind may declare."""

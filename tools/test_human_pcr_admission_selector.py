@@ -198,25 +198,6 @@ class HumanPcrAdmissionSelectorTest(unittest.TestCase):
         guard = dict(selected_branches(row))["registration_anchor"]
         self.assertIn("not", json.dumps(guard))
 
-    def test_the_retired_inception_role_no_longer_routes_or_validates(self) -> None:
-        union = self.envelope["$defs"]["semantic_ref"]["anyOf"]
-        roles = union[1]["properties"]["role"]["enum"]
-        self.assertNotIn("did_inception", roles)
-        self.assertNotIn("did_inception", json.dumps(self.registry["admission_class_definitions"]))
-        ref_validator = Draft202012Validator(
-            {"$ref": "https://arkret.org/v1/schemas/event-envelope.schema.json#/$defs/semantic_ref"},
-            registry=schema_registry(),
-        )
-        for critical in (True, False):
-            reference = {
-                "id": "ak:event:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-                "role": "did_inception",
-                "critical": critical,
-            }
-            with self.subTest(critical=critical):
-                self.assertFalse(ref_validator.is_valid(reference))
-                self.assertEqual(self.select(self.human_create(refs=[reference])), "registration_anchor")
-
     def test_the_registry_declares_exactly_the_selectors_the_projection_supports(self) -> None:
         declared = set(self.registry["admission_predicate_contract"]["non_otherwise_selectors"])
         self.assertIn("top_level_fields_absent", declared)

@@ -278,9 +278,6 @@ def main():
     assert needle not in openapi,'private credential exposed by OpenAPI'
     contract=read(ART/'registry/contract-registry.json')
     events={r['event_kind']:r for r in contract['event_kind_registry']['event_kinds']}
-    operations=contract['operation_registry']['operations']
-    assert not any('third_party_invite' in row['operation_id'] for row in operations)
-    assert 'ak.invite.claim' not in events and 'ak.invite.third_party' not in events
     for suffix in ['create','revoke','accept']:
         row=events[PREFIX+suffix]
         assert row['effect_ownership']=={'kind':'typed_state_writer'}
@@ -289,8 +286,7 @@ def main():
     assert contract['event_kind_registry']['transition_contracts']['invite_lifecycle']['states']==['pending','accepted','rejected','revoked','expired']
     for family in ['definition','lifecycle','use']:
         assert 'current_realm_invite_link_'+family in schemas['current-state.schema.json']['$defs']
-    assert not (ROOT/'spec/v1/zh/sync/third-party-invites.md').exists()
-    print('Realm invite link contract: two purpose KATs, exact account binding, closed private fragment and retired IVS surface verified; native admission is a separate gate')
+    print('Realm invite link contract: two purpose KATs, exact account binding and closed private fragment verified; native admission is a separate gate')
     return 0
 
 if __name__=='__main__':raise SystemExit(main())

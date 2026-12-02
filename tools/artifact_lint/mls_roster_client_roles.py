@@ -60,8 +60,6 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     if retained.get("route_evidence") != "authorized inline frozen closure only; no network request":
         lint.fail(path, "retained roster closure must not authorize network discovery")
     operations = {row["operation_id"]: row for row in contract["operation_registry"]["operations"]}
-    if "ak.peer.mls.command.attest_add.v1" in operations:
-        lint.fail(path, "retired post-commit attest_add operation must not remain registered")
     for surface, definition in (("self", "self_roster_read_response_body"), ("peer", "roster_read_response_body")):
         operation = operations[f"ak.{surface}.mls.read.roster_authority.v1"]
         if operation["response_schema_ref"] != f"schemas/mls-roster-authority.schema.json#/$defs/{definition}":

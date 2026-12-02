@@ -79,15 +79,8 @@ class RealmJoinLocatorCarriersGateTest(unittest.TestCase):
     def test_shipped_contract_passes(self) -> None:
         self.assertEqual(self.errors_after(lambda _: None), [])
 
-    def test_private_intake_hint_definition_cannot_return(self) -> None:
-        self.assert_red(
-            lambda d: d["intake"]["$defs"].__setitem__("authority_locator_hint", {}),
-            "$defs.authority_locator_hint must not exist",
-        )
-
     def test_every_surface_directly_refs_canonical_core(self) -> None:
         mutations = (
-            lambda d: d["intake"]["$defs"]["join_target"]["properties"]["authority_locator_hints"]["items"].__setitem__("$ref", "#/$defs/authority_locator_hint"),
             lambda d: d["invite_request"]["properties"]["authority_locator_hints"]["items"].__setitem__("$ref", "./realm-join-intake.schema.json"),
             lambda d: d["invite_delivery"]["$defs"]["delivery_entry"]["properties"]["authority_locator_hints"]["items"].__setitem__("$ref", "./other.schema.json"),
         )

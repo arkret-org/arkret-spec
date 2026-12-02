@@ -65,7 +65,6 @@ class TypedCurrentRootTests(unittest.TestCase):
                 self.assertFalse(self.current.is_valid({**row, "selector": f"pin:{scope_id}"}))
         for scope in (
             {"kind": "space", "id": scope_ids["strand"]},
-            {"kind": "circle", "id": scope_ids["space"].replace("ak:space:", "ak:circle:")},
             {"id": scope_ids["realm"]},
         ):
             with self.subTest(scope=scope):

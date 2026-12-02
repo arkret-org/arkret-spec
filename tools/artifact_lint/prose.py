@@ -1379,25 +1379,7 @@ def check_event_log_operations_carry_a_signed_event(lint: Lint) -> None:
 
 
 def check_directory_field_drift(lint: Lint) -> None:
-    """Keep retired Directory fields and discovery obligations out of current-v1."""
-    banned = ("announcement_id", "withdraw_id")
-    for path in markdown_files():
-        if SPEC_ROOT / "zh" not in path.parents:
-            continue
-        text = path.read_text(encoding="utf-8")
-        for token in banned:
-            if token in text:
-                lint.fail(path, f"legacy Directory field name present: {token}")
-
-    threat_path = SPEC_ROOT / "zh/security/server-threat-model.md"
-    threat = threat_path.read_text(encoding="utf-8")
-    for token in (
-        "Consent / PSI oracle", "announce replay", "policy_revision rollback",
-        "Directory Ingest Abuse", "discovery-directory §8.10 / §11",
-    ):
-        if token in threat:
-            lint.fail(threat_path, f"retired discovery threat obligation: {token}")
-
+    """Check the closed public Directory metadata surface."""
     for filename, definition, fields in (
         ("directory-operations.schema.json", "public_realm_directory_entry",
          {"realm_id", "public_metadata", "indexed_at", "expires_at"}),

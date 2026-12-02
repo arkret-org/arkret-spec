@@ -1,27 +1,4 @@
 {
-  "description": "Ledger of current state families that a registered partial update (merge, or apply_patch if that projection returns) targets while no registered write produces a base value for them. A partial update needs a base, and the base must come from a registered create or genesis write. Opened 2026-09-07 with four entries by tasks/spec-open/2026-09-07-1305-four-apply-patch-targets-have-no-registered-producer.md and emptied the same day by decisions/0029. Entries name the family under state_family; the frozen resolved_families records below predate the authority-commit clean break and keep the cell_family spelling of their date. families_without_base_producer only shrinks; a new entry is a defect, not a baseline update.",
-  "families_without_base_producer": [],
-  "resolved_families": [
-    {
-      "cell_family": "ak.component.circle.metadata.v1",
-      "patch_writer": "ak.circle.update",
-      "note": "Historical missing-base defect: a first patch could not supply its own base. The registered create now produces the initial value.",
-      "resolved": "2026-09-07",
-      "resolution": "ak.circle.create now sets payload.object on id:circle(envelope.event_id), atomically with the existing create-log and history-access effects."
-    },
-    {
-      "cell_family": "ak.component.strand.metadata.v1",
-      "patch_writer": "ak.strand.update",
-      "note": "ak.strand.create writes ak.component.strand.object.v1 instead, so create and update land on different families.",
-      "resolved": "2026-09-07",
-      "resolution": "family retired; ak.strand.update patches ak.component.strand.object.v1, which ak.strand.create sets."
-    },
-    {
-      "cell_family": "ak.component.strand.tracks.v1",
-      "patch_writer": "ak.strand.tracks.update",
-      "note": "no create or genesis writer registers a base for the tracks subtree.",
-      "resolved": "2026-09-07",
-      "resolution": "family retired; ak.strand.tracks.update patches ak.component.strand.object.v1 for the same reason."
-    }
-  ]
+  "description": "State families with a patch writer and no registered create or genesis writer. New entries indicate a missing producer.",
+  "families_without_base_producer": []
 }
