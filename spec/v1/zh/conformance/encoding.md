@@ -282,6 +282,8 @@ Cursor 是签发服务端可验证的不透明 continuation token。v1 core 只�
 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json)，本节不重复数值。客户端不得解析 cursor 来
 推导 position。Cursor 不是 authority、Commit 或 snapshot 的替代品。
 
+签发服务在 base64url 编码前按[通用 Wire 上限](scalability-constraints.md#2-通用-wire-上限)检查完整 canonical JSON 的 UTF-8 字节数。接收服务去除 `ak:cursor:` 前缀，先对无填充 base64url 后缀执行有界长度预检，再在解析 JSON 或忽略私有字段前检查实际解码字节数。超过上限按 [client-sync §12.2](../sync/client-sync.md#122-校验流程-normative) 的第一阶段返回 `param_invalid`／`invalid_cursor`。
+
 **cursor 的适用面（normative）**：v1 只有两处用 cursor——account 聚合流的续传（`purpose=stream`）与列表分页，
 外加写后读屏障（`purpose=barrier`）。**单条 stream 的扫描不用 cursor**：治理 Station 在每条 stream 上给出严格
 +1 的 `stream_position`，位置本身就是完整续传凭据，`ak.self.committed_event.read.scan.v1` 与

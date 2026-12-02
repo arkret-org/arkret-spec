@@ -212,7 +212,7 @@
     },
     {
       "operation_id": "ak.peer.account_status.command.submit.v1",
-      "sha256": "sha256:1f080173376b8cf825a16ab0f40041232073a499355128aa0e865a071baa4c98"
+      "sha256": "sha256:2b4794f42e19a6cc810573568f5455ca60c071d854ee2a82903281ea4c9f0110"
     },
     {
       "operation_id": "ak.peer.account_status.read.resolve.v1",

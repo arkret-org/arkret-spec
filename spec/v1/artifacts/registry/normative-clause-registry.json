@@ -101,8 +101,8 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/conformance/encoding.md#8-cursor",
-      "section_digest": "sha256:d9146f01cd6d4570f1f70c145e40d19cf5c557dfb36466ef95abe42173bdf438",
-      "requirement": "Cursors are opaque server-issued tokens bound to their query scope; clients MUST NOT parse or forge them and cross-scope replay MUST be rejected. Unknown handles, including a fresh foreign-service handle, fail with cursor_integrity_invalid before server-side advancement. Foreign-service and local-tamper recovery remain independent cases and preserve verified Commits, MLS private state and delivery ACKs through durable fresh-process readback.",
+      "section_digest": "sha256:d8dc446dbb67fa629ac932fcb7e2be5ec6a600347d05d9d78d2c0c8123611799",
+      "requirement": "The complete decoded cursor body, including private fields, is limited to 4,096 UTF-8 bytes. Cursors are opaque server-issued tokens bound to their query scope; clients MUST NOT parse or forge them and cross-scope replay MUST be rejected. Unknown handles, including a fresh foreign-service handle, fail with cursor_integrity_invalid before server-side advancement. Foreign-service and local-tamper recovery remain independent cases and preserve verified Commits, MLS private state and delivery ACKs through durable fresh-process readback.",
       "testability_grade": "vector",
       "evidence_refs": [
         "ak.vector.encoding.cursor_opaque.core.v1",
