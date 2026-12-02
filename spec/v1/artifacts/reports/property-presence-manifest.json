@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10859,
+    "total_properties": 10862,
     "total_schema_documents": 171,
     "by_presence_class": {
-      "optional": 2454,
+      "optional": 2456,
       "optional_defaulted": 43,
-      "required": 7708,
+      "required": 7709,
       "required_nullable": 383,
       "tristate": 271
     },
@@ -8416,6 +8416,9 @@
         "/$defs/agent_key_scope/properties/resources/items/allOf/2/if/properties/kind": "required",
         "/$defs/agent_key_scope/properties/resources/items/allOf/3/if/properties/kind": "required",
         "/$defs/agent_key_scope/properties/resources/items/allOf/4/if/properties/kind": "required",
+        "/$defs/agent_key_scope/properties/resources/items/allOf/5/else/properties/resource_ref": "optional",
+        "/$defs/agent_key_scope/properties/resources/items/allOf/5/if/properties/kind": "required",
+        "/$defs/agent_key_scope/properties/resources/items/allOf/5/then/properties/resource_ref": "optional",
         "/$defs/agent_key_scope/properties/resources/items/properties/kind": "required",
         "/$defs/agent_key_scope/properties/resources/items/properties/operation": "optional",
         "/$defs/agent_key_scope/properties/resources/items/properties/realm_id": "optional",

@@ -738,6 +738,14 @@
       "reason": "closed device-or-principal ID union; the complete revoked_by provenance role retains its bare byline spelling"
     },
     {
+      "file": "event-payload.schema.json",
+      "pointer": "/$defs/agent_key_scope/properties/resources/items/properties/resource_ref",
+      "terminal_categories": [
+        "actor_id"
+      ],
+      "reason": "The Agent ceiling uses one polymorphic resource_ref across content kinds. capabilities.md section 9.1 binds the actor branch to a complete ActorId and the other reference-bearing branches to their typed object-reference strings."
+    },
+    {
       "file": "query.schema.json",
       "pointer": "/$defs/relation_query/properties/source_ref",
       "terminal_categories": [

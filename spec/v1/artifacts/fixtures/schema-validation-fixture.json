@@ -297,6 +297,202 @@
         "group_info_base64url": "AAEAAQ==",
         "ratchet_tree_base64url": "AQIDBA"
       }
+    },
+    {
+      "name": "agent_ceiling_actor_class_ceiling",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
+      "expect_valid": true,
+      "instance": {
+        "actions": [
+          "ak.message.create"
+        ],
+        "resources": [
+          {
+            "kind": "actor"
+          }
+        ]
+      }
+    },
+    {
+      "name": "agent_ceiling_exact_account_actor",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
+      "expect_valid": true,
+      "instance": {
+        "actions": [
+          "ak.message.create"
+        ],
+        "resources": [
+          {
+            "kind": "actor",
+            "resource_ref": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:zPrincipal",
+                "station_id": "ak:did_core:webvh:zStation"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "agent_ceiling_exact_service_actor",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
+      "expect_valid": true,
+      "instance": {
+        "actions": [
+          "ak.message.create"
+        ],
+        "resources": [
+          {
+            "kind": "actor",
+            "resource_ref": {
+              "kind": "service",
+              "service_id": "ak:did_core:webvh:zService"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "agent_ceiling_exact_realm_actor",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
+      "expect_valid": true,
+      "instance": {
+        "actions": [
+          "ak.message.create"
+        ],
+        "resources": [
+          {
+            "kind": "actor",
+            "resource_ref": {
+              "kind": "realm",
+              "realm_actor_id": {
+                "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+                "principal_id": "ak:did_core:webvh:zPrincipal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "agent_ceiling_string_ref_on_message",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
+      "expect_valid": true,
+      "instance": {
+        "actions": [
+          "ak.message.create"
+        ],
+        "resources": [
+          {
+            "kind": "message",
+            "resource_ref": "ak:message:AaiDQA89j_NmPkD6vtt1jGtj5Ivule8OdzTDSlppLzHq"
+          }
+        ]
+      }
+    },
+    {
+      "name": "agent_ceiling_bare_did_actor",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
+      "expect_valid": false,
+      "first_expected_error": "$.resources[0].resource_ref: 'did:web:station.example' is not of type 'object'",
+      "instance": {
+        "actions": [
+          "ak.message.create"
+        ],
+        "resources": [
+          {
+            "kind": "actor",
+            "resource_ref": "did:web:station.example"
+          }
+        ]
+      }
+    },
+    {
+      "name": "agent_ceiling_serialized_actor",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
+      "expect_valid": false,
+      "first_expected_error": "$.resources[0].resource_ref: '{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:zPrincipal\",\"station_id\":\"ak:did_core:webvh:zStation\"},\"kind\":\"account\"}' is not valid under any of the given schemas",
+      "instance": {
+        "actions": [
+          "ak.message.create"
+        ],
+        "resources": [
+          {
+            "kind": "actor",
+            "resource_ref": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:zPrincipal\",\"station_id\":\"ak:did_core:webvh:zStation\"},\"kind\":\"account\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "agent_ceiling_missing_station",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
+      "expect_valid": false,
+      "first_expected_error": "$.resources[0].resource_ref: {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:webvh:zPrincipal'}} is not valid under any of the given schemas",
+      "instance": {
+        "actions": [
+          "ak.message.create"
+        ],
+        "resources": [
+          {
+            "kind": "actor",
+            "resource_ref": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:zPrincipal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "agent_ceiling_actor_member_alias",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
+      "expect_valid": false,
+      "first_expected_error": "$.resources[0]: Additional properties are not allowed ('actor_id' was unexpected)",
+      "instance": {
+        "actions": [
+          "ak.message.create"
+        ],
+        "resources": [
+          {
+            "kind": "actor",
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:zPrincipal",
+                "station_id": "ak:did_core:webvh:zStation"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "agent_ceiling_actor_on_message",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
+      "expect_valid": false,
+      "first_expected_error": "$.resources[0].resource_ref: {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:webvh:zPrincipal', 'station_id': 'ak:did_core:webvh:zStation'}} is not of type 'string'",
+      "instance": {
+        "actions": [
+          "ak.message.create"
+        ],
+        "resources": [
+          {
+            "kind": "message",
+            "resource_ref": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:zPrincipal",
+                "station_id": "ak:did_core:webvh:zStation"
+              }
+            }
+          }
+        ]
+      }
     }
   ]
 }

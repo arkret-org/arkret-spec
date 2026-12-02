@@ -482,7 +482,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/schema-validation-fixture.json",
-      "sha256": "d883939379038ab8d6cfab5c1defead99d4bbea5873bf9591415ba2560c08fc0"
+      "sha256": "75ecf8eb1db5fa0658d52153dca90f106dfd2ce124943633b8961ced9aabf62e"
     },
     {
       "path": "spec/v1/artifacts/fixtures/sdk-conformance-claim-fixture.json",

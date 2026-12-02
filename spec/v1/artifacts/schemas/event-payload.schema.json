@@ -866,7 +866,15 @@
                 "$ref": "./common-ids.schema.json#/$defs/realm_id"
               },
               "resource_ref": {
-                "$ref": "#/$defs/object_ref"
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/object_ref"
+                  },
+                  {
+                    "$ref": "./common-ids.schema.json#/$defs/actor_id"
+                  }
+                ],
+                "description": "An exact target within this ceiling. The actor kind uses the complete structured ActorId; other resource kinds retain their own object-reference rules."
               },
               "schema_ref": {
                 "$ref": "#/$defs/non_empty_string"
@@ -1073,6 +1081,40 @@
                     "required": [
                       "schema_ref"
                     ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "actor",
+                      "x-arkret-value-ownership": {
+                        "class": "owned_symbol",
+                        "authority": "event-payload.schema.json#/$defs/agent_key_scope/properties/resources/items/allOf/5/if/properties/kind",
+                        "owner": "event-payload.schema.json#/$defs/agent_key_scope/properties/resources/items/allOf/5/if/properties/kind",
+                        "values": [
+                          "actor"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "resource_ref": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "resource_ref": {
+                      "type": "string"
+                    }
                   }
                 }
               }

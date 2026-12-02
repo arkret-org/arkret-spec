@@ -3926,6 +3926,16 @@
       ]
     },
     {
+      "schema_path": "event-payload.schema.json#/$defs/agent_key_scope/properties/resources/items/properties/resource_ref",
+      "property_name": "resource_ref",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
       "schema_path": "event-payload.schema.json#/$defs/agent_key_scope/properties/resources/items/properties/service_id",
       "property_name": "service_id",
       "semantic_category": "responsibility_identity_material",
