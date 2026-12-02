@@ -61,7 +61,7 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 
 **gateway profile**（`role=gateway`;完整定义与子 profile 见 [`conformance-profiles.md`](./conformance-profiles.md) §11）:
 
-- `ak.profile.push_gateway.v1`（`depends_on` `ak.profile.push_gateway.blind_wakeup.v1`;`visible_notification` / `matrix_passthrough` 为 opt-in）。注意 `ak.profile.push_gateway.matrix_passthrough.v1` 的 `role` 机器真源（[`conformance-profiles.json`](../../artifacts/profiles/conformance-profiles.json)）为 **`interop`**（非 `gateway`），它在此处仅作为 push_gateway 的 opt-in 互通扩展列出；其 role 以 json `role` 字段为准，与 [`conformance-profiles.md`](./conformance-profiles.md) §11 表一致。
+- `ak.profile.push_gateway.v1` 必须同时声明 `ak.profile.push_gateway.blind_wakeup.v1`。`ak.profile.push_gateway.visible_notification.v1` 为可选能力，启用条件见 [Push Gateway](./conformance-profiles.md#11-push-gateway)。
 - `ak.profile.blob_node.v1`
 
 **hardening profile**（overlay,`role=admin`,非独立实现角色；权威全集以 [`conformance-profiles.json`](../../artifacts/profiles/conformance-profiles.json) 的 `hardening_profiles` 为准）:

@@ -1443,7 +1443,6 @@
     "ak.profile.push_gateway.v1",
     "ak.profile.push_gateway.blind_wakeup.v1",
     "ak.profile.push_gateway.visible_notification.v1",
-    "ak.profile.push_gateway.matrix_passthrough.v1",
     "ak.profile.applet_service.v1",
     "ak.profile.applet_bridge.v1",
     "ak.profile.applet_delegated.v1",
@@ -1493,7 +1492,6 @@
       "ak.profile.push_gateway.v1",
       "ak.profile.push_gateway.blind_wakeup.v1",
       "ak.profile.push_gateway.visible_notification.v1",
-      "ak.profile.push_gateway.matrix_passthrough.v1",
       "ak.profile.sovereign_client.v1",
       "ak.profile.webrtc_media.v1"
     ],
@@ -1598,7 +1596,6 @@
     "ak.profile.push_gateway.v1": "gateway",
     "ak.profile.push_gateway.blind_wakeup.v1": "gateway",
     "ak.profile.push_gateway.visible_notification.v1": "gateway",
-    "ak.profile.push_gateway.matrix_passthrough.v1": "interop",
     "ak.profile.media_service_binding.v1": "server",
     "ak.profile.media_service_binding.livekit.v1": "server",
     "ak.profile.media_service_binding.arkret_native.v1": "server",
@@ -4061,48 +4058,6 @@
         "device_opt_in_must": "Each receiving device MUST record an opt-in flag in its authorization state; absent opt-in, sender / Realm service MUST fall back to blind wakeup.",
         "ui_disclosure_must": "Client UI MUST clearly indicate visible notification is active to the user.",
         "payload_minimisation_must": "Even when claimed, payload MUST NOT carry message body, DID URLs, cross-Realm stable correlation keys, IP / geolocation, or untyped free-form text."
-      }
-    },
-    "ak.profile.push_gateway.matrix_passthrough.v1": {
-      "role": "interop",
-      "description": "Interop compatibility profile for Matrix push gateway passthrough. Implementations claiming this profile MAY accept Matrix-shaped push gateway payloads as an external interop bridge to Matrix push gateways but MUST NOT mix this profile with ak.profile.push_gateway.blind_wakeup.v1 on the same notify path: the Matrix push gateway shape carries identifying fields incompatible with the default Arkret privacy baseline. Bridges MUST partition traffic so that any peer or device negotiated under ak.profile.push_gateway.blind_wakeup.v1 (i.e. the default v1 baseline) NEVER receives a matrix_passthrough payload. See zh/discovery/push-notifications.md §5.1 and zh/conformance/conformance-profiles.md §11.",
-      "enforcement_phases": [
-        "conformance",
-        "peer_eligibility"
-      ],
-      "operation_requirements": [
-        {
-          "direction": "provide",
-          "operation_id": "ak.edge.push.command.notify.v1",
-          "binding_kind": "http_json"
-        }
-      ],
-      "inherits": [],
-      "required_event_kinds": [],
-      "rejected_event_kinds": [],
-      "required_schemas": [
-        "ak.schema.notification.v1"
-      ],
-      "required_fixtures": [
-        "privacy-security-fixture.json"
-      ],
-      "optional_extensions": [
-        "matrix_push_gateway_passthrough"
-      ],
-      "incompatible_with": [
-        "ak.profile.push_gateway.blind_wakeup.v1"
-      ],
-      "feature_discovery": {
-        "required": [
-          "matrix_passthrough_partition_policy",
-          "matrix_provider_directory"
-        ],
-        "unsupported_optional": "omit profile claim; bridges that cannot partition traffic MUST NOT claim this profile"
-      },
-      "additional_requirements": {
-        "partition_must": "Bridges MUST partition push traffic so that Arkret v1 default-baseline peers (ak.profile.push_gateway.blind_wakeup.v1) NEVER receive matrix_passthrough-shaped payloads.",
-        "no_default_mixing_must": "Implementations MUST NOT advertise both ak.profile.push_gateway.blind_wakeup.v1 and ak.profile.push_gateway.matrix_passthrough.v1 as applying to the same (recipient_id, device) tuple.",
-        "interop_only_must": "This profile is interop-only; it MUST NOT be used as a substitute for ak.profile.push_gateway.blind_wakeup.v1 in default Arkret deployments."
       }
     },
     "ak.profile.applet_service.v1": {

@@ -27,7 +27,7 @@ updated: 2026-11-15
 
 ### 2.2 推送内容脱敏 (Blind Wakeup)
 
-Blind wakeup **不是可选 extension**，而是 push gateway 的**默认互操作安全基线**：声明 `ak.profile.push_gateway.v1` 的实现 MUST 同时声明 `ak.profile.push_gateway.blind_wakeup.v1` 并在所有 provider 出向通知上强制其约束。可见通知字段只在显式声明 `ak.profile.push_gateway.visible_notification.v1` 且满足 Realm policy + 设备 opt-in + UI 明示三项前置时才允许，且仍受最小化约束（见 [`conformance/conformance-profiles.md` §11](../conformance/conformance-profiles.md)）。Matrix 兼容部署使用 `ak.profile.push_gateway.matrix_passthrough.v1`，**MUST NOT** 与默认 v1 隐私基线在同一 `(account_id, device_id)` 元组上混用；这里的 `account_id` 是已验证 registration 的完整 AccountId，不在 notify body 中重复承载。
+Blind wakeup **不是可选 extension**，而是 push gateway 的**默认互操作安全基线**：声明 `ak.profile.push_gateway.v1` 的实现 MUST 同时声明 `ak.profile.push_gateway.blind_wakeup.v1` 并在所有 provider 出向通知上强制其约束。可见通知字段只在显式声明 `ak.profile.push_gateway.visible_notification.v1` 且满足 Realm policy + 设备 opt-in + UI 明示三项前置时才允许，且仍受最小化约束（见 [`conformance/conformance-profiles.md` §11](../conformance/conformance-profiles.md)）。
 
 在 E2EE 场景下，Station sync surface 无法读取消息正文。推送通知的默认行为是**脱敏唤醒 (Blind Wakeup)**：
 - 推送上游（APNs / FCM / Push Gateway）只携带 **per-(account_id, device, push_route) pairwise pseudonym** `push_target_id` 与最小唤醒提示（`wakeup_kind` 等），不得携带 AccountId、principal DID、sender DID、Realm id、event id、device verification-method DID URL 或其它长期身份／资源关联标识。`push_target_id` 是这一禁止条款的限定路由例外：同一 route／salt epoch 窗口内跨 Realm 使用同一值，因此这些通知可关联，但不披露具体 Realm。设备自身没有 DID。Station→Gateway 的 `device_id` 是 §3.4／§5 定义的注册匹配字段，不得复制进 provider payload。具体规则见 [`crypto-media/device-lifecycle.md` §5.6 Privacy-Preserving Push](../crypto-media/device-lifecycle.md)。
@@ -436,8 +436,6 @@ POST /_arkret/edge/push/notify
 5. 可见字段仍受最小化约束，不得包含正文、DID URL、跨 Realm stable correlation key、IP / geolocation 或未列入 profile 的自由文本。
 6. E2EE 默认实现不得依赖该 profile；完整通知标题与正文 SHOULD 由客户端被唤醒、拉取并本地解密后渲染。
 7. `visible_notification` 只放宽本表列出的展示字段，不放宽路由元数据边界；独立第三方 Push Gateway 仍只能接收 opaque route token。与 Sync / Principal Service 同一运营、日志、审计和信任边界内的 co-resident gateway 可以在实现内部使用 raw id，但这些 raw id 不属于 Arkret edge notify wire。
-
-Matrix 互通部署 MAY 声明 `ak.profile.push_gateway.matrix_passthrough.v1` 用于桥接遗留 Matrix push gateway 形态。该 profile 与 `ak.profile.push_gateway.blind_wakeup.v1` **不兼容**：bridge MUST 把流量分区，确保任一基于默认 v1 baseline 协商的 `(account_id, device_id)` registration 永远不会收到 matrix_passthrough payload。
 
 默认 blind wakeup 请求示例：
 

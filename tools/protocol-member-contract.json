@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:2931a7e4a641dfa3e57941fd564540c25ce39c7817ac632d9bab3b2d6438e046",
+  "contract_digest": "sha256:1fd8c0c6e749f4e19b91c13cdc445604e343292b7f39d49f1722f6fdafaf2216",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -105732,18 +105732,16 @@
                 "kind": {
                   "type": "string",
                   "enum": [
-                    "matrix_passthrough",
                     "mimi_passthrough",
                     "delegated_resolver",
                     "external_interop"
                   ],
-                  "description": "matrix_passthrough / mimi_passthrough: bridged foreign protocol surface. delegated_resolver: a DID document / key-log surface served on behalf of a canonical authority this service does not claim to be (conformance-profiles.md §9). external_interop: any other non-Arkret interop surface. This list is exhaustive; product-private APIs have no member here.",
+                  "description": "mimi_passthrough: bridged MIMI protocol surface. delegated_resolver: a DID document / key-log surface served on behalf of a canonical authority this service does not claim to be (conformance-profiles.md §9). external_interop: any other non-Arkret interop surface. This list is exhaustive; product-private APIs have no member here.",
                   "x-arkret-value-ownership": {
                     "class": "owned_symbol",
                     "authority": "service-describe.schema.json#/properties/interop_surfaces/items/properties/kind",
                     "owner": "service-describe.schema.json#/properties/interop_surfaces/items/properties/kind",
                     "values": [
-                      "matrix_passthrough",
                       "mimi_passthrough",
                       "delegated_resolver",
                       "external_interop"

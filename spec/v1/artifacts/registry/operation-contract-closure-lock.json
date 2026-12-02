@@ -20,7 +20,7 @@
     },
     {
       "operation_id": "ak.edge.applet.read.describe.v1",
-      "sha256": "sha256:33fb191d490c8b5d16ac3c74739e76f1e5f9202f3b988434c5949024ffe719a6"
+      "sha256": "sha256:e4cc38a1546ec0002732aff604dd59f8df0d929df0a145ae42af0e3f0ffa54b2"
     },
     {
       "operation_id": "ak.edge.applet.read.ping.v1",
@@ -60,7 +60,7 @@
     },
     {
       "operation_id": "ak.find.directory.read.describe.v1",
-      "sha256": "sha256:99a65b4231990880caf64d192b26061939db9c9af1ef4134a6c14462bc007c2c"
+      "sha256": "sha256:9ed1643245c6b7d7a9c03bd6a3fc0bf38f850a24b57623b5881290faa21bb6f1"
     },
     {
       "operation_id": "ak.find.directory.read.resolve_realm.v1",
@@ -388,7 +388,7 @@
     },
     {
       "operation_id": "ak.root.identity.registry.read.describe.v1",
-      "sha256": "sha256:47928705bd5815e2ae6627125a563b6ec694ac4459db7b8a78bdc373e4729b7f"
+      "sha256": "sha256:07661dba505f09861d145125f5ff4f071fcfe28f6041aff275b337162c87ea2e"
     },
     {
       "operation_id": "ak.root.identity.service_registration.command.ensure.v1",
@@ -408,7 +408,7 @@
     },
     {
       "operation_id": "ak.self.account.read.describe.v1",
-      "sha256": "sha256:ee84910e6abc21de4a076d26fec7056e24c8dba6e258ae2dcb51dd20a103278e"
+      "sha256": "sha256:f3f0fbb28bfb0be3a7c952a356b647d3171a9830dfee9082b13ea6afdf7882c3"
     },
     {
       "operation_id": "ak.self.account.read.viewer.v1",
@@ -864,7 +864,7 @@
     },
     {
       "operation_id": "ak.server.read.describe.v1",
-      "sha256": "sha256:df47e13a5488262c40bfc4989a02ba141ebaabcbad52e6bcc9c423cba07d9464"
+      "sha256": "sha256:4692fe77209ff2d10f2a8a75ab5d57b19f07f59c4a2a109d539ab2b70f20689a"
     }
   ]
 }

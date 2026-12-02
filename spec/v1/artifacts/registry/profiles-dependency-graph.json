@@ -64,7 +64,6 @@
     "ak.profile.principal_control_realm.v1",
     "ak.profile.public_network_identity.v1",
     "ak.profile.push_gateway.blind_wakeup.v1",
-    "ak.profile.push_gateway.matrix_passthrough.v1",
     "ak.profile.push_gateway.v1",
     "ak.profile.push_gateway.visible_notification.v1",
     "ak.profile.search.blind_index.v1",

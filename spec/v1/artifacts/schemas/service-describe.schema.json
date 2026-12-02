@@ -603,18 +603,16 @@
           "kind": {
             "type": "string",
             "enum": [
-              "matrix_passthrough",
               "mimi_passthrough",
               "delegated_resolver",
               "external_interop"
             ],
-            "description": "matrix_passthrough / mimi_passthrough: bridged foreign protocol surface. delegated_resolver: a DID document / key-log surface served on behalf of a canonical authority this service does not claim to be (conformance-profiles.md §9). external_interop: any other non-Arkret interop surface. This list is exhaustive; product-private APIs have no member here.",
+            "description": "mimi_passthrough: bridged MIMI protocol surface. delegated_resolver: a DID document / key-log surface served on behalf of a canonical authority this service does not claim to be (conformance-profiles.md §9). external_interop: any other non-Arkret interop surface. This list is exhaustive; product-private APIs have no member here.",
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
               "authority": "service-describe.schema.json#/properties/interop_surfaces/items/properties/kind",
               "owner": "service-describe.schema.json#/properties/interop_surfaces/items/properties/kind",
               "values": [
-                "matrix_passthrough",
                 "mimi_passthrough",
                 "delegated_resolver",
                 "external_interop"
