@@ -3,7 +3,7 @@ title: 协议分层与信任边界
 status: candidate
 normative: true
 stability: v1
-updated: 2026-07-28
+updated: 2026-12-02
 ---
 
 # 协议分层与信任边界
@@ -53,6 +53,10 @@ profile 作出（协作对象由 `ak.profile.full_client.v1` 一类 profile 覆�
 Event.kind 的唯一归属，以及本节开头的依赖方向约束。只覆盖 Kernel 层 kind 的实现 MAY 完全不理解上述
 协作 payload。
 
+实现直接依据随规范发布的 schema、状态归约规则和测试向量实现协作功能。协议在任何阶段都不要求查询官方协作清单。
+实现 MUST NOT 将取得该清单或双方整包摘要相同作为使用协作功能的前提。
+客户端和联邦对端通过目标服务自身的 `describe` 确定可用的协议版本、操作与能力，按[版本与能力发现 §11](../sync/api-conventions.md#11-版本与-feature-discovery) 选择双方支持的功能。
+
 ### 1.3 Extension
 
 Signal、Calendar、Call/Media、Moderation、Directory/Push、Agent/Applet/Sidecar、
@@ -64,8 +68,7 @@ transport、资源上限与 vectors，不得把领域特例写回 Kernel gate。
 
 [`protocol-layer-registry.json`](../../artifacts/registry/protocol-layer-registry.json) 是全部
 active `Event.kind` 的穷尽分类真源。每个 kind 必须且只能出现在 `kernel`、
-`collaboration_base`、`extension` 之一。新增或移动 kind 时，相关 conformance profile、
-Extension Manifest 与 vectors MUST 在同一变更中更新；仅修改正文描述不构成有效分层。
+`collaboration_base`、`extension` 之一。新增或移动 kind 时，受影响的 conformance profile、向量以及引用该 kind 的 Extension Manifest MUST 在同一变更中更新。仅修改正文描述不构成有效分层。
 
 ## 2. 单一事实源
 

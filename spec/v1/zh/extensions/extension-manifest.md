@@ -3,7 +3,7 @@ title: Extension Manifest
 status: candidate
 normative: true
 stability: v1
-updated: 2026-07-28
+updated: 2026-12-02
 ---
 
 # Extension Manifest
@@ -68,7 +68,7 @@ manifest 不得包含：
 
 ## 3. 装载算法
 
-Kernel loader MUST：
+显式装载一份 manifest 时，Kernel loader MUST：
 
 1. 验证 manifest canonical digest、publisher_id signature 与 active schema；
 2. 检查 namespace 唯一性；
@@ -81,10 +81,8 @@ Kernel loader MUST：
 
 ## 4. Conformance 边界
 
-Kernel conformance 不启用任何 manifest。Collaboration Base 由一个标准 manifest 聚合 Strand、
-Message/Content、Relation 与 long text；Calendar、Call、Agent、Applet 等各自独立。
-新增普通 payload type 只修改其所属 manifest/schema/reducer/vector，不得修改 Kernel release
-gate 的领域特例表。
+Kernel conformance 不启用任何 manifest。实现和声明内置协作功能均无需单独的官方 manifest，具体规则见[协议分层 §1.2](../overview/protocol-layers.md#12-collaboration-base)。
+Calendar、Call、Agent、Applet 等各有独立合同。新增普通 payload type 时，更新所属 schema、归约规则、测试向量以及引用它的 manifest，不得修改 Kernel release gate 的领域特例表。
 
 正例：Calendar manifest 引用 Kernel Event 与 Blob，声明 calendar payload schema 和 reducer
 vectors；Kernel 无需理解 RSVP 字段。
