@@ -3,7 +3,7 @@ title: Pinned Messages and Objects
 status: candidate
 normative: true
 stability: v1
-updated: 2026-07-02
+updated: 2026-12-02
 see_also:
   - strand-and-message.md
   - realm-and-space.md
@@ -40,46 +40,28 @@ Pin note 若存在 MUST 使用 `EncryptedPayload` 加密；v1 不提供 plaintex
 
 ## 4. Events
 
-`ak.pin.add` 添加或更新一个 `(pin_scope, target_ref)` pin entry，携带 rank 和可选 note。`ak.pin.remove` tombstone 同一 entry。`ak.pin.reorder` 只更新 rank；不得改变 target 或 pin scope。
+同一 `pin_scope` 内，`ak.pin.add` 设置一个目标的位置和可选备注，`ak.pin.remove` 取消置顶，`ak.pin.reorder` 调整一个仍在名单中的目标的位置。
 
 ### 4.1 收敛（normative）
 
-由 §2 的结构化 selector 选中的 Pin 行，其 `domain reducer` 是 `keyed-set projection`——该取值属于
-[`common-fields.md` §2](./common-fields.md) 的封闭枚举，元素的稳定 tag 是
-[`event-and-patch.md` §2.4.2](./event-and-patch.md) 的 canonical Event dot
-`<event_id>:<write_index>`；join 由本节下文给出。其元素是 **pin 断言**：`ak.pin.add`、`ak.pin.remove` 与 `ak.pin.reorder`
-**各精确投影一个** `{"kind":"keyed_set_add","tag":{"dot":true},"value":{"field":"payload"}}`。
-remove 与 reorder 同样是**往集合里加一条断言**，而不是 explicit revocation。
+治理站 MUST 以该范围归属的 authority stream 正式接纳操作的顺序维护名单。每条已接纳的 Pin Event 只更新其 `pin_scope` 下的 `target_ref`。同一目标的两次合法 add 先后生效，无论第二位作者签名前是否见过第一条，均取后一次的位置和备注。其他目标、其他 scope 及群消息可独立继续处理。
 
-一个 pin scope 下的全部 pin 共用这一个 current state，因此 entry 身份分两层：`pin_scope` 由 current state subject
-承载，`target_ref` 是元素值上的字段。三个 kind 的元素值都是各自完整 payload，投影不拼装、
-改名或裁剪字段（[`event-and-patch.md` §2.4.2](./event-and-patch.md)）。
+三个写者均使用 `commit-ordered projection`。接收方以同一条流的完整冻结前态、已签 Event 和实际覆盖它的 Commit 计算 `pin_effective_entries`。当前值为 `{entries:[{target_ref,rank,note_source?},...]}`，每个目标最多一项，先按 `rank` 的 ASCII 字节升序排列，同 rank 时按 `target_ref` 原始 UTF-8 字节升序排列，不做本地化排序或 Unicode 归一化。两个目标可以使用相同 rank。
 
-**断言者与极性不是元素字段（normative）**：某个元素属于 add、remove 还是 reorder，以及是谁断言的，reader MUST 从该元素 dot 所指 Event 的签名 envelope（`kind` 与 `actor_id`）读出，MUST NOT 从元素值推断。这不是风格选择而是必要条件：`pin_add_payload` 与 `pin_reorder_payload` 的必填成员同为 `{pin_scope, target_ref, rank}`，两条都不带可选成员时元素值**逐字节相同**，故元素 schema 是 `anyOf` 而不是可判别的 `oneOf`。下文 roster 折叠对三种断言的区分完全依赖这一条。
+| 已授权的操作 | 对当前名单的作用 |
+| --- | --- |
+| add | 插入或完整替换目标条目。带 note 时将 `note_source` 设为本次已接纳 add 的完整 `CommittedEventRef`，省略 note 时清除原备注来源。 |
+| remove | 删除目标。合法的新 remove 即使没有匹配条目仍可接纳，保留这次写入的真实 revision。 |
+| reorder | 仅改已有条目的 rank，保留原 `note_source`。目标尚未置顶或已经取消时，以 `failed_precondition` 和 `pin_target_not_pinned` 拒绝。 |
 
-**为什么 remove 不用 `keyed_set_remove_observed`**：无 `match` 的形态会移除同 scope 下**全部**
-target 的 pin；带 `match` 的形态只移除**冻结前态**下存活的 add dot，与该 remove 并发的 add
-不在其中，于是并发 (add, remove) 会静默收敛为 add；下一段要求这类互斥并发显式暴露而非任选一边，故 remove 必须是断言。
+remove 和 reorder 的可选 `expected_rank` 在提交时与目标的冻结前态逐字比较。字段存在而目标不存在或 rank 不同，返回 `failed_precondition`，该操作不产生 Commit 或 current 写入。reorder 对未置顶目标优先使用上表的专用原因。add 无此字段。最后一个条目被删除后，保留 `entries:[]` 与这次 Commit 的 revision。相同已签操作的精确重试复用原结果，不生成新的 revision。
 
-**Roster 投影（默认视图）**：对每个 `target_ref`，取该 `(pin_scope, target_ref)` 下**因果最晚**
-的断言集；恰有一个 head 时它是 effective 断言。存在互不可达 heads 时，该 target 进入冲突投影，
-默认 roster 不投影 active pin，并向有权 reader 暴露完整 heads；后续断言必须在 causal basis 覆盖完整
-current head set 才能收敛。
-effective 断言来自 `ak.pin.remove` 时该 entry 不出现在 roster；来自 `ak.pin.add` 时 entry 为
-该 payload；来自 `ak.pin.reorder` 时 rank 取该 reorder 的 `rank`，`note` 与其余 entry 字段
-继承自同一 `(pin_scope, target_ref)` 下因果最晚的存活 `ak.pin.add` 断言——reorder
-「只更新 rank」即由此保证，reorder MUST NOT 清除 note。
-
-**没有可继承 `ak.pin.add` 时的 reorder（normative）**：若该 `(pin_scope, target_ref)` 下不存在
-因果更早且存活的 `ak.pin.add` 断言（从未 add，或 effective 断言是 `ak.pin.remove`），reducer
-MUST 以 `failed_precondition`（`reason=pin_target_not_pinned`）拒绝该 `ak.pin.reorder`，
-**MUST NOT** 用只有 rank 的合成 entry 把目标重新放回 roster。目标对象尚未在本地物化时按
-[`common-fields.md` §5.1](./common-fields.md) 的「未知对象 pending / replay」保留待重放。
-
-该 keyed-set projection 的 join 由 [`common-fields.md` §2](./common-fields.md) 定义（dot 集合并，可交换、可结合、幂等），本节 MUST NOT 另行定义它。审计视图保留全部断言；领域投影可报告冲突，但该诊断不是新的 current state 状态或授权拒绝。
-
-重排必须保持稳定：不同 target 按 `(rank, target_ref)` 的 ASCII bytewise lexicographic ascending 排序；相同 rank 不构成互斥冲突。`ak.pin.remove.expected_rank` 与 `ak.pin.reorder.expected_rank` 是可选 CAS 前置；存在时 MUST 与无冲突的 current materialized rank 逐字节相等，否则 `failed_precondition` 且不得修改 entry。单一 target 的互不可达 reorder/add/remove 按上一段进入**冲突视图**，不得用 digest、HLC、actor id 或接收顺序选边。该冲突视图**没有也不得有** `reason_code`：本节上文已定它既不是新的 current state 状态、也不是授权拒绝，而 `error-code-registry.json` 只登记可拒绝的诊断；本域真正会拒绝的两条是 `pin_target_not_pinned` 与 `expected_rank` 不匹配时的 `failed_precondition`，两者均已登记。writer SHOULD 使用 rank rebalance 避免长期 rank 碰撞。
+负责归约的站点从同一 `source_stream_ref` 的可信完整基线与 checkpoint 开始，只应用该 cut 之后经验证且连续的 Commit。遇到缺口先补齐该流的缺口，重复交付幂等，历史回读不得修改当前名单。完整冻结前态和 §3 的授权、目标检查是接纳条件。副本站缺少归约依据时，按现有基线与续传机制恢复。普通客户端按[当前状态 §4](../sync/current-state.md#4-有界基线与续传)安装自身有权读取的 whole typed current 或 Snapshot 及后续更新，部分视图不能作为治理前态，也不能据其省略的条目断言目标未置顶。
 
 ## 5. Interactions
 
-Pin 不覆盖 Message expiry、redaction、history visibility、moderation 或 capability。目标过期、redacted、quarantined 或对 viewer 不可见时，pin projection MUST 降级为最小 stub 或省略；不得因为 pin 而恢复 plaintext。
+站点按读取时对 scope 和目标的权限生成可披露的名单。对过期、已撤回、已隔离或不可见的目标，只有既有可见性规则允许披露目标占位和位置时才能返回最小占位条目（仅 `target_ref` 和 `rank`），否则省略整项。读者已获准看当前目标时，即便加入前的 Pin 原件低于历史下限，也可从当前条目的 `target_ref` 和 `rank` 取得当前位置。
+
+`note_source` 只引用同一流中仍提供备注的 add，其位置不得晚于行 revision。查看备注须独立满足该原件的历史可见性、撤回规则与相应加密 epoch 的读取条件。原件不允许披露时，生成读者视图须省略这个来源。缺少旧密钥时仍可显示获准的位置，不得为展示备注而补发旧密钥或把备注明文、密文复制进 Snapshot。审计原件继续依历史规则读取。
+
+同一成员在不同授权时点取得的完整名单可因消息撤回或授权变化而增减，即使群内无人修改置顶。接收方按[当前结果响应 §3](../sync/current-state.md#3-当前结果响应)核对来源、写入 revision、新旧 cut 及共同条目后，原子替换读者视图。同一冻结 cut 的矛盾名单须拒绝。

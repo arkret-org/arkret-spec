@@ -3,7 +3,7 @@ title: Current-v1 合同
 status: candidate
 normative: true
 stability: v1
-updated: 2026-09-16
+updated: 2026-12-02
 see_also:
   - ../conformance/conformance-profiles.md
   - ../conformance/schema-registry.md
@@ -45,6 +45,14 @@ Spec、SDK 与服务实现的 SemVer 只管理发布制品，不参与联邦请�
 - 一个 current-v1 实现必须支持全部 core reducer 语义，不能只支持某个可选择子集。
 
 协议语义变化必须修改 current candidate 的 canonical schema、registry、fixture 与 SDK；它不是 Realm 内的治理动作。
+
+### 2.1 冲突处理与隔离范围
+
+对同一 stream 上均有权提交的并发操作，治理站 MUST 按其正式接纳顺序执行该领域的规则。有前置条件的操作在接纳时检查，条件失效只按该操作的合同拒绝。客户端收到副本的顺序、作者看到的历史与本地时钟都不能决定共享结果。跨 stream 依各自已验证的前缀及领域明确引用的依赖处理。
+
+遇到缺件、结果未知或证据矛盾时，实现 MUST 先按该领域已有的签名验证、原请求结果查询、补取或快照规则处理。仍不能核实的，只暂停依赖该证据的操作。对象、成员、账号名或外部投递的局部冲突不得阻塞具有独立有效授权和提交依据的群消息及其他协作。授权范围内已验证的历史仍按原读取规则提供。
+
+需要人确认的限于领域合同明确要求的归属、本人意图、审批或安全审计。人工意见、超时和投票均不能代替缺失的授权、密钥或有效 Commit。若受损的是共同的提交顺序、授权根或密钥，暂停范围按实际依赖扩大；治理站双签、离线和加密群换钥分别按[联邦故障规则](../sync/federation.md#4-完整性与故障)处理。
 
 ## 3. 能力发现与失败边界
 

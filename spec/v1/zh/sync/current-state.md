@@ -184,8 +184,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
 - `capability_grant`：以 `grant_id` 选择一条 Capability Grant 的完整投影（含 reducer 派生的 `authority_depth` / `authority_root_ref`，见 [`capabilities.md` §10](../authz/capabilities.md)）；
 
   自有受限授权原 issuer 的非枚举 exact read 也使用 `ak.self.current_state.read.exact.v1` 与该 family 的完整 selector，返回含 ineffective/terminal grant 的同 cut value/revision；不返回 grant never_written，不要求 issuer 仍有被授行动权。读取、撤回 CAS 与独立授权闭合见 [owned-agent-authority.md](../authz/owned-agent-authority.md)。
-- `pin`：以完整封闭的 `pin_scope`（`{kind, id}`）选择一个 pin scope 的 tagged 断言集；它是 `keyed-set projection`，
-  三条 `ak.pin.*` 各加一条断言，roster、remove-wins 与冲突视图都是读侧折叠（见 [`../models/pins.md` §4.1](../models/pins.md)）；
+- `pin`：以完整的 `pin_scope`（`{kind,id}`）选中一份共享置顶名单。治理方按所在流的 Commit 顺序归约，客户端直接安装当前有权读取的有效条目，见 [Pin §4.1](../models/pins.md#41-收敛normative)。
 - `direct_conversation_binding`：以 pair_key 选择唯一 Realm 内一次不可变确认，value 为原 binding_event_ref 与完整 binding payload；无 set／dot／去重／代表引用，见 [Contact §8.3](../identity/contact-and-direct-conversation.md)。founding admission 仍负责唯一创建；
 
 - `invite_lifecycle`：以 `invite_id` 选择一条 Invite 的流程状态轴；它是 `transition_contracts` 登记的
@@ -326,7 +325,7 @@ selector——响应可见范围仍由 [§3](#3-当前结果响应) 决定。
 - `stream_heads[]`：调用者获准读取的 Realm/Sidecar stream heads；
 - `entries[]`：closed typed results。
 
-同一 selector 在同一 revision 下必须具有完全相同的 canonical bytes。发现相同 revision、不同值时，客户端 MUST
+对同一读者，同一 selector 在同一 revision 下必须具有完全相同的 canonical bytes，唯一受限例外是下述不同授权 cut 的共享 Pin 视图。发现不满足此规则的相同 revision、不同值时，客户端 MUST
 拒绝整批响应，并经已绑定的自己 Station 重新取得按 [server-trusted-results §2.1](./server-trusted-results.md#21-普通客户端消费既有治理结果normative) 验证的当前结果；不得任择覆盖。消费 Station 验证当前 authority bundle，普通客户端不另行执行方法历史 verifier。较新 revision 原子替换旧值；来自旧
 `governance_generation` 的响应不得覆盖新任期结果。
 
@@ -334,9 +333,10 @@ selector——响应可见范围仍由 [§3](#3-当前结果响应) 决定。
 客户端 MUST 将该行及依赖它的 authoring 读取视为不可用，并经已绑定的自己 Station 重新取得完整签名
 Realm state snapshot；当前 authority bundle 与治理签名由消费 Station 完整验证，普通客户端按同一结果消费合同核对请求、账号、原件与坐标绑定。仅在相应验证成功后，MAY 在原子持久事务中以快照的原始 typed row 重建无效缓存。
 客户端 MUST NOT 为缓存补字段、归一化已签字节或从 UI／Event 猜测值。恢复仍 MUST 检查相同 source stream、
-同 position 的 Commit identity、revision／stream head 单调和 governance generation；它不豁免两个有效结果的
-同 revision 异字节拒绝规则。增量或未验证响应 MUST NOT 触发此恢复，身份密钥、MLS 私有状态与待发送队列
+同 position 的 Commit identity、revision／stream head 单调和 governance generation；重建无效缓存不能用来处置两个有效结果间的同 revision 冲突。增量或未验证响应 MUST NOT 触发此恢复，身份密钥、MLS 私有状态与待发送队列
 MUST NOT 随投影缓存重建而清除。
+
+共享 Pin 的 revision 标识治理站最后一次 Pin 写入。权限、目标可见性或历史下限的后续变动也会改变这个读者获准看到的条目和备注来源。只有经现有验证流程取得、绑定同一读者与 Realm 的新鲜完整 `full_recovery` 快照，才可在 Pin revision 未变时原子替换整份读者视图。两个相同来源流、相同 revision 的视图中，共同目标的 rank MUST 相等，双方都给出的 `note_source` MUST 完全相同。可变化的只有目标是否出现、同一备注来源是否获准披露。接收方 MUST 核对两份快照沿同一经验证的治理链，且前后至少一条共有流的 head 已前进，或该 Pin 来源流的已签读取下限已提高；同一读者、同一冻结 cut 仍须逐字一致，签发时间、不同 Snapshot ID 或重签本身都不能证明 cut 推进。历史快照、同一个冻结窗口各页、增量通知和未绑定读者的输入均不得触发此例外。权限收窄时同步清除旧条目／备注的可见缓存；不得拼接不同快照、账号或 Station 会话的视图，或拿读者视图作为治理归约前态。参见[共享 Pin §5](../models/pins.md#5-interactions)。
 
 响应只包含调用者当前有权读取的 selector。省略不表示空值、删除或权限；领域若允许显式空值，必须由其 typed value
 表达。成员退出或 Station 更换后，客户端必须按新授权范围清除不可再见的缓存，但不得由响应差异推断隐藏对象。

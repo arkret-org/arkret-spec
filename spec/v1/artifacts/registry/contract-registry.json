@@ -1381,7 +1381,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-            "notes": "identity/key-management.md section 3.6.1 fixes the order -- remove the observed active authorize dots first, then add the boundary marker -- so this is write_index 0 and the add below is write_index 1. The removal is scoped to every ACTIVE AUTHORIZE dot and NOT to every observed element: the same sentence says a marker is not an active authorization, and line 163 of that file says an active set may be empty because a revoke came first and a re-attach followed, so an earlier marker is still in the observed set and MUST survive. A match-less removal takes every observed element in scope (zh/models/pins.md section 4.1) and would drop it. The filter is the existence predicate {element_field, present: true} on verification_method, which is required on agent_key_authorize_payload and forbidden on agent_key_revoke_payload -- both are additionalProperties:false with disjoint required sets, so agent_key_authorization_entry.value discriminates exactly. The equality spelling {element_field, source} cannot stand in, because no member of the revoke payload equals an authorize-only element member, and keyed_set_remove_dots needs a for_each array this payload does not carry. The marker's polarity is deliberately not an element field: models/common-fields.md section 2 makes reading it from the signed envelope normative for every keyed-set family."
+            "notes": "identity/key-management.md section 3.6.1 fixes the order -- remove the observed active authorize dots first, then add the boundary marker -- so this is write_index 0 and the add below is write_index 1. The removal is scoped to every ACTIVE AUTHORIZE dot and NOT to every observed element: the same sentence says a marker is not an active authorization, and line 163 of that file says an active set may be empty because a revoke came first and a re-attach followed, so an earlier marker is still in the observed set and MUST survive. A match-less removal takes every observed element in scope (zh/models/event-and-patch.md section 2.4.2) and would drop it. The filter is the existence predicate {element_field, present: true} on verification_method, which is required on agent_key_authorize_payload and forbidden on agent_key_revoke_payload -- both are additionalProperties:false with disjoint required sets, so agent_key_authorization_entry.value discriminates exactly. The equality spelling {element_field, source} cannot stand in, because no member of the revoke payload equals an authorize-only element member, and keyed_set_remove_dots needs a for_each array this payload does not carry. The marker's polarity is deliberately not an element field: models/common-fields.md section 2 makes reading it from the signed envelope normative for every keyed-set family."
           },
           {
             "state_family": "agent_key",
@@ -3983,16 +3983,19 @@
               ]
             },
             "state_projection": {
-              "kind": "keyed_set_add",
-              "tag": {
-                "dot": true
-              },
-              "value": {
-                "field": "payload"
+              "kind": "set",
+              "value_projection": {
+                "kind": "object",
+                "members": [
+                  {
+                    "name": "entries",
+                    "derivation": "pin_effective_entries"
+                  }
+                ]
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/pin_value",
-            "notes": "models/pins.md section 4.1 is authoritative and spells this projection verbatim: all three pin kinds project exactly one {\"kind\":\"keyed_set_add\",\"tag\":{\"dot\":true},\"value\":{\"field\":\"payload\"}}, so a remove and a reorder add an assertion to the set instead of revoking one. That section gives the reason: keyed_set_remove_observed without a match would remove every target in the scope, and with a match it would only remove add dots alive in the frozen prior state, which converges a concurrent (add, remove) pair silently to add. The row selector retains the complete signed pin_scope object. Each assertion carries its target_ref in the value. The asserting actor and the polarity are read from the signed envelope of the Event the dot names, not copied into the element -- and they have to be, because an add and a reorder carrying no optional member are byte-identical. The ordered roster, the remove-wins fold, the note a reorder inherits, the stable (rank, target_ref) sort, the expected_rank precondition and the conflict view are read-side folds and admission rules that the projection grammar does not express."
+            "notes": "models/pins.md section 4.1. Derive the effective roster from the complete frozen row, signed Event and covering Commit. Add replaces its target and optional note source, remove deletes it, and reorder changes only its rank. Every accepted write retains the actual row revision."
           }
         ],
         "id_source": "not_an_object_id",
@@ -4022,16 +4025,19 @@
               ]
             },
             "state_projection": {
-              "kind": "keyed_set_add",
-              "tag": {
-                "dot": true
-              },
-              "value": {
-                "field": "payload"
+              "kind": "set",
+              "value_projection": {
+                "kind": "object",
+                "members": [
+                  {
+                    "name": "entries",
+                    "derivation": "pin_effective_entries"
+                  }
+                ]
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/pin_value",
-            "notes": "models/pins.md section 4.1 is authoritative and spells this projection verbatim: all three pin kinds project exactly one {\"kind\":\"keyed_set_add\",\"tag\":{\"dot\":true},\"value\":{\"field\":\"payload\"}}, so a remove and a reorder add an assertion to the set instead of revoking one. That section gives the reason: keyed_set_remove_observed without a match would remove every target in the scope, and with a match it would only remove add dots alive in the frozen prior state, which converges a concurrent (add, remove) pair silently to add. The row selector retains the complete signed pin_scope object. Each assertion carries its target_ref in the value. The asserting actor and the polarity are read from the signed envelope of the Event the dot names, not copied into the element -- and they have to be, because an add and a reorder carrying no optional member are byte-identical. The ordered roster, the remove-wins fold, the note a reorder inherits, the stable (rank, target_ref) sort, the expected_rank precondition and the conflict view are read-side folds and admission rules that the projection grammar does not express."
+            "notes": "models/pins.md section 4.1. Derive the effective roster from the complete frozen row, signed Event and covering Commit. Add replaces its target and optional note source, remove deletes it, and reorder changes only its rank. Every accepted write retains the actual row revision."
           }
         ],
         "id_source": "not_an_object_id",
@@ -4061,16 +4067,19 @@
               ]
             },
             "state_projection": {
-              "kind": "keyed_set_add",
-              "tag": {
-                "dot": true
-              },
-              "value": {
-                "field": "payload"
+              "kind": "set",
+              "value_projection": {
+                "kind": "object",
+                "members": [
+                  {
+                    "name": "entries",
+                    "derivation": "pin_effective_entries"
+                  }
+                ]
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/pin_value",
-            "notes": "models/pins.md section 4.1 is authoritative and spells this projection verbatim: all three pin kinds project exactly one {\"kind\":\"keyed_set_add\",\"tag\":{\"dot\":true},\"value\":{\"field\":\"payload\"}}, so a remove and a reorder add an assertion to the set instead of revoking one. That section gives the reason: keyed_set_remove_observed without a match would remove every target in the scope, and with a match it would only remove add dots alive in the frozen prior state, which converges a concurrent (add, remove) pair silently to add. The row selector retains the complete signed pin_scope object. Each assertion carries its target_ref in the value. The asserting actor and the polarity are read from the signed envelope of the Event the dot names, not copied into the element -- and they have to be, because an add and a reorder carrying no optional member are byte-identical. The ordered roster, the remove-wins fold, the note a reorder inherits, the stable (rank, target_ref) sort, the expected_rank precondition and the conflict view are read-side folds and admission rules that the projection grammar does not express."
+            "notes": "models/pins.md section 4.1. Derive the effective roster from the complete frozen row, signed Event and covering Commit. Add replaces its target and optional note source, remove deletes it, and reorder changes only its rank. Every accepted write retains the actual row revision."
           }
         ],
         "id_source": "not_an_object_id",
@@ -22883,7 +22892,7 @@
           "consumed_by": [
             "models/pins.md §4.1"
           ],
-          "note": "A reader folds the dot set into the current pin list and reads asserter and polarity from each dot's signed envelope."
+          "note": "Authorized readers install the effective target/rank roster at its true revision directly. Access to an optional note source follows the original signed add and its own historical visibility."
         }
       },
       {

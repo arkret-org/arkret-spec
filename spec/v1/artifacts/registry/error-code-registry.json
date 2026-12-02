@@ -4365,7 +4365,7 @@
         "event_envelope",
         "state_resolution"
       ],
-      "description": "Sub-reason for failed_precondition when ak.pin.reorder addresses a (pin_scope, target_ref) that has no causally earlier surviving ak.pin.add assertion to inherit note and the remaining entry fields from. Reducers MUST NOT synthesize a rank-only entry that would put the target back into the roster. See zh/models/pins.md section 4.",
+      "description": "Sub-reason for failed_precondition when the target is absent from the pin_scope roster immediately before ak.pin.reorder in authority Commit order. The rejected reorder leaves the current roster and revision unchanged. See zh/models/pins.md section 4.",
       "status": "active"
     },
     {

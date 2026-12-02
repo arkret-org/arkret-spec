@@ -55,7 +55,7 @@ class TypedCurrentRootTests(unittest.TestCase):
             "space": "ak:space:AYF9kISN3EO4c1c2LZQghlctBD8FjXKkkpKmZU86tBEk",
             "strand": "ak:strand:AUWg9ZNZBVNnkaSzPmpzkVewAlUWyhg0zoQttwVeVCzo",
         }
-        row = self.row("pin", "assertions", [])
+        row = self.row("pin", "entries", [])
         row["source_stream_ref"]["realm_id"] = scope_ids["realm"]
         for kind, scope_id in scope_ids.items():
             with self.subTest(kind=kind):

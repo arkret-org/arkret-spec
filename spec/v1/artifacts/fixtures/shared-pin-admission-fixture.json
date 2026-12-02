@@ -47,8 +47,23 @@
       "expected_committed_writes": 0
     },
     {
-      "case_id": "dot_set_keeps_add_reorder_remove",
-      "expected_assertion_count": 3
+      "case_id": "accepted_order_effective_roster",
+      "accepted_kinds": [
+        "ak.pin.add",
+        "ak.pin.reorder",
+        "ak.pin.remove"
+      ],
+      "expected_ranks_after_each_write": [
+        [
+          "a0"
+        ],
+        [
+          "b0"
+        ],
+        []
+      ],
+      "expected_entries": [],
+      "expected_revision": "last_accepted_commit"
     }
   ],
   "runner": {

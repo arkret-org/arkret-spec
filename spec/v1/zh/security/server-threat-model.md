@@ -3,7 +3,7 @@ title: 服务端攻击模型与反制
 status: candidate
 normative: true
 stability: v1
-updated: 2026-10-19
+updated: 2026-12-02
 sidebar:
   label: 服务端威胁模型
 ---
@@ -64,7 +64,7 @@ sidebar:
     污染 DID resolver、registry、witness 可信链，或 `did:web` / `did:webvh` 的域绑定与 `did.jsonl` 托管，错误承认身份控制权。**默认 method 是 `did:webvh`**，其 hosting 方 split-view 与历史截断只被部分缓解，见 §2.1a。
 
 14. **历史冲突与 fork 影响（Fork / Duplicate Conflict）**
-    利用伪造的 `event_id` / canonical bytes 不匹配、完整 hash collision evidence、actor over-fork 或竞争确认凭证制造普通状态错误、错误 authority-commit query basis 或安全域停摆。合法的普通并发写由 Station 在该 stream 上串行化为单值，被取代不等于 quarantine；仍获权的作者可以靠高频重写反复抢占当前值，这是需限速、审计和最终撤权的数据完整性/资源残余风险。两个互不可达 confirmed RealmCommit 是共识安全故障，不能作为普通可合并冲突；接收方必须按安全域故障停摆。
+    收到的 Event ID 与实际正文不符时拒绝该输入。两份不同正文各自重算出同一完整 Event ID 时，按 [编码规则 §3.4](../conformance/encoding.md#34-canonical-展示顺序normative) 隔离涉及该 ID 的证据。普通并发写由治理站在同一 stream 上按接纳顺序归约；仍获权的作者高频重写可通过限速、审计和撤权处理。同一治理任期在同一 stream 的同一位置确认了不同的有效 Commit 时，按[联邦故障规则](../sync/federation.md#4-完整性与故障)冻结该 stream。独立 stream 的 Commit 没有先后关系，本身就是合法状态。
 
 15. **快照投毒（Snapshot Poisoning）**
     通过伪造 Realm Snapshot、可见 stream head／current row／history floor 或签名链错误，劫持 bootstrap 或跳过逐 stream 连续性验证；v1 没有独立 snapshot chunk 入口。
@@ -184,7 +184,7 @@ sidebar:
 | 配置误用 | 是 | 变更审计、最小默认权限、fail-closed。 |
 | 拓扑污染 | 是 | 按 [service-surface §2.6](../sync/service-surface.md) 验服务路由，按目标身份／Realm 领域合同验证当前权威与背书；[Directory §1／§4](../discovery/discovery-directory.md) 仅提供非权威 locator，不能代替这些验证。普通客户端按已登记 Station 结果消费。 |
 | 解析污染 | **部分** | resolver trust domain pinning、method adapter 证据核验、SCID 自证与 entry hash chain、freshness profile 的同步刷新或 fail closed。**默认 `did:webvh` 部署对 hosting 方 split-view 与历史截断不构成完整缓解**——witness 在 base v1 可选、consistency proof 仅高保障 profile 要求，见 §2.1a 的两条 residual risk。 |
-| 冲突/分叉 | **部分** | hash collision 与 actor over-fork 按各自可验证规则 quarantine；普通合法写入保留历史并由该 stream 的接纳次序收敛为单值，不能仅因陈旧或已被取代隔离。已授权恶意作者仍可写恶意内容、延长分支或消耗资源，依靠限速、审计、撤权与数据基准关闭缓解。 |
+| 冲突/分叉 | **部分** | 完整哈希碰撞隔离涉及该 ID 的证据，治理站双签冻结发生双签的 stream。只有其他写入也依赖已受损的共同提交或授权依据时，暂停范围才扩大。普通合法写入按领域规则收敛；对已授权的恶意重写仍需限速、审计和撤权。 |
 | 快照投毒 | 是 | 当前治理 Station 对 closed inline Snapshot 签名，验证 generation、可见 stream head／current row／history floor 同 cut 与后续逐 stream Commit 连续性；不依赖不存在的 chunk hash 链。 |
 | 跨域边界绕过 | 是 | source/destination/scope 每一层 must-bind 校验，禁止空域回退。 |
 | 邀请令牌滥用 | 是 | token 一次性约束、过期窗口、绑定 proof 重放检测。 |

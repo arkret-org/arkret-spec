@@ -2032,7 +2032,7 @@ def check_digest_construction_registration(lint: Lint) -> None:
 # tagged-set family into whole-value overwrite -- the shell this file exists to
 # refuse. The three keyed-set kinds below carry over the shapes of the retired
 # pre-v1 set vocabulary that still sits dormant in foundation.py, under the v1
-# names that zh/models/pins.md and zh/models/strand-and-message.md already use,
+# names used by the keyed-set contract in zh/models/event-and-patch.md,
 # so nothing is invented here and the retired spelling is not resurrected.
 _RESULT_PROJECTION_KINDS = frozenset(
     {
@@ -2948,8 +2948,7 @@ def _check_result_keyed_set_projection(lint: Lint, where: str, write: dict, proj
     the revoke removal to every *active authorize* dot and says in the same
     sentence that a revocation marker is not an active authorization, and line
     163 confirms a marker outlives a later re-attach -- so a match-less removal,
-    which takes every observed element in scope (`zh/models/pins.md` section
-    4.1), would drop the earlier boundary. The discrimination itself is already
+    which takes every observed element in scope, would drop the earlier boundary. The discrimination itself is already
     determinate on the wire: `agent_key_authorization_entry.value` is a oneOf of
     `agent_key_authorize_payload` and `agent_key_revoke_payload`, both
     `additionalProperties: false` with disjoint required sets, so
@@ -4214,7 +4213,7 @@ def check_partial_update_base_producers(lint: Lint) -> None:
 
     Keyed-set projections are deliberately not partial updates: a keyed set
     begins empty, `keyed_set_add` is its genesis, and a remove over the observed
-    set (`zh/models/pins.md` section 3) needs no whole prior value. Requiring a
+    set needs no whole prior value. Requiring a
     `set` producer for `agent_key` would be demanding a base its own contract
     says it does not have.
     """
@@ -4357,9 +4356,7 @@ def check_state_family_write_agreement(lint: Lint) -> None:
             )
 
 
-# zh/models/pins.md section 3: a keyed set's add and its remove are the two
-# halves of one atomic re-key, so they are the one pair that may legally share a
-# target inside a single Event.
+# An explicit keyed-set re-key can remove and add at the same target atomically.
 _RESULT_SET_ADD_PROJECTIONS = frozenset({"keyed_set_add"})
 _RESULT_SET_REMOVE_PROJECTIONS = frozenset(
     {"keyed_set_remove_observed", "keyed_set_remove_dots"}

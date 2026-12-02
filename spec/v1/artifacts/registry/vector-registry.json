@@ -3807,7 +3807,7 @@
       "applies_to_fixtures": [
         "shared-pin-admission-fixture.json"
       ],
-      "description": "Exact owner grant ceiling, explicit Pin authority, hidden target non-enumeration, expected-rank refusal, reorder-without-live-add refusal and immutable add/reorder/remove dot-set assertions.",
+      "description": "Exact Pin authority and scope, hidden-target non-enumeration, expected-rank and absent-reorder refusal, Commit-ordered active entries, note provenance, empty revision and authorized Snapshot bootstrap.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/shared-pin-admission-fixture.json"
       ]

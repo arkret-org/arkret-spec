@@ -3,7 +3,7 @@ title: Station Federation and Authority Replication
 status: candidate
 normative: true
 stability: v1
-updated: 2026-10-06
+updated: 2026-12-02
 see_also:
   - ../conformance/normative-language.md
   - authority-commit-log.md
@@ -97,8 +97,7 @@ Peer allow/deny 只控制转发与复制入口，不能授予 governance authori
 成员可见性不是独立的 kind 白名单：每条 Event MUST 同时满足其已登记 source scope、kind-specific private-material / disclosure 合同以及 membership、scope、history、reference 与 canonical payload / plaintext checks。`ak.identity.accountability_grant` 与 `ak.realm.actor.create` 按各自 kind 存储合同持有；Realm 成员资格、Profile 关联或 managed actor membership 不自动授予源 Event / 控制 stream 读取或复制权。专用 profile / authority evidence 披露只按其 closed 合同提供材料，不开放底层控制 stream 或扩张 fanout。某 kind 已获准作为共享 Realm Event 披露时，实现不得因未登记的本地 kind 白名单丢弃合法 replication 或 scan row。
 
 消费方可以证明自己获准的某条 stream 从已知 head 到新 head 连续，但不能证明 authority 在接纳前
-没有审查或扣留 Event。同一 `(realm, stream, generation, position)` 出现两个不同且有效的 authority
-signature 是 equivocation evidence；消费方必须冻结该 stream 并进入人工审计，base v1 不自动选择 winner。
+没有审查或扣留 Event。同一 `(realm_id, stream_ref, governance_generation, stream_position)` 上，两份 Commit 的正文各自通过内容寻址、治理授权和签名验证，且 `commit_id` 不同，才构成此位置双签的证据。消费方必须冻结该 stream 并进入人工审计，base v1 不自动选定任何一方。重复收到同一 Commit、同一正文的有效签名封装不同，或两条独立 stream 的 Commit 不可比较，都不触发此规则。
 
 Authority 离线时可继续读已缓存字节，但整个 Realm 不能生成新 committed Event。
 

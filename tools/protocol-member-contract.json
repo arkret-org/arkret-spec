@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:8f789853d93b0b89e4a32ac4d5568caf1ce779613f7766bfe3ef7a2ba84e6130",
+  "contract_digest": "sha256:6032b63f6c0431b5f8f084286a4353129db44e0ab1642b3328579d39881e1178",
   "encoding_profile_digest": "sha256:db098e5285f12d39fffca4640d90989bbb25861fcaed85cadd1fd4785ba6d7c7",
   "schemas": [
     {
@@ -39390,45 +39390,38 @@
             "additionalProperties": false,
             "x-arkret-name-role": "current_state"
           },
-          "pin_assertion_entry": {
+          "pin_entry": {
             "type": "object",
-            "description": "One asserted element of the pin keyed set. The tag is the canonical dot of the accepted Event write that produced it; the value is the complete pin payload of that Event. The asserting actor and the polarity -- add, remove or reorder -- are deliberately NOT element fields: models/pins.md section 4.1 reads the polarity from `kind` and the asserter from `actor_id` on the signed envelope of the Event the dot names, because event-and-patch.md section 2.4.2 forbids a projection from assembling, renaming or trimming fields. The value branch is an anyOf and MUST NOT be read as a discriminator: pin_add_payload and pin_reorder_payload share the required {pin_scope, target_ref, rank} triple, so an add and a reorder that carry no optional member are byte-identical and only the envelope tells them apart.",
             "required": [
-              "tag_id",
-              "value"
+              "target_ref",
+              "rank"
             ],
             "properties": {
-              "tag_id": {
-                "$ref": "#/$defs/canonical_event_dot"
+              "target_ref": {
+                "$ref": "./event-payload.schema.json#/$defs/object_ref"
               },
-              "value": {
-                "anyOf": [
-                  {
-                    "$ref": "./event-payload.schema.json#/$defs/pin_add_payload"
-                  },
-                  {
-                    "$ref": "./event-payload.schema.json#/$defs/pin_remove_payload"
-                  },
-                  {
-                    "$ref": "./event-payload.schema.json#/$defs/pin_reorder_payload"
-                  }
-                ]
+              "rank": {
+                "$ref": "./event-payload.schema.json#/$defs/rank"
+              },
+              "note_source": {
+                "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
+                "description": "Actual committed add carrying the active encrypted note. Omitted when no note is available to this reader. Reorder preserves this source."
               }
             },
             "additionalProperties": false
           },
           "pin_value": {
             "type": "object",
-            "description": "Closed value of the pin current state: the canonically sorted dot set of pin assertions in one pin scope. The join is the keyed-set union of models/common-fields.md section 2, which stays commutative, associative and idempotent. Every one of the three pin kinds adds an assertion, including remove and reorder, so the set keeps both sides of a concurrent pair; the ordered roster, the remove-wins fold, the note inherited by a reorder and the conflict view are all read-side folds above this set, defined in models/pins.md section 4.1, and MUST NOT be implemented as further stored state.",
+            "description": "Effective roster for one pin scope at the row revision. Each target occurs at most once. Entries sort by rank and then target_ref in ASCII byte order.",
             "required": [
-              "assertions"
+              "entries"
             ],
             "properties": {
-              "assertions": {
+              "entries": {
                 "type": "array",
                 "uniqueItems": true,
                 "items": {
-                  "$ref": "#/$defs/pin_assertion_entry"
+                  "$ref": "#/$defs/pin_entry"
                 }
               }
             },
@@ -39445,7 +39438,7 @@
             "properties": {
               "selector": {
                 "type": "object",
-                "description": "The selector identifies one pin scope by the complete signed pin_scope object. Each assertion in the selected set carries its own target_ref. See models/pins.md sections 2 and 4.1.",
+                "description": "Identifies one complete signed pin_scope. Each effective entry in the row names its target_ref.",
                 "required": [
                   "kind",
                   "pin_scope"
@@ -39479,7 +39472,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "Registered projection of one pin scope. models/pins.md section 4.1 is authoritative and spells this projection verbatim: ak.pin.add, ak.pin.remove and ak.pin.reorder each project exactly one keyed_set_add, so a remove and a reorder are themselves asserted elements rather than explicit revocations. The reason is in that section: keyed_set_remove_observed without a match would remove every target in the scope, and with a match it would only remove add dots alive in the frozen prior state, which silently converges a concurrent (add, remove) pair to add instead of surfacing it.",
+            "description": "Commit-ordered Pin roster. The row retains the actual covering Commit revision even when the last entry is removed. See models/pins.md section 4.1.",
             "x-arkret-name-role": "current_state"
           },
           "space_parent_value": {
@@ -76037,23 +76030,8 @@
                 "description": "For recipient_method=recovery_public_key, this MUST resolve to the inline backup_hpke.key_agreement_ref of a non-revoked method signing entry in the envelope's referenced accepted recovery policy, and the selected hpke_suite MUST appear in that entry's hpke_suites. DID Document-only key agreements are not an authorization source. A method signing entry's verification_method is a signing-key ref and MUST be rejected here. For realm_actor_recovery it MUST equal the exact accepted native content_backup_recipient.key_agreement_ref selected by authorization_binding.recipient_ref; a current DID-only entry or Account policy is not authority."
               },
               "hpke_suite": {
-                "type": "string",
-                "enum": [
-                  "ak.hpke_x25519_aead_chacha20poly1305.v1",
-                  "ak.hpke_x25519_aead_aes256gcm.v1",
-                  "ak.hpke_p256_aead_aes256gcm.v1"
-                ],
-                "description": "Registered active HPKE suite (KEM x KDF x AEAD per RFC 9180) selector; the value space is the active rows of artifacts/registry/hpke-suite-registry.json. Applies to recipient_method=recovery_public_key and the closed realm_actor_recovery branch. The native branch permits only the default-MUST X25519 ChaCha20Poly1305 suite fixed by the accepted content_backup_recipient. When absent it denotes the default-MUST row ak.hpke_x25519_aead_chacha20poly1305.v1. aead.name MUST equal the selected suite's AEAD. An unregistered or inactive suite MUST be rejected (unsupported_hpke_suite). Absent / ignored for the symmetric methods (passphrase_kdf / secret_storage_key).",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "key-backup.schema.json#/properties/encryption/properties/hpke_suite",
-                  "owner": "key-backup.schema.json#/properties/encryption/properties/hpke_suite",
-                  "values": [
-                    "ak.hpke_x25519_aead_chacha20poly1305.v1",
-                    "ak.hpke_x25519_aead_aes256gcm.v1",
-                    "ak.hpke_p256_aead_aes256gcm.v1"
-                  ]
-                }
+                "$ref": "./recovery-policy.schema.json#/$defs/recovery_key_agreement_entry/properties/hpke_suites/items",
+                "description": "For recovery_public_key, select an X25519 suite allowed by the referenced backup_hpke entry. Omission selects ak.hpke_x25519_aead_chacha20poly1305.v1 and still requires authorization for that suite. aead.name must match the selected suite. Realm Actor recovery explicitly supplies its fixed default suite."
               },
               "kdf": {
                 "type": "object",
@@ -116814,7 +116792,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:3202428757a29fd8e42819f3ad2f58e6bffe1177fea1ffb1f4f248854e65b76a"
+      "digest": "sha256:1885b70c53c1fdbdd29a3c0496d2b0c8eda4eabee69db8f0bf27d289da89b4f5"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -116830,7 +116808,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:b02160ebc776893160a54aa48b8b8678acf0a1c1d30683b85f6becca603fffed"
+      "digest": "sha256:a46be88b0a6d7527e4ed2a673bcc65520fec9b6d70d40449ad3c97df31078df0"
     },
     {
       "file": "event-kind-vector-gap-registry.json",
@@ -116954,7 +116932,7 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:8a2833e78de09cfc6e59d47d54b44f791e8e2c56a2c72272f4624ed6ee5070c2"
+      "digest": "sha256:ed7bdeb1ff7a2b2057d2a16ecb244d42276aaae7a5fcf160bb1bf0b41aec41ff"
     }
   ],
   "openapi": {

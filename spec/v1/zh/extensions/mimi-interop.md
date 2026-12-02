@@ -3,7 +3,7 @@ title: MIMI Interoperability
 status: candidate
 normative: true
 stability: v1
-updated: 2026-07-02
+updated: 2026-12-02
 ---
 
 > **状态：interop extension profile（非 v1 core 互操作必需）**。本文档描述的 MIMI Provider Facade 跟踪的
@@ -228,7 +228,7 @@ MIMI facade 对 Arkret Realm 的入站投影失败时，MUST 使用稳定 reason
 | reason_code | 触发条件 | 外部行为 |
 | --- | --- | --- |
 | `mimi_governance_binding_missing` | 找不到可验证的 Arkret MLS Governance Binding。 | quarantine 或 reject，不投影到 Realm。 |
-| `mimi_governance_binding_mismatch` | binding 存在，但其 scope／epoch／revision、已验证 GroupInfo group id、从当前 accepted `MlsGroupValue.effective_scope` 推导的 group id、room binding、provider DID 或目标 Realm／Strand 不一致。 | quarantine；需要人工或 backfill 复核，零投影写入。 |
+| `mimi_governance_binding_mismatch` | binding 存在，但其 scope／epoch／revision、已验证 GroupInfo group id、从当前 accepted `MlsGroupValue.effective_scope` 推导的 group id、room binding、provider DID 或目标 Realm／Strand 不一致。 | 隔离本次不匹配的输入，零投影写入。可经既有授权路径补齐证据时先补取并重验。无效或陈旧输入按验证结果拒绝；只有同一绑定在同一切面所依赖的权威证据均已验真且仍相互矛盾时，才暂停依赖该绑定的投影，交相应管理方核查。恢复须通过原验证。独立绑定与原生群操作照常处理。 |
 | `mimi_policy_revision_mismatch` | MIMI policy component 与 accepted `ak.realm.policy_bundle` revision 不一致。 | reject 当前 update，等待 fresh policy projection。 |
 | `mimi_room_state_incompatible` | MIMI room state 使用本 profile 不支持的 lifecycle、membership 或 policy 形态。 | reject 或要求使用新 interop profile。 |
 | `mimi_provider_unreachable` | provider directory、key material 或 groupInfo 依赖暂时不可达。 | `temporarily_unavailable` + bounded retry；不得接受无 binding 的 fallback。 |

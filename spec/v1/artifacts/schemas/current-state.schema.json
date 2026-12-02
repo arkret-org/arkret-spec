@@ -3445,45 +3445,38 @@
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
     },
-    "pin_assertion_entry": {
+    "pin_entry": {
       "type": "object",
-      "description": "One asserted element of the pin keyed set. The tag is the canonical dot of the accepted Event write that produced it; the value is the complete pin payload of that Event. The asserting actor and the polarity -- add, remove or reorder -- are deliberately NOT element fields: models/pins.md section 4.1 reads the polarity from `kind` and the asserter from `actor_id` on the signed envelope of the Event the dot names, because event-and-patch.md section 2.4.2 forbids a projection from assembling, renaming or trimming fields. The value branch is an anyOf and MUST NOT be read as a discriminator: pin_add_payload and pin_reorder_payload share the required {pin_scope, target_ref, rank} triple, so an add and a reorder that carry no optional member are byte-identical and only the envelope tells them apart.",
       "required": [
-        "tag_id",
-        "value"
+        "target_ref",
+        "rank"
       ],
       "properties": {
-        "tag_id": {
-          "$ref": "#/$defs/canonical_event_dot"
+        "target_ref": {
+          "$ref": "./event-payload.schema.json#/$defs/object_ref"
         },
-        "value": {
-          "anyOf": [
-            {
-              "$ref": "./event-payload.schema.json#/$defs/pin_add_payload"
-            },
-            {
-              "$ref": "./event-payload.schema.json#/$defs/pin_remove_payload"
-            },
-            {
-              "$ref": "./event-payload.schema.json#/$defs/pin_reorder_payload"
-            }
-          ]
+        "rank": {
+          "$ref": "./event-payload.schema.json#/$defs/rank"
+        },
+        "note_source": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
+          "description": "Actual committed add carrying the active encrypted note. Omitted when no note is available to this reader. Reorder preserves this source."
         }
       },
       "additionalProperties": false
     },
     "pin_value": {
       "type": "object",
-      "description": "Closed value of the pin current state: the canonically sorted dot set of pin assertions in one pin scope. The join is the keyed-set union of models/common-fields.md section 2, which stays commutative, associative and idempotent. Every one of the three pin kinds adds an assertion, including remove and reorder, so the set keeps both sides of a concurrent pair; the ordered roster, the remove-wins fold, the note inherited by a reorder and the conflict view are all read-side folds above this set, defined in models/pins.md section 4.1, and MUST NOT be implemented as further stored state.",
+      "description": "Effective roster for one pin scope at the row revision. Each target occurs at most once. Entries sort by rank and then target_ref in ASCII byte order.",
       "required": [
-        "assertions"
+        "entries"
       ],
       "properties": {
-        "assertions": {
+        "entries": {
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/pin_assertion_entry"
+            "$ref": "#/$defs/pin_entry"
           }
         }
       },
@@ -3500,7 +3493,7 @@
       "properties": {
         "selector": {
           "type": "object",
-          "description": "The selector identifies one pin scope by the complete signed pin_scope object. Each assertion in the selected set carries its own target_ref. See models/pins.md sections 2 and 4.1.",
+          "description": "Identifies one complete signed pin_scope. Each effective entry in the row names its target_ref.",
           "required": [
             "kind",
             "pin_scope"
@@ -3534,7 +3527,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Registered projection of one pin scope. models/pins.md section 4.1 is authoritative and spells this projection verbatim: ak.pin.add, ak.pin.remove and ak.pin.reorder each project exactly one keyed_set_add, so a remove and a reorder are themselves asserted elements rather than explicit revocations. The reason is in that section: keyed_set_remove_observed without a match would remove every target in the scope, and with a match it would only remove add dots alive in the frozen prior state, which silently converges a concurrent (add, remove) pair to add instead of surfacing it.",
+      "description": "Commit-ordered Pin roster. The row retains the actual covering Commit revision even when the last entry is removed. See models/pins.md section 4.1.",
       "x-arkret-name-role": "current_state"
     },
     "space_parent_value": {

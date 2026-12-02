@@ -13,10 +13,10 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10862,
+    "total_properties": 10863,
     "total_schema_documents": 171,
     "by_presence_class": {
-      "optional": 2456,
+      "optional": 2457,
       "optional_defaulted": 43,
       "required": 7709,
       "required_nullable": 383,
@@ -7019,9 +7019,10 @@
         "/$defs/object_redaction_entry/properties/tag_id": "required",
         "/$defs/object_redaction_entry/properties/value": "required",
         "/$defs/object_redaction_value/properties/assertions": "required",
-        "/$defs/pin_assertion_entry/properties/tag_id": "required",
-        "/$defs/pin_assertion_entry/properties/value": "required",
-        "/$defs/pin_value/properties/assertions": "required",
+        "/$defs/pin_entry/properties/note_source": "optional",
+        "/$defs/pin_entry/properties/rank": "required",
+        "/$defs/pin_entry/properties/target_ref": "required",
+        "/$defs/pin_value/properties/entries": "required",
         "/$defs/reaction_current_entry/properties/actor_id": "required",
         "/$defs/reaction_current_entry/properties/key": "required",
         "/$defs/reaction_current_entry/properties/source": "required",

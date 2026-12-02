@@ -459,7 +459,7 @@
         "consumed_by": [
           "models/pins.md §4.1"
         ],
-        "note": "A reader folds the dot set into the current pin list and reads asserter and polarity from each dot's signed envelope."
+        "note": "Authorized readers install the effective target/rank roster at its true revision directly. Access to an optional note source follows the original signed add and its own historical visibility."
       }
     },
     {
