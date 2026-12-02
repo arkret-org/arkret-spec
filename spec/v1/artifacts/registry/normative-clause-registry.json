@@ -58,7 +58,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/conformance/encoding.md#3-digest-suite",
-      "section_digest": "sha256:bd11faed03629f23e72b7f60d36c77baf9baa73abd4cc0ee979a209a13c2eb06",
+      "section_digest": "sha256:7e375d33494456d596775077337f3fa011740cb6dcf8a48de3decb7111bf0f29",
       "requirement": "Digest suite identifiers, canonical event digest computation and the bytewise tie-break order are fixed; implementations MUST NOT substitute another hash encoding or comparison direction.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -71,7 +71,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/conformance/encoding.md#6-detached-signature",
-      "section_digest": "sha256:3c3e8e7b6b6e86b2d2ef5d891d6bf4f0183c4e421a59677c5afbad4621a12dae",
+      "section_digest": "sha256:caef3f90b69d229a4455d44a9d0bc66156ec245cd52eacf429f050d899c5cbee",
       "requirement": "The signature carrier MUST cryptographically protect its algorithm selection, and the binding payload MUST bind domain and audience; a signature valid for one algorithm, domain or audience MUST NOT verify for another. Section 6.0.2 fixes one construction for every registered proof context: the unsigned projection deletes the proof carrier member rather than nulling it and never defaults an absent optional, an absent optional binding field is omitted rather than written as null, audience is a single string or a duplicate-free array with the single-value form mandatory for one audience, and the context constant is a binding object member rather than a JWS header parameter, so a signature valid under one object family's context MUST NOT verify for another.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -566,7 +566,7 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/sync/service-http-binding.md#28-普通消息的本地-authoring",
-      "section_digest": "sha256:2642dca296ec4a760c432178524897f38640b0086ae5aef965540339f9adf0a9",
+      "section_digest": "sha256:7459bd2139bef164e43ad32ed839f08890bb158e79d6ea8589c910384cd88a45",
       "requirement": "Ordinary Message authoring is local SDK canonical construction, caller signature and unified submit. All input groups use actual registered supply, never guessed scope. Before sealing freeze the complete original outer Event, actual native producer and independent durable content-slot salts. The local context uses the registered envelope scheme and pins that producer and SHA-256(JCS(E)); before Event ID derivation and signature reject changed outer bytes, scope, producer, Direct references, mixed original roots or reused slot salts. Before network freeze exact signed bytes/ciphertext/identity/MLS state. Unknown recovers original finality without re-encryption or second sender generation. Current submit identity/scope/MLS gates and epoch errors remain. Remote ordinary prepare, cache and TTL retire; security prepare remains.",
       "testability_grade": "audit",
       "test_plan": "Check message_authoring_contract supply operations and retained shared schema roots, absence of prepare route/advertisements, local submit schema and scope/session/epoch/unknown vectors. tools/test_message_authoring_content_binding.py checks the frozen local carrier against independent original outer bytes and actual producer, closed required selectors, mixed-root and reused-salt rejection; content-history-fixture.json carries independently sealed body and metadata KATs. These primitive checks do not establish native producer qualification or production durability. Production executor must preserve independent account cursor and producer assertions when retiring optional prepare cases."

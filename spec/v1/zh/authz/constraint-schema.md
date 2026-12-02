@@ -700,12 +700,8 @@ v1 的 `non_event_surface` 默认值是 `ineligible_no_registered_carrier`；没
 override 的 action MUST NOT 被 grant approval constraint 或 `ak.policy.action` 要求审批。
 只有先登记真实 carrier 并为 exact action 指定 `registered_operation_carrier`，才可表达该要求；
 不得为了凑闭合而虚构 action→operation 映射，也不得从内部生成的 Event 反推外层 operation 载体。
-当前 Bot／Ghost provision 使用 exact action override 和各自外层 `approval_signatures[]`；
-其内部原子 Event 不得被拆开提交以绕过 creation operation 的批准。
-`operation` target 只接受 schema 从 carrier registry 投影出的 operation。当前三项为
-`ak.self.events.command.submit.v1`、`ak.self.applet.bot.command.provision.v1` 与
-`ak.self.applet.ghost.command.provision.v1`；新增载体须同步 canonical registry、可达 schema 与验证证据，
-不因本节的列举自动获得资格。管理 context 与 creation request 的绑定另见 `managed-governance.md` §3。
+Bot／Ghost 的创建许可分别绑定精确的创建 action。逐候选审批按 Event target 签署完整的 ak.realm.actor.create，通过 self Event submit 的 EventAdmissionSubmission.approval_signatures 提交。
+operation target 的合法操作集合由审批签名 schema 从上述 registry 中允许 operation target 的载体投影并去重。管理 context 与 creation request 的绑定另见 `managed-governance.md` §3。
 
 **接纳审计**：治理 Station MUST 在接纳／执行的**同一原子事务**内持久化 evidence、验证依据、
 nonce 消费记录与到原始提交的绑定。共享 Realm Event store 保持原 Event 字节不变；

@@ -206,7 +206,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/encoding-fixture.json",
-      "sha256": "d37dff975c2d29a7c3d6d992c93360f03d76995e0931e2b57867ca6a2f6e0053"
+      "sha256": "a2f0183ac72bfc9397b9c9d451970bb082a95bded4c297c46384ef5292566339"
     },
     {
       "path": "spec/v1/artifacts/fixtures/error-code-registry-coverage-fixture.json",
@@ -474,7 +474,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/scalability-limits-fixture.json",
-      "sha256": "b8b9003b45b917e417a983bcaea0c733e50457eb7ab9f2f336f4d1de788ec418"
+      "sha256": "593223a81a0396625b3f7265e3d1d58df4c0026d60b544f204a7fce7a73566ab"
     },
     {
       "path": "spec/v1/artifacts/fixtures/schema-definition-validator-kat.json",

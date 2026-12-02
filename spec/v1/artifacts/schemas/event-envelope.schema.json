@@ -326,7 +326,7 @@
     },
     "external_ref": {
       "$ref": "#/$defs/external_ref",
-      "description": "Optional signed external provenance reference for Applet / bridge-originated Events. It is covered by event_digest and MUST NOT be carried only in unsigned when used for loop prevention, audit, or external-message idempotency. Must not contain unauthorized external plaintext."
+      "description": "Optional signed external provenance reference for Applet / bridge-originated Events. It is covered by event_digest and MUST appear here when used for loop prevention, audit, or external-message idempotency. Must not contain unauthorized external plaintext."
     },
     "created_at": {
       "$ref": "#/$defs/canonical_event_timestamp"
@@ -346,7 +346,7 @@
     },
     "producer_proof": {
       "$ref": "#/$defs/event_proof",
-      "description": "The Event's sole portable producer proof. Storage receipts are separate objects and never authorize this Event. producer_proof and unsigned remain outside the canonical Event digest. Exact retries preserve the verified producer proof."
+      "description": "The Event's sole portable producer proof. Storage receipts are separate objects and never authorize this Event. producer_proof remains outside the canonical Event digest. Exact retries preserve the verified producer proof."
     }
   },
   "dependentRequired": {
@@ -5086,7 +5086,7 @@
     },
     "external_ref": {
       "type": "object",
-      "description": "Signed external provenance. Extension profiles define exact field vocabulary; common fields include protocol, network_id, instance_id, user_id, location_id, event_id, external_id, and url. Implementations MUST preserve all fields in canonical bytes and MUST NOT use unsigned.external_ref for security decisions.",
+      "description": "Signed external provenance. Extension profiles define exact field vocabulary; common fields include protocol, network_id, instance_id, user_id, location_id, event_id, external_id, and url. Implementations MUST preserve all fields in canonical bytes.",
       "minProperties": 1,
       "properties": {
         "schema": {

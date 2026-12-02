@@ -646,12 +646,11 @@
       "description": "Resource selector or constraint exceeds parser hard limits defined in resource-selector-grammar.md §3.3 (string length, resources[] length, token count, nesting depth, single-field length, required_claims item count, constraint nesting). Dual-registered as a service code and a reason_code (see reason_codes[]) so it can be emitted as a top-level error and audit / abuse-detection can separate suspected parser-DoS attempts from ordinary format errors. See zh/authz/resource-selector-grammar.md §5.",
       "type_uri": "https://arkret.org/problems/selector_too_complex",
       "title": "Selector too complex",
-      "status": "reserved",
+      "status": "active",
       "applies_to": [
         "service_call",
         "delivery"
-      ],
-      "activation_condition": "Promote selector_too_complex to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      ]
     },
     {
       "code": "device_generation_fenced",
@@ -5111,8 +5110,7 @@
         "service_call"
       ],
       "description": "Resource selector or constraint exceeds parser hard limits defined in resource-selector-grammar.md §3.3 (string length, resources[] length, token count, nesting depth, single-field length, required_claims item count, constraint nesting). Distinct from param_invalid so audit / abuse-detection can separate suspected parser-DoS attempts from ordinary format errors. Dual-registered as a reason_code and a top-level service code (see codes[]).",
-      "status": "reserved",
-      "activation_condition": "Promote selector_too_complex to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active"
     },
     {
       "code": "series_chain_broken",

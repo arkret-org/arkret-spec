@@ -305,7 +305,7 @@ service-to-service authentication 绑定 source/destination service identity、o
 `scheme`复用canonical encrypted envelope的`encryption_scheme`定义，并须等于正文和存在的metadata信封selector；
 `producer`是实际已核native endpoint对应的完整ContentEndpoint，`sender_domain`是其Actor的canonical JSON。
 `outer_event_digest = "sha256:" || lower_hex(SHA256(JCS(E)))`，其中E精确为完整原Event删除顶层
-`event_id,payload,producer_proof,unsigned`后的实际成员，不删除嵌套同名成员，不补缺席成员为null。
+`event_id,payload,producer_proof`后的实际成员，不删除嵌套同名成员，不补缺席成员为null。
 seal前MUST固定Event意图、Direct／委托／semantic refs、实际endpoint与各内容槽的fresh salt；不能先seal再另取时间或补参与者授权。
 最终producer在本地派生Event ID及签名前MUST用同一Event serializer核对完整E摘要、scope、scheme与实际producer来源；
 已冻结Direct引用按新读native current精确重验，变化、缺失或重复均拒绝，不能静默换绑密文。

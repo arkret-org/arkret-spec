@@ -88,6 +88,46 @@ class AppletManagementSourceTests(unittest.TestCase):
         docs=[json.loads(p.read_text(encoding='utf-8')) for p in (ART/'schemas').glob('*.json')]
         cls.registry=Registry().with_resources((d['$id'],Resource.from_contents(d)) for d in docs)
     def schema(self,ref):return Draft202012Validator({'$ref':'https://arkret.org/v1/'+ref},registry=self.registry)
+    def test_applet_provision_approval_uses_the_registered_event_carrier(self):
+        registry = json.loads((ART / 'registry/capability-action-registry.json').read_text(encoding='utf-8'))
+        eligibility = registry['approval_requirement_eligibility']
+        operations = {row['operation_id'] for row in eligibility['carriers'] if 'operation' in row['allowed_target_kinds']}
+        self.assertEqual(operations, {'ak.self.events.command.submit.v1', 'ak.self.applet.configuration.command.submit.v1'})
+        operation_schema = self.schema('schemas/approval-signature.schema.json#/$defs/approval_signature_input/allOf/0/then/properties/operation')
+        for operation in operations:
+            operation_schema.validate(operation)
+        for actor in ('bot', 'ghost'):
+            action = f'ak.applet.{actor}.provision'
+            row, = [row for row in eligibility['action_overrides'] if row['action'] == action]
+            self.assertEqual(row['carrier_id'], 'event_admission_submission.approval_signatures')
+            self.assertEqual(row['eligibility_kind'], 'event_submission_carrier')
+            self.assertFalse(operation_schema.is_valid(f'ak.self.applet.{actor}.command.provision.v1'))
+
+    def test_transaction_shape_depends_on_authenticated_direction(self):
+        base = 'schemas/applet-edge-operations.schema.json'
+        definitions = json.loads((ART / base).read_text(encoding='utf-8'))['$defs']
+        directions = definitions['applet_transaction_request_body']['x-arkret-request-schema-by-direction']
+        outbound = self.schema(base + directions['node_to_applet'])
+        inbound = self.schema(base + directions['applet_to_arkret_inbound'])
+        business = self.f['governance_delivery_kats']['first_current_key_revoke']['body']
+        inbound.validate(business)
+        self.assertFalse(outbound.is_valid(business))
+        header = {key: business[key] for key in ['applet_id', 'source_id']}
+        rejected = {**header, 'committed_events': self.f['governance_delivery_kats']['source_rows']}
+        self.assertFalse(self.schema(base + '#/$defs/applet_transaction_request_body').is_valid(rejected))
+        materials = json.loads((ART / 'fixtures/realm-actor-signature-kat-fixture.json').read_text(encoding='utf-8'))
+        kat = next(case for case in materials['cases'] if case['context'] == 'ak.realm_actor_material_signature.v1')
+        management = {**header, 'authoring_context': {'material': {**kat['unsigned_projection'], 'signature': kat['signature']}}}
+        outbound.validate(management)
+        self.assertFalse(inbound.is_valid(management))
+
+    def test_self_submit_accepts_single_event_and_rejects_generic_batch_and_unsigned(self):
+        event = self.f['governance_delivery_kats']['first_current_key_revoke']['event']
+        request = self.schema('schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body')
+        request.validate({'event': event})
+        self.assertFalse(request.is_valid({'events': [event, event]}))
+        self.assertFalse(request.is_valid({'event': {**event, 'unsigned': {}}}))
+
     def test_current_installation_binding_is_closed_and_history_is_separate(self):
         validator = self.schema('schemas/applet-authority-material.schema.json#/$defs/current_binding')
         self.assertTrue(validator.is_valid({'status': 'inactive'}))

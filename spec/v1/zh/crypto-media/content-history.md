@@ -56,7 +56,7 @@ leaf签名公钥。Human不能只用Actor／counter／leaf index；Agent必须�
 
 信封context携epoch、group_state_ref、content_key_salt、root_ref、key_commitment、protection及可选登记routing；
 其余C_item成员从原签外层、历史MLS及原producer事实重建，不相信随包复制的事实。
-令`E`为冻结Event删除`event_id,payload,producer_proof,unsigned`后实际存在的成员，`M`为信封删除ciphertext后
+令`E`为冻结Event删除`event_id,payload,producer_proof`后实际存在的成员，`M`为信封删除ciphertext后
 的成员；正文AAD精确为`JCS({outer_event:E,envelope:M,content_context:C_item})`。
 本地消息起草carrier必须保留实际producer和完整E的SHA-256摘要，按service-http-binding §2.8的
 `message_encryption_context`合同在最终authoring逐字核对。Direct／委托／semantic refs与实际endpoint

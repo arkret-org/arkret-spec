@@ -111,7 +111,7 @@ generation 与治理 Station proof。验证方据此重算 Commit ID 并校验�
 Event digest 只是 producer 可控内容的摘要：producer 要击败一个已知随机 digest，期望约两次尝试。因此本节
 定义的顺序只提供**跨实现确定性**，不提供中立、公平或不可操纵的 winner。
 
-- 比较输入是 §5 的 canonical event digest（移除 `event_id`、`producer_proof` 与 `unsigned` 后的 canonical Event body
+- 比较输入是 §5 的 canonical event digest（移除 `event_id` 与 `producer_proof` 后的 canonical Event body
   摘要）。digest preimage MUST 逐字使用该 canonical body，实现不得额外加入或移除业务字段。
 - 比较对象是**解码后的 digest octets**，按 unsigned lexicographic order 升序。octets 完全相同而 suite 不同时，
   以 canonical suite id 的 UTF-8 unsigned bytewise 升序作第二键。实现 MUST NOT 直接比较 `<suite>:<hex>` 或
@@ -122,7 +122,7 @@ Event digest 只是 producer 可控内容的摘要：producer 要击败一个已
   统一时间线或审计列表——那时两个候选可以来自不同 suite。实现 MUST NOT 因为 Realm 内不可达就省略该第二键。
 - 两个不同 canonical preimage 得到同一 suite、同一 octets 的 typed digest 是 collision，MUST fail closed，
   MUST NOT 回退到 `event_id`、`created_at`、到达顺序或实现私有 ID 补全顺序。canonical preimage 逐字相同、
-  只有 `producer_proof` 或 `unsigned` 不同的两个输入 MUST NOT 被报成 collision。
+  只有 `producer_proof` 不同的两个输入 MUST NOT 被报成 collision。
 
 该顺序只允许用于 canonical set 序列化、审计列表与 timeline/展示的稳定排列，并且全部候选 MUST 保持完整可见。
 **本节只定义一个 comparator，不是任何展示面的默认序**：这是 scope restriction（允许用在哪里），不是
@@ -194,7 +194,7 @@ DID），MUST NOT 改写下面四条的编码语义。
 `receipt_digest` / `envelope_digest` 之一时，该 digest 的原像按下列顺序得到：
 
 1. 取被签对象，**整体删除 proof carrier 成员**。carrier 名由该族 schema 决定（`proof` / `proofs` /
-   `signature` / `governance_proof`）；Event Envelope 另按 §5 删除 `event_id` / `producer_proof` / `unsigned`。
+   `signature` / `governance_proof`）；Event Envelope 另按 §5 删除 `event_id` / `producer_proof`。
 2. 删除的是**成员本身**，MUST NOT 置为 `null`，也 MUST NOT 保留空对象或空数组占位：`null` 与缺席在
    canonical JSON 下是不同字节，两种写法会产生两个互不验证的 digest。
 3. 实际存在的 optional 字段逐字保留；缺席的 optional 字段 MUST NOT 被补写默认值、空串、`0` 或 `null`。
@@ -349,11 +349,18 @@ rank_between(left, right):
         return rank_exhausted
       return prefix
     i += 1
+  # The lower prefix reached the length limit. Try its least legal successor.
+  for j from len(left) - 1 down to 0:
+    if left[j] != alphabet[base - 1]:
+      candidate = left[:j] + alphabet[value(left[j]) + 1]
+      if right == "" or candidate < right:
+        return candidate
+      break
   return rank_exhausted
 ```
 
 `rank_between("", "0")` MUST 返回 `rank_exhausted`：start sentinel 与最小 rank `"0"` 之间不存在合法 rank。
-遇到 `rank_exhausted` 时 MUST NOT 生成非法 rank；写入方须先用该容器已登记的单项排序 Event（如 `ak.strand.reorder`、`ak.pin.reorder`）为相邻条目重新分配 rank，再重试插入。
+遇到 `rank_exhausted` 时 MUST NOT 生成非法 rank；只有区间内没有合法键时才返回耗尽。左界为 A 后接 127 个 z、右界为 B0 时，B 是合法中间键。分配函数不修改相邻项；写入方按容器合同处理失败。共享 Board／Chat 拖动拒绝本次移动，调整相邻项另核写权限。
 
 - **同 rank 的展示 tie-break（normative）**：同一容器内 rank 完全相同的条目 MUST 按**该条目所标识对象的
   typed id** 的 canonical bytewise 升序继续排序。每个承载 rank 的 payload 由其自身合同指明这个 typed id，
@@ -363,6 +370,8 @@ rank_between(left, right):
   | --- | --- | --- |
   | `ak.pin.add` / `ak.pin.reorder` | 被 pin 的目标对象 | `payload.target_ref` |
   | `ak.relation.create` | 物化后的 Relation | Relation 的 `id`（由 create Event 的 `event_id` 重类型派生） |
+  | `ak.relation.update`（更新 rank） | 已存在的 Relation | 原 Relation 的 `payload.relation_id` |
+  | `ak.strand.create` / `ak.strand.update`（平铺 Chat 的 `chat_rank`） | discussion-primary Strand | 完整 Strand ID（见 strand-and-message §9.4.7，含缺省键与显式键同序） |
   | `ak.strand.move` / `ak.strand.reorder` | 被移动的 Strand | `payload.strand_id` |
   | `ak.strand.update`（整体 set `topic`） | 该 Topic 内的 Chat | `payload.strand_id` |
   | `ak.space.create` / `ak.space.update`（Board 或 Topic 自身的 rank） | Board 或 Topic Space | 创建时的 Space ID 或更新的 `payload.space_id` |

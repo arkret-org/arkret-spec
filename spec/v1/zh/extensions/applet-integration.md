@@ -195,10 +195,10 @@ Applet 进入某个 Realm 的 capability MUST 由该 Realm owner、Realm admin �
     "kind": "detached_jws",
     "verification_method": "did:webvh:z2dmjQyDxVnosYTzHAMbzYDRZkVrD32ea9Sr2XNs8NkgMB5mn:acme.example#admin-key-1",
     "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "created_at": "2026-04-26T00:00:00Z",
+    "created_at": "2026-04-26T00:00:00.000Z",
     "jws": "..."
   },
-  "created_at": "2026-04-26T00:00:00Z"
+  "created_at": "2026-04-26T00:00:00.000Z"
 }
 ```
 ### 4.1 Registration 规则
@@ -248,7 +248,7 @@ Station不得代签或重写。各grant的concrete subject **MUST** 是本Servic
 跨Station安装不是一个分布式原子事务。重申同一registration epoch仍按registration实例/current规则，替换关闭旧实例；
 旧失效Event不得因业务值相同而复活。
 
-Bot/Ghost创建分别使用已登记的bot／ghost preview与provision operation（见§9.1）；创建许可为
+Bot/Ghost 分别经过其 preview、Applet author 和 self Event submit 接纳（见 §9.1）。创建许可为
 ak.applet.bot.provision／ak.applet.ghost.provision，由实际scope当前合法Realm issuer授予Service。
 Realm admin可通过profile明确登记的创建action初始签发规则批准这两项；只拥有creation grant不能下放业务权限。
 每项创建grant和业务parent均带applet_authority，exact applet/service/epoch，遵循[精细治理](../authz/managed-governance.md)。
@@ -337,7 +337,7 @@ Handle namespace 适用于外部用户或 location 的人类入口。
       ]
     }
   ],
-  "expires_at": "2026-07-26T00:00:00Z"
+  "expires_at": "2026-07-26T00:00:00.000Z"
 }
 ```
 scope 限制 MUST 只使用 [`authz/constraint-schema.md`](../authz/constraint-schema.md) 登记的 `scope_limitation` 字段（如 `allowed_data_labels` / `allowed_endpoints` / `allowed_*_container_refs` 等）；与具体 Applet install 的安全绑定 MUST 另外使用标准 `constraint_kind="authority_control" + constraint_subkind="applet_authority"`，完整携带 `applet_id`、`executed_by`、`registration_epoch`。创建 grant／Service 业务 parent 的 executor 为 accepted Service ActorId；受管 terminal child 的 executor 为其具体 Bot／Ghost Realm actor subject，唯一受限重绑定与普通收窄按 [managed-governance §4](../authz/managed-governance.md) 校验。§5.1 accepted 主体／受管 current manager 与 §11 Event envelope 的 `applet_id` / `authorization_ref` 是使用时的交叉校验，不能替代 grant 自身的绑定。
@@ -356,7 +356,7 @@ Base URL 来自 registration 的 `base_url`。
 **`ak.applet.*` 标识符的两类用途（normative 区分）**：`ak.applet.*` 前缀的标识符根据上下文分属两个互不混淆的命名空间，实现不得把二者当作同一对象：
 
 - **Event kind（进 Realm history）**：`ak.applet.registration` 与 `ak.applet.bridge_error`。这些是 durable Arkret Event，进入 Realm history，由 reducer 按 schema 校验；`ak.applet.bridge_error` payload 以 `artifacts/schemas/event-payload.schema.json` 与 `applet-schema.md` §7 为权威。Applet runtime 的调用进度、私有 session id、opaque params/detail 与实现状态只属于 operation response/stream 或部署本地状态，MUST NOT 写入共享 Realm history；跨实现有意义的业务结果必须落为既有 Event、Strand、Message、Relation 或封闭的 result artifact。
-- **operation_id（HTTP，不进 history）**：本节表中的 edge operations、§4b 的 install/revoke operations，以及 §9.1 的 `ak.self.applet.ghost.command.preview.v1` / `ak.self.applet.ghost.command.provision.v1` 是 HTTP API operation 标识符，只描述 Arkret 节点 ↔ Applet 或 self/admin aggregate operation 的请求/响应绑定，本身不是 wire Event，不进入 Realm history。
+- **operation_id（HTTP，不进 history）**：本节表中的 edge operations、§4b 的 install/revoke operations，以及 §9.1 的 `ak.self.applet.ghost.command.preview.v1` 与 `ak.edge.applet.managed_actor.command.author.v1` 是 HTTP API operation 标识符，只描述 Arkret 节点 ↔ Applet 或 self/admin aggregate operation 的请求/响应绑定，本身不是 wire Event，不进入 Realm history。
 
 `ak.edge.applet.command.transaction.v1` 在 v1 artifacts 中只作为 operation_id 存在，指 §7.3 的 transaction push HTTP 调用；它 MUST NOT 作为 durable Event kind 或 transaction-origin Event 写入 Realm history。transaction push 的幂等记录属于 Applet service / transport audit log；Applet 写入 Arkret 的事实由具体 Event Envelope 的 signed `applet_id`、适用 `external_ref`、event signature 与其正式 admission 表达；普通业务另携真实 `authorization_ref`／capability grant，原生 series 维护按§7.3.1禁止业务 grant 替身。
 
@@ -368,7 +368,7 @@ Base URL 来自 registration 的 `base_url`。
 | --- | --- | --- | --- | --- | --- |
 | `ak.edge.applet.read.ping.v1` | edge（节点→Applet） | 无 | 无 | `applet_id: id`; `service_id: did_core_id`; `protocol_version: string` | 可公开，但不得泄露 private namespace。 |
 | `ak.edge.applet.read.describe.v1` | edge（节点→Applet） | 无 | 无 | SDK `ServiceDescribe` | public mode 只返回 canonical discovery capabilities；不得私定义 Applet describe DTO。 |
-| `ak.edge.applet.command.transaction.v1` | edge（双向） | `header.Idempotency-Key: string`; `applet_id: applet_id`; `source_id: did_core_id` | Applet→Station 为 `events: EventEnvelope[]`；Station→Applet 为 `committed_events: {commit, event, producer_device_evidence?, producer_signer_fact?}[]`；两者互斥，均可与 `signals: SignalEnvelope[]` 同时出现，至少一组非空。另有互斥的 `authoring_context`（仅 Station→Applet，见 §7.3.2） | `status: enum(accepted,partial,rejected)`; `committed_event_refs: CommittedEventRef[]`（accepted/partial 必填，可为空）; `rejected: object[]?`; `retry_after_ms: int?` | 成功不能只返回 status；每个 durable accepted Event 都必须以 Event/Commit/stream/position 四元组定位。signals-only 成功返回空 refs。rejected 分支不得携 `committed_event_refs`。字段集权威来源是 [`applet-edge-operations.schema.json`](../../artifacts/schemas/applet-edge-operations.schema.json) 与 [`applet-schema.md` §7](./applet-schema.md)。除 §7.3.2 的历史创建结果确认外，接收方 MUST 以 exact `applet_id + source_id` 选择唯一 active registration/current epoch，再验证 full/VM 投影、HTTP signature、Event 与 Commit 签名和绑定、current manager 与对应 admission；普通业务另核真实 capability／普通账号委托，原生 series 维护只按§7.3.1的 standing-manager 分支，不执行 active install／业务 grant 门；不得按 service id 任取首条 Applet。replay key 是 `(applet_id, source_id, Idempotency-Key)`。 |
+| `ak.edge.applet.command.transaction.v1` | edge（双向） | `header.Idempotency-Key: string`; `applet_id: applet_id`; `source_id: did_core_id` | Applet→Station 携非空的 `events: EventEnvelope[]` 或 `signals: SignalEnvelope[]`，也可同时携带；Station→Applet 仅用独立的 `authoring_context` 管理分支（§7.3.2） | `status: enum(accepted,partial,rejected)`; `committed_event_refs: CommittedEventRef[]`（accepted/partial 必填，可为空）; `rejected: object[]?`; `retry_after_ms: int?` | 成功不能只返回 status；每个 durable accepted Event 都必须以 Event/Commit/stream/position 四元组定位。signals-only 成功返回空 refs。rejected 分支不得携 `committed_event_refs`。字段集权威来源是 [`applet-edge-operations.schema.json`](../../artifacts/schemas/applet-edge-operations.schema.json) 与 [`applet-schema.md` §7](./applet-schema.md)。除 §7.3.2 的历史创建结果确认外，接收方 MUST 以 exact `applet_id + source_id` 选择唯一 active registration/current epoch，再验证 full/VM 投影、HTTP signature、Event 与 Commit 签名和绑定、current manager 与对应 admission；普通业务另核真实 capability／普通账号委托，原生 series 维护只按§7.3.1的 standing-manager 分支，不执行 active install／业务 grant 门；不得按 service id 任取首条 Applet。replay key 是 `(applet_id, source_id, Idempotency-Key)`。 |
 | `ak.edge.applet.actor.read.resolve.v1` | edge（节点→Applet） | `path.actor_id: percent-encoded RFC 8785 JCS(ActorId)` | 无 | `exists: boolean`; `actor_id: ActorId?`; `display_name: string?`; `external_ref: object?` | path 解码后必须是 closed ActorId，受管分支按 accepted creation／current manager 路由，仅其当前治理 Station 可查；普通账号不使用此受管查询，不得只比较 principal。 |
 | `ak.edge.applet.realm.read.resolve.v1` | edge（节点→Applet） | `path.realm_id_or_alias: string` | 无 | `exists: boolean`; `realm_id: id?`; `title: string?`; `external_ref: object?` | 必须命中 portal namespace 或授权查询。 |
 | `ak.edge.applet.read.protocol_metadata.v1` | edge（节点→Applet） | `path.protocol: string` | 无 | `protocol: string`; `display_name: string`; `icon_blob_ref: string?`; `field_definitions: object`; `instances: object[]?`（entry: `instance_id`, `display_name`） | instance list 可要求授权。 |
@@ -414,37 +414,31 @@ Idempotency-Key: <opaque-string>
 
 Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2 交付已确认 managed Actor 的 authoring 初始化结果；群组 Event／Signal 内容必须通过实际 Bot／Ghost Device 的原生接口接收，不得发送到 base_url。反向 Applet Service → Station 的 Event／Signal 批次沿既有独立 producer proof、authorization 与 scope 准入。
 
-以下为反向 Applet → Station 入站 Event／Signal 批次示例（非完整 schema），不是 Station → Applet 的群内容投递。管理 authoring_context 的封闭形态见 §7.3.2。
+以下是 Applet → Station 仅含 Signal 的请求及成功响应形状。proof 和密文为示例值。
 
-```json fragment
+```json schema=schemas/applet-edge-operations.schema.json#/$defs/applet_event_transaction_request_body
 {
   "applet_id": "ak:applet:01904100-0000-7000-8000-aaaaaaaaaaaa",
   "source_id": "ak:did_core:webvh:z6Mkw8qTnL4rP2vXkBqM9wTyHfJgRdN3sV6cKuYi5oXtAeB1Z",
-  "events": [
+  "signals": [
     {
-      "event_id": "ak:event:AQsHmGu_9sPOyJ4aG8VlWQBp8wGGhdC-BjfAaXqrIbk-",
       "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-      "kind": "ak.message.create",
-      "actor_id": {
+      "scope_ref": {
+        "kind": "realm",
+        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+      },
+      "sender_actor_id": {
         "kind": "account",
         "account_id": {
           "principal_id": "ak:did_core:webvh:z2dmjZ8r7L4nP2vXkBqM9wTyHfJgRdN3sV6cKuYi5oXtAeB1Z",
           "station_id": "ak:did_core:webvh:z7SrvceTnL4rP2vXkBqM9wTyHfJgRdN3sV6cKuYi5oXtAeB1Z"
         }
       },
-      "payload": {}
-    }
-  ],
-  "signals": [
-    {
-      "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-      "scope_ref": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-      "sender_actor_id": "ak:did_core:webvh:z2dmjZ8r7L4nP2vXkBqM9wTyHfJgRdN3sV6cKuYi5oXtAeB1Z",
       "sender_device_id": "ak:device:019640ed-8000-7000-8000-000000000001",
-      "commit_ref": "ak:realm_commit:sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "authority_commit_id": "ak:realm_commit:AWn8zXw0Iuqoi0snySz3P5bT_ssUZS1nwhpXchPIvk48",
       "signal_class": "session",
-      "sent_at": "2026-07-30T12:00:00Z",
-      "expires_at": "2026-07-30T12:00:30Z",
+      "sent_at": "2026-07-30T12:00:00.000Z",
+      "expires_at": "2026-07-30T12:00:30.000Z",
       "encrypted_payload": {
         "scheme": "ak.signal_exporter_aead.v1",
         "key_ref": {
@@ -452,7 +446,7 @@ Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2
         },
         "purpose": "ak.signal.v1",
         "aead_profile": "MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519",
-        "epoch": 7,
+        "epoch": "7",
         "nonce": "AAECAwQFBgcICQoL",
         "ciphertext": "AQIDBAUGBwgJCgsMDQ4PEA"
       },
@@ -466,11 +460,11 @@ Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2
   ]
 }
 ```
-响应示例（非完整 schema）：
 
-```json fragment
+```json schema=schemas/applet-edge-operations.schema.json#/$defs/applet_transaction_response_body
 {
-  "status": "accepted"
+  "status": "accepted",
+  "committed_event_refs": []
 }
 ```
 规则：
@@ -748,7 +742,7 @@ manager／registration／known scope／recipient 原件／refs／CAS／pending=n
     "network_id": "T123",
     "event_id": "1714040000.000100"
   },
-  "created_at": "2026-04-26T00:00:01Z",
+  "created_at": "2026-04-26T00:00:01.000Z",
   "payload": {
     "strand_id": "ak:strand:AUPkhcWNNoG21KvR89voO-SRUnh1ZFG80N_5xygyYq0O",
     "track_name": "discussion",
@@ -761,12 +755,12 @@ manager／registration／known scope／recipient 原件／refs／CAS／pending=n
     "kind": "detached_jws",
     "verification_method": "did:webvh:z6MkGhostU123:slack-bridge.example:ghost:u123#key-1",
     "event_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-    "created_at": "2026-04-26T00:00:01Z",
+    "created_at": "2026-04-26T00:00:01.000Z",
     "jws": "a..b"
   }
 }
 ```
-`external_ref` 是 bridge / 外部网络 provenance 与幂等审计材料。若用于回环防护、外部消息去重、moderation audit 或用户可见出处，Producer MUST 使用 Event Envelope 顶层 signed `external_ref`；`unsigned.external_ref` 只能承载可丢弃的本地 hint，MUST NOT 作为安全决策输入。
+`external_ref` 是 bridge / 外部网络 provenance 与幂等审计材料。若用于回环防护、外部消息去重、moderation audit 或用户可见出处，Producer MUST 使用 Event Envelope 顶层 signed `external_ref`；Event 根对象禁止 `unsigned`；本地提示只可保存在原件之外。
 
 ## 9. Ghost Actor
 
@@ -774,7 +768,7 @@ Ghost Actor MUST 与原生人类 Actor 在协议层可区分。
 
 Ghost Actor profile SHOULD 包含（以下为 schema 合法形态；字段与约束**以 artifacts 的 [`actor-profile.schema.json`](../../artifacts/schemas/actor-profile.schema.json) 为准**）：
 
-```json fragment
+```json schema=schemas/actor-profile.schema.json
 {
   "id": "ak:actor_profile:ARqc1CPEkB79f9R5Lv-dwsj7VZbUKXbAYPl3sEhUufeZ",
   "schema": "ak.schema.actor_profile.v1",
@@ -795,7 +789,7 @@ Ghost Actor profile SHOULD 包含（以下为 schema 合法形态；字段与约
       "user_id": "U123"
     }
   },
-  "created_at": "2026-04-30T00:00:00Z"
+  "created_at": "2026-04-30T00:00:00.000Z"
 }
 ```
 `actor-profile.schema.json` 是 `additionalProperties:false` 的封闭 schema。此 Realm 分支要求完整 `actor_id`，不得携 `principal_id`、`handle`、`agent_slug` 或 `accountable_principal_ids`；普通账号的 `principal_id` 分支保持原规则。Profile 必须由主体当前控制方法在 `realm_control` 单独创建或按 revision 更新，创建主体不自动建立 Profile。Applet 托管标记 `managed_by_applet` 与外部网络展示来源可放入开放容器 `profile_fields`，但不能替代不可变创建记录、真实 external tuple、当前管理关系或业务授权。初始 Profile 不公开；公开使用另核实际 scope 的 publish／review。
@@ -898,9 +892,9 @@ Applet MUST NOT use masquerading to hide automation. 客户端 MUST 明确展示
 
 管理员授权 exact install，Applet 构造、签署并可靠重试普通 Event，任意合资格接收站独立验证安装授权、Applet producer 与 scope 并保存原始 Event；安装绑定不产生普通 Event 的排他准入站。
 
-`ak.edge.applet.command.transaction.v1` 按方向验证：Applet→Station 的 `events[]` MUST 是 producer-only caller submissions，由接收 Station 接纳后产生真实 Commit；Station→Applet 的 `committed_events[]` MUST 是完整 accepted `{commit,event}` 对，接收方验证 Event 与 Commit 签名、Event 在 Commit 中的 exact 绑定及可见权限，随后仅从已验收的配对派生 `committed_event_refs[]`。无 Commit 的裸 Event 不得在 Station→Applet 方向得到成功回执或伪造坐标。只有 Signal 被接纳时成功回执的 `committed_event_refs` 是空数组；`partial` 时数组恰好包含已接纳的 durable Event，不能包含被拒项目。HTTP RFC 9421 来源验签逐次执行，不能替代每条 Event 的真实 producer 与正式 admission。普通业务仍核 grant、epoch 与安装；原生 series 维护只按§7.3.1的封闭 manager／registration／来源／状态／CAS 分支，不以业务 grant 或 active install 阻断。Signal 保留独立规则。
+`ak.edge.applet.command.transaction.v1` 按方向验证：Applet→Station 的 `events[]` MUST 是 producer-only caller submissions，由接收 Station 接纳后产生真实 Commit；Station→Applet 仅交付 §7.3.2 的管理材料。群内容由实际 Bot／Ghost Device 经原生接口接收。只有 Signal 被接纳时成功回执的 `committed_event_refs` 是空数组；`partial` 时数组恰好包含已接纳的 durable Event，不能包含被拒项目。HTTP RFC 9421 来源验签逐次执行，不能替代每条 Event 的真实 producer 与正式 admission。普通业务仍核 grant、epoch 与安装；原生 series 维护只按§7.3.1的封闭 manager／registration／来源／状态／CAS 分支，不以业务 grant 或 active install 阻断。Signal 保留独立规则。
 
-Station→Applet 的每个 `committed_events[]` 项还执行**由原 Event 决定的设备证据 presence**：实际
+在独立的 Applet 授权材料读取中，registration 与 grant_events 的原提交配对执行**由原 Event 决定的设备证据 presence**：实际
 producer（有 `executed_by` 时取它，否则取 `actor_id`）为 Account 且原 proof method fragment 是
 `ak:device:` 时，MUST 携 `producer_device_evidence`；其它 producer MUST NOT 携。它直接复用
 [`account-device-signer-evidence.schema.json`](../../artifacts/schemas/account-device-signer-evidence.schema.json)

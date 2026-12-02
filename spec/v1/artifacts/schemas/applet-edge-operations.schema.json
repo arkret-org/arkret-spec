@@ -221,7 +221,7 @@
       "x-arkret-name-role": "response_body"
     },
     "applet_transaction_request_body": {
-      "description": "Body for ak.edge.applet.command.transaction.v1. Transport-layer requirements are mandatory but not body fields: RFC 9421 Signature/Signature-Input, Source-Service-ID, Destination-Service-ID, Content-Digest, Idempotency-Key, received_at audit metadata, and a persisted delivery_authentication_record. See zh/extensions/applet-integration.md section 7.3.1. Event/Signal delivery and managed-actor completion are mutually exclusive closed branches. Completion is allowed only in the node-to-Applet direction.",
+      "description": "Body for ak.edge.applet.command.transaction.v1. Transport-layer requirements are mandatory but not body fields: RFC 9421 Signature/Signature-Input, Source-Service-ID, Destination-Service-ID, Content-Digest, Idempotency-Key, received_at audit metadata, and a persisted delivery_authentication_record. See zh/extensions/applet-integration.md section 7.3.1. Event/Signal delivery and managed-actor completion are mutually exclusive closed branches. The authenticated direction selects the sole allowed branch. The management endpoint receives only authoring completion; group content is delivered through the authorized Device native interface.",
       "oneOf": [
         {
           "$ref": "#/$defs/applet_event_transaction_request_body"
@@ -229,7 +229,11 @@
         {
           "$ref": "#/$defs/applet_authoring_transaction_request_body"
         }
-      ]
+      ],
+      "x-arkret-request-schema-by-direction": {
+        "node_to_applet": "#/$defs/applet_authoring_transaction_request_body",
+        "applet_to_arkret_inbound": "#/$defs/applet_event_transaction_request_body"
+      }
     },
     "applet_transaction_response_body": {
       "type": "object",
@@ -490,7 +494,7 @@
     },
     "applet_event_transaction_request_body": {
       "type": "object",
-      "description": "Producer Event submission, committed Event delivery, and/or Signal delivery under the existing per-delivery source authentication rules; at least one non-empty array is required. events is Applet-to-Station only; committed_events is Station-to-Applet only.",
+      "description": "Applet-to-Station ingress only. At least one nonempty producer Event or Signal collection is required. Each item is admitted under its own source, scope and producer rules.",
       "required": [
         "applet_id",
         "source_id"
@@ -512,13 +516,6 @@
           },
           "description": "Original producer-signed Events. Ordinary business keeps its exact Event scope and current installation gates. Only the existing managed terminal Grant/original-issuer child Revoke profile derives exact installation source from accepted parent/child ancestry and frozen registration; their governance Event scope is Realm. Every mixed business/governance item independently proves the same full historical source tuple; old-epoch cleanup and new-epoch business are separate deliveries. Native Realm actor control still uses its dedicated self controller authentication."
         },
-        "committed_events": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/applet_committed_event"
-          }
-        },
         "signals": {
           "type": "array",
           "minItems": 1,
@@ -536,26 +533,15 @@
         },
         {
           "required": [
-            "committed_events"
-          ]
-        },
-        {
-          "required": [
             "signals"
           ]
         }
       ],
-      "not": {
-        "required": [
-          "events",
-          "committed_events"
-        ]
-      },
       "additionalProperties": false
     },
     "applet_committed_event": {
       "type": "object",
-      "description": "Original committed business Event. Account Device actual producers require producer_device_evidence only; Realm Device actual producers require producer_signer_fact only; all other producers forbid both. Actor, method, EventId and fact digest must match the original covering Commit. Private realm_control delivery uses exact material only.",
+      "description": "Accepted Event and original evidence for exact authority material reads. Account Device actual producers require producer_device_evidence only; Realm Device actual producers require producer_signer_fact only; all other producers forbid both. Actor, method, EventId and fact digest must match the original covering Commit. Private realm_control delivery uses exact material only.",
       "required": [
         "commit",
         "event"

@@ -136,6 +136,17 @@ def registry_errors(registry: dict[str, Any], root: Path, digests: dict[str, str
     for row in registry.get("vectors", []):
         if isinstance(row, dict):
             errors.extend(row_errors(row, root, digests, fixture_cache))
+    for fixture_ref, fixture in fixture_cache.items():
+        if fixture.get("runner", {}).get("kind") != "generated_limit_cases":
+            continue
+        declared = set(fixture.get("covers_vectors", []))
+        cases = fixture.get("cases", [])
+        if not cases or not all(isinstance(case, dict) and isinstance(case.get("vector_id"), str) for case in cases):
+            errors.append(f"{fixture_ref}: each generated limit case needs a vector_id")
+            continue
+        executed = {case["vector_id"] for case in cases}
+        if declared != executed:
+            errors.append(f"{fixture_ref}: covers_vectors must equal the vector IDs of its generated cases")
     return errors
 
 

@@ -29,6 +29,15 @@ class VectorRegistryTraceabilityTest(unittest.TestCase):
         self.root = Path(self._tmp.name)
         (self.root / "spec/v1/artifacts/fixtures").mkdir(parents=True)
 
+    def test_generated_limit_declaration_needs_an_executable_case(self):
+        fixture = {"runner": {"kind": "generated_limit_cases"}, "covers_vectors": [VECTOR],
+                   "cases": [{"vector_id": "ak.vector.example.other.v1"}]}
+        digests = self._fixture(fixture)
+        row = {"status": "active", "vector_id": VECTOR, "source_refs": [FIXTURE_REF]}
+        self.assertTrue(gate.registry_errors({"vectors": [row]}, self.root, digests))
+        fixture["cases"] = [{"vector_id": VECTOR}]
+        self.assertFalse(gate.registry_errors({"vectors": [row]}, self.root, self._fixture(fixture)))
+
     def tearDown(self) -> None:
         self._tmp.cleanup()
 

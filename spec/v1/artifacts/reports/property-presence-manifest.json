@@ -13,10 +13,10 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10860,
+    "total_properties": 10859,
     "total_schema_documents": 171,
     "by_presence_class": {
-      "optional": 2455,
+      "optional": 2454,
       "optional_defaulted": 43,
       "required": 7708,
       "required_nullable": 383,
@@ -3913,7 +3913,6 @@
         "/$defs/applet_event_rejection/properties/reason_code": "required",
         "/$defs/applet_event_rejection/properties/retry_after_ms": "optional",
         "/$defs/applet_event_transaction_request_body/properties/applet_id": "required",
-        "/$defs/applet_event_transaction_request_body/properties/committed_events": "optional",
         "/$defs/applet_event_transaction_request_body/properties/events": "optional",
         "/$defs/applet_event_transaction_request_body/properties/signals": "optional",
         "/$defs/applet_event_transaction_request_body/properties/source_id": "required",
@@ -3961,7 +3960,6 @@
         "/$defs/third_party_user_query/properties/realm_id": "required"
       },
       "conditionally_required": [
-        "/$defs/applet_event_transaction_request_body/properties/committed_events",
         "/$defs/applet_event_transaction_request_body/properties/events",
         "/$defs/applet_event_transaction_request_body/properties/signals",
         "/$defs/applet_third_party_user_lookup_response_body/properties/actor_id",

@@ -7611,7 +7611,7 @@ paths:
             request_body_field: false
             directions:
               node_to_applet: Source-Service-ID current service DID verification method; Destination-Service-ID
-                MUST equal the Applet registration service_id.
+                MUST equal the Applet registration service_id. Only the authoring_context management branch is accepted.
               applet_to_arkret_inbound: Applet registration webhook_signature_policy.key_ref; its canonical bare
                 did MUST be validated by the registered method adapter and project to both Source-Service-ID and
                 the active effective install service_id for ordinary business, or the exact independently current

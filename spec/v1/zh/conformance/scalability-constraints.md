@@ -51,15 +51,15 @@ Event canonical bytes、operation canonical body、HTTP wire bytes 是三个独�
 
 #### 2.1.3 HTTP wire message content（16 MiB）
 
-按 transfer/content decoding后的 message content计；达到上限立即停止读取。
+去除 HTTP transfer framing 后按 message content 字节计数。非流式 JSON 的 wire 上限包含等号；Content-Length 超出上限时在读正文前拒绝，无可用长度时增量计数，发现再多一个字节即停止并返回 `payload_too_large`。未超限仍须通过独立的 canonical body 与 Event 检查。
 
 #### 2.1.4 Content-Encoding（normative）
 
-压缩前后均设上限，禁止压缩炸弹、递归编码和未声明算法。
+对于 `body_class=non_streaming_json`，request 与 response 的 `Content-Encoding` MUST 缺席。收到带此 header 的请求（包括 identity），在适用的头部校验与无需正文的认证之后、长度预检及读取或解压正文之前，MUST 返回 HTTP 415 `unsupported_content_encoding`。流式与 Blob 适用各自 binding；见 §2.1.7。
 
 #### 2.1.5 二维 batch 与 pagination（normative）
 
-同时限制 item count 与 bytes。达到任一上限即分页或拒绝，不得截断单个原子 item。
+同时限制 item count 与 bytes。加入下一项会超过任一上限时，按 operation 的合同分页或拒绝，不得截断单个原子 item。
 
 #### 2.1.6 固定值与 Describe（normative）
 

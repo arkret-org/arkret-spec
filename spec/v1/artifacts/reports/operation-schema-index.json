@@ -38,7 +38,6 @@
           "applet_id",
           "source_id",
           "events",
-          "committed_events",
           "signals",
           "authoring_context"
         ],
@@ -55,7 +54,6 @@
               "applet_id",
               "source_id",
               "events",
-              "committed_events",
               "signals"
             ],
             "closed": true

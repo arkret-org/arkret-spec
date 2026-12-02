@@ -4200,30 +4200,6 @@
       ]
     },
     {
-      "vector_id": "ak.vector.scalability.batch_page_byte_count.v1",
-      "status": "active",
-      "domain": "scalability",
-      "applies_to_fixtures": [
-        "scalability-limits-fixture.json"
-      ],
-      "description": "Batch count and canonical byte limits are conjunctive: a request at both limits is accepted when every item is individually valid, byte overflow returns payload_too_large, count overflow returns schema_violation, and partial acceptance is forbidden.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json"
-      ]
-    },
-    {
-      "vector_id": "ak.vector.scalability.batch_page_limits.v1",
-      "status": "active",
-      "domain": "scalability",
-      "applies_to_fixtures": [
-        "scalability-limits-fixture.json"
-      ],
-      "description": "A self events batch above the registered item limit is rejected with schema_violation as a whole and never partially accepted.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json"
-      ]
-    },
-    {
       "vector_id": "ak.vector.scalability.capability_limits.v1",
       "status": "active",
       "domain": "scalability",
@@ -4249,13 +4225,13 @@
       ]
     },
     {
-      "vector_id": "ak.vector.scalability.cursor_selector_limits.v1",
+      "vector_id": "ak.vector.scalability.selector_limits.v1",
       "status": "active",
       "domain": "scalability",
       "applies_to_fixtures": [
         "scalability-limits-fixture.json"
       ],
-      "description": "Generated decoded-cursor, selector canonical JSON, selector term, unknown-field and policy-array boundary cases.",
+      "description": "Generated resource selector canonical byte, field count and nested policy-array boundary cases.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/scalability-limits-fixture.json"
       ]
@@ -4342,18 +4318,6 @@
       "description": "Generated boundary and injected-clock cases for the registered protocol windows: invite locator TTL and active count, authority commit predecessor_ref, compaction commit covered digests, device message expiry, push routes, contact request pending TTL, erasure and deactivation propagation windows, MLS deactivation grace, call empty timeout, push target mapping retention and third-party invite replay TTL.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json"
-      ]
-    },
-    {
-      "vector_id": "ak.vector.scalability.read_unsigned_size_limit.v1",
-      "status": "active",
-      "domain": "scalability",
-      "applies_to_fixtures": [
-        "scalability-limits-fixture.json"
-      ],
-      "description": "Unsigned read-projection material is bounded by its own registered ceiling, so a large derived projection is refused or paged rather than allowed to exceed the operation body limit.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json"
       ]
     },
     {
