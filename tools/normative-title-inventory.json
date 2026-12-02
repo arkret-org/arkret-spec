@@ -1378,11 +1378,6 @@
     },
     {
       "page": "sync/service-http-binding.md",
-      "heading": "7.1 Canonical non-HTTP binding closure（normative）",
-      "fragment": "71-canonical-non-http-binding-closurenormative"
-    },
-    {
-      "page": "sync/service-http-binding.md",
       "heading": "8.1 覆盖集（normative）",
       "fragment": "81-覆盖集normative"
     },

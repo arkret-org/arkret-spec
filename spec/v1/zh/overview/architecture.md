@@ -188,7 +188,7 @@ Account Authority 与其所属 Station 之间的内部关系由明确部署配�
 
 Account Authority 的公开证明 key 不由这条内部通道承载：它继续按 DID assertion 授权被外部消费，历史验证与 successor 发布职责不变。部署 MAY 使用已有显式公钥配置替代启动期在线 JWKS discovery，但 MUST NOT 因此削弱外部 Agent gate 与 portable attestation 消费者对该 key 的 DID 授权、换钥与历史验证。
 
-默认仍可使用、且属于低主权风险的公共基础设施（读侧 / 传输侧）：Identity Resolution Infrastructure（DID 解析，只读）、Directory Service、Push Gateway、TURN / Media Relay。普通用户不应被要求单独部署这些或 Moderation Service；搜索、inbox、notification 和 View projection 默认在客户端本地派生。只有身份主权、内网隔离、合规审计、公共网络不可依赖或受控跨组织 federation 场景才应把这些读侧 / 传输侧基础设施也收回自建。
+默认仍可使用、且属于低主权风险的公共基础设施（读侧 / 传输侧）：Identity Resolution Infrastructure（DID 解析，只读）、Directory Service、Push Gateway、TURN / Media Relay。普通用户不应被要求单独部署这些服务；搜索、inbox、notification 和 View projection 默认在客户端本地派生。只有身份主权、内网隔离、合规审计、公共网络不可依赖或受控跨组织 federation 场景才应把这些读侧 / 传输侧基础设施也收回自建。
 
 Identity 部署常识（无法在 deployment profile 表中表达）：
 
@@ -346,7 +346,7 @@ flowchart LR
         DIR["Directory Service"]
         BLOB["Blob Service<br/>(bounded bytes only)"]
         PUSH["Push Gateway"]
-        EXT["Media / TURN / SFU · Applet Service · Agent Runtime<br/>Moderation · Archive · Key/Account Recovery"]
+        EXT["Media / TURN / SFU · Applet Service · Agent Runtime<br/>Key/Account Recovery"]
     end
 
     C1 --> EV
@@ -382,7 +382,7 @@ flowchart LR
 - Search / View projection 默认在客户端本地派生；Directory Service 是可选的公共或授权发现层，不能替代签名 Event 和 reducer。
 - Blob authorization、metadata、retention policy 与引用关系由 Station 判定；可选 Blob Service 只按绑定 contract 执行 bytes storage/delivery。客户端不得把可达 Blob URL 当作读取授权。
 - Push route 向账号所属 Station 注册，由 Station sync surface 或 Realm policy 明确授权的通知服务调用 Push Gateway；Push Gateway 不持有 Station 业务数据 authority。
-- Directory、Blob、Push、Media、TURN/SFU、Applet、Agent、外部 Moderation、Archive 与 Recovery 等角色只有在实际形成独立 service DID、endpoint、委托、签名、明文/密钥可见性或 normative authority 边界时才进入 discovery；同机部署不消除这些边界。
+- Directory、Blob、Push、Media、TURN/SFU、Applet、Agent 与 Recovery 等角色只有在实际形成独立 service DID、endpoint、委托、签名、明文/密钥可见性或 normative authority 边界时才进入 discovery；同机部署不消除这些边界。
 
 ### 4.1 单人/小团队拓扑
 

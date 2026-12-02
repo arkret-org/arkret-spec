@@ -98,11 +98,11 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/call-force-mute-v1-boundary-fixture.json",
-      "sha256": "470e7a5b1ecaf1c9440e809cf0ba3b30b72d8582759b596915fe3f18acb375d1"
+      "sha256": "a80e5639f86f8739bf6b21b990f2c7a4013eba0f8366b436fb9bc7fd71db87f3"
     },
     {
       "path": "spec/v1/artifacts/fixtures/call-state-core-fixture.json",
-      "sha256": "a16b0237f824500b0e037224d4081fc972f2681399e05b571ae73f80de86a455"
+      "sha256": "45c65bddfd0b7fcf23eab838a2762eeacfc3abfb3f834c221f62bccdacd0c75a"
     },
     {
       "path": "spec/v1/artifacts/fixtures/call-state-media-lifecycle-fixture.json",
@@ -394,7 +394,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/producer-allocated-identity-fixture.json",
-      "sha256": "ea58539fb6dd4e75d4273a6ff7874519ebee8aaefab5c05cfe7ce5ff6b2f2edf"
+      "sha256": "48206bb3f7984efe0ea7e3bd18b24fdf91dd380801cf1373a9fb197d549354a4"
     },
     {
       "path": "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",

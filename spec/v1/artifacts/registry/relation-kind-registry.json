@@ -110,22 +110,6 @@
       "primary_conflict_domain": "tuple"
     },
     {
-      "canonical_id": "summarized_from",
-      "default_cardinality": "many_to_many",
-      "truth_source_class": "canonical",
-      "weak_semantic": true,
-      "notes": "Generic weak reference edge with standard RelationEndpoint types.",
-      "primary_conflict_domain": "tuple"
-    },
-    {
-      "canonical_id": "promoted_from_discussion",
-      "default_cardinality": "many_to_many",
-      "truth_source_class": "canonical",
-      "weak_semantic": true,
-      "notes": "Same generic weak reference semantics as summarized_from.",
-      "primary_conflict_domain": "tuple"
-    },
-    {
       "canonical_id": "watches",
       "default_cardinality": "one_active_edge_per_pair",
       "truth_source_class": "derived_projection",

@@ -467,64 +467,37 @@ class HttpNamingTests(unittest.TestCase):
 
 class TransportNamingTests(unittest.TestCase):
     def specimen(self):
-        operation = "ak.self.management_review.command.request.v1"
         document = {
-            "grpc": {"services": {"SelfManagement": {"ManagementReviewCommandRequest": operation}}},
-            "mq": {"topics": {"self.management_review.command.request": operation}},
             "frame_schemas": {"sse": {"event_types": ["sync.event", "sync.realm_state_snapshot"]}},
             "libp2p": {"suggested_protocols": ["/arkret/sync/1.0.0", "/arkret/blob/1.0.0"]},
         }
-        rows = [{"operation_id": operation, "grpc": "SelfManagement/ManagementReviewCommandRequest", "mq": "self.management_review.command.request"}]
-        return document, rows
+        return document
 
     def test_each_binding_keeps_its_own_registered_namespace(self):
-        document, rows = self.specimen()
-        self.assertEqual(transport_naming_errors(document, rows), [])
+        document = self.specimen()
+        self.assertEqual(transport_naming_errors(document), [])
 
-    def test_grpc_names_reject_underscores_and_unfolded_acronyms(self):
-        for field, name in (("service", "SelfMLS"), ("service", "Self_Management"), ("method", "Management_ReviewCommandRequest"), ("method", "GetDID")):
-            document, rows = self.specimen()
-            if field == "service":
-                document["grpc"]["services"][name] = document["grpc"]["services"].pop("SelfManagement")
-                rows[0]["grpc"] = name + "/ManagementReviewCommandRequest"
-            else:
-                methods = document["grpc"]["services"]["SelfManagement"]
-                methods[name] = methods.pop("ManagementReviewCommandRequest")
-                rows[0]["grpc"] = "SelfManagement/" + name
-            self.assertTrue(transport_naming_errors(document, rows), (field, name))
-
-    def test_mq_and_sse_segments_are_all_checked(self):
+    def test_sse_segments_are_all_checked(self):
         for value in ("self._private", "self.123", "self.management-review", "self.review_", "self..review"):
-            document, rows = self.specimen()
-            operation = rows[0]["operation_id"]
-            rows[0]["mq"] = value
-            document["mq"]["topics"] = {value: operation}
-            self.assertTrue(transport_naming_errors(document, rows), value)
-            document, rows = self.specimen()
+            document = self.specimen()
             document["frame_schemas"]["sse"]["event_types"] = [value]
-            self.assertTrue(transport_naming_errors(document, rows), value)
+            self.assertTrue(transport_naming_errors(document), value)
 
     def test_libp2p_versioned_protocol_is_not_an_http_route(self):
-        document, rows = self.specimen()
-        self.assertEqual(transport_naming_errors(document, rows), [])
+        document = self.specimen()
+        self.assertEqual(transport_naming_errors(document), [])
         for value in ("/_arkret/self/sync", "/arkret/sync", "/arkret/Sync/1.0.0", "/arkret/sync/01.0.0"):
             document["libp2p"]["suggested_protocols"] = [value]
-            self.assertTrue(transport_naming_errors(document, rows), value)
+            self.assertTrue(transport_naming_errors(document), value)
 
-    def test_missing_duplicate_or_reassigned_bindings_fail_closed(self):
-        for mutation in ("missing", "mismatch", "unknown", "duplicate_event", "duplicate_protocol"):
-            document, rows = self.specimen()
-            if mutation == "missing":
-                document["grpc"]["services"] = {}
-            elif mutation == "mismatch":
-                rows[0]["mq"] = "self.management_review.command.decide"
-            elif mutation == "unknown":
-                document["grpc"]["services"]["SelfManagement"]["ManagementReviewCommandRequest"] = "ak.self.unknown.read.get.v1"
-            elif mutation == "duplicate_event":
+    def test_duplicate_events_and_protocols_fail_closed(self):
+        for mutation in ("duplicate_event", "duplicate_protocol"):
+            document = self.specimen()
+            if mutation == "duplicate_event":
                 document["frame_schemas"]["sse"]["event_types"] = ["sync.event", "sync.event"]
             else:
                 document["libp2p"]["suggested_protocols"] = ["/arkret/sync/1.0.0", "/arkret/sync/1.0.0"]
-            self.assertTrue(transport_naming_errors(document, rows), mutation)
+            self.assertTrue(transport_naming_errors(document), mutation)
 
 
 if __name__ == "__main__":

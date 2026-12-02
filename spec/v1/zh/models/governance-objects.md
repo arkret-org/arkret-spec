@@ -318,7 +318,7 @@ Schema id: `ak.schema.capability.v1`
 
 | 字段 | 必填 | 类型 | 约束 | 说明 |
 | --- | --- | --- | --- | --- |
-| `id` | yes | `id:grant` | `ak:grant:<44-char-suite-tagged-full-digest-token>`；不得使用 `ak:capability:`，后者只表示抽象 capability definition 引用。 | Grant ID；由承载 Event 的 `event_id` 重类型派生，create payload 不得自带。 |
+| `id` | yes | `id:grant` | `ak:grant:<44-char-suite-tagged-full-digest-token>`。 | Grant ID；由承载 Event 的 `event_id` 重类型派生，create payload 不得自带。 |
 | `schema` | yes | `ak.schema.capability.v1` |  | Schema ID。 |
 | `realm_id` | no | `id:realm` | 全局 grant 可省略但 SHOULD 避免。 | 作用域。 |
 | `issuer_id` | yes | `ActorId` | 必须持有授予权限；承载 Event 的 `actor_id` MUST 与本字段逐字段相等。账号与托管 principal 的 server 归属已封闭在 ActorId 内，不得另设 station sidecar（见 [`../authz/capabilities.md` §3.0.1](../authz/capabilities.md)）。 | 授权方。 |
@@ -332,7 +332,7 @@ Schema id: `ak.schema.capability.v1`
 | `updated_at` | no | `timestamp` | 同上，取该 Event envelope 的 `created_at`。 | 最近更新时间。 |
 | `revoked_by` | no | `ActorId` | `ak.capability.revoke` 写入，取该 Event envelope 的 `actor_id`。 | 撤销者。 |
 | `revoked_at` | no | `timestamp` | 同上，取该 Event envelope 的 `created_at`。 | 撤销时间。 |
-| `issuer_authority_refs` | yes | `array<object>` | MUST 非空。Realm root controller 签发时携带 `kind=realm_root` 的 authority-root current state / epoch / generation；再授权时携带 `kind=grant` 的 `ak:grant:` 父授权，不得指向 `ak:capability:`。 | 签发所依据的完整授权根或父授权边。 |
+| `issuer_authority_refs` | yes | `array<object>` | MUST 非空。Realm root controller 签发时携带 `kind=realm_root` 的 authority-root current state / epoch / generation；再授权时携带 `kind=grant` 的 `ak:grant:` 父授权。 | 签发所依据的完整授权根或父授权边。 |
 | `authority_depth` | no | `integer` | **Reducer-derived**，见 [`../authz/capabilities.md` §10](../authz/capabilities.md)；`realm_root` ref 深度为 0，root controller 直发为 1。 | 距授权根的绝对跳数。 |
 | `authority_root_ref` | no | `object` | **Reducer-derived**，同上；所有父授权均在目标 Realm 且归约到同一当前授权根；owned_agent 为独立单一 terminal 根。 | 该授权唯一可追溯的授权根。 |
 

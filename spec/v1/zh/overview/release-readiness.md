@@ -32,7 +32,7 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 | --- | --- | --- |
 | Event kind（active） | 128 | `artifacts/registry/event-kind-registry.json` |
 | Schema | 231 | `artifacts/registry/schema-registry.json` |
-| Typed ID kind | 44 | `artifacts/registry/id-kind-registry.json` |
+| Typed ID kind | 36 | `artifacts/registry/id-kind-registry.json` |
 | Service operation | 216 | `artifacts/registry/operation-registry.json` |
 | Claimable conformance profile | 57 | `artifacts/profiles/conformance-profiles.json` |
 | Profile id references | 76 | `artifacts/profiles/conformance-profiles.json` |
@@ -79,7 +79,7 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 | Profile 矩阵 | `zh/conformance/conformance-profiles.md`, `artifacts/profiles/conformance-profiles.json` | `core_event_store`、`chat_mvp`、`kanban_mvp` 与客户端/服务角色可独立声明。 |
 | Conformance vectors | `artifacts/fixtures/*.json` | encoding、crypto、authority-commit projection、redaction、capability、sync、privacy/security、federation、MIMI 均有机器 fixture 入口。 |
 | Snapshot 约束 | `artifacts/schemas/realm-state-snapshot.schema.json`, `zh/conformance/realm-state-snapshot-schema.md`, `zh/sync/operations-sync.md` | snapshot 绑定 `governance_generation`、可见 stream heads 与 history floor，由当前治理 Station 签名；验证失败整份丢弃。 |
-| Privacy / security | `artifacts/fixtures/privacy-security-fixture.json`, `artifacts/fixtures/fanout-route-miss-fixture.json`, `zh/conformance/conformance-profiles.md` | hidden resource、private contact discovery、plaintext-visible service、private blob、blind push、membership ActorId routing projection 有回归向量。 |
+| Privacy / security | `artifacts/fixtures/privacy-security-fixture.json`, `artifacts/fixtures/fanout-route-miss-fixture.json`, `zh/conformance/conformance-profiles.md` | 公开 Realm 查询的不可枚举性、plaintext-visible service、private blob、blind push、membership ActorId routing projection 有回归向量。 |
 
 ## 4. 必须保持的不变量
 

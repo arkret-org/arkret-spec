@@ -12,7 +12,6 @@ const classes = [...new Set(surfaceGroups.map(group => group.surface_class))];
       <label>搜索标识、HTTP 路径或 surface<input type="search" data-query placeholder="例如 ak.self… 或 /_arkret/…" /></label>
       <label>Surface<select data-surface><option value="">全部</option>{surfaceGroups.map(group => <option value={group.surface}>{group.surface}</option>)}</select></label>
       <label>类别<select data-category><option value="">全部</option>{classes.map(value => <option value={value}>{value}</option>)}</select></label>
-      <label class="ak-check"><input type="checkbox" data-transports />显示 gRPC / MQ</label>
       <button type="button" data-clear>清除条件</button>
     </div>
     <p role="status" class="ak-match-count">{operations.length} 个操作</p>
@@ -31,7 +30,6 @@ function bootOperationCatalog() {
   const input = root.querySelector<HTMLInputElement>('[data-query]')!;
   const surface = root.querySelector<HTMLSelectElement>('select[data-surface]')!;
   const category = root.querySelector<HTMLSelectElement>('[data-category]')!;
-  const transports = root.querySelector<HTMLInputElement>('[data-transports]')!;
   const groups = Array.from(root.querySelectorAll<HTMLDetailsElement>('.ak-operation-group'));
   const rows = Array.from(root.querySelectorAll<HTMLTableRowElement>('tr[data-operation]'));
   groups.forEach(group => { if (group.id === decodeURIComponent(location.hash.slice(1))) group.open = true; });
@@ -41,7 +39,6 @@ function bootOperationCatalog() {
   input.value = initial.get('q') ?? '';
   surface.value = initial.get('surface') ?? '';
   category.value = initial.get('class') ?? '';
-  transports.checked = initial.get('transports') === '1';
   function apply() {
     const query = input.value.trim().toLowerCase();
     const active = Boolean(query || surface.value || category.value);
@@ -58,11 +55,10 @@ function bootOperationCatalog() {
       if (!active && wasActive) group.open = previous.get(group) ?? false;
     }
     wasActive = active;
-    root!.toggleAttribute('data-show-transports', transports.checked);
     root!.querySelector('.ak-match-count')!.textContent = `${count} / ${root!.dataset.total} 个操作 · 条件保存在地址中，可直接分享`;
     (root!.querySelector('[data-empty]') as HTMLElement).hidden = count !== 0;
     const url = new URL(location.href);
-    for (const [key,value] of [['q',input.value.trim()],['surface',surface.value],['class',category.value],['transports',transports.checked ? '1' : '']]) value ? url.searchParams.set(key,value) : url.searchParams.delete(key);
+    for (const [key,value] of [['q',input.value.trim()],['surface',surface.value],['class',category.value]]) value ? url.searchParams.set(key,value) : url.searchParams.delete(key);
     history.replaceState(history.state,'',url);
     for (const row of rows) {
       const link = row.querySelector<HTMLAnchorElement>('a')!;
@@ -74,8 +70,7 @@ function bootOperationCatalog() {
   input.addEventListener('input',apply);
   surface.addEventListener('change',apply);
   category.addEventListener('change',apply);
-  transports.addEventListener('change',apply);
-  root.querySelector('[data-clear]')!.addEventListener('click',() => {input.value='';surface.value='';category.value='';transports.checked=false;apply();input.focus();});
+  root.querySelector('[data-clear]')!.addEventListener('click',() => {input.value='';surface.value='';category.value='';apply();input.focus();});
   apply();
 }
 bootOperationCatalog();

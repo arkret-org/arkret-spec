@@ -1329,8 +1329,6 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                 elif not isinstance(public_operation, str) or not public_operation.startswith("ak.self.") or ".read." not in public_operation:
                     lint.fail(operation_path, f"invalid high-security public projection operation: {public_operation!r}")
     operation_http_map: dict[str, str] = {}
-    operation_grpc_map: dict[str, str] = {}
-    operation_mq_map: dict[str, str] = {}
     for operation_id in operation_ids:
         if not OPERATION_ID_RE.fullmatch(operation_id):
             lint.fail(operation_path, f"operation_id has invalid format: {operation_id}")
@@ -1359,27 +1357,10 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
         if not isinstance(operation_id, str) or operation_id not in operation_ids:
             continue
         http = row.get("http")
-        grpc = row.get("grpc")
-        mq = row.get("mq")
-        http_only_variant = row.get("http_only_variant") is True
         if not isinstance(http, str) or not http:
             lint.fail(operation_path, f"{operation_id} missing http binding")
         else:
             operation_http_map[operation_id] = http
-        if http_only_variant:
-            if grpc is not None:
-                lint.fail(operation_path, f"{operation_id} is http_only_variant and must not declare grpc binding")
-            if mq is not None:
-                lint.fail(operation_path, f"{operation_id} is http_only_variant and must not declare mq binding")
-        else:
-            if not isinstance(grpc, str) or not grpc:
-                lint.fail(operation_path, f"{operation_id} missing grpc binding")
-            else:
-                operation_grpc_map[operation_id] = grpc
-            if not isinstance(mq, str) or not mq:
-                lint.fail(operation_path, f"{operation_id} missing mq binding")
-            else:
-                operation_mq_map[operation_id] = mq
         # Idempotency contract fields: every write operation (command / upload /
         # exchange kinds, plus resource.replace / resource.delete) MUST declare
         # idempotency_mechanism + retry_safe; read-only operations MUST NOT.
@@ -1843,16 +1824,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
         },
         "special_id_kinds": special_id_kinds,
         "operation_ids": operation_ids,
-        "http_only_operation_ids": {
-            row["operation_id"]
-            for row in operation_rows
-            if isinstance(row, dict)
-            and isinstance(row.get("operation_id"), str)
-            and row.get("http_only_variant") is True
-        },
         "operation_http_map": operation_http_map,
-        "operation_grpc_map": operation_grpc_map,
-        "operation_mq_map": operation_mq_map,
         "profiles": profiles,
         "claimable_profiles": claimable_profiles,
         "constraint_types": constraint_types,

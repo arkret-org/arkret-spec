@@ -77,9 +77,6 @@
       "$ref": "#/$defs/current_call_roster"
     },
     {
-      "$ref": "#/$defs/current_call_mute_override"
-    },
-    {
       "$ref": "#/$defs/current_realm_schema"
     },
     {
@@ -2493,53 +2490,6 @@
         },
         "value": {
           "$ref": "#/$defs/call_roster_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "current_call_mute_override": {
-      "type": "object",
-      "description": "Reserved call-only shape for the ak.call.state mute_override axis. v1 rejects every mute_override write; this single-leg value cannot establish per-leg media authority (crypto-media/call-state.md section 4.1).",
-      "required": [
-        "selector",
-        "source_stream_ref",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind",
-            "call_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "call_mute_override",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_call_mute_override/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_call_mute_override/properties/selector/properties/kind",
-                "values": [
-                  "call_mute_override"
-                ]
-              }
-            },
-            "call_id": {
-              "$ref": "#/$defs/call_id_component"
-            }
-          },
-          "additionalProperties": false
-        },
-        "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/mute_override"
         }
       },
       "additionalProperties": false,

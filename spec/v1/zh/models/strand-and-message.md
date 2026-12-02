@@ -111,7 +111,7 @@ Schema id: `ak.schema.strand.v1`
         "formatted_body": "当前共识：先统一退款状态机，再迁移风控回调。"
       }
     },
-    "discussion": { "profile": "review" }
+    "discussion": { "profile": "discussion" }
   },
   "state": "active",
   "stage": "in_progress",
@@ -191,7 +191,7 @@ track 名是 `tracks` map 的 key，不重复在 value 中。
 | --- | --- | --- | --- | --- |
 | `enabled` | no | `boolean` | 省略时默认 `true`；patch 写为 `false` 后 reducer MUST 用 `track_disabled` 拒绝该 track 上的新写入。 | track 是否接受新写入；置 `false` 仅冻结新写入，不删除历史；UI MAY 隐藏或只读化已禁用 track；重新置 `true` 恢复写入。 |
 | `is_primary` | no | `boolean` | 同一 Strand 至多一个 track 为 true；省略或 false 均表示无显式 primary。 | 是否为显式默认入口。 |
-| `profile` | no | `string` | 由 Realm schema/profile 定义；标准 discussion profile 可用 `discussion`、`announcement`、`support`、`activity`、`review`、`external`。 | track 交互 profile（pure UI hint）。 |
+| `profile` | no | `string` | 客户端可提供展示提示，常规讨论使用 `discussion`。 | track 交互 profile（pure UI hint）。 |
 | `template` | no | `string` | track profile 可声明结构模板。 | 模板引用。 |
 | `metadata` | no | `object` |  | track-local UI metadata（pure UI hint，不影响访问）。 |
 | `content` | no | `ContentBlock` | v1 仅 `synthesis` track 可携带；与 `encrypted_content` 二选一。`discussion` 携带该字段 MUST `schema_violation`。 | track 自身的叙事正文。 |
@@ -223,21 +223,8 @@ track 名是 `tracks` map 的 key，不重复在 value 中。
 - timeline / notification profile
 - 讨论相关 track-local UI metadata
 
-`profile` 初版建议支持：
+发言权限由 capability 和 policy 决定。系统与 Agent 产生的消息遵循同一时间线规则。
 
-- `discussion`
-- `announcement`
-- `support`
-- `activity`
-- `review`
-- `external`
-
-规则：
-
-- `profile` 是 discussion track 的 UI / 语义 hint，不是自动授权后门。
-- `track.profile` 仅提示 Strand track 的展示方式，不改变授权或 reducer 语义。
-- `announcement`、`review` 等 posting 约束 MUST 通过 capability / policy 表达，不得只靠 `profile` 字符串隐式生效。
-- `activity` SHOULD 允许系统/agent 产生状态播报，但 reducer 仍按普通 Message timeline 处理。
 - Discussion 的读取以 Realm 成员资格、历史策略和 capability 为准。`assigned_to` 与 Watch 都不授予读权。
 - 当 `discussion` track 不存在或不处于 active 状态时，`ak.message.create`、`ak.message.revise`、`ak.message.redact` MUST 被拒绝。receiver 必须先完成 [`event-and-patch.md` §2.8](./event-and-patch.md) 的目标可见性与授权门；仅对已可见且已授权的目标，错误语义 SHOULD 为 `discussion_track_disabled` 或等价 fail-closed 结果。不可见、不存在、跨 scope 与 tombstone 目标必须保持相同的 `not_found` / opaque denial，不能用该错误泄露 Strand 或 Track 状态。
 
@@ -300,7 +287,7 @@ Track **配置**写入只有 `ak.strand.tracks.update`：开关、primary、prof
     "strand_id": "ak:strand:...",
     "patch": {
       "tracks.discussion.enabled":   { "$op": "set", "value": true },
-      "tracks.discussion.profile":   { "$op": "set", "value": "review" },
+      "tracks.discussion.profile":   { "$op": "set", "value": "discussion" },
       "tracks.synthesis.is_primary": { "$op": "set", "value": false },
       "tracks.discussion.is_primary": { "$op": "set", "value": true }
     }
@@ -340,9 +327,7 @@ Strand authoring 复用 current 的 `{value,source:{event_id,depth}}`，不定�
 - `strand --depends_on--> strand`
 - `strand --blocks--> strand`
 - `strand --references--> strand / message / blob`
-- `strand --derived_from--> strand`
-- `strand --summarized_from--> message`
-- `strand --promoted_from_discussion--> message`
+- `strand --derived_from--> strand / message`
 
 Checklist / subtask 不在 v1 core 中新增独立顶层对象。需要独立负责人、截止时间、评论、stage 或审计的子项 SHOULD 表达为子 `Strand`，并用 `contains` / `depends_on` / `blocks` 等 Relation 记录关系；只服务于正文展示的清单项 MAY 留在 `content` 内，但不得被当作跨实现可调度对象。
 

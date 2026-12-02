@@ -103,7 +103,7 @@ ak.<surface>.<domain-or-subject...>.<kind>.<action>.v1
 - `command.publish` 表示发布调用方签名的 policy / identity state / 权威文档，由服务端按签名、版本和 `supersedes` 链验证后接受；除非目标 URI 本身就是可完整替换的 slot，否则 MUST 使用 `POST`。
 - `command.send` / `command.notify` 表示投递、入队或 fanout；即使有幂等键，也不是 `resource.replace`。
 - `command.ack` 表示对已投递数据做显式确认；天然幂等，但不得被 cursor 推进隐式替代。
-HTTP method 不是 operation action 的来源。以 `ak.self.committed_event.read.scan.v1` 为例，其 HTTP binding 唯一为 `POST /_arkret/self/streams/scan`（`/_arkret/self/events` 是 `ak.self.events.command.submit.v1` 的 binding，不是 scan 的），OpenAPI Operation Object 使用稳定、无版本的 endpoint identity `ak.self.committed_event.read.scan` 作为 `operationId`。实现不得为同一 operation 暴露未登记的 GET / POST 别名；gRPC / MQ 同样只暴露 registry 中的 canonical operation contract。
+HTTP method 不是 operation action 的来源。以 `ak.self.committed_event.read.scan.v1` 为例，其 HTTP binding 唯一为 `POST /_arkret/self/streams/scan`（`/_arkret/self/events` 是 `ak.self.events.command.submit.v1` 的 binding，不是 scan 的），OpenAPI Operation Object 使用稳定、无版本的 endpoint identity `ak.self.committed_event.read.scan` 作为 `operationId`。实现不得为同一 operation 暴露未登记的 GET / POST 别名。
 
 ### 2.4.1 HTTP operation selector（normative）
 
@@ -142,7 +142,7 @@ MUST 使用 exact `operation_id`，不能把无版本 OpenAPI `operationId` 当�
 
 一个 operation 不得同时声明静态 kind 与任一种动态 source，也不得同时声明
 `event_kind_source` 与 `event_kind_sources`，不得把 actor-private kind 填进
-`event_log`。HTTP / gRPC / MQ adapter 必须实现同一 mapping；成功响应不能绕过该声明产生
+`event_log`。各 transport 的 adapter 必须实现同一效果映射；成功响应不能绕过该声明产生
 未登记 durable Event。该闭包由 `tools/artifact_lint` 与
 `operation-registry-coverage-fixture.json` 机械校验。
 
@@ -200,12 +200,10 @@ ledger、缓存或补偿实现。上述内部实现只有在其可观察的 retr
 
 <!-- rule_id: NC-TRANSPORT-001 --> **非 HTTP transport 命名合同（normative）**：[`non-http-bindings.yaml`](../../artifacts/bindings/non-http-bindings.yaml) 中的 binding 名称 MUST 按所属 transport 的命名域校验，MUST NOT 机械复制 HTTP 路径或 JSON 字段的分隔符：
 
-- **gRPC**：`Service/Method` 中两部分各自 MUST 为 PascalCase，缩写大小写折叠同 [`common-fields.md` R4](../models/common-fields.md#201-全域命名判据normative)，不得含下划线或连续全大写缩写片段。例如 `SelfMls/ReconcileRecoveryScope` 使用 `Mls`，`SelfManagement/ManagementReviewCommandRequest` 不使用 `Management_ReviewCommandRequest`。每个 method MUST 指向其 canonical operation 行登记的 exact `operation_id`，不得按 method 名猜测操作或引入额外别名。
-- **Message Queue**：topic MUST 由一个或多个严格 snake_case segment 通过 `.` 连接；每段独立满足首字符为小写字母、无空段或尾下划线的约束。topic MUST 与 canonical operation 行中的 `mq` 字节相同，并指向同一 exact `operation_id`。
-- **SSE**：`frame_schemas.sse.event_types[]` 的 transport event label 同样使用逐段严格 snake_case 的点分形态，不得重复。这些 label 只是已登记 transport frame 的分派名，不是 Arkret durable Event kind，也不替代 payload 中的 exact `operation_id`。
+- **SSE**：`frame_schemas.sse.event_types[]` 的 transport event label 使用逐段严格 snake_case 的点分形态，不得重复。这些 label 只是已登记 transport frame 的分派名，不是 Arkret durable Event kind，也不替代 payload 中的 exact `operation_id`。
 - **libp2p**：`suggested_protocols[]` 保留其独立协议标识语法 `/arkret/<kebab-name>/1.0.0`，不得重复。这里的 `1.0.0` 是候选 transport protocol identifier 的逐字组成部分，不是 HTTP URL version segment；MUST NOT 套用 §2.4.3 的 HTTP 路径模板规则删掉它或改成 `/_arkret/*`。新增协议标识仍须由其 binding profile 明确登记，不能从语法通过推导协议已受支持。
 
-机器门禁 `check_transport_naming` 遍历 operation registry 与非 HTTP binding 表中所有 service、method、topic、SSE event label 和 libp2p protocol identifier，并检查 registry 与 binding 表的双向精确对应。命名门禁不激活这些 transport，不意味着发布了非 HTTP conformance profile；启用与支持声明仍严格服从 [`transport-bindings.md` §6／§7](./transport-bindings.md)。
+机器门禁 `check_transport_naming` 校验非 HTTP binding 表中的 SSE event label 和 libp2p protocol identifier。命名门禁不激活这些 transport，不意味着发布了非 HTTP conformance profile；启用与支持声明仍严格服从 [`transport-bindings.md` §6／§7](./transport-bindings.md)。
 
 ### 2.5 HTTP method 语义
 
@@ -550,7 +548,7 @@ HTTP/JSON binding 的 cursor purpose 位置一致性如下：`purpose=stream` �
 ```
 **`<items_field>` 命名约定** (normative)：
 - 优先使用资源复数名（`realms[]` / `strands[]` / `spaces[]` / `backups[]` / `notifications[]` / `messages[]` 等）；
-- 没有自然资源复数名时使用语义名：全文/混合实体搜索命中使用 `matches[]`，原始查询行使用 `rows[]`，private contact discovery 仍使用 `matches[]`；
+- 没有自然资源复数名时使用语义名：全文/混合实体搜索命中使用 `matches[]`，原始查询行使用 `rows[]`；
 - **MUST NOT** 使用 `results[]` 作为返回字段名，避免与 Rust `Result` 语义和 SDK 类型命名冲突；
 - **MUST NOT** 使用通用占位 `items[]`，也不得使用 `events[]` 作为非 Event 数组的字段名（device_messages 与 account subscribe `to_device` 的 `messages[]` 例外见 `ak.self.device_messages.read.list.v1` 与 `ak.self.account.stream.subscribe.v1`）。
 

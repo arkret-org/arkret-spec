@@ -129,7 +129,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#2-http-传输与编码",
-      "section_digest": "sha256:74e335e6ef5b2e33703faf76f50056c19a0735d699fb63b72f3ced0c7c943397",
+      "section_digest": "sha256:3463c23a115de6e42268b2c6b28eb89ccd0ce0de0c49b441bdb98bbe2d1264cc",
       "requirement": "Transport encoding bounds: Content-Encoding is forbidden on non-streaming JSON operations and every size limit MUST be enforced before the body is fully buffered or parsed.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -144,7 +144,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#24-operation-id-kindaction-taxonomy",
-      "section_digest": "sha256:1048f0665dba32ca6fbb74b4f2a62d77d4a8974dbd27d92e57ccba9b6339dc83",
+      "section_digest": "sha256:601bd0521c7e73f853c1e723d21f8e10f085d59b531034cc3cb756f6d288f23d",
       "requirement": "Every operation_id ends with <kind>.<action> drawn from the closed kind set, and the action MUST describe a protocol effect rather than an HTTP method name.",
       "testability_grade": "api_shape",
       "test_plan": "Enforced mechanically by tools/artifact_lint: every operation_id in operation-registry.json is checked against the closed kind set and against forbidden HTTP-method action names. There is no runtime vector because the obligation is on the published contract, not on request handling."
@@ -240,8 +240,8 @@
       "status": "active",
       "category": "state_machine",
       "source_anchor": "spec/v1/zh/crypto-media/call-state.md#4-会议状态事件",
-      "section_digest": "sha256:5f29660137173ea0c50ad8fe584433898e3ce3b04f30936b02b9c7a74ff33541",
-      "requirement": "Call transitions retain their registered matrix, terminal absorption, exact replay and whole-axis CAS. Direct answers reuse the device-signed join Event with an exact signed per-holder invitation digest and expiry. The holder Station rechecks current consent and the governance Station serializes admission, preventing new uses after expiry, duplicate consumption and competing accepted legs. Roster join/leave use complete ActorId and real DeviceId; account identity includes principal_id and station_id. Public participant_binding contains expires_at/issuer_kid/signature and signs the exact nine fields realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid. Refresh resolves the accepted active full actor/device/participant at a current cut and preserves historical issuer verification and independent permissions; anonymous aliases, private subject receipts and their digests are not protocol inputs. v1 continues to reject every mute_override write. Call roster/moderation current is the complete effective entries plus last_source, not accumulated history: leave/restore advance the whole-axis revision even when empty, restore preserves kick, exact full ActorId/device isolates targets, and each effective SFU binding retains its original issuer key. Ordinary reads are complete authority Snapshots with explicit context and omission trust limits. Capture start atomically creates permission and pending result; stop is one-way and source-derived. Only ready/failed result writes carry scalar expected_commit_id against the artifact axis. Complete result currents are status plus branch-specific details, and recording ready details contain only the signed artifact. Actual Service signer provenance and the exact original selected initiator grant remain independently enforced; historical approval/quota fulfillment is not repeated at publication.",
+      "section_digest": "sha256:bbd2cde3ee73c4978e9ccd59a3e5600ba8a2dcd4ded6185288c0cd98c3cecb94",
+      "requirement": "Call transitions retain their registered matrix, terminal absorption, exact replay and whole-axis CAS. Direct answers reuse the device-signed join Event with an exact signed per-holder invitation digest and expiry. The holder Station rechecks current consent and the governance Station serializes admission, preventing new uses after expiry, duplicate consumption and competing accepted legs. Roster join/leave use complete ActorId and real DeviceId; account identity includes principal_id and station_id. Public participant_binding contains expires_at/issuer_kid/signature and signs the exact nine fields realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid. Refresh resolves the accepted active full actor/device/participant at a current cut and preserves historical issuer verification and independent permissions; anonymous aliases, private subject receipts and their digests are not protocol inputs. A moderator cannot force a participant to mute. Call roster/moderation current is the complete effective entries plus last_source, not accumulated history: leave/restore advance the whole-axis revision even when empty, restore preserves kick, exact full ActorId/device isolates targets, and each effective SFU binding retains its original issuer key. Ordinary reads are complete authority Snapshots with explicit context and omission trust limits. Capture start atomically creates permission and pending result; stop is one-way and source-derived. Only ready/failed result writes carry scalar expected_commit_id against the artifact axis. Complete result currents are status plus branch-specific details, and recording ready details contain only the signed artifact. Actual Service signer provenance and the exact original selected initiator grant remain independently enforced; historical approval/quota fulfillment is not repeated at publication.",
       "testability_grade": "vector",
       "evidence_refs": [
         "ak.vector.call_state.transition_matrix.v1",
@@ -837,7 +837,7 @@
       "status": "active",
       "category": "privacy",
       "source_anchor": "spec/v1/zh/crypto-media/webrtc-signaling.md#3b-通话邀请的三层-consent-准入normative",
-      "section_digest": "sha256:da15957284de94f95e563b22e49935d98250cbf22f5b7cabd5c10217bbd382f2",
+      "section_digest": "sha256:54f9954065090785b53c4a5dfefe65809e9f6333498bd46135ca1c064b979b10",
       "requirement": "Producer-signed exact encrypted invitation and per-holder current product/ring/token cuts, unique exact-peer concrete permissions with no OR fallback, revoke races, explicit token lifecycle branches, opaque responses and lawful recovery. Human and user-managed Agent PCRs reject independent handoff; only independently authorized Organization PCRs with existing Consent capability may switch governor.",
       "testability_grade": "vector",
       "evidence_refs": [

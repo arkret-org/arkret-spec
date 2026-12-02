@@ -71,7 +71,7 @@ see_also:
 | --- | --- | --- |
 | 群聊 / 频道类场景 | Realm 负责成员和历史边界；Strand + Message 负责话题和消息；内置页面负责 timeline / thread 展示。 | `overview/current-model.md`、`models/strand-and-message.md`、`governance/history-visibility.md` |
 | Trello 看板 / 列 / 卡片 | Board/List 是 Space.kind；卡片是 Strand；拖拽位置是 `ak.strand.move` / Relation 派生投影。 | `models/realm-and-space.md`、`models/views.md` |
-| Jira issue / workflow / issue links | Issue 对应 Strand；粗粒度进度是 `stage`；细粒度 workflow 由 Realm profile 声明；依赖、阻塞、指派是 Relation。 | `models/strand-and-message.md`、`models/relation.md`、`models/common-fields.md` |
+| Jira issue / workflow / issue links | Issue 对应 Strand。跨实现进度使用 `stage`，产品可在 `metadata.fields.<domain>_status` 保存细粒度状态。依赖、阻塞和指派使用 Relation。 | `models/strand-and-message.md`、`models/relation.md`、`models/common-fields.md` |
 | Watchers / 通知规则 / 勿扰 | Watch current state 决定是否关注；push rule 决定如何投递；DND 和 blocklist 属于 actor-private account data。 | `models/strand-and-message.md` §8、`discovery/push-notifications.md`、`discovery/client-preferences.md` |
 | 小程序 / Bot / Agent / 外部集成 | Applet/Agent 是扩展主体或服务；共享结果仍要落为 Event、Strand、Message 或 Relation。外部 runtime 的私有协议 session 不进入 Arkret 共享 history。 | `extensions/applet-integration.md`、`models/extension-objects.md` |
 
@@ -135,7 +135,7 @@ see_also:
 | `identity/did-usage-and-verification.md` | DID / DID URL 字段总表、非 DID identifier 对照、普通身份锚点使用与少量 DID 权威验证触发条件、verified binding 缓存和失效边界。 |
 | `identity/identity-handles.md` | Handle 解析、connection identifier、双向绑定、claim / attestation 与 exact AccountId disclosure。 |
 | `identity/consent-model.md` | 用户同意、披露边界、撤回语义和跨服务 consent proof。 |
-| `identity/contact-and-direct-conversation.md` | 联系人请求 / 接受 / 拒绝 / tombstone、双方方向性 Contact authority、private contact discovery 边界、direct conversation resolver、DM Realm 与 DM 主 Strand 形态。 |
+| `identity/contact-and-direct-conversation.md` | 联系人请求 / 接受 / 拒绝 / tombstone、双方方向性 Contact authority、direct conversation resolver、DM Realm 与 DM 主 Strand 形态。 |
 | `identity/key-management.md` | 密钥、恢复、Accountable Actor。 |
 | `identity/security-transactions.md` | RecoveryTransaction / SecurityRotationTransaction 的幂等、恢复与终态合同。 |
 | `identity/account-lifecycle.md` | 账号停用、锁定、擦除、session revocation。 |
@@ -212,7 +212,7 @@ see_also:
 
 | 文档 | 内容 |
 | --- | --- |
-| `discovery/discovery-directory.md` | Realm / Organization / Actor / Applet discoverability、私密联系人发现与目录服务。 |
+| `discovery/discovery-directory.md` | 公开 Realm 元数据的只读搜索、精确解析、可见性和有效期。 |
 | `discovery/object-addressing.md` | 客户端无关可分享对象地址：`web+arkret:` URI scheme、HTTPS 落地、link 类型与 `resolve_target`。 |
 | `discovery/profiles-presence.md` | Actor profile、presence、typing、用户目录。 |
 | `discovery/client-preferences.md` | Account data、私有标签、通知偏好、个人 blocklist、联系人 / Realm 本地备注。 |

@@ -1068,7 +1068,7 @@
       "applies_to_fixtures": [
         "call-force-mute-v1-boundary-fixture.json"
       ],
-      "description": "v1 refuses every ak.call.state mute_override payload, including a mixed delta, and moderator mute_state signaling; other call state, self mute and kick, ban or end-for-all remain available.",
+      "description": "v1 refuses moderator mute_state signaling; other call state, self mute and kick, ban or end-for-all remain available.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/call-force-mute-v1-boundary-fixture.json"
       ]

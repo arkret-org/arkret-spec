@@ -82,7 +82,7 @@ workflow placement MUST 属于同一个实际 Realm：
 
 ## 7. Query
 
-本节定义**客户端导航算法**，不定义独立 wire read surface。v1 的 Space 集合读取使用已登记的 `ak.self.space.read.list.v1`（HTTP `GET /_arkret/self/realms/{realm_id}/spaces`；gRPC `SelfSpace/List`；MQ `self.space.query.list`），返回 [`SpacePage` / `SpaceView`](../../artifacts/schemas/service-operation-dtos.schema.json)。它是调用方可见的派生读模型，不是 canonical truth source；当前父边的权威语义仍由 §3 引用的 `space_parent` family 决定。
+本节定义**客户端导航算法**，不定义独立 wire read surface。v1 的 Space 集合读取使用已登记的 `ak.self.space.read.list.v1`（HTTP `GET /_arkret/self/realms/{realm_id}/spaces`），返回 [`SpacePage` / `SpaceView`](../../artifacts/schemas/service-operation-dtos.schema.json)。它是调用方可见的派生读模型，不是 canonical truth source；当前父边的权威语义仍由 §3 引用的 `space_parent` family 决定。
 
 HTTP 的查询参数只有现有 binding 定义的 `include_terminal`、`cursor`、`limit`，分页结果携带 `total`、`has_more` 和可选 `next_cursor`。具体 shape 与参数上限见 [HTTP binding](../../artifacts/openapi/arkret-service-api.openapi.yaml)。本节不增加树查询的请求字段、响应 schema、operation、binding 或 bundle。
 

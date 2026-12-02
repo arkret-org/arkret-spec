@@ -140,22 +140,6 @@
       "description": "TURN / ICE relay surface."
     },
     {
-      "canonical_id": "moderation_service",
-      "status": "active",
-      "valid_in": [
-        "service_describe"
-      ],
-      "description": "Moderation surface."
-    },
-    {
-      "canonical_id": "archive_node",
-      "status": "active",
-      "valid_in": [
-        "service_describe"
-      ],
-      "description": "Long-term archive storage and retrieval surface."
-    },
-    {
       "canonical_id": "key_recovery_service",
       "status": "active",
       "valid_in": [

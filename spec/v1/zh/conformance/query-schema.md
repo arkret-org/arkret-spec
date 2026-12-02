@@ -121,7 +121,7 @@ updated: 2026-11-15
 
 Relation Query 字段：
 
-- `kind`: REQUIRED，关系类型，例如 `contains`、`belongs_to`、`assigned_to`、`promoted_from_discussion`。
+- `kind`: REQUIRED，关系类型，例如 `contains`、`belongs_to`、`assigned_to`、`derived_from`。
 - `direction`: REQUIRED，`out` / `in` / `both`。
 - `source_ref`: OPTIONAL，限制 relation 起点；使用与 Relation 相同的 typed object-reference string 或完整 ActorId object。
 - `target_ref`: OPTIONAL，限制 relation 终点；使用相同 `RelationEndpoint` union。Actor 匹配 MUST 包含 Station，不能只按 DID 匹配。`source_actor_id` / `source_realm_id` / `target_actor_id` / `target_realm_id` 不再是并行 wire 字段；所有端点只由 `source_ref` / `target_ref` 表达。
@@ -130,7 +130,7 @@ Relation Query 字段：
 
 Strand synthesis 与 discussion 的 relation 查询必须遵守有效 access 授权：
 
-- `promoted_from_discussion` 可显示 synthesis 条目来自 discussion 的沉淀关系。
+- `derived_from` 可显示 synthesis 条目来自 discussion 的沉淀关系。
 - Strand synthesis 可见只有在有效 access policy 继承或授予 discussion 读取时，才代表 discussion timeline 可读。
 - Discussion 可读不代表 Strand synthesis 可写。
 

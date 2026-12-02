@@ -228,13 +228,6 @@
       "reason": "complete approval provenance role"
     },
     {
-      "field": "changed_by",
-      "terminal_categories": [
-        "did_core_id"
-      ],
-      "reason": "complete change provenance role"
-    },
-    {
       "field": "created_by",
       "terminal_categories": [
         "did_core_id",

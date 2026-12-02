@@ -792,7 +792,6 @@ ak:relation:<event-token>
 ak:actor_profile:<event-token>
 ak:event:<event-token>
 ak:policy:<uuid>
-ak:capability:<uuid>     # abstract capability definition reference（非签名 grant；签名 grant 用 ak:grant:）；真源 artifacts/registry/id-kind-registry.json `capability` 条目
 ak:grant:<44-char-event-token>
 ak:invite:<44-char-event-token>
 ak:applet:<uuid>

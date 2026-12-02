@@ -288,30 +288,19 @@ metadata 查询遵守引用 Event 的当前访问控制。
 
 ## 8. Directory Surface
 
+Directory 提供公开 Realm 元数据的三项只读操作。可索引范围、过期和不可枚举规则见 [Directory 专项规范](../discovery/discovery-directory.md)。
 
 ### 8.1 描述 directory
 
-Describe 公布查询、ingest、anti-enumeration 和 TTL 限制。
+Describe 公布公开目录的读取能力和限制。
 
 ### 8.2 搜索 Realm
 
-搜索结果不是 authority assertion。
+`search_realms` 只返回仍有效的公开 Realm 元数据。
 
 ### 8.3 精确解析 Realm
 
-解析可以返回 authority locator；caller 仍必须验证 nonce-bound authority bundle。
-
-### 8.4 搜索与解析 Organization
-
-Organization 投影不能授权 Realm join 或治理写入。
-
-### 8.5 搜索 Actor / Handle
-
-结果遵守 visibility 和 anti-enumeration；handle 不替代 AccountId/ActorId。
-
-### 8.6 私密联系人发现
-
-PSI/OPRF 输出不得泄露未匹配集合或 Realm membership。
+`resolve_realm` 按 Realm ID 返回同一范围内的元数据。调用方使用 locator 时，须向当前治理 Station 独立验证权威。
 
 ## 9. MIMI Provider Facade Surface（extension profile）
 

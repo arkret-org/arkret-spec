@@ -478,7 +478,7 @@ MUST 支持：
 - MIMI message 到 Arkret Event Envelope 的映射
 - Arkret event 到 MIMI message / receipt 的映射
 - room policy component 到 Arkret capability / policy state 的映射
-- identifier query 的 private contact discovery
+- identifier query 按 [MIMI 标识映射规则](../extensions/mimi-interop.md) 为每个 commitment 返回 `matched=false`
 - consent state isolation
 - asset privacy policy 下的 proxy / OHTTP 下载策略
 - unsupported draft fail-closed
@@ -950,7 +950,6 @@ Client Sync 相关 profile MUST/SHOULD 按 `conformance-vectors.md` 执行对应
 Privacy / security hardening profile MUST 额外覆盖：
 
 - hidden Realm resolve 的不可见/不存在响应同形态
-- private contact discovery 的 batch padding 与 cardinality protection
 - plaintext-visible service 对私有正文处理的强制拒绝
 - private blob HEAD / Range anti-enumeration
 - blind wakeup push payload 最小披露

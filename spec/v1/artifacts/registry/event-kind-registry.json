@@ -117,19 +117,7 @@
     "coverage_audit": {
       "coland_missing_helper_callers": 10,
       "active_family_callers": 9,
-      "registered_active_families": 6,
-      "excluded_per_leg_mute": {
-        "observed_component_order": [
-          "call_id",
-          "actor_id",
-          "device_id"
-        ],
-        "active_state_family": "call_mute_override",
-        "active_component_order": [
-          "payload.call_id"
-        ],
-        "disposition": "no_compatibility_api_fail_closed"
-      }
+      "registered_active_families": 6
     },
     "families": [
       {
@@ -1462,7 +1450,7 @@
       "verb_form": "not_applicable",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Call state. The v1 call_state_payload schema rejects mute_override even when another delta is present; no call_mute_override result write can be admitted. Ordinary call state, roster, moderation, focus and capture axes remain available.",
+      "payload": "Call state. Only the supplied lifecycle, roster, moderation, focus and capture deltas produce current state writes.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/call_state_payload",
       "state_writes": [
         {
@@ -1680,26 +1668,6 @@
           },
           "notes": "crypto-media/call-state.md section 4.3: atomically derive complete effective entries from the frozen accepted prestate and this accepted delta; attach its canonical write dot and actual original RealmCommit as last_source. Retain original effective join/removal provenance and original verified participant issuer key where required. Leave/restore advance the whole-axis revision even when entries becomes empty. No append-only assertion set, producer-provided source/key, partial result or new state model.",
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/call_roster_value"
-        },
-        {
-          "state_family": "call_mute_override",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              "payload.call_id"
-            ]
-          },
-          "condition": {
-            "kind": "field_present",
-            "field": "payload.mute_override"
-          },
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload.mute_override"
-            }
-          },
-          "notes": "Reserved conditional projection only. v1 schema forbids payload.mute_override, so this row is unreachable and grants no producer a per-leg or call-only mute write."
         }
       ],
       "id_source": "reference",

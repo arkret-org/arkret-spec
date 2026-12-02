@@ -51,7 +51,6 @@ DID 的使用边界见 [common-fields.md §4.1](./common-fields.md#41-did-适用
 | Typed ID | 对象 | 说明 | 详情 |
 | --- | --- | --- | --- |
 | `ak:policy:` | Policy | access / encryption / retention / federation / moderation 等策略 | [governance-objects.md](./governance-objects.md) |
-| `ak:capability:` | Capability Definition | abstract capability definition reference（非签名 grant；签名 grant 用 `ak:grant:`）。真源见 [`id-kind-registry.json` `capability` 条目](../../artifacts/registry/id-kind-registry.json)。 | [governance-objects.md](./governance-objects.md) |
 | `ak:grant:` | Capability Grant | 授权委派 | [governance-objects.md](./governance-objects.md) |
 | `ak:invite:` | Invite | Realm 加入引导 | [governance-objects.md](./governance-objects.md) |
 | `ak.schema.*` | Schema | 标准对象 / facet / event 的结构与约束 | [governance-objects.md](./governance-objects.md) |

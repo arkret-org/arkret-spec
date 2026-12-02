@@ -2058,15 +2058,10 @@
     },
     "call_state_payload": {
       "type": "object",
-      "description": "Typed delta payload for ak.call.state. Every admitted field maps to one or two explicit registered current state effects; omitted axes produce no effect. The retained mute_override shape is not admitted in v1 because its call-only selector cannot represent independent legs.",
+      "description": "Typed delta payload for ak.call.state. Every admitted field maps to one or two explicit registered current state effects; omitted axes produce no effect.",
       "required": [
         "call_id"
       ],
-      "not": {
-        "required": [
-          "mute_override"
-        ]
-      },
       "anyOf": [
         {
           "required": [
@@ -2893,100 +2888,6 @@
                 }
               },
               "additionalProperties": false
-            }
-          ]
-        },
-        "mute_override": {
-          "type": "object",
-          "required": [
-            "status",
-            "actor_id",
-            "device_id",
-            "changed_by",
-            "changed_at"
-          ],
-          "properties": {
-            "status": {
-              "type": "string",
-              "enum": [
-                "active",
-                "cleared"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/mute_override/properties/status",
-                "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/mute_override/properties/status",
-                "values": [
-                  "active",
-                  "cleared"
-                ]
-              }
-            },
-            "actor_id": {
-              "$ref": "./common-ids.schema.json#/$defs/actor_id"
-            },
-            "device_id": {
-              "$ref": "#/$defs/device_id"
-            },
-            "audio_muted": {
-              "type": "boolean"
-            },
-            "video_muted": {
-              "type": "boolean"
-            },
-            "changed_by": {
-              "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-            },
-            "changed_at": {
-              "$ref": "#/$defs/timestamp"
-            },
-            "reason": {
-              "$ref": "#/$defs/non_empty_string"
-            }
-          },
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "if": {
-                "properties": {
-                  "status": {
-                    "const": "active",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/mute_override/allOf/0/if/properties/status",
-                      "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/mute_override/allOf/0/if/properties/status",
-                      "values": [
-                        "active"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "status"
-                ]
-              },
-              "then": {
-                "required": [
-                  "audio_muted",
-                  "video_muted"
-                ]
-              },
-              "else": {
-                "not": {
-                  "anyOf": [
-                    {
-                      "required": [
-                        "audio_muted"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "video_muted"
-                      ]
-                    }
-                  ]
-                }
-              }
             }
           ]
         }

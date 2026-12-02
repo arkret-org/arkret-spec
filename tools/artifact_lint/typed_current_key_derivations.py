@@ -239,7 +239,6 @@ def _check_selector_alignment(
         for family, expected in families.items()
     }
     live_count = {family: 0 for family in families}
-    call_mute_selectors: list[Any] = []
 
     for event in registry.get("event_kinds") or ():
         if not isinstance(event, dict):
@@ -249,8 +248,6 @@ def _check_selector_alignment(
                 continue
             family = write.get("state_family")
             selector = write.get("state_selector")
-            if family == "call_mute_override":
-                call_mute_selectors.append(selector)
             if family not in families:
                 continue
             live_count[family] += 1
@@ -282,9 +279,6 @@ def _check_selector_alignment(
                 _fail(lint, f"family {family!r} component {index} source coverage drifted")
         if family not in rows_by_family:
             _fail(lint, f"active family {family!r} has no typed derivation row")
-
-    if call_mute_selectors != [{"kind": "composite", "components": ["payload.call_id"]}]:
-        _fail(lint, "call_mute_override must remain the active one-component [call_id] family")
 
 
 def _check_typed_current_key_derivations(lint: Lint, registry: Any) -> None:

@@ -95,7 +95,7 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 - `conformance-vectors.md` 与 `authority-commit-fixture.json`：独立 Realm/Sidecar authority stream、Event acceptance、state-changing Event RealmCommit finality、安全状态的唯一确认顺序与治理 Station handoff 向量。
 - `conformance-vectors.md`：redaction 保留与审计可见性向量。
 - `conformance-vectors.md` 与 `capability-fixture.json`：委派、撤销回滚、Strand discussion track 不继承 Strand synthesis 权限与审批约束向量。
-- `privacy-security-fixture.json`：hidden resource、private contact discovery、plaintext-visible service、private blob 与 blind push 的隐私回归向量。
+- `privacy-security-fixture.json`：公开 Realm 查询的不可枚举性、plaintext-visible service、private blob 与 blind push 的隐私回归向量。
 - `mimi-interop-fixture.json`：MIMI provider directory、room binding、content mapping、identifier query、consent、proxy download 与 unsupported draft 的 fixture cases，已注册为 `ak.vector.mimi.*`。
 
 ### 4.2 State resolution 向量

@@ -28,8 +28,6 @@ const groups = surfaceGroups
           <tr>
             <th>operation_id</th>
             <th>HTTP</th>
-            <th class="ak-transport-column">gRPC</th>
-            <th class="ak-transport-column">MQ</th>
           </tr>
         </thead>
         <tbody>
@@ -43,8 +41,6 @@ const groups = surfaceGroups
                   </a>
                 </td>
                 <td><code>{op.http}</code></td>
-                <td class="ak-transport-column"><code>{op.grpc}</code></td>
-                <td class="ak-transport-column"><code>{op.mq}</code></td>
               </tr>
             );
           })}

@@ -101,7 +101,7 @@ see_also:
 | Canonical JSON | 规范 JSON | 确定性 JSON 序列化格式，所有签名/哈希/对账输入必须使用；要求 UTF-8、key 排序、无空白、唯一 number 表示。 |
 | 内置投影 | 展示 | Realm 页面查询并呈现已授权的对象。 |
 | Capability | 能力 | 授权语义与对象的绑定关系，授予 subject 执行特定 action。 |
-| Capability Grant | 能力授权对象 | `ak:grant:` 标准对象（schema `ak.schema.capability.v1`）；记录谁在什么条件下可执行何动作。它与 `ak:capability:` 抽象 capability definition 引用不同。 |
+| Capability Grant | 能力授权对象 | `ak:grant:` 标准对象（schema `ak.schema.capability.v1`）；记录谁在什么条件下可执行何动作。 |
 | Policy | 策略 | 运行期约束对象，用于授权、密钥、留存、治理与安全边界。 |
 | Invite | 邀请 | 邀请主体加入 Realm 或授予特定能力的标准对象/事件 payload。 |
 | Station | 主体服务 | 主体控制或委托入口服务，承载 events / account aggregate / snapshot / discovery 等核心 API。账号由 `principal_id + station_id` 唯一确定；Realm 内实际投递服务直接由成员 ActorId 的分支投影，DID Document 不提供账号选择或 delivery fallback。 |
@@ -114,9 +114,7 @@ see_also:
 | Account Authority | 账号准入入口（canonical, Station surface） | Station 对客户端发布的唯一 `/_arkret/gate/account/*` 逻辑入口，承载注册、session grant、恢复、device pairing 与登出。客户端只从 Station 的 `authentication_metadata.account_authority.gate_account_base_url` 发现它。它不是独立 `service_kind`、service DID、service registration、role profile 或 federation identity；内部 Auth Server 进程对 peer 与 discovery 透明。 |
 | Authentication Method Provider | 认证方法提供方 | Passkey、OIDC、SSO 等认证方法或标准 issuer。它 MAY 是外部 IdP，但只向 Account Authority 提供认证结果，不取得账号、Station、Realm 或 Event authority，也不复用 Arkret Auth Server role。 |
 | Push Gateway | 推送网关（canonical, service role） | 承载 push notification 分发的服务角色（`service_kind=push_gateway`）：把 Realm 事件唤醒转换为平台推送（APNs / FCM 等），profile 覆盖 blind wakeup（`ak.profile.push_gateway.blind_wakeup.v1`，不泄露内容）与 visible notification（`ak.profile.push_gateway.visible_notification.v1`）。作为 `plaintext_visible_services` 之一时其可见明文范围受披露义务约束。服务角色一览（informative）见 [`sync/service-surface.md` §2.5](../sync/service-surface.md)；`service_kind` 机读真源见 [`service-kind-registry.json`](../../artifacts/registry/service-kind-registry.json)；推送语义见 [`discovery/push-notifications.md`](../discovery/push-notifications.md)。 |
-| Moderation Service | 审核服务（optional service role） | 只有 Realm/组织显式委托且存在独立身份、明文可见性或特定对象保留/删除约束时才是独立角色。legal hold 不授予读取、解密或额外签署权，具体边界见 [service-surface §2.5](../sync/service-surface.md)。Station ACL 是 Station capability；`Compliance Server` 不是 canonical 角色。 |
-| Archive Node | 归档节点 | 按明确 history visibility 与 capability 保存/提供归档材料的可选角色；持有副本不自动获得明文读取权。 |
-| Recovery Service | 账号恢复服务 | 仅在具有独立恢复 authority 与显式委托时出现的可选角色，不自动继承 Archive Node 或 Key Recovery Service 权限。 |
+| Recovery Service | 账号恢复服务 | 仅在具有独立恢复 authority 与显式委托时出现的可选角色，其授权范围与密钥恢复权限分别判定。 |
 | Redaction | 清理/隐私裁剪 | 合法授权下对已发布事实做最小化可见性处理。 |
 | Erasure | 物理擦除 | 在某个存储边界内对原始 payload、blob、派生内容的不可恢复删除；不同于 Redaction，它不保留正文。 |
 | Data Plane | 数据面 | 消息、reaction、对象字段、排序、协作文本与计数等业务 Event；共享持久 Event 均由当前治理 Station 接纳并进入对应独立 stream。 |
@@ -152,7 +150,7 @@ see_also:
 | Reducer | 归约器 | 确定性领域函数，从 schema-validated `Event.kind + payload` 与当前领域 revision 产生 current state；治理 Station 按同一 stream 的 commit 顺序执行。 |
 | Materialized State | 物化状态 | Reducer 输出的当前态对象，如 Strand、Relation。 |
 | Stream Head | 提交流头 | 某条 Realm/Sidecar authority stream 的最新 `{commit_id,stream_position}`；只证明该 stream 的连续位置，不代表其它 stream。 |
-| epoch | 代际 | 由具体协议定义的代际，不存在通用授权 epoch：(1) **MLS epoch**，见 [`../crypto-media/encryption-and-audit.md`](../crypto-media/encryption-and-audit.md)；(2) **history visibility epoch 边界**，见 [`../governance/history-visibility.md`](../governance/history-visibility.md)；(3) **private contact discovery VOPRF key_epoch**，见 [`../discovery/discovery-directory.md`](../discovery/discovery-directory.md)。普通 Event 的 AuthContext 不重复这些字段；设备 generation 与 Agent key 授权实例按各自确切安全来源验证。 |
+| epoch | 代际 | 由具体协议定义的代际，不存在通用授权 epoch：(1) **MLS epoch**，见 [`../crypto-media/encryption-and-audit.md`](../crypto-media/encryption-and-audit.md)；(2) **history visibility epoch 边界**，见 [`../governance/history-visibility.md`](../governance/history-visibility.md)。普通 Event 的 AuthContext 不重复这些字段；设备 generation 与 Agent key 授权实例按各自确切安全来源验证。 |
 | Causal Barrier | 因果一致性屏障 | 客户端或可选受托 projection 服务在返回查询结果前，依据本地 sync checkpoint 等待特定写入前沿到达的机制；用于保障 read-your-writes 体验。定义见 [`overview/architecture.md` §3.4](./architecture.md)。 |
 | read-your-writes barrier | 读己之所写屏障 | 由 barrier `cursor` 表达，绑定目标 authority stream 的 RealmCommit position；读取至少覆盖该 position 后满足屏障。见 [`overview/architecture.md` §3.4 / §6.3](./architecture.md) 与 [`sync/client-sync.md`](../sync/client-sync.md)。 |
 | Lazy Link | 惰性链接 | 节点处理深度 Graph / Space-hierarchy 查询遇到跨 Realm 引用时，截断返回的不解引用占位链接。其 normative 规则（截断行为、MUST NOT 越权自动化拼接外部图谱、跨域级联展示由有多域权限的客户端主动合成）单源定义在 [`overview/architecture.md` §6.5](./architecture.md)；本条仅作术语指针，不重复承载该规则。 |
@@ -220,8 +218,6 @@ see_also:
   | `Agent Runtime` | — |
   | `Media Service` | TURN / SFU 按实际角色分别命名 |
   | `Push Gateway` | — |
-  | `Moderation Service` | — |
-  | `Archive Node` | — |
   | `Key Recovery Service` | — |
   | `Recovery Service` | — |
   | `MIMI Provider Facade` | — |

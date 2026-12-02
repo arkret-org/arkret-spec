@@ -491,15 +491,7 @@ MLS private bytes 保持端到端加密；Station 只处理公开 transition 和
 gRPC、WebSocket 和 MQ 可以复用同一 operation 和 schema，但不得创造 HTTP 不具有的 accepted 状态、
 跨 stream 总序或更弱的 proof 验证。所有 transport 的幂等、字节上限、错误语义和权限必须等价。
 
-### 7.1 Canonical non-HTTP binding closure（normative）
-
-`contract-registry.json#operation_registry.operations` 的 `grpc` 与 `mq` 是非 HTTP 绑定名称的
-canonical source。`non-http-bindings.yaml` 是其完整投影：每个 `grpc` 值 MUST 恰好出现为
-`grpc.services.<Service>.<Method>` 对应的 `Service/Method`，每个 `mq` 值 MUST 恰好出现为
-`mq.topics` 的 topic key；投影不得改名、遗漏、重复 operation，也不得保留零方法 service。
-除显式 `http_only_variant=true` 的 operation 外，每条已登记 operation MUST 至少由一个非 HTTP
-binding 引用；`http_only_variant=true` 的 operation MUST NOT 出现在该投影中。生成器和 lint 内部的
-operation 集合只能是 canonical operation 集的子集，删除 operation 时不得留下静默失效的硬编码成员。
+扩展 transport profile 负责定义其 method 或 topic 与已登记 `operation_id` 的映射。HTTP 专属操作仅通过 HTTP 提供。生成器和 lint 内部的 operation 集合必须是 canonical operation 集的子集。
 
 ## 8. HTTP Message Signature
 

@@ -98,7 +98,7 @@ v1 的主持动作只有 kick／ban／end-for-all：通过 `ak.call.signal{signa
 - `ban`:移除某 `target_actor_id`(其全部设备)并在本通话生命周期内禁止其重新加入。被 ban 的 actor 重新兑换 join token 时，token issuer MUST 拒绝 `call_participant_removed`。
 - `end_for_all`:对全体结束通话。它由 `ak.call.moderate` 授权(v1 不注册独立的 `call.end_for_all`)，并 MUST 紧随一条携带 `ak.call.state.state_transition.to="ended"` 的 durable event；收到的客户端 MUST 全部挂断。
 - kick / ban MUST 以 `ak.call.state.moderation_delta.operation="remove_participant"` 留痕(其 `removal` 为 `{ actor_id, device_id?, action, removed_by, removed_at }`;`ban` 省略 `device_id` 表示按 actor 维度)。token issuer 与 SFU 在签发 / 接纳 participant 前 MUST 校验目标不在 `call_moderation` 完整有效 entries 的 ban 集合内，违反 `call_participant_removed`。entries 保留原 remove 与 Commit；同设备最新 kick 的来源晚于当前 join 时拒绝该旧 leg refresh，后来合法 join 不被旧 kick 永久禁止，restore 仅解 ban。确定性投影、来源与整轴 revision 见 [call-state §4.3](./call-state.md#43-完整有效-current-与接受来源normative)。
-- v1 不签发强制静音权限，也不从旧 per-leg 缓存或保留的 call-only `call_mute_override` 结果推导媒体许可；未知或不一致的历史覆盖值不能被解释为已解除静音，应失败关闭该媒体权限判定。
+- v1 的媒体令牌只授予已验证的参与权限，主持人没有强制静音权限。
 - 所有主持信令受 §5 的 `seq` 单调性防回滚；`moderation` 帧 MUST 由具备 `ak.call.moderate` 的 actor 签名。
 
 ### 3b. 通话邀请的三层 Consent 准入（normative）
@@ -117,7 +117,7 @@ v1 的主持动作只有 kick／ban／end-for-all：通过 `ak.call.signal{signa
 
 #### 3b.2 受权提交、交付与 current 判定
 
-正式 operations、HTTP／gRPC／MQ 及 closed DTO 以 canonical registry 为准：
+正式 operations、HTTP 绑定 及 closed DTO 以 canonical registry 为准：
 
 | operation | HTTP | request / outcome |
 | --- | --- | --- |
@@ -494,7 +494,7 @@ Candidate payload:
 }
 ```
 - `audio_muted` / `video_muted` 为 boolean，required。
-- v1 的 `by` MUST 为 `self`。`by=moderator` 及其 `target_actor_id`／`target_device_id` 分支 MUST 以 `unsupported_feature` 拒绝，不得只在客户端执行静音或暗中写旧 per-leg 缓存；`by=self` 不写 `mute_override`，也不得携带 `target_*` 字段。
+- v1 的 `by` MUST 为 `self`。`by=moderator` 及其 `target_actor_id`／`target_device_id` 分支 MUST 以 `unsupported_feature` 拒绝，接收端不得因此执行静音。`by=self` 不得携带 `target_*` 字段。
 
 ```json fragment
 {

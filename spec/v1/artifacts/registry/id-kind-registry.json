@@ -353,15 +353,6 @@
       "identity_authority": "producer_signature"
     },
     {
-      "kind": "batch",
-      "category": "discovery",
-      "status": "active",
-      "wire_form": "ak:batch:<uuidv7>",
-      "description": "Discovery/private-contact batch ID",
-      "id_form": "producer_allocated",
-      "identity_authority": "producer_signature"
-    },
-    {
       "kind": "blob",
       "category": "core_object",
       "status": "active",
@@ -394,33 +385,6 @@
       "genesis_event_kinds": [
         "ak.call.create"
       ]
-    },
-    {
-      "kind": "capability",
-      "category": "authz",
-      "status": "active",
-      "wire_form": "ak:capability:<uuidv7>",
-      "description": "Abstract capability definition reference ID; signed grant objects use ak:grant:<44-char-event-token>.",
-      "id_form": "producer_allocated",
-      "identity_authority": "producer_signature"
-    },
-    {
-      "kind": "chunk",
-      "category": "chunk",
-      "status": "active",
-      "wire_form": "ak:chunk:<uuidv7>",
-      "description": "Realm state snapshot or blob chunk ID",
-      "id_form": "producer_allocated",
-      "identity_authority": "producer_signature"
-    },
-    {
-      "kind": "claim",
-      "category": "identity_authz",
-      "status": "active",
-      "wire_form": "ak:claim:<uuidv7>",
-      "description": "Claim or attestation ID",
-      "id_form": "producer_allocated",
-      "identity_authority": "producer_signature"
     },
     {
       "kind": "consent",
@@ -460,24 +424,6 @@
       "description": "Event Envelope ID",
       "id_form": "event_derived",
       "identity_authority": "canonical_event_content"
-    },
-    {
-      "kind": "filter",
-      "category": "policy",
-      "status": "active",
-      "wire_form": "ak:filter:<uuidv7>",
-      "description": "Moderation/filter rule ID",
-      "id_form": "producer_allocated",
-      "identity_authority": "producer_signature"
-    },
-    {
-      "kind": "frame",
-      "category": "transport",
-      "status": "active",
-      "wire_form": "ak:frame:<uuidv7>",
-      "description": "Non-HTTP stream frame ID",
-      "id_form": "producer_allocated",
-      "identity_authority": "producer_signature"
     },
     {
       "kind": "grant",
@@ -593,15 +539,6 @@
       "status": "active",
       "wire_form": "ak:policy:<uuidv7>",
       "description": "Policy object ID",
-      "id_form": "producer_allocated",
-      "identity_authority": "producer_signature"
-    },
-    {
-      "kind": "presentation",
-      "category": "identity",
-      "status": "active",
-      "wire_form": "ak:presentation:<uuidv7>",
-      "description": "Presentation/proof exchange ID",
       "id_form": "producer_allocated",
       "identity_authority": "producer_signature"
     },
@@ -741,15 +678,6 @@
       "genesis_event_kinds": [
         "ak.strand.create"
       ]
-    },
-    {
-      "kind": "subscription",
-      "category": "discovery",
-      "status": "active",
-      "wire_form": "ak:subscription:<uuidv7>",
-      "description": "Directory notification subscription identifier.",
-      "id_form": "producer_allocated",
-      "identity_authority": "producer_signature"
     },
     {
       "kind": "transaction",

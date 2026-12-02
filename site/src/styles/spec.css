@@ -304,7 +304,6 @@ table.ak-table code {
 .ak-operation-group > summary { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem; padding:.8rem; cursor:pointer; }
 .ak-operation-group > summary span { font-size:.8rem; color:var(--sl-color-gray-2); }
 .ak-operation-scroll { padding:0 .75rem .75rem; overflow-x:auto; }
-.ak-operations:not([data-show-transports]) .ak-transport-column { display:none; }
 .ak-match-count { font-size:.85rem; }
 .ak-operations [hidden] { display:none !important; }
 .ak-operation-scroll code { overflow-wrap:anywhere; }

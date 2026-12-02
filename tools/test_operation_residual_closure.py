@@ -12,8 +12,6 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.artifact_lint.bindings import check_non_http_binding_exactness
-from tools.artifact_lint.core import Lint
 from tools.artifact_lint.foundation import operation_bundle_inclusion_errors
 
 
@@ -37,8 +35,6 @@ class OperationResidualClosureTest(unittest.TestCase):
         operation_id = "ak.self.events.read.delivery_status.v1"
         row = self.operations[operation_id]
         self.assertEqual("QUERY /_arkret/self/events/delivery-status", row["http"])
-        self.assertEqual("SelfEvents/DeliveryStatus", row["grpc"])
-        self.assertEqual("self.events.read.delivery_status", row["mq"])
         events_surface = next(
             row
             for row in self.contract["operation_registry"]["surface_groups"]
@@ -156,23 +152,6 @@ class OperationResidualClosureTest(unittest.TestCase):
             "identity_creation_challenge_already_consumed",
             abandonment["operation_specific"],
         )
-
-    def test_live_non_http_projection_exactly_matches_canonical_maps(self) -> None:
-        rows = self.contract["operation_registry"]["operations"]
-        known = {
-            "operation_grpc_map": {
-                row["operation_id"]: row["grpc"] for row in rows if row.get("grpc")
-            },
-            "operation_mq_map": {
-                row["operation_id"]: row["mq"] for row in rows if row.get("mq")
-            },
-        }
-        path = ARTIFACTS / "bindings" / "non-http-bindings.yaml"
-        lint = Lint()
-        check_non_http_binding_exactness(
-            lint, path, yaml.safe_load(path.read_text(encoding="utf-8")), known
-        )
-        self.assertEqual([], lint.errors)
 
 
 class OperationBundleInclusionTest(unittest.TestCase):

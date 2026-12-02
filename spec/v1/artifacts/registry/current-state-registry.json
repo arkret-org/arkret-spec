@@ -243,15 +243,6 @@
       }
     },
     {
-      "state_kind": "call_mute_override",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/current_call_mute_override",
-      "consumption": {
-        "class": "record_only",
-        "consumed_by": [],
-        "note": "crypto-media/call-state.md §4.1 retains this shape only for contract bookkeeping; v1 rejects every mute_override write and no token issuer or SFU may consume it as media authority."
-      }
-    },
-    {
       "state_kind": "realm_schema",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_schema",
       "consumption": {

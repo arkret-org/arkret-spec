@@ -40,8 +40,6 @@ const contrast=(foreground,background)=>{const a=luminance(foreground),b=luminan
   const search=page.locator('[data-query]');await search.fill('/_arkret/self/agents');
   await expect(page.locator('.ak-match-count')).not.toContainText('0 /');
   expect(await page.locator('tr[data-operation]:visible').count()).toBeGreaterThan(0);
-  await expect(page.locator('.ak-transport-column:visible')).toHaveCount(0);
-  await page.locator('[data-transports]').check();expect(await page.locator('.ak-transport-column:visible').count()).toBeGreaterThan(0);
   const detail=page.locator('tr[data-operation]:visible a').first();const href=await detail.getAttribute('href');await detail.click();
   await expect(page).toHaveURL(/q=/);await page.locator('.ak-breadcrumb a').click();await expect(search).toHaveValue('/_arkret/self/agents');
   await page.screenshot({path:path.join(out,'catalog-filter-desktop.png'),fullPage:true});

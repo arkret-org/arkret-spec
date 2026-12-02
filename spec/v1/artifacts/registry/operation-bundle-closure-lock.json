@@ -19,10 +19,6 @@
       "sha256": "sha256:4b975746d9b8d601e2def278c91e356465686e6ccd9ef5b92889812e755f43af"
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.archive_node.describe.v1",
-      "sha256": "sha256:c6c9103cbb436f41eb8a008ca75ea72cd3c7e678999a10bf9cd9d0e1d5b55e23"
-    },
-    {
       "operation_bundle_id": "ak.operation_bundle.blob_node.describe.v1",
       "sha256": "sha256:4cd6d77fe454ed9d2db333fed974aeeacef1d207a1828a7342403265a004e7eb"
     },
@@ -49,10 +45,6 @@
     {
       "operation_bundle_id": "ak.operation_bundle.media_service.describe.v1",
       "sha256": "sha256:f78e04a62c952f7b9fd5eed636964953cca615c0363c5471fe58285b1457533d"
-    },
-    {
-      "operation_bundle_id": "ak.operation_bundle.moderation_service.describe.v1",
-      "sha256": "sha256:b2c21b8f721d2a1a4d7ff72a7edf562ea7c4231dd28cd8f486b9ce50f785ee48"
     },
     {
       "operation_bundle_id": "ak.operation_bundle.push_gateway.describe.v1",

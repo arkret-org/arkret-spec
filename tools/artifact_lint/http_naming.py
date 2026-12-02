@@ -559,72 +559,11 @@ def _topic_name(value: Any) -> bool:
     return isinstance(value, str) and all(SNAKE.fullmatch(part) for part in value.split("."))
 
 
-def transport_naming_errors(document: Any, operation_rows: Any) -> list[str]:
+def transport_naming_errors(document: Any) -> list[str]:
     """Validate every named alternative binding without enabling that binding."""
-    if not isinstance(document, dict) or not isinstance(operation_rows, list):
-        return [f"{TRANSPORT_RULE}: non-HTTP binding catalog and operation rows must be structured objects"]
+    if not isinstance(document, dict):
+        return [f"{TRANSPORT_RULE}: non-HTTP binding catalog must be an object"]
     errors = []
-    registered = {row.get("operation_id"): row for row in operation_rows if isinstance(row, dict) and isinstance(row.get("operation_id"), str)}
-    expected_grpc: dict[str, str] = {}
-    expected_mq: dict[str, str] = {}
-    for operation_id, row in registered.items():
-        if "grpc" in row:
-            binding = row["grpc"]
-            if not isinstance(binding, str) or len(binding.split("/")) != 2 or not all(_pascal_name(part) for part in binding.split("/")):
-                errors.append(f"{operation_id}: gRPC binding must be Service/Method with folded-acronym PascalCase names")
-            else:
-                previous = expected_grpc.setdefault(binding, operation_id)
-                if previous != operation_id:
-                    errors.append(f"{operation_id}: duplicate gRPC binding {binding!r}")
-        if "mq" in row:
-            binding = row["mq"]
-            if not _topic_name(binding):
-                errors.append(f"{operation_id}: MQ topics must use dot-separated strict snake_case segments")
-            else:
-                previous = expected_mq.setdefault(binding, operation_id)
-                if previous != operation_id:
-                    errors.append(f"{operation_id}: duplicate MQ topic {binding!r}")
-    actual_grpc: dict[str, str] = {}
-    actual_mq: dict[str, str] = {}
-    grpc = document.get("grpc", {})
-    services = grpc.get("services", {}) if isinstance(grpc, dict) else None
-    if not isinstance(services, dict):
-        errors.append("grpc/services must be an object")
-        services = {}
-    for service, methods in services.items():
-        if not _pascal_name(service):
-            errors.append(f"grpc/services/{service}: service must use PascalCase with folded acronyms")
-        if not isinstance(methods, dict) or not methods:
-            errors.append(f"grpc/services/{service}: service must declare a nonempty method map")
-            continue
-        for method, operation_id in methods.items():
-            binding = f"{service}/{method}"
-            if not _pascal_name(method):
-                errors.append(f"grpc/{binding}: method must use PascalCase with folded acronyms")
-            if operation_id_errors(operation_id) or operation_id not in registered:
-                errors.append(f"grpc/{binding}: method must name an exact registered operation_id")
-            elif registered[operation_id].get("grpc") != binding:
-                errors.append(f"grpc/{binding}: method differs from the canonical operation binding")
-            actual_grpc[binding] = operation_id
-    mq = document.get("mq", {})
-    topics = mq.get("topics", {}) if isinstance(mq, dict) else None
-    if not isinstance(topics, dict):
-        errors.append("mq/topics must be an object")
-        topics = {}
-    for topic, operation_id in topics.items():
-        if not _topic_name(topic):
-            errors.append(f"mq/topics/{topic}: topic must use dot-separated strict snake_case segments")
-        if operation_id_errors(operation_id) or operation_id not in registered:
-            errors.append(f"mq/topics/{topic}: topic must name an exact registered operation_id")
-        elif registered[operation_id].get("mq") != topic:
-            errors.append(f"mq/topics/{topic}: topic differs from the canonical operation binding")
-        actual_mq[topic] = operation_id
-    for binding, operation_id in expected_grpc.items():
-        if actual_grpc.get(binding) != operation_id:
-            errors.append(f"{operation_id}: canonical gRPC binding is absent from non-HTTP bindings")
-    for topic, operation_id in expected_mq.items():
-        if actual_mq.get(topic) != operation_id:
-            errors.append(f"{operation_id}: canonical MQ binding is absent from non-HTTP bindings")
     frames = document.get("frame_schemas", {})
     sse = frames.get("sse", {}) if isinstance(frames, dict) else None
     events = sse.get("event_types", []) if isinstance(sse, dict) else None
@@ -657,10 +596,6 @@ def transport_naming_errors(document: Any, operation_rows: Any) -> list[str]:
 
 def check_transport_naming(lint: Lint) -> None:
     binding_path = ARTIFACTS / "bindings" / "non-http-bindings.yaml"
-    registry_path = ARTIFACTS / "registry" / "operation-registry.json"
     binding = load_yaml(lint, binding_path)
-    registry = load_json(lint, registry_path)
-    if not isinstance(registry, dict):
-        return
-    for error in transport_naming_errors(binding, registry.get("operations")):
+    for error in transport_naming_errors(binding):
         lint.fail(binding_path, error)

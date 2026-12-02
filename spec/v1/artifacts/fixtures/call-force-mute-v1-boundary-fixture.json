@@ -9,32 +9,10 @@
   ],
   "machine_contracts": [
     "schemas/event-payload.schema.json",
-    "registry/current-state-registry.json"
+    "schemas/call-signal-plaintext.schema.json"
   ],
-  "description": "v1 closes the unrepresentable per-leg moderator mute branch while preserving ordinary call and self-mute paths.",
+  "description": "Moderator signals cannot authorize forced mute. Participants can mute themselves and authorized moderators can manage participation.",
   "cases": [
-    {
-      "name": "mute_override_alone_is_rejected",
-      "given": "a signed ak.call.state Event contains only call_id and mute_override",
-      "action": "validate the kind-bound payload and submit it",
-      "decision": "reject",
-      "reason": "schema_violation",
-      "observed": "Event, Commit and typed current writes",
-      "assertions": [
-        "no Event or Commit is accepted and no call_mute_override result is written"
-      ]
-    },
-    {
-      "name": "mute_override_cannot_hide_in_another_delta",
-      "given": "a signed ak.call.state Event carries a valid roster_delta and mute_override together",
-      "action": "validate and submit the complete Event",
-      "decision": "reject",
-      "reason": "schema_violation",
-      "observed": "all conditional result writes",
-      "assertions": [
-        "the whole Event is rejected with zero roster and mute writes"
-      ]
-    },
     {
       "name": "moderator_mute_signal_does_not_control_media",
       "given": "an encrypted ak.call.signal mute_state frame decrypts to by=moderator and names a target leg",
@@ -43,8 +21,7 @@
       "reason": "unsupported_feature",
       "observed": "client handling and token issuer or SFU permission",
       "assertions": [
-        "the frame cannot create a mute override or authorize a forced-mute permission",
-        "an old per-leg cache or call-only result cannot be treated as an unmute decision"
+        "the signal cannot authorize forced-mute media permissions"
       ]
     },
     {
@@ -54,7 +31,7 @@
       "decision": "accept",
       "observed": "self media UX and the registered call moderation or state paths",
       "assertions": [
-        "self mute creates no call_mute_override result",
+        "a self mute updates only the participant media controls",
         "disabling force mute does not disable the other registered call paths"
       ]
     }

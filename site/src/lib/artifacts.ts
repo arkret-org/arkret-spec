@@ -60,8 +60,6 @@ export interface ErrorCode {
 export interface Operation {
   operation_id: string;
   http: string;
-  grpc: string;
-  mq: string;
   /** For interop_bridge surface-class ops, the in-spec operation this bridge mirrors. */
   bridges_to?: string;
 }

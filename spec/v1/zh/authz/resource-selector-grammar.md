@@ -184,7 +184,7 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 - `invite_id`：`ak:invite:` 后接创建 Event 的44-char suite-tagged完整digest token。
 - `schema_ref`：schema registry id，例如 `ak.schema.strand.v1` 或反向域名 schema id。Shorthand 与 canonical JSON 都只使用 `schema_ref`；parser MUST 拒绝 `schema_id` 等未声明 token。
 - `blob_ref`：Blob typed ID，wire form 为 `ak:blob:` 前缀后接 UUIDv7（blob metadata ID），或 `ak:blob:<suite>:<hex>` content-addressed ref（suite ∈ digest-suite registry active rows，v1 即 `sha256` / `blake3`）。
-- `relation_kind`：关系类型，例如 `contains`、`assigned_to`、`promoted_from_discussion`、`summarized_from`。
+- `relation_kind`：关系类型，例如 `contains`、`assigned_to`、`derived_from`。
 - `object_kind`：标准对象类型。
 - `object_ref`：任一 canonical object id。
 - 空白字符被忽略，引号内字符串除外。

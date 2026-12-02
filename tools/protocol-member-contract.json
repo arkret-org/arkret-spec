@@ -6,8 +6,8 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:f34e3a58ae088e85e003adf1be8063bec6ba4a622422eea5aa5b19b628ceda47",
-  "encoding_profile_digest": "sha256:db098e5285f12d39fffca4640d90989bbb25861fcaed85cadd1fd4785ba6d7c7",
+  "contract_digest": "sha256:2931a7e4a641dfa3e57941fd564540c25ce39c7817ac632d9bab3b2d6438e046",
+  "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
       "file": "account-blocklist.schema.json",
@@ -36022,9 +36022,6 @@
             "$ref": "#/$defs/current_call_roster"
           },
           {
-            "$ref": "#/$defs/current_call_mute_override"
-          },
-          {
             "$ref": "#/$defs/current_realm_schema"
           },
           {
@@ -38438,53 +38435,6 @@
               },
               "value": {
                 "$ref": "#/$defs/call_roster_value"
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-name-role": "current_state"
-          },
-          "current_call_mute_override": {
-            "type": "object",
-            "description": "Reserved call-only shape for the ak.call.state mute_override axis. v1 rejects every mute_override write; this single-leg value cannot establish per-leg media authority (crypto-media/call-state.md section 4.1).",
-            "required": [
-              "selector",
-              "source_stream_ref",
-              "revision",
-              "value"
-            ],
-            "properties": {
-              "selector": {
-                "type": "object",
-                "required": [
-                  "kind",
-                  "call_id"
-                ],
-                "properties": {
-                  "kind": {
-                    "const": "call_mute_override",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/current_call_mute_override/properties/selector/properties/kind",
-                      "owner": "current-state.schema.json#/$defs/current_call_mute_override/properties/selector/properties/kind",
-                      "values": [
-                        "call_mute_override"
-                      ]
-                    }
-                  },
-                  "call_id": {
-                    "$ref": "#/$defs/call_id_component"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "source_stream_ref": {
-                "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
-              },
-              "revision": {
-                "$ref": "#/$defs/revision"
-              },
-              "value": {
-                "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/mute_override"
               }
             },
             "additionalProperties": false,
@@ -59640,15 +59590,10 @@
           },
           "call_state_payload": {
             "type": "object",
-            "description": "Typed delta payload for ak.call.state. Every admitted field maps to one or two explicit registered current state effects; omitted axes produce no effect. The retained mute_override shape is not admitted in v1 because its call-only selector cannot represent independent legs.",
+            "description": "Typed delta payload for ak.call.state. Every admitted field maps to one or two explicit registered current state effects; omitted axes produce no effect.",
             "required": [
               "call_id"
             ],
-            "not": {
-              "required": [
-                "mute_override"
-              ]
-            },
             "anyOf": [
               {
                 "required": [
@@ -60475,100 +60420,6 @@
                       }
                     },
                     "additionalProperties": false
-                  }
-                ]
-              },
-              "mute_override": {
-                "type": "object",
-                "required": [
-                  "status",
-                  "actor_id",
-                  "device_id",
-                  "changed_by",
-                  "changed_at"
-                ],
-                "properties": {
-                  "status": {
-                    "type": "string",
-                    "enum": [
-                      "active",
-                      "cleared"
-                    ],
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/mute_override/properties/status",
-                      "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/mute_override/properties/status",
-                      "values": [
-                        "active",
-                        "cleared"
-                      ]
-                    }
-                  },
-                  "actor_id": {
-                    "$ref": "./common-ids.schema.json#/$defs/actor_id"
-                  },
-                  "device_id": {
-                    "$ref": "#/$defs/device_id"
-                  },
-                  "audio_muted": {
-                    "type": "boolean"
-                  },
-                  "video_muted": {
-                    "type": "boolean"
-                  },
-                  "changed_by": {
-                    "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-                  },
-                  "changed_at": {
-                    "$ref": "#/$defs/timestamp"
-                  },
-                  "reason": {
-                    "$ref": "#/$defs/non_empty_string"
-                  }
-                },
-                "additionalProperties": false,
-                "allOf": [
-                  {
-                    "if": {
-                      "properties": {
-                        "status": {
-                          "const": "active",
-                          "x-arkret-value-ownership": {
-                            "class": "owned_symbol",
-                            "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/mute_override/allOf/0/if/properties/status",
-                            "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/mute_override/allOf/0/if/properties/status",
-                            "values": [
-                              "active"
-                            ]
-                          }
-                        }
-                      },
-                      "required": [
-                        "status"
-                      ]
-                    },
-                    "then": {
-                      "required": [
-                        "audio_muted",
-                        "video_muted"
-                      ]
-                    },
-                    "else": {
-                      "not": {
-                        "anyOf": [
-                          {
-                            "required": [
-                              "audio_muted"
-                            ]
-                          },
-                          {
-                            "required": [
-                              "video_muted"
-                            ]
-                          }
-                        ]
-                      }
-                    }
                   }
                 ]
               }
@@ -105321,13 +105172,11 @@
             "enum": [
               "agent_runtime",
               "applet_service",
-              "archive_node",
               "blob_node",
               "directory_service",
               "identity_registry",
               "key_recovery_service",
               "media_service",
-              "moderation_service",
               "station",
               "push_gateway",
               "recovery_service",
@@ -105342,13 +105191,11 @@
               "values": [
                 "agent_runtime",
                 "applet_service",
-                "archive_node",
                 "blob_node",
                 "directory_service",
                 "identity_registry",
                 "key_recovery_service",
                 "media_service",
-                "moderation_service",
                 "station",
                 "push_gateway",
                 "recovery_service",
@@ -116792,7 +116639,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:1885b70c53c1fdbdd29a3c0496d2b0c8eda4eabee69db8f0bf27d289da89b4f5"
+      "digest": "sha256:bd605bbe121fb5bf6009df73747dd8e8fed7aa935e646df4711ec6c91fc95cd3"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -116808,7 +116655,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:a46be88b0a6d7527e4ed2a673bcc65520fec9b6d70d40449ad3c97df31078df0"
+      "digest": "sha256:a65c2a17fbfda4ac98fae6841c0f0af3e904372048102e2d3d43bd825debdc03"
     },
     {
       "file": "event-kind-vector-gap-registry.json",
@@ -116848,7 +116695,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:588e8852f171d1da7c53e78352852f7c4502b7f929f090316434700d4d6110c2"
+      "digest": "sha256:e98d8f7f622a2b14683b0782aa1acc90160538f82c249dba19381d73d98ece29"
     },
     {
       "file": "operation-clause-registry.json",
@@ -116900,7 +116747,7 @@
     },
     {
       "file": "relation-kind-registry.json",
-      "digest": "sha256:d8a679e0c78c66a3f8c8a0ad26207ec16e1e62a456a80ec6615bfb303820fd26"
+      "digest": "sha256:60115106122045e8a08d581f7aba22cb557a3824a8eab4938b3a6ea72e9b4186"
     },
     {
       "file": "repeated-enum-registry.json",
@@ -116916,7 +116763,7 @@
     },
     {
       "file": "service-kind-registry.json",
-      "digest": "sha256:bfbfed4c0c81f61104b4dde584f9848077a4f5f3053ad58a485b7e4f26493bd2"
+      "digest": "sha256:736dbb602e98be0561a5a56c9ee2ca88a2e202867b3e2b92b993c464e7a9a07f"
     },
     {
       "file": "signature-alg-registry.json",
@@ -116932,7 +116779,7 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:2541a5b4c3a39daf97608d545b798da8c79dea3bb065aa23c4c144ee2f38061a"
+      "digest": "sha256:afff78280bd5806e53aec196d92a6e1e81b35b2b72d118b039d6680a71ea4ca5"
     }
   ],
   "openapi": {
