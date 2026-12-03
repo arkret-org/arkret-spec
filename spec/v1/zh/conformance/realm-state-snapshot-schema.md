@@ -48,7 +48,7 @@ authority bundle 或普通 join snapshot 获得隐藏 stream 列表。
 其 selector、revision 和 value 由各 family 的 schema 决定，不额外包一层通用 row/chunk。当前治理 Station
 必须从同一 durable cut 读取本用途覆盖范围内全部可向该请求者披露的 rows、`visible_stream_heads[]` 和 stream floors，
 不得把无权 Sidecar 的 row、head 或 floor 混入；同一完整 typed subject 不得出现两个 current row。
-接收方须以每条 row 必填的 `source_stream_ref` 定位可见 head 与 floor，验证其 Realm/stream 属于本次可见范围、
+除 §4.1 的个人 Sidecar 单条创建依赖外，接收方须以每条 row 必填的 `source_stream_ref` 定位可见 head 与 floor，验证其 Realm/stream 属于本次可见范围、
 revision 的位置不晚于**该 stream** 的可见 head；不得从 selector 或同值 position 猜来源。可读取到
 revision 所指 Commit 时还须逐字核对其 stream、commit id 与 position。落在获授权 history floor 之前的
 row 由当前治理 Station 的这份签名 snapshot 承诺，不能要求受限接收者下载不可见前史来补证；
@@ -124,9 +124,15 @@ v1 在窗口引用发布前签发独立 `purpose="stream_history"` 原件；签�
 **selector 完备性（normative）**：取该已接受 cut 下所有 `source_stream_ref` 等于目标流的可披露 typed rows，但排除 `sidecar` 定义 selector：这些定义虽来自父 Realm stream，实际属于各自 scope，不得让 Realm 历史顺带依赖它们；
 个人 Sidecar 目标只在 H 取得对应的 Sidecar 定义，并核验该主体的私有访问依据；Agent 的启用世代取自原签私有流。项目成员状态不能成为个人快照的依赖。同一 selector 不得重复。跨流来源必须逐条解析为
 原 accepted Event／Commit 四坐标，排序去重后逐字等于 `history_basis.accepted_dependency_refs` 与窗口的依赖引用。
-heads／floors 恰覆盖目标与这些必要 selector 的 source streams，不得顺带包含其他 scope。target head 必须等于
+heads／floors 恰覆盖目标流与接收者有连续历史读取权的必要来源流。个人 Sidecar 定义的单条来源按下段验证。target head 必须等于
 anchor；所有 rows、heads、floors 来自原同一 cut，依赖不得跨 cut 更新替换。source 明确承担该 selector 集在该 cut
 完整物化的责任；签名不额外提供 omission proof。原件未含真实依赖或不可证明可披露时只能在发窗口前报 preview。
+
+**个人 Sidecar 创建依据。** 个人 Sidecar 的治理任期为 0，H 以已接纳的主人 PCR 及其在签发时有效的本地 Station key 证明权威；不得公开查询 Human PCR authority bundle。H MUST 将目标的完整定义行和唯一的跨流引用（主人 PCR 上的原 `ak.sidecar.create`）签入同一历史 cut。该行的 source stream、revision Commit 与位置、由 create Event ID 派生的 Sidecar ID 必须与引用逐项相符。H 及消费原件的客户端 MUST 核对原签主人账号、PCR scope、来源项目和创建时间与定义的对应关系。Agent 身份、归属、当前启用原件、同世代 MLS Add、Welcome／claim 及实际端点 consume 由 H 按 Sidecar §6.1 核实；项目成员行不得作为替代。
+
+- 接收者为已生效的 Agent 时，`visible_stream_heads` 和 `stream_floors` 各恰有目标 Sidecar 一项。定义行的 PCR revision 只以该精确原件覆盖。H MUST 省略 PCR 的 head、floor 及其他控制行。消费方 MUST 仅按 [server-trusted-results §5.6](../sync/server-trusted-results.md#56-按次-current-与精确历史签名公钥) 核验这条依赖，不扫描 PCR 或更新其检查点。
+- 接收者为当前具有本人 PCR 历史读取权的主人设备时，两组数组各恰含目标 Sidecar 和主人 PCR，使用原 cut 上真实的两条流 head 和各自可验证的 floor。不得用创建位置代填 PCR head 或复制 Sidecar floor。
+- H 在签发前须证明窗口、原件及其验签材料可在窗口有效期内保留和依法披露。已获准的窗口缺少可验证起点时只可预览；无当前资格时拒绝交付。by-ref 在同一当前授权 cut 重新核实接收者、原启用世代、目标 floor、全部实际包含的行和创建原件；撤权、重新启用、错配或必要原件不可用时整份拒绝。无关 PCR 活动前进不改变此前签发的原件。
 
 完整恢复原件可以作为签发输入，但必须验证其来源和原 cut，从该 cut 得到上述完整 selector 集，然后由该 cut 的
 治理权威签发新的原件和 ID；不得剪掉已发原件的组件沿用旧签名，也不得由接收 Account Station 冒充 foreign governor

@@ -74,6 +74,8 @@ Station MUST 通过 `realm_list.items` 和 `realm_list_changes` 仅披露该账�
 
 每一页及后续交付 MUST 重验当前凭据和披露范围，HTTP 与 WebSocket 执行同一规则。省略、清空、扩大或替换详情 filter 均不得提高权限。其他账号 channel、Realm 详情及业务内容分别按其原授权输出。controller 私有审批、草稿、Sidecar 视图和 human device 队列 MUST 对该 Agent 保密。不得用该订阅交付 Agent Welcome 或推进设备 ACK；领取与确认沿用 §10 的 endpoint 队列。
 
+Agent 凭据另获目标 Sidecar 历史读取权限、且端点在 H 已完成本次启用的 MLS consume 时，可在 self 窗口明确选择这条 Sidecar stream。H 仅交付该目标的获准私有历史和 [Snapshot §4.1](../conformance/realm-state-snapshot-schema.md#41-exact-历史原件与当前披露权限) 的依据。成员列表、通配或空 filter 不授予此能力。逐页、续传及实际交付均须复核同一 Agent 端点和启用世代。
+
 运行时以同一冻结快照完成分页，按 revision 合并增量；断线沿 §2.2 的 cursor 恢复。离线期间已加入又退出的 Realm 不得凭旧 join 进入后续取材。运行时可用发现的 Realm ID 申请限定内容会话；每次 Welcome 领取、consume 和首条业务写入仍分别执行 [Sidecar](../models/sidecar.md) 的当前校验。无需主人或创建 Realm 的客户端同时在线。
 
 ## 3. Stream Classes
@@ -189,9 +191,9 @@ arrival order 或缓存拼坐标。redacted／reference-locked row 不提供可�
 aggregate slot、完整账号/Station/会话与内容引用后可构造同一 exact target，且不得推进 head/floor、声明
 timeline 已读或强制扫描 PCR。受限 Human PCR historical key 查询遵守该文 §5.6 原 self-admission 与
 完整 immutable 历史事实规则；普通 stream row 的 floor、连续性与 MLS 验证不变。
-另一窄来源仅为该文 §5.6 的精确 Realm 创世成员原件：当前成员经自己 Station 的 bound Full GET，
+对该文 §5.6 的精确 Realm 创世成员原件，当前成员经自己 Station 的 bound Full GET，
 核 RealmID 派生目标、position0／无前驱／generation0和完整原件，再用完整 selector 独立验 producer。
-它不包含任意 GET／PCR／其它 pre-join 行，不改变普通 scan floor、head或 timeline 已读。
+该创世成员来源不包括 PCR。个人 Sidecar 另以同节的窄快照创建依据取得单条主人原件的验签坐标。两种读取均不改变普通 scan floor、head 或 timeline 已读。
 
 ### 5.2 State At Window Start (limited timeline 边界状态)
 

@@ -13,19 +13,19 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10847,
+    "total_properties": 10863,
     "total_schema_documents": 171,
     "by_presence_class": {
-      "optional": 2453,
+      "optional": 2454,
       "optional_defaulted": 43,
       "required": 7697,
-      "required_nullable": 383,
-      "tristate": 271
+      "required_nullable": 384,
+      "tristate": 285
     },
-    "tristate_occurrences": 271,
-    "tristate_audit_targets": 203,
+    "tristate_occurrences": 285,
+    "tristate_audit_targets": 212,
     "tristate_sdk_dispositions": {
-      "absent_null_equivalent": 193,
+      "absent_null_equivalent": 202,
       "condition_guarded": 10
     }
   },
@@ -258,6 +258,20 @@
     "realm-genesis.schema.json/allOf/2/then/properties/initial_resolution",
     "realm-genesis.schema.json/allOf/3/then/properties/initial_resolution",
     "realm-organization-operations.schema.json/$defs/realm_organization_relationship_view/properties/expires_at",
+    "realm-state-snapshot.schema.json/allOf/1/if/properties/history_basis/properties/stream_ref",
+    "realm-state-snapshot.schema.json/allOf/1/then/oneOf/0/properties/retention_and_history_floor",
+    "realm-state-snapshot.schema.json/allOf/1/then/oneOf/0/properties/retention_and_history_floor/properties/stream_floors",
+    "realm-state-snapshot.schema.json/allOf/1/then/oneOf/0/properties/retention_and_history_floor/properties/stream_floors/contains/properties/stream_ref",
+    "realm-state-snapshot.schema.json/allOf/1/then/oneOf/0/properties/visible_stream_heads",
+    "realm-state-snapshot.schema.json/allOf/1/then/oneOf/0/properties/visible_stream_heads/contains/properties/stream_ref",
+    "realm-state-snapshot.schema.json/allOf/1/then/oneOf/1/properties/retention_and_history_floor",
+    "realm-state-snapshot.schema.json/allOf/1/then/oneOf/1/properties/retention_and_history_floor/properties/stream_floors",
+    "realm-state-snapshot.schema.json/allOf/1/then/oneOf/1/properties/retention_and_history_floor/properties/stream_floors/contains/properties/stream_ref",
+    "realm-state-snapshot.schema.json/allOf/1/then/oneOf/1/properties/visible_stream_heads",
+    "realm-state-snapshot.schema.json/allOf/1/then/oneOf/1/properties/visible_stream_heads/contains/properties/stream_ref",
+    "realm-state-snapshot.schema.json/allOf/1/then/properties/current_state_entries",
+    "realm-state-snapshot.schema.json/allOf/1/then/properties/history_basis",
+    "realm-state-snapshot.schema.json/allOf/1/then/properties/history_basis/properties/accepted_dependency_refs",
     "realm.schema.json/properties/default_strand_id",
     "recovery-policy.schema.json/$defs/recovery_key_agreement_entry/properties/revoked_at",
     "recovery-policy.schema.json/$defs/recovery_key_entry/properties/revoked_at",
@@ -1967,6 +1981,101 @@
       "instance_path": "/expires_at",
       "occurrences": [
         "/$defs/realm_organization_relationship_view/properties/expires_at"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "realm-state-snapshot.schema.json",
+      "shape": "#",
+      "instance_path": "/current_state_entries",
+      "occurrences": [
+        "/allOf/1/then/properties/current_state_entries"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "realm-state-snapshot.schema.json",
+      "shape": "#",
+      "instance_path": "/history_basis",
+      "occurrences": [
+        "/allOf/1/then/properties/history_basis"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "realm-state-snapshot.schema.json",
+      "shape": "#",
+      "instance_path": "/history_basis/accepted_dependency_refs",
+      "occurrences": [
+        "/allOf/1/then/properties/history_basis/properties/accepted_dependency_refs"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "realm-state-snapshot.schema.json",
+      "shape": "#",
+      "instance_path": "/history_basis/stream_ref",
+      "occurrences": [
+        "/allOf/1/if/properties/history_basis/properties/stream_ref"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "realm-state-snapshot.schema.json",
+      "shape": "#",
+      "instance_path": "/retention_and_history_floor",
+      "occurrences": [
+        "/allOf/1/then/oneOf/0/properties/retention_and_history_floor",
+        "/allOf/1/then/oneOf/1/properties/retention_and_history_floor"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "realm-state-snapshot.schema.json",
+      "shape": "#",
+      "instance_path": "/retention_and_history_floor/stream_floors",
+      "occurrences": [
+        "/allOf/1/then/oneOf/0/properties/retention_and_history_floor/properties/stream_floors",
+        "/allOf/1/then/oneOf/1/properties/retention_and_history_floor/properties/stream_floors"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "realm-state-snapshot.schema.json",
+      "shape": "#",
+      "instance_path": "/retention_and_history_floor/stream_floors/*/stream_ref",
+      "occurrences": [
+        "/allOf/1/then/oneOf/0/properties/retention_and_history_floor/properties/stream_floors/contains/properties/stream_ref",
+        "/allOf/1/then/oneOf/1/properties/retention_and_history_floor/properties/stream_floors/contains/properties/stream_ref"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "realm-state-snapshot.schema.json",
+      "shape": "#",
+      "instance_path": "/visible_stream_heads",
+      "occurrences": [
+        "/allOf/1/then/oneOf/0/properties/visible_stream_heads",
+        "/allOf/1/then/oneOf/1/properties/visible_stream_heads"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "realm-state-snapshot.schema.json",
+      "shape": "#",
+      "instance_path": "/visible_stream_heads/*/stream_ref",
+      "occurrences": [
+        "/allOf/1/then/oneOf/0/properties/visible_stream_heads/contains/properties/stream_ref",
+        "/allOf/1/then/oneOf/1/properties/visible_stream_heads/contains/properties/stream_ref"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -13107,6 +13216,22 @@
         "/$defs/history_basis/properties/anchor_position": "required",
         "/$defs/history_basis/properties/stream_ref": "required",
         "/allOf/0/if/properties/purpose": "required",
+        "/allOf/1/if/properties/history_basis": "required_nullable",
+        "/allOf/1/if/properties/history_basis/properties/stream_ref": "tristate",
+        "/allOf/1/then/oneOf/0/properties/retention_and_history_floor": "tristate",
+        "/allOf/1/then/oneOf/0/properties/retention_and_history_floor/properties/stream_floors": "tristate",
+        "/allOf/1/then/oneOf/0/properties/retention_and_history_floor/properties/stream_floors/contains/properties/stream_ref": "tristate",
+        "/allOf/1/then/oneOf/0/properties/visible_stream_heads": "tristate",
+        "/allOf/1/then/oneOf/0/properties/visible_stream_heads/contains/properties/stream_ref": "tristate",
+        "/allOf/1/then/oneOf/1/properties/retention_and_history_floor": "tristate",
+        "/allOf/1/then/oneOf/1/properties/retention_and_history_floor/properties/stream_floors": "tristate",
+        "/allOf/1/then/oneOf/1/properties/retention_and_history_floor/properties/stream_floors/contains/properties/stream_ref": "tristate",
+        "/allOf/1/then/oneOf/1/properties/visible_stream_heads": "tristate",
+        "/allOf/1/then/oneOf/1/properties/visible_stream_heads/contains/properties/stream_ref": "tristate",
+        "/allOf/1/then/properties/current_state_entries": "tristate",
+        "/allOf/1/then/properties/history_basis": "tristate",
+        "/allOf/1/then/properties/history_basis/properties/accepted_dependency_refs": "tristate",
+        "/allOf/1/then/properties/history_basis/properties/accepted_dependency_refs/items/properties/stream_ref": "optional",
         "/properties/created_at": "required",
         "/properties/current_state_entries": "required",
         "/properties/governance_generation": "required",

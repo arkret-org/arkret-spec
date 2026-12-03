@@ -1000,7 +1000,7 @@
               "items": {
                 "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
               },
-              "description": "Exact accepted cross-stream authorization dependencies the anchor's prefix relied on, each a closed four-coordinate committed_event_ref. They are explicit references, not an ordering: listing them introduces no cross-stream total order and no comparison of positions across streams. Omitted or empty means the prefix depended on no accepted reference outside this stream."
+              "description": "Exact accepted cross-stream dependencies the anchor's prefix relied on, including the sole controller PCR create for a personal Sidecar. An Agent's create reference carries no PCR scan interval. References are each a closed four-coordinate committed_event_ref. They are explicit references, not an ordering: listing them introduces no cross-stream total order and no comparison of positions across streams. Omitted or empty means the prefix depended on no accepted reference outside this stream."
             }
           },
           "additionalProperties": false

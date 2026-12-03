@@ -304,11 +304,11 @@
     },
     {
       "operation_id": "ak.peer.realm_authority.command.handoff.v1",
-      "sha256": "sha256:a186f02d83ac2c4b9aa5f6caaa7588ccb335c97c6f407bbcd97526fd29904ab5"
+      "sha256": "sha256:3851dec124adfca3db598a3cf70c20391a1c5342bda7404550f9afd5ce37f07a"
     },
     {
       "operation_id": "ak.peer.realm_join.read.bootstrap.v1",
-      "sha256": "sha256:fbc6d750ed61abc2db50eb9d07a33b2382b4954bc97ee07a1b4a76a6148263e2"
+      "sha256": "sha256:2036ec8e1d144231ccdb74e27ae24eba732f2f95119dd5863f2cfda8c70e460f"
     },
     {
       "operation_id": "ak.peer.realm_join.read.preview.v1",
@@ -416,7 +416,7 @@
     },
     {
       "operation_id": "ak.self.account.stream.subscribe.v1",
-      "sha256": "sha256:bb0d326b0d3bc91bbc96f259708125699c2b352a989d05abe540114251b61188"
+      "sha256": "sha256:ae99771e8a87a92af6585a36e3afa9991b915eff03b1e68c95ca6fd020948686"
     },
     {
       "operation_id": "ak.self.account_data.read.list.v1",
@@ -564,7 +564,7 @@
     },
     {
       "operation_id": "ak.self.committed_event.resource.get.v1",
-      "sha256": "sha256:acec4984c7dbba87732466ebe9b26e3a034d65cf1bcf68208c3bd5586441d43e"
+      "sha256": "sha256:a22e173bc484ceda24f9f80df76d9244d3e6a5be06612417d150c114012d6431"
     },
     {
       "operation_id": "ak.self.committed_event.stream.subscribe.v1",
@@ -816,11 +816,11 @@
     },
     {
       "operation_id": "ak.self.realm_state_snapshot.read.by_ref.v1",
-      "sha256": "sha256:65ce2ed1b5e1acf19367626e1a0c3afe193cf28f9c4db095a7d44a504d87ff24"
+      "sha256": "sha256:6bb0654feb6950e3ad4ce9fd508efbcc5d39e624a02e2f82ba1af2dd20712c53"
     },
     {
       "operation_id": "ak.self.realm_state_snapshot.read.manifest_head.v1",
-      "sha256": "sha256:2292917e8bd67821c7684c9879f303ed8de048caaaa5cd68394c15ad35607899"
+      "sha256": "sha256:12ac03b82982049c00b9a016269b465c8266cd8e8d9d7387cf64e58e775f1eae"
     },
     {
       "operation_id": "ak.self.security_transaction.command.continue.v1",
@@ -844,7 +844,7 @@
     },
     {
       "operation_id": "ak.self.signer_keys.read.resolve.v1",
-      "sha256": "sha256:7ea9a070db59af6c6ef9073eb07343ca988110fadb25da8d92ac1ee6c654eeba"
+      "sha256": "sha256:b0298bb0f7b3486ccff9835a89a86d1609f1e3af6b13f80745b88becd6454be0"
     },
     {
       "operation_id": "ak.self.space.read.list.v1",

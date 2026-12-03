@@ -220,7 +220,7 @@ MUST NOT 用于 historical、Agent、Signal 的独立 signer 或高风险 Contro
 `committed_event_ref{event_id,commit_id,stream_ref,stream_position}`，且 `stream_ref.realm_id` 必须等于请求
 `realm_id`。该引用是“待验 producer 签名的 historical Event”；结果 key 的 `authorization_ref` 是“使该 key
 在该历史点有效的 accepted authorization Event”。两者 MAY 相同但 MUST 独立验证，协议不得强制相等、互相替代
-或因 key bytes 相同而合并授权代次。构造来源封闭为普通 row、本次 self 提交和下段精确创世成员原件三个分支。普通 row来自已验证
+或因 key bytes 相同而合并授权代次。构造来源封闭为普通 row、本次 self 提交、下述精确创世成员原件和个人 Sidecar 窄历史快照引用的创建原件。普通 row来自已验证
 `realm_sync_entry.committed_events[]` 或 `stream_scan_response_body.committed_events[]` 的 `committed_event_view{commit,event}`：客户端先验证
 该 row 所属认证 self 结果的原 RealmCommit generation／stream／position／predecessor，消费 Station 先验治理签名；
 普通客户端按 §2.1 消费该原件并核对 `commit.event_ref == event.event_id`，
@@ -248,6 +248,8 @@ target 的 historical signer 结果。原 Commit 有 fact digest 时必须使用
 historical selector 独立验证 producer 签名和原授权，不得用公开 authority bundle、治理签名或裸 verified
 替代该验证，也不自行进行治理发现。此窄来源不推进／回退 stream head，不降低普通 history floor，
 不授予其它 pre-join Event 或 PCR 读取权；同一 `since_join` reader 的普通 `Before(1)` scan仍可合法为空。
+
+**个人 Sidecar 历史窗口的创建原件（normative）。** 在已认证的 H 会话中，接收方先验证 [Snapshot §4.1](../conformance/realm-state-snapshot-schema.md#41-exact-历史原件与当前披露权限) 规定的窗口、精确 by-ref 窄原件、账号、目标、anchor 和依赖引用一致，再按该引用的 EventId 以既有 self GET 取得 Full 原件。客户端 MUST 核对请求、会话、Event／Commit content ID、原件四坐标及定义，然后使用本节既有精确历史 selector 验证主人设备原签。两次读取 H 均须从签给该账号且仍有效的历史依据独立定位同一创建记录，按当前端点、原启用世代和整份依据的披露门重新鉴权。原签名材料必须来自该精确目标的原接纳来源。无资格、任一绑定不符或缺原材料时沿用既有不可用结果。该授权只覆盖此一创建原件和验其原签所需的材料，不附带相邻 Commit、PCR scan、其他历史签名查询或 PCR 检查点。主人设备已获准的普通 PCR 读取另按自身授权执行。
 
 redacted／reference-locked row 即使暴露 EventId 或 Commit coordinate，也没有 producer envelope 可验，历史 signer
 状态仍为 unresolved。缺 exact target coordinate 时 MAY 在已知 stream 上用正式 per-stream scan 回填；只有裸
@@ -323,7 +325,7 @@ Agent runtime key、Service key 与注册／恢复专用分支保持独立。
 
 本节包含普通Human业务接纳的原事务冻结职责；既有§5.6 self Human PCR强冻结合同并不自动覆盖ordinary，本节不得把新职责说成既有实现已完整支持。普通local Human在治理接纳锁定的PCR current授权cut冻结revision；foreign Human由origin发送前同锁定cut冻结revision并签精确来源，governor在原接受事务验证并保留该原cut而非读取其它current cut。业务Realm accepted time与producer PCR任期均独立。
 
-本节固定服务 origin→governor→member 的原历史供材；普通客户端 §2.1/§5.6 的两个 exact target 来源、独立 Account Device Ed 验证、Account／当前本地认证 fence 与可读 floor 不变：Human 继续使用实际 Session epoch，Realm Device 使用其 realm_device fact、实际原授权实例与当前 Device epoch，不虚构 Session。self submission target 仍必须来自同一认证请求的原签 Event 与对应 accepted outcome。客户端 MUST NOT 由裸fact/event_id造target，也不得执行foreign PCR NativeAudit。
+本节固定服务 origin→governor→member 的原历史供材；普通客户端 §2.1/§5.6 登记的 exact target 来源、独立 Account Device Ed 验证、Account／当前本地认证 fence 与可读 floor 不变：Human 继续使用实际 Session epoch，Realm Device 使用其 realm_device fact、实际原授权实例与当前 Device epoch，不虚构 Session。self submission target 仍必须来自同一认证请求的原签 Event 与对应 accepted outcome。客户端 MUST NOT 由裸fact/event_id造target，也不得执行foreign PCR NativeAudit。
 
 现 authority-commit-operations 的 closed `account_device_historical_signer_fact` 顺序 MUST 为 event_id、actor、device_id、verification_method、key、accepted_at；actor 是实际 Account Device signer 的完整 Account ActorId（executed_by优先，否则actor_id），key复用既有 query_signing_key 的 public_key_base64url/authorization_ref/revision/governance_generation。授权四坐标独立于业务target四坐标；revision/PCR治理generation是原授权cut，accepted_at是原授权Commit.committed_at。actor/device_id/verification_method/event_id仅为原Event的逐字对应检查，MUST NOT 成为第二身份权威。事实 MUST 在原接纳事务准备，原producer proof、完整Account/device/method/key和授权实例都吻合。不得用业务Commit时间或current key/revision补齐。
 

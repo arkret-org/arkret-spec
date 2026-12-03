@@ -9,6 +9,8 @@ import copy
 import json
 import unittest
 
+from jsonschema.exceptions import ValidationError
+
 from tools.artifact_lint import agent_session_content
 from tools.artifact_lint.call_current import ARTIFACTS, schema_validator, verify_detached
 from tools.generate_reaction_current_fixture import sign_snapshot, typed_id
@@ -108,7 +110,7 @@ class ProjectHistoryFloorSourceTest(unittest.TestCase):
                        lambda q: q["retention_and_history_floor"]["stream_floors"][0].update(oldest_position=9)):
             q = signed_basis()
             change(q)
-            with self.assertRaises(ValueError):
+            with self.assertRaises((ValueError, ValidationError)):
                 bound_floor(sign_basis(q), REQUEST, JOIN)
 
     def test_floor_tampering_fails_the_existing_signature_verifier(self):
@@ -126,6 +128,44 @@ class ProjectHistoryFloorSourceTest(unittest.TestCase):
             self.assertEqual(agent_session_content.decide(inputs), expected)
             inputs["history_floor"] = bound_floor(signed_basis(), REQUEST, JOIN)
             self.assertEqual(agent_session_content.decide(inputs), expected)
+
+
+class PersonalSidecarSnapshotSchemaTest(unittest.TestCase):
+    def test_create_reference_and_interval_inventory(self):
+        validate = schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", "")
+        snapshot = signed_basis()
+        basis = snapshot["history_basis"]
+        basis.update(stream_ref=STREAM, accepted_dependency_refs=[CREATE])
+        head = snapshot["visible_stream_heads"][0]
+        head["stream_ref"] = STREAM
+        floor = snapshot["retention_and_history_floor"]["stream_floors"][0]
+        floor["stream_ref"] = STREAM
+        definition = {
+            "selector": {"kind": "sidecar", "sidecar_id": SIDECAR},
+            "source_stream_ref": PARENT,
+            "revision": {key: CREATE[key] for key in ("commit_id", "stream_position")},
+            "value": {"schema": "ak.schema.agent_sidecar.v1", "id": SIDECAR, "realm_id": REALM,
+                      "source_realm_id": typed_id("realm", {"fixture": "source_project"}),
+                      "controller_account_id": CONTROLLER, "state": "active",
+                      "created_at": snapshot["created_at"]},
+        }
+        snapshot["current_state_entries"] = [definition]
+        validate.validate(snapshot)
+        for dependencies in ([], [JOIN, CREATE], [dict(CREATE, stream_ref=STREAM)]):
+            with self.subTest(dependencies=dependencies):
+                bad = copy.deepcopy(snapshot)
+                bad["history_basis"]["accepted_dependency_refs"] = dependencies
+                self.assertFalse(validate.is_valid(bad))
+        self.assertFalse(validate.is_valid(dict(snapshot, current_state_entries=[])))
+
+        owner = copy.deepcopy(snapshot)
+        owner["history_basis"]["account_id"] = CONTROLLER
+        owner["visible_stream_heads"].append(dict(head, stream_ref=PARENT, stream_position=11,
+            commit_id=typed_id("realm_commit", {"fixture": "unrelated_device_update"})))
+        self.assertFalse(validate.is_valid(owner))
+        owner["retention_and_history_floor"]["stream_floors"].append(
+            {"stream_ref": PARENT, "oldest_position": 0})
+        validate.validate(owner)
 
 
 def content_exchange():

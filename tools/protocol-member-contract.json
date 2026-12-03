@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:1fd8c0c6e749f4e19b91c13cdc445604e343292b7f39d49f1722f6fdafaf2216",
+  "contract_digest": "sha256:bd0d34a26845801b8520ad07e5d6bcab1c6e0fb1d46d92a74235893f757fab05",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -4666,7 +4666,7 @@
                     "items": {
                       "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
                     },
-                    "description": "Exact accepted cross-stream authorization dependencies the anchor's prefix relied on, each a closed four-coordinate committed_event_ref. They are explicit references, not an ordering: listing them introduces no cross-stream total order and no comparison of positions across streams. Omitted or empty means the prefix depended on no accepted reference outside this stream."
+                    "description": "Exact accepted cross-stream dependencies the anchor's prefix relied on, including the sole controller PCR create for a personal Sidecar. An Agent's create reference carries no PCR scan interval. References are each a closed four-coordinate committed_event_ref. They are explicit references, not an ordering: listing them introduces no cross-stream total order and no comparison of positions across streams. Omitted or empty means the prefix depended on no accepted reference outside this stream."
                   }
                 },
                 "additionalProperties": false
@@ -99536,7 +99536,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://arkret.org/v1/schemas/realm-state-snapshot.schema.json",
         "x-arkret-signature-domain": "ak.realm_snapshot_signature.v1",
-        "description": "Closed signed inline Snapshot with signed purpose and complete same-cut coverage. full_recovery includes all caller-disclosable rows/heads/floors and retains the 8 MiB admission capacity. stream_history contains all disclosable target-stream rows excluding Sidecar definition selectors (which are private to their home Realm), plus exactly the required authorized dependency rows for the requested stream, and heads/floors only for their source streams. Its signed history_basis binds full Account identity (including Station), exact target, anchor and accepted cross-stream dependency refs. It is a new original with its own content ID, issued before the window ref, never a clipped signed original. Current disclosure rechecks every included component; unrelated scopes absent from this object do not invalidate it. Narrow objects never replace current/bootstrap/handoff or imply omitted state is absent. Existing signer-tenure, retention/redaction, cursor lifetime and atomic Account-frame checks remain mandatory.",
+        "description": "Closed signed inline Snapshot with signed purpose and complete same-cut coverage. full_recovery includes all caller-disclosable rows/heads/floors and retains the 8 MiB admission capacity. stream_history contains all disclosable target-stream rows excluding Sidecar definition selectors (which are private to their home Realm), plus exactly the required authorized dependency rows for the requested stream, and heads/floors only for streams with authorized intervals. In a personal Sidecar history snapshot the controller device covers target and controller PCR. Its effective Agent covers only the target; the PCR definition row is covered by the sole exact accepted create reference. Its signed history_basis binds full Account identity (including Station), exact target, anchor and accepted cross-stream dependency refs. It is a new original with its own content ID, issued before the window ref, never a clipped signed original. Current disclosure rechecks every included component; unrelated scopes absent from this object do not invalidate it. Narrow objects never replace current/bootstrap/handoff or imply omitted state is absent. Existing signer-tenure, retention/redaction, cursor lifetime and atomic Account-frame checks remain mandatory.",
         "type": "object",
         "required": [
           "snapshot_id",
@@ -99583,7 +99583,7 @@
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
-            "description": "Exactly the covered source streams at the signed cut. full_recovery covers every disclosed stream; stream_history covers its target plus only sources of necessary selector dependencies. No hidden directory.",
+            "description": "Exactly the covered source streams at the signed cut. full_recovery covers every disclosed stream; stream_history covers its target and interval-readable dependency streams. The personal Sidecar Agent's sole PCR create dependency has neither a PCR head nor a PCR floor. No hidden directory.",
             "items": {
               "$ref": "./realm-commit.schema.json#/$defs/stream_head"
             }
@@ -99682,6 +99682,128 @@
                 ]
               }
             }
+          },
+          {
+            "if": {
+              "required": [
+                "history_basis"
+              ],
+              "properties": {
+                "history_basis": {
+                  "properties": {
+                    "stream_ref": {
+                      "required": [
+                        "sidecar_id"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "history_basis": {
+                  "properties": {
+                    "accepted_dependency_refs": {
+                      "minItems": 1,
+                      "maxItems": 1,
+                      "items": {
+                        "properties": {
+                          "stream_ref": {
+                            "$ref": "./realm-commit.schema.json#/$defs/stream_ref/oneOf/0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "current_state_entries": {
+                  "contains": {
+                    "$ref": "./current-state.schema.json#/$defs/current_sidecar"
+                  },
+                  "minContains": 1,
+                  "maxContains": 1
+                }
+              },
+              "oneOf": [
+                {
+                  "properties": {
+                    "visible_stream_heads": {
+                      "minItems": 1,
+                      "maxItems": 1,
+                      "contains": {
+                        "properties": {
+                          "stream_ref": {
+                            "required": [
+                              "sidecar_id"
+                            ]
+                          }
+                        }
+                      },
+                      "minContains": 1,
+                      "maxContains": 1
+                    },
+                    "retention_and_history_floor": {
+                      "properties": {
+                        "stream_floors": {
+                          "minItems": 1,
+                          "maxItems": 1,
+                          "contains": {
+                            "properties": {
+                              "stream_ref": {
+                                "required": [
+                                  "sidecar_id"
+                                ]
+                              }
+                            }
+                          },
+                          "minContains": 1,
+                          "maxContains": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "visible_stream_heads": {
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "contains": {
+                        "properties": {
+                          "stream_ref": {
+                            "required": [
+                              "sidecar_id"
+                            ]
+                          }
+                        }
+                      },
+                      "minContains": 1,
+                      "maxContains": 1
+                    },
+                    "retention_and_history_floor": {
+                      "properties": {
+                        "stream_floors": {
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "contains": {
+                            "properties": {
+                              "stream_ref": {
+                                "required": [
+                                  "sidecar_id"
+                                ]
+                              }
+                            }
+                          },
+                          "minContains": 1,
+                          "maxContains": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
           }
         ],
         "$defs": {
@@ -99709,6 +99831,7 @@
                 "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
               },
               "accepted_dependency_refs": {
+                "description": "A personal Sidecar basis contains exactly its accepted controller PCR create reference. It binds the definition's source and revision independently of any right to scan the PCR.",
                 "type": "array",
                 "uniqueItems": true,
                 "items": {
@@ -116637,7 +116760,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:bd605bbe121fb5bf6009df73747dd8e8fed7aa935e646df4711ec6c91fc95cd3"
+      "digest": "sha256:249356a3981471a2831b29d2596139091e06d413c5dc8da670ee7c679ed3ed2d"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -116693,7 +116816,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:e98d8f7f622a2b14683b0782aa1acc90160538f82c249dba19381d73d98ece29"
+      "digest": "sha256:2fd21e252adb1069c9004a91daaa5eaaded02e51addb242ae156154f54b4bf39"
     },
     {
       "file": "operation-clause-registry.json",

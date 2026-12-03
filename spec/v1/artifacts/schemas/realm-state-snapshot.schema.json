@@ -3,7 +3,7 @@
   "$id": "https://arkret.org/v1/schemas/realm-state-snapshot.schema.json",
   "title": "Arkret Realm Snapshot",
   "x-arkret-signature-domain": "ak.realm_snapshot_signature.v1",
-  "description": "Closed signed inline Snapshot with signed purpose and complete same-cut coverage. full_recovery includes all caller-disclosable rows/heads/floors and retains the 8 MiB admission capacity. stream_history contains all disclosable target-stream rows excluding Sidecar definition selectors (which are private to their home Realm), plus exactly the required authorized dependency rows for the requested stream, and heads/floors only for their source streams. Its signed history_basis binds full Account identity (including Station), exact target, anchor and accepted cross-stream dependency refs. It is a new original with its own content ID, issued before the window ref, never a clipped signed original. Current disclosure rechecks every included component; unrelated scopes absent from this object do not invalidate it. Narrow objects never replace current/bootstrap/handoff or imply omitted state is absent. Existing signer-tenure, retention/redaction, cursor lifetime and atomic Account-frame checks remain mandatory.",
+  "description": "Closed signed inline Snapshot with signed purpose and complete same-cut coverage. full_recovery includes all caller-disclosable rows/heads/floors and retains the 8 MiB admission capacity. stream_history contains all disclosable target-stream rows excluding Sidecar definition selectors (which are private to their home Realm), plus exactly the required authorized dependency rows for the requested stream, and heads/floors only for streams with authorized intervals. In a personal Sidecar history snapshot the controller device covers target and controller PCR. Its effective Agent covers only the target; the PCR definition row is covered by the sole exact accepted create reference. Its signed history_basis binds full Account identity (including Station), exact target, anchor and accepted cross-stream dependency refs. It is a new original with its own content ID, issued before the window ref, never a clipped signed original. Current disclosure rechecks every included component; unrelated scopes absent from this object do not invalidate it. Narrow objects never replace current/bootstrap/handoff or imply omitted state is absent. Existing signer-tenure, retention/redaction, cursor lifetime and atomic Account-frame checks remain mandatory.",
   "type": "object",
   "required": [
     "snapshot_id",
@@ -50,7 +50,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "description": "Exactly the covered source streams at the signed cut. full_recovery covers every disclosed stream; stream_history covers its target plus only sources of necessary selector dependencies. No hidden directory.",
+      "description": "Exactly the covered source streams at the signed cut. full_recovery covers every disclosed stream; stream_history covers its target and interval-readable dependency streams. The personal Sidecar Agent's sole PCR create dependency has neither a PCR head nor a PCR floor. No hidden directory.",
       "items": {
         "$ref": "./realm-commit.schema.json#/$defs/stream_head"
       }
@@ -149,6 +149,128 @@
           ]
         }
       }
+    },
+    {
+      "if": {
+        "required": [
+          "history_basis"
+        ],
+        "properties": {
+          "history_basis": {
+            "properties": {
+              "stream_ref": {
+                "required": [
+                  "sidecar_id"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "history_basis": {
+            "properties": {
+              "accepted_dependency_refs": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "properties": {
+                    "stream_ref": {
+                      "$ref": "./realm-commit.schema.json#/$defs/stream_ref/oneOf/0"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "current_state_entries": {
+            "contains": {
+              "$ref": "./current-state.schema.json#/$defs/current_sidecar"
+            },
+            "minContains": 1,
+            "maxContains": 1
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "visible_stream_heads": {
+                "minItems": 1,
+                "maxItems": 1,
+                "contains": {
+                  "properties": {
+                    "stream_ref": {
+                      "required": [
+                        "sidecar_id"
+                      ]
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              "retention_and_history_floor": {
+                "properties": {
+                  "stream_floors": {
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "contains": {
+                      "properties": {
+                        "stream_ref": {
+                          "required": [
+                            "sidecar_id"
+                          ]
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "visible_stream_heads": {
+                "minItems": 2,
+                "maxItems": 2,
+                "contains": {
+                  "properties": {
+                    "stream_ref": {
+                      "required": [
+                        "sidecar_id"
+                      ]
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              "retention_and_history_floor": {
+                "properties": {
+                  "stream_floors": {
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "contains": {
+                      "properties": {
+                        "stream_ref": {
+                          "required": [
+                            "sidecar_id"
+                          ]
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
     }
   ],
   "$defs": {
@@ -176,6 +298,7 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
         },
         "accepted_dependency_refs": {
+          "description": "A personal Sidecar basis contains exactly its accepted controller PCR create reference. It binds the definition's source and revision independently of any right to scan the PCR.",
           "type": "array",
           "uniqueItems": true,
           "items": {
