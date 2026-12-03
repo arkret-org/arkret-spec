@@ -13,10 +13,10 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10863,
+    "total_properties": 10862,
     "total_schema_documents": 171,
     "by_presence_class": {
-      "optional": 2454,
+      "optional": 2453,
       "optional_defaulted": 43,
       "required": 7697,
       "required_nullable": 384,
@@ -9731,7 +9731,6 @@
         "/properties/expires_after": "optional",
         "/properties/expires_at": "optional",
         "/properties/guardian_approval_required": "optional",
-        "/properties/inactivity_timeout": "optional",
         "/properties/key_backup_required": "optional",
         "/properties/key_rotation_period": "optional",
         "/properties/max_artifact_bytes": "optional",

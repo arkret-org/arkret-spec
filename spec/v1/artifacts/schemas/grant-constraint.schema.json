@@ -231,15 +231,6 @@
       },
       "description": "From the issuer-ledger original authenticated session start. Refresh, reconnect and restart preserve the same lineage and start. Verified sessionless operations make only this predicate neutral. Nonnegative integer components, at least one; UTC calendar months clamp before elapsed components. Zero expires immediately. Empty components are forbidden; overflow is unknown."
     },
-    "inactivity_timeout": {
-      "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$",
-      "minLength": 3,
-      "not": {
-        "pattern": "T$"
-      },
-      "description": "From issuer-confirmed last qualifying business activity, initially session start. No refresh, heartbeat, presence, replay or caller-supplied time. Verified sessionless operations make only this predicate neutral. Nonnegative integer components, at least one; UTC calendar months clamp before elapsed components. Zero expires immediately. Empty components are forbidden; overflow is unknown."
-    },
     "expires_after": {
       "type": "string",
       "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$",
@@ -598,6 +589,7 @@
       "description": "Maximum remaining authority hops. Bounded by the canonical authority-chain depth ceiling (4) defined in zh/conformance/scalability-constraints.md Â§3 and zh/authz/capabilities.md Â§10.2; reducers MUST reject grants declaring a larger value at accept time rather than only truncating during DFS."
     },
     "authority_path_ids": {
+      "description": "Exact ordered issuing-principal DID path from the accepted root grant issuer through the child issuer on each applicable contributing branch. Preserve repetitions. Absent or empty adds no path restriction. See constraint-schema section 7.4.",
       "type": "array",
       "items": {
         "$ref": "./common-ids.schema.json#/$defs/did_core_id"

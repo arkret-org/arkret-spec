@@ -83,8 +83,8 @@
     },
     {
       "page": "authz/constraint-schema.md",
-      "heading": "3.2.2 合格活动与最小状态（normative）",
-      "fragment": "322-合格活动与最小状态normative"
+      "heading": "3.2.2 旧授权与会话终态（normative）",
+      "fragment": "322-旧授权与会话终态normative"
     },
     {
       "page": "authz/constraint-schema.md",

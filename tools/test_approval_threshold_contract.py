@@ -51,7 +51,7 @@ class ApprovalThresholdContractTest(unittest.TestCase):
             self.assertTrue(validator.is_valid(value), value)
         for value in ['PT-1S', 'invalid', None]:
             self.assertFalse(validator.is_valid(value), value)
-        self.assertEqual(properties['timeout']['pattern'], properties['inactivity_timeout']['pattern'])
+        self.assertEqual(properties['timeout']['pattern'], properties['max_session_duration']['pattern'])
         description = properties['timeout']['description']
         self.assertIn('no calendar year/month', description)
         self.assertIn('committed_at <=', description)

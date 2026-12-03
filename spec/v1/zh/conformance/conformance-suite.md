@@ -147,6 +147,8 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 
 规模型授权上限已由 active `ak.vector.scalability.capability_limits.v1` 与 `scalability-limits-fixture.json` 的生成式 runner 固化：delegation chain 深度 5、单次展开 1,025 grants、单 grant 65 constraints、selector AST 深度 9 均必须 fail closed；这些 case 与下列语义型 capability coverage 同属认证闭包，不得只运行其一。
 
+授权链的 `ak.vector.capability.authority_order_depth.v1` 还须执行 [grant lineage 判例](../../artifacts/fixtures/grant-lineage-lifetime-fixture.json) 的 `authority_path` 项，分别核对接纳与持续求值结果。
+
 - 首发 grant issuer 上界校验：grant 的 `actions[]` / `resources[]` 超出 issuer 当前 effective capability 时 MUST 拒绝（`grant_exceeds_issuer_authority`），并覆盖 freshness unknown fail-closed。runner MUST 覆盖 owner authority 的两个合法来源：(a) authority-root current state（`realm_authority_root`）的 current controller 凭同一 RealmCommit basis 下的 registered inclusion proof 取得 effective `ak.realm.owner`，其上界来自该 current state 的 `grant_authority_actions`；(b) 由此派生的可撤销 co-owner `ak.realm.owner` grant。负例 MUST 包含：以 `created_by`、membership 或 `realm_state.owner` 一类 projection mirror 回退充当上界来源，以及 controller 不匹配 / root current state 缺失（`realm_authority_controller_mismatch` / `realm_authority_root_missing`）。
 - effective validity window 归一化：`effective_not_before >= effective_expires_at` MUST 拒绝（`grant_validity_window_empty`）。
 - `authority_lifetime`：root 的新明确批准按本次 committed_at+L 限制 required-finite child；finite parent 不延长，真实窗口空洞和 action/resource 错配 MUST 拒绝。

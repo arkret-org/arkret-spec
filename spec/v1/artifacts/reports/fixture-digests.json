@@ -254,7 +254,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/grant-lineage-lifetime-fixture.json",
-      "sha256": "310aa2beafe4d64a5d5e25b5515c43724bddc10163773e414911723b58cbf35f"
+      "sha256": "159ee0bd9cea44b8e10a336b45d26eedbeb45968241e81d3828233d4eb5e5015"
     },
     {
       "path": "spec/v1/artifacts/fixtures/handle-claim-kat.json",
@@ -542,7 +542,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/temporal-session-budget-fixture.json",
-      "sha256": "7c55d225980067c38c58f98eb959d3774d23ec436d675162495c62b9db4058de"
+      "sha256": "c15cfed730c7aac686e1587bb0ad574878f6a2839e8563d9a3187674dd621118"
     },
     {
       "path": "spec/v1/artifacts/fixtures/terminal-replication-authority-fixture.json",
