@@ -1833,6 +1833,30 @@
         }
       },
       "additionalProperties": false
+    },
+    "sealed_manifest_write": {
+      "type": "object",
+      "required": [
+        "sealed_bytes_base64url"
+      ],
+      "properties": {
+        "sealed_bytes_base64url": {
+          "$ref": "./public-key.schema.json#/$defs/base64url"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sealed_manifest_address": {
+      "type": "object",
+      "required": [
+        "sealed_manifest_ref"
+      ],
+      "properties": {
+        "sealed_manifest_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

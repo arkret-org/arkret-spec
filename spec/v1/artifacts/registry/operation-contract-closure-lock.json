@@ -763,6 +763,10 @@
       "sha256": "sha256:520e751dea72dd39d488545dddda66ac743bcbbd654383501a94595ad4aeb50b"
     },
     {
+      "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
+      "sha256": "sha256:ff4b73d476bc7fe4b8cf5c12d7b0c28cc45c770bf7132334f15e984d771d23dc"
+    },
+    {
       "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
       "sha256": "sha256:3360c26a01d84274bc944e778274917cedf1d693f43c69a4d5c48dc085dac913"
     },

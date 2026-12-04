@@ -15,10 +15,10 @@
     "schema_missing": "OpenAPI declares a typed request/response component not yet mirrored to an artifact schema ref."
   },
   "summary": {
-    "total_operations": 216,
+    "total_operations": 217,
     "by_completeness_class": {
       "binary_or_redirect": 2,
-      "typed_schema": 214
+      "typed_schema": 215
     },
     "by_surface_class_and_completeness_class": {
       "core": {
@@ -29,7 +29,7 @@
       },
       "extension": {
         "binary_or_redirect": 2,
-        "typed_schema": 132
+        "typed_schema": 133
       },
       "interop_bridge": {
         "typed_schema": 21
@@ -2639,6 +2639,20 @@
       "openapi_component_refs": {
         "request": "#/components/schemas/RecoveryScopeCleanupRequestBody",
         "response": "#/components/schemas/RecoveryScopeCleanupSelfResponseBody"
+      },
+      "completeness_class": "typed_schema",
+      "reason": "registry declares artifact schema ref(s) for request, response."
+    },
+    {
+      "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
+      "surface_class": "extension",
+      "http": "PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest",
+      "success_shape_kind": "typed_response",
+      "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_write",
+      "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_address",
+      "openapi_component_refs": {
+        "request": "#/components/schemas/SealedManifestWrite",
+        "response": "#/components/schemas/SealedManifestAddress"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for request, response."

@@ -841,6 +841,10 @@ components:
       $ref: ../schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_source
     RelationQuery:
       $ref: ../schemas/query.schema.json#/$defs/relation_query
+    SealedManifestAddress:
+      $ref: ../schemas/content-encryption.schema.json#/$defs/sealed_manifest_address
+    SealedManifestWrite:
+      $ref: ../schemas/content-encryption.schema.json#/$defs/sealed_manifest_write
     SearchRequestBody:
       $ref: ../schemas/query.schema.json#/$defs/search_request_body
     SelfInviteDispatchRequestBody:
@@ -5514,6 +5518,57 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ContentRecoveryPreparation'
+        '404':
+          description: Unknown, unauthorized, fenced or old-episode selector (not_found).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Accepted source or required durable material is unavailable (revision_unavailable).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest:
+    put:
+      operationId: ak.self.mls.content_recovery.command.stage_manifest
+      parameters:
+      - name: Arkret-Operation
+        in: header
+        required: true
+        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
+        schema:
+          type: string
+          const: ak.self.mls.content_recovery.command.stage_manifest.v1
+          x-arkret-value-ownership:
+            class: namespaced_symbol
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1mls~1content-recoveries~1{authorization_event_ref}~1manifest/put/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1mls~1content-recoveries~1{authorization_event_ref}~1manifest/put/parameters/0/schema
+            values:
+            - ak.self.mls.content_recovery.command.stage_manifest.v1
+      - name: authorization_event_ref
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/EventId'
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      summary: Stage recipient-sealed material for the current owner's Agent replacement.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SealedManifestWrite'
+      responses:
+        '200':
+          description: Content address of the exact privately staged bytes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SealedManifestAddress'
         '404':
           description: Unknown, unauthorized, fenced or old-episode selector (not_found).
           content:

@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10894,
+    "total_properties": 10896,
     "total_schema_documents": 171,
     "by_presence_class": {
       "optional": 2460,
       "optional_defaulted": 43,
-      "required": 7715,
+      "required": 7717,
       "required_nullable": 391,
       "tristate": 285
     },
@@ -6480,7 +6480,9 @@
         "/$defs/scope_retirement_proof/properties/signature": "required",
         "/$defs/scope_retirement_proof/properties/state": "required",
         "/$defs/scope_retirement_proof/properties/terminal_source_digest": "optional",
-        "/$defs/scope_retirement_proof/properties/verification_method": "required"
+        "/$defs/scope_retirement_proof/properties/verification_method": "required",
+        "/$defs/sealed_manifest_address/properties/sealed_manifest_ref": "required",
+        "/$defs/sealed_manifest_write/properties/sealed_bytes_base64url": "required"
       },
       "conditionally_required": [
         "/$defs/agent_runtime_recovery/properties/cleanup_blob_ref",

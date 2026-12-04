@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:98bea8c79412671e36efa0e986fb82d41a04183b16e61b61098983be0be28409",
+  "contract_digest": "sha256:25762f080830d2ec496893810563d99eba89546847b69134685fd2045e0a446d",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -36055,6 +36055,30 @@
               "custodian_commit": {
                 "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
               },
+              "sealed_manifest_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+              }
+            },
+            "additionalProperties": false
+          },
+          "sealed_manifest_write": {
+            "type": "object",
+            "required": [
+              "sealed_bytes_base64url"
+            ],
+            "properties": {
+              "sealed_bytes_base64url": {
+                "$ref": "./public-key.schema.json#/$defs/base64url"
+              }
+            },
+            "additionalProperties": false
+          },
+          "sealed_manifest_address": {
+            "type": "object",
+            "required": [
+              "sealed_manifest_ref"
+            ],
+            "properties": {
               "sealed_manifest_ref": {
                 "$ref": "./common-ids.schema.json#/$defs/blob_ref"
               }
@@ -117091,7 +117115,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:172457821170d34112fed939089aa0f29fb514c2f0203a56f21430218b151259"
+      "digest": "sha256:4839c0d74b35077fdec53cd03edd4597c9ed4b6e209b40890706f085542c7903"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -117155,7 +117179,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:27a9defdfa3d4795ba9489a9ae808f5e592d595ec80bdcc1542d2e01c671ec9b"
+      "digest": "sha256:7bf544c54541af02638cda4d88bdf4be59b14cb46f945f0223cbb7b9d7fc6d81"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -117656,6 +117680,9 @@
         },
         "ContactTombstoneRequestBody": {
           "$ref": "../schemas/contact-operations.schema.json#/$defs/contact_tombstone_request_body"
+        },
+        "SealedManifestAddress": {
+          "$ref": "../schemas/content-encryption.schema.json#/$defs/sealed_manifest_address"
         },
         "ContentRecoveryPreparation": {
           "$ref": "../schemas/content-encryption.schema.json#/$defs/recovery_preparation"
@@ -118168,6 +118195,9 @@
         },
         "RelationQuery": {
           "$ref": "../schemas/query.schema.json#/$defs/relation_query"
+        },
+        "SealedManifestWrite": {
+          "$ref": "../schemas/content-encryption.schema.json#/$defs/sealed_manifest_write"
         },
         "SearchRequestBody": {
           "$ref": "../schemas/query.schema.json#/$defs/search_request_body"
@@ -124483,6 +124513,88 @@
                 "application/json": {
                   "schema": {
                     "$ref": "#/components/schemas/ContentRecoveryPreparation"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Unknown, unauthorized, fenced or old-episode selector (not_found).",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Accepted source or required durable material is unavailable (revision_unavailable).",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest": {
+        "put": {
+          "operationId": "ak.self.mls.content_recovery.command.stage_manifest",
+          "parameters": [
+            {
+              "name": "Arkret-Operation",
+              "in": "header",
+              "required": true,
+              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
+              "schema": {
+                "type": "string",
+                "const": "ak.self.mls.content_recovery.command.stage_manifest.v1",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1mls~1content-recoveries~1{authorization_event_ref}~1manifest/put/parameters/0/schema",
+                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1mls~1content-recoveries~1{authorization_event_ref}~1manifest/put/parameters/0/schema",
+                  "values": [
+                    "ak.self.mls.content_recovery.command.stage_manifest.v1"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "authorization_event_ref",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "$ref": "#/components/schemas/EventId"
+              }
+            }
+          ],
+          "security": [
+            {
+              "SessionGrantAuth": [],
+              "DpopProof": []
+            }
+          ],
+          "summary": "Stage recipient-sealed material for the current owner's Agent replacement.",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SealedManifestWrite"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Content address of the exact privately staged bytes.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/SealedManifestAddress"
                   }
                 }
               }

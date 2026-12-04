@@ -847,6 +847,19 @@ class ContentHistoryContractTest(unittest.TestCase):
         self.assertNotEqual(inventory_digest(inventory), inventory_digest(activated))
         with self.assertRaises(ValueError): cleanup_digest(activated, [])
 
+    def test_private_manifest_write_selects_no_controller_or_recipient(self):
+        registry = json.loads((ART / "registry/operation-registry.json").read_text(encoding="utf-8"))
+        op = next(row for row in registry["operations"] if row["operation_id"] ==
+                  "ak.self.mls.content_recovery.command.stage_manifest.v1")
+        self.assertEqual(op["http"], "PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest")
+        self.assertTrue(op["retry_safe"])
+        schema = "content-encryption.schema.json#/$defs/sealed_manifest_write"
+        body = {"sealed_bytes_base64url": "AQID"}
+        self.validate(schema, body)
+        for field in ("controller", "replacement", "recipient_hpke_key_base64url", "sealed_manifest_ref"):
+            self.invalid(schema, {**body, field: "other"})
+        self.invalid(schema, {})
+
     def test_preparation_registry_exposes_only_a_private_existing_authorization_lookup(self):
         registry = json.loads((ART / "registry/contract-registry.json").read_text(encoding="utf-8"))["operation_registry"]
         operation = next(row for row in registry["operations"] if row["operation_id"] == "ak.self.mls.content_recovery.resource.get.v1")

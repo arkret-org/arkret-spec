@@ -1717,6 +1717,7 @@
         "owners": [
           "ak.peer.mls.command.reconcile_recovery_scope.v1",
           "ak.self.mls.command.reconcile_recovery_scope.v1",
+          "ak.self.mls.content_recovery.command.stage_manifest.v1",
           "ak.self.mls.content_recovery.resource.get.v1"
         ],
         "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
@@ -3309,8 +3310,17 @@
         "owners": [
           "ak.schema.agent_operations.v1",
           "ak.schema.agent_pairing_bootstrap.v1",
+          "ak.schema.content_encryption.v1",
+          "ak.schema.content_encryption_context.v1",
+          "ak.schema.content_recovery_preparation.v1",
           "ak.schema.device_pairing_bootstrap.v1",
-          "ak.schema.device_pairing_operations.v1"
+          "ak.schema.device_pairing_operations.v1",
+          "ak.schema.recovery_scope_cleanup_request_body.v1",
+          "ak.schema.recovery_scope_cleanup_response_body.v1",
+          "ak.schema.recovery_scope_cleanup_self_response_body.v1",
+          "ak.schema.recovery_scope_cleanup_source.v1",
+          "ak.schema.scope_retirement_delivery_attestation.v1",
+          "ak.schema.scope_retirement_proof.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       }
