@@ -91,7 +91,7 @@ coverage按256项以内不可变页串联，从genesis至独立验证的cut逐�
 未完成页均不能宣称完整。可复算的旧清单不证明最新；current／nonce／authority资格必须独立验证。
 
 coverage是既有committed Event scan／get及其原签protection的可重建派生索引，不是第二个历史权威或
-未登记的上传／读取API。服务在原接纳事务保存该索引；恢复端按独立验证的cut扫描全部原件重建并核对
+未登记的上传／读取API。服务在原接纳事务保存该索引；由 §11.2 指定的 PCR 核对方按独立验证的 cut 扫描全部原件，重建并核对
 相同覆盖关系。缓存页可丢弃重建，原件／blob／根及其来源证明不可缺失；不能以缓存清单代替原件验证。
 
 ### 3.1 跨Station的根保管来源（normative）
@@ -1061,7 +1061,7 @@ own Station按既有本episode三态结果及其分支原生来源完成验收�
 当前episode每项仍须自身合法三态结果及全部相关前序义务已满足，不能以满足记录代替其cleanup结果；原生来源未知时不得ready。
 群业务按本群获胜安全切面独立恢复。个人义务核销不得清除不相关 Actor、scope／genesis、无因果链或覆盖不足的恢复记录。
 
-ready仍要求PCR全部原件实际恢复且完整库存各项有有效rekeyed／removed／terminated结果；原缓存历史不可远程抹除。
+整个恢复实例完成时，§11.2 指定的持有方须分别完成 PCR 核对及获准内容恢复，完整库存各项须有有效的 rekeyed／removed／terminated 结果。原缓存历史不可远程抹除。
 该安全收尾不承诺24词恢复普通群全部历史；原retention与读取权限不变。声明支持本内容恢复策略的owning Station／governor
 须实现上述登记命令与合同；schema／签名KAT／reference模型不证明native RFC、物理import、事务耐久或生产支持。
 
@@ -1160,8 +1160,7 @@ replacement及pcr_cut不可重绑，prepared不得退回pending。重复GET返�
 `prepared`不表示历史已解密、External／Remove已完成或客户端history-ready。客户端取得并核原JCS Blob、
 带域inventory摘要与当前episode绑定后，即可按§11.2提交自己的pending进度；pending不以全部历史已到齐为前提。
 ready须按分支逐项验证：rekeyed核相应原件／名册、accepted RFC与充分Root备份；removed／terminated仅核§10.1
-窄原生证明及合法交付，不要求已失权scope的完整名册，也不由该证明获得业务历史。个人原PCR全部历史／coverage
-恢复及全库存终局仍是ready的必要条件，原RecoveryReceipt不变。
+窄原生证明及合法交付，不要求已失权scope的完整名册，也不由该证明获得业务历史。Human 自恢复由替换设备核对完整 PCR；Agent 由受托设备核对完整 PCR，新端核对本次交付的内容。站点只有在相应持有方完成并且全部库存收尾后才能报告整体完成，原 RecoveryReceipt 不变。
 若完整原生census证明从未激活任何MLS scope，inventory.entries和对应cleanup.scope_cleanups可都为空；
 仍须保存真实私密preimage并由 §11.2 指定的持有者完成各自核验。空群库存不能代替受托设备核对 PCR 控制历史，也不要求 runtime 为未交付给它的原件签字。已激活但无内容或无旧leaf的群必须保留真实entry，
 不得为凑非空数组伪造Genesis、leaf、External或winning Remove，也不得以schema／摘要能接受空数组证明库存完整。
