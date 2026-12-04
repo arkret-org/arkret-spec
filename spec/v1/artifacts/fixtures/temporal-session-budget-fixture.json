@@ -57,8 +57,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -138,8 +137,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -219,8 +217,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -301,8 +298,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -383,8 +379,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -465,8 +460,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -546,8 +540,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -627,8 +620,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -710,8 +702,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -793,8 +784,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -876,8 +866,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -957,8 +946,7 @@
             },
             "session_lineage": "session-b"
           },
-          "started_at": "2026-10-19T10:25:00.000Z",
-          "last_activity_at": null
+          "started_at": "2026-10-19T10:25:00.000Z"
         }
       },
       "clock": {
@@ -992,333 +980,8 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "inactivity_timeout": "PT45M"
-      },
-      "context": {
-        "action": "ak.message.create",
-        "grant_id": "grant-a",
-        "auth_branch": "session_bound",
-        "auth_branch_verified": true,
-        "authentication_active": true,
-        "authorization_source_active": true,
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        }
-      },
-      "facts": {
-        "grant": {
-          "id": "grant-a",
-          "verified": true,
-          "accepted_at": "2026-10-19T08:00:00.000Z"
-        },
-        "session": {
-          "verified": true,
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": null
-        }
-      },
-      "clock": {
-        "trusted": true,
-        "earliest": "2026-10-19T10:30:00.000Z",
-        "latest": "2026-10-19T10:30:00.000Z"
-      },
-      "name": "idle_initial_start",
-      "expected_predicate": "match",
-      "expected_by_effect": {
-        "allow": [
-          "Allowed",
-          "Allowed"
-        ],
-        "deny": [
-          "Denied",
-          "Denied"
-        ],
-        "quarantine": [
-          "Quarantined",
-          "Quarantined"
-        ],
-        "require_review": [
-          "RequiresReview",
-          "RequiresReview"
-        ]
-      }
-    },
-    {
-      "constraint": {
-        "constraint_kind": "temporal",
-        "constraint_subkind": "session",
-        "effect": "allow",
-        "inactivity_timeout": "PT15M"
-      },
-      "context": {
-        "action": "ak.message.create",
-        "grant_id": "grant-a",
-        "auth_branch": "session_bound",
-        "auth_branch_verified": true,
-        "authentication_active": true,
-        "authorization_source_active": true,
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        }
-      },
-      "facts": {
-        "grant": {
-          "id": "grant-a",
-          "verified": true,
-          "accepted_at": "2026-10-19T08:00:00.000Z"
-        },
-        "session": {
-          "verified": true,
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
-        }
-      },
-      "clock": {
-        "trusted": true,
-        "earliest": "2026-10-19T10:30:00.000Z",
-        "latest": "2026-10-19T10:30:00.000Z"
-      },
-      "name": "idle_valid",
-      "expected_predicate": "match",
-      "expected_by_effect": {
-        "allow": [
-          "Allowed",
-          "Allowed"
-        ],
-        "deny": [
-          "Denied",
-          "Denied"
-        ],
-        "quarantine": [
-          "Quarantined",
-          "Quarantined"
-        ],
-        "require_review": [
-          "RequiresReview",
-          "RequiresReview"
-        ]
-      }
-    },
-    {
-      "constraint": {
-        "constraint_kind": "temporal",
-        "constraint_subkind": "session",
-        "effect": "allow",
-        "inactivity_timeout": "PT15M"
-      },
-      "context": {
-        "action": "ak.message.create",
-        "grant_id": "grant-a",
-        "auth_branch": "session_bound",
-        "auth_branch_verified": true,
-        "authentication_active": true,
-        "authorization_source_active": true,
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        }
-      },
-      "facts": {
-        "grant": {
-          "id": "grant-a",
-          "verified": true,
-          "accepted_at": "2026-10-19T08:00:00.000Z"
-        },
-        "session": {
-          "verified": true,
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
-        }
-      },
-      "clock": {
-        "trusted": true,
-        "earliest": "2026-10-19T10:35:00.000Z",
-        "latest": "2026-10-19T10:35:00.000Z"
-      },
-      "name": "idle_boundary",
-      "expected_predicate": "no_match",
-      "expected_by_effect": {
-        "allow": [
-          "Unsatisfied",
-          "Allowed"
-        ],
-        "deny": [
-          "Allowed",
-          "Allowed"
-        ],
-        "quarantine": [
-          "Allowed",
-          "Allowed"
-        ],
-        "require_review": [
-          "Allowed",
-          "Allowed"
-        ]
-      }
-    },
-    {
-      "constraint": {
-        "constraint_kind": "temporal",
-        "constraint_subkind": "session",
-        "effect": "allow",
-        "inactivity_timeout": "PT15M"
-      },
-      "context": {
-        "action": "ak.message.create",
-        "grant_id": "grant-a",
-        "auth_branch": "session_bound",
-        "auth_branch_verified": true,
-        "authentication_active": true,
-        "authorization_source_active": true,
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        }
-      },
-      "facts": {
-        "grant": {
-          "id": "grant-a",
-          "verified": true,
-          "accepted_at": "2026-10-19T08:00:00.000Z"
-        },
-        "session": {
-          "verified": true,
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
-        }
-      },
-      "clock": {
-        "trusted": true,
-        "earliest": "2026-10-19T10:35:00.001Z",
-        "latest": "2026-10-19T10:35:00.001Z"
-      },
-      "name": "idle_after_boundary",
-      "expected_predicate": "no_match",
-      "expected_by_effect": {
-        "allow": [
-          "Unsatisfied",
-          "Allowed"
-        ],
-        "deny": [
-          "Allowed",
-          "Allowed"
-        ],
-        "quarantine": [
-          "Allowed",
-          "Allowed"
-        ],
-        "require_review": [
-          "Allowed",
-          "Allowed"
-        ]
-      }
-    },
-    {
-      "constraint": {
-        "constraint_kind": "temporal",
-        "constraint_subkind": "session",
-        "effect": "allow",
         "max_duration": "PT8H",
-        "max_session_duration": "PT1H",
-        "inactivity_timeout": "PT15M"
+        "max_session_duration": "PT1H"
       },
       "context": {
         "action": "ak.message.create",
@@ -1364,8 +1027,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -1400,8 +1062,7 @@
         "constraint_subkind": "session",
         "effect": "allow",
         "max_duration": "PT2H",
-        "max_session_duration": "PT1H",
-        "inactivity_timeout": "PT15M"
+        "max_session_duration": "PT1H"
       },
       "context": {
         "action": "ak.message.create",
@@ -1447,8 +1108,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -1483,8 +1143,7 @@
         "constraint_subkind": "session",
         "effect": "allow",
         "max_duration": "PT8H",
-        "max_session_duration": "PT30M",
-        "inactivity_timeout": "PT15M"
+        "max_session_duration": "PT30M"
       },
       "context": {
         "action": "ak.message.create",
@@ -1530,8 +1189,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -1540,89 +1198,6 @@
         "latest": "2026-10-19T10:30:00.000Z"
       },
       "name": "earliest_session_deadline",
-      "expected_predicate": "no_match",
-      "expected_by_effect": {
-        "allow": [
-          "Unsatisfied",
-          "Allowed"
-        ],
-        "deny": [
-          "Allowed",
-          "Allowed"
-        ],
-        "quarantine": [
-          "Allowed",
-          "Allowed"
-        ],
-        "require_review": [
-          "Allowed",
-          "Allowed"
-        ]
-      }
-    },
-    {
-      "constraint": {
-        "constraint_kind": "temporal",
-        "constraint_subkind": "session",
-        "effect": "allow",
-        "max_duration": "PT8H",
-        "max_session_duration": "PT1H",
-        "inactivity_timeout": "PT10M"
-      },
-      "context": {
-        "action": "ak.message.create",
-        "grant_id": "grant-a",
-        "auth_branch": "session_bound",
-        "auth_branch_verified": true,
-        "authentication_active": true,
-        "authorization_source_active": true,
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        }
-      },
-      "facts": {
-        "grant": {
-          "id": "grant-a",
-          "verified": true,
-          "accepted_at": "2026-10-19T08:00:00.000Z"
-        },
-        "session": {
-          "verified": true,
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
-        }
-      },
-      "clock": {
-        "trusted": true,
-        "earliest": "2026-10-19T10:30:00.000Z",
-        "latest": "2026-10-19T10:30:00.000Z"
-      },
-      "name": "earliest_idle_deadline",
       "expected_predicate": "no_match",
       "expected_by_effect": {
         "allow": [
@@ -1689,8 +1264,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -1770,8 +1344,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -1867,86 +1440,6 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "inactivity_timeout": "PT15M"
-      },
-      "context": {
-        "action": "ak.message.create",
-        "grant_id": "grant-a",
-        "auth_branch": "session_bound",
-        "auth_branch_verified": true,
-        "authentication_active": true,
-        "authorization_source_active": true,
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        }
-      },
-      "facts": {
-        "grant": {
-          "id": "grant-a",
-          "verified": true,
-          "accepted_at": "2026-10-19T08:00:00.000Z"
-        },
-        "session": {
-          "verified": true,
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "started_at": "2026-10-19T10:00:00.000Z"
-        }
-      },
-      "clock": {
-        "trusted": true,
-        "earliest": "2026-10-19T10:30:00.000Z",
-        "latest": "2026-10-19T10:30:00.000Z"
-      },
-      "name": "missing_activity_facts",
-      "expected_predicate": "unknown",
-      "expected_by_effect": {
-        "allow": [
-          "Unsatisfied",
-          "Allowed"
-        ],
-        "deny": [
-          "Denied",
-          "Denied"
-        ],
-        "quarantine": [
-          "Quarantined",
-          "Quarantined"
-        ],
-        "require_review": [
-          "RequiresReview",
-          "RequiresReview"
-        ]
-      }
-    },
-    {
-      "constraint": {
-        "constraint_kind": "temporal",
-        "constraint_subkind": "session",
-        "effect": "allow",
         "max_session_duration": "PT1H",
         "evaluation_class": "stateless"
       },
@@ -1994,8 +1487,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -2075,8 +1567,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -2156,8 +1647,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -2237,8 +1727,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -2318,8 +1807,7 @@
             },
             "session_lineage": "session-b"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -2399,8 +1887,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -2480,8 +1967,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -2561,8 +2047,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -2642,8 +2127,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -2721,8 +2205,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -2800,8 +2283,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -2814,86 +2296,6 @@
       "expected_by_effect": {
         "allow": [
           "Unsatisfied",
-          "Allowed"
-        ],
-        "deny": [
-          "Denied",
-          "Denied"
-        ],
-        "quarantine": [
-          "Quarantined",
-          "Quarantined"
-        ],
-        "require_review": [
-          "RequiresReview",
-          "RequiresReview"
-        ]
-      }
-    },
-    {
-      "constraint": {
-        "constraint_kind": "temporal",
-        "constraint_subkind": "session",
-        "effect": "allow",
-        "inactivity_timeout": "PT15M"
-      },
-      "context": {
-        "action": "ak.message.create",
-        "grant_id": "grant-a",
-        "auth_branch": "session_bound",
-        "auth_branch_verified": true,
-        "authentication_active": true,
-        "authorization_source_active": true,
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "agent_runtime",
-            "key_authorization": "agent-key-a"
-          },
-          "session_lineage": "session-a"
-        }
-      },
-      "facts": {
-        "grant": {
-          "id": "grant-a",
-          "verified": true,
-          "accepted_at": "2026-10-19T08:00:00.000Z"
-        },
-        "session": {
-          "verified": true,
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "agent_runtime",
-              "key_authorization": "agent-key-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
-        },
-        "untrusted_owner_activity_at": "2026-10-19T08:00:00.000Z"
-      },
-      "clock": {
-        "trusted": true,
-        "earliest": "2026-10-19T10:30:00.000Z",
-        "latest": "2026-10-19T10:30:00.000Z"
-      },
-      "name": "agent_owner_idle_irrelevant",
-      "expected_predicate": "match",
-      "expected_by_effect": {
-        "allow": [
-          "Allowed",
           "Allowed"
         ],
         "deny": [
@@ -2952,68 +2354,6 @@
         "latest": "2026-10-19T10:30:00.000Z"
       },
       "name": "sessionless_session_neutral",
-      "expected_predicate": "not_applicable",
-      "expected_by_effect": {
-        "allow": [
-          "Allowed",
-          "Allowed"
-        ],
-        "deny": [
-          "Allowed",
-          "Allowed"
-        ],
-        "quarantine": [
-          "Allowed",
-          "Allowed"
-        ],
-        "require_review": [
-          "Allowed",
-          "Allowed"
-        ]
-      }
-    },
-    {
-      "constraint": {
-        "constraint_kind": "temporal",
-        "constraint_subkind": "session",
-        "effect": "allow",
-        "inactivity_timeout": "PT15M"
-      },
-      "context": {
-        "action": "ak.message.create",
-        "grant_id": "grant-a",
-        "auth_branch": "registered_sessionless",
-        "auth_branch_verified": true,
-        "authentication_active": true,
-        "authorization_source_active": true,
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        }
-      },
-      "facts": {
-        "grant": {
-          "id": "grant-a",
-          "verified": true,
-          "accepted_at": "2026-10-19T08:00:00.000Z"
-        }
-      },
-      "clock": {
-        "trusted": true,
-        "earliest": "2026-10-19T10:30:00.000Z",
-        "latest": "2026-10-19T10:30:00.000Z"
-      },
-      "name": "sessionless_idle_neutral",
       "expected_predicate": "not_applicable",
       "expected_by_effect": {
         "allow": [
@@ -3103,7 +2443,7 @@
         "constraint_subkind": "session",
         "effect": "allow",
         "max_duration": "PT2H",
-        "inactivity_timeout": "PT15M"
+        "max_session_duration": "PT1H"
       },
       "context": {
         "action": "ak.message.create",
@@ -3211,8 +2551,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -3292,8 +2631,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -3373,8 +2711,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -3454,8 +2791,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -3535,8 +2871,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -3616,8 +2951,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -3697,8 +3031,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T11:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T11:00:00.000Z"
         }
       },
       "clock": {
@@ -3707,168 +3040,6 @@
         "latest": "2026-10-19T10:30:00.000Z"
       },
       "name": "future_session_start",
-      "expected_predicate": "unknown",
-      "expected_by_effect": {
-        "allow": [
-          "Unsatisfied",
-          "Allowed"
-        ],
-        "deny": [
-          "Denied",
-          "Denied"
-        ],
-        "quarantine": [
-          "Quarantined",
-          "Quarantined"
-        ],
-        "require_review": [
-          "RequiresReview",
-          "RequiresReview"
-        ]
-      }
-    },
-    {
-      "constraint": {
-        "constraint_kind": "temporal",
-        "constraint_subkind": "session",
-        "effect": "allow",
-        "inactivity_timeout": "PT15M"
-      },
-      "context": {
-        "action": "ak.message.create",
-        "grant_id": "grant-a",
-        "auth_branch": "session_bound",
-        "auth_branch_verified": true,
-        "authentication_active": true,
-        "authorization_source_active": true,
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        }
-      },
-      "facts": {
-        "grant": {
-          "id": "grant-a",
-          "verified": true,
-          "accepted_at": "2026-10-19T08:00:00.000Z"
-        },
-        "session": {
-          "verified": true,
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T11:00:00.000Z"
-        }
-      },
-      "clock": {
-        "trusted": true,
-        "earliest": "2026-10-19T10:30:00.000Z",
-        "latest": "2026-10-19T10:30:00.000Z"
-      },
-      "name": "future_activity",
-      "expected_predicate": "unknown",
-      "expected_by_effect": {
-        "allow": [
-          "Unsatisfied",
-          "Allowed"
-        ],
-        "deny": [
-          "Denied",
-          "Denied"
-        ],
-        "quarantine": [
-          "Quarantined",
-          "Quarantined"
-        ],
-        "require_review": [
-          "RequiresReview",
-          "RequiresReview"
-        ]
-      }
-    },
-    {
-      "constraint": {
-        "constraint_kind": "temporal",
-        "constraint_subkind": "session",
-        "effect": "allow",
-        "inactivity_timeout": "PT15M"
-      },
-      "context": {
-        "action": "ak.message.create",
-        "grant_id": "grant-a",
-        "auth_branch": "session_bound",
-        "auth_branch_verified": true,
-        "authentication_active": true,
-        "authorization_source_active": true,
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        }
-      },
-      "facts": {
-        "grant": {
-          "id": "grant-a",
-          "verified": true,
-          "accepted_at": "2026-10-19T08:00:00.000Z"
-        },
-        "session": {
-          "verified": true,
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T09:00:00.000Z"
-        }
-      },
-      "clock": {
-        "trusted": true,
-        "earliest": "2026-10-19T10:30:00.000Z",
-        "latest": "2026-10-19T10:30:00.000Z"
-      },
-      "name": "activity_before_start",
       "expected_predicate": "unknown",
       "expected_by_effect": {
         "allow": [
@@ -3940,8 +3111,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -4021,8 +3191,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -4102,8 +3271,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -4183,8 +3351,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -4264,8 +3431,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": null
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -4345,8 +3511,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -4489,8 +3654,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -4570,8 +3734,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -4651,8 +3814,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -4735,8 +3897,7 @@
             },
             "session_lineage": "session-a"
           },
-          "started_at": "2026-10-19T10:00:00.000Z",
-          "last_activity_at": "2026-10-19T10:20:00.000Z"
+          "started_at": "2026-10-19T10:00:00.000Z"
         }
       },
       "clock": {
@@ -4768,508 +3929,6 @@
   ],
   "lifecycle_cases": [
     {
-      "name": "accepted_write",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:30:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [
-          "operation-a"
-        ],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": true,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "delivered_content",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.object.read_content",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:30:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [
-          "operation-a"
-        ],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": true,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "failed_write",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": false,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "failed_read",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": false,
-          "action": "ak.object.read_content",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "unverified_outcome",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": false,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "heartbeat",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "heartbeat",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": null,
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
       "name": "refresh",
       "initial": {
         "binding": {
@@ -5287,13 +3946,10 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
@@ -5336,1154 +3992,14 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "background_scan",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.self.committed_event.read.scan.v1",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "background_subscribe",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.self.committed_event.stream.subscribe.v1",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "presence",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.presence.broadcast",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "read_receipt",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.receipt.broadcast",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "notification_ack",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.notification.ack",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "client_activity_claim",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": null,
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "exact_replay",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        },
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:31:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:30:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [
-          "operation-a"
-        ],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": true,
-          "lineage_usable": true
-        },
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "concurrent_monotonic",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        },
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:29:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-b"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:30:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [
-          "operation-a"
-        ],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": true,
-          "lineage_usable": true
-        },
-        {
-          "activity_updated": false,
-          "lineage_usable": false
-        }
-      ]
-    },
-    {
-      "name": "late_activity",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:35:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": false,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": false
-        }
-      ]
-    },
-    {
-      "name": "late_claimed_time",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:36:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a",
-          "client_claimed_at": "2026-10-19T10:34:00.000Z"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": false,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": false
-        }
-      ]
-    },
-    {
-      "name": "cross_account_activity",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "bob",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "cross_device_activity",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-b",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
-          "lineage_usable": true
-        }
-      ]
-    },
-    {
-      "name": "cross_lineage_activity",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-b"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "human_device",
-            "device": "device-a",
-            "generation": "accepted-device-generation-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": false,
           "lineage_usable": true
         }
       ]
@@ -6506,13 +4022,10 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
@@ -6556,18 +4069,14 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": true
         }
       ]
@@ -6590,13 +4099,10 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
@@ -6640,24 +4146,20 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": false,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": false
         }
       ]
     },
     {
-      "name": "revoke_then_activity",
+      "name": "revoke_then_check",
       "initial": {
         "binding": {
           "issuer": "issuer-a",
@@ -6674,13 +4176,10 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
@@ -6707,26 +4206,9 @@
           "operation_identity": "operation-a"
         },
         {
-          "transition": "activity",
+          "transition": "check",
           "owner_time": "2026-10-19T10:31:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
+          "clock_trusted": true
         }
       ],
       "expected_state": {
@@ -6745,22 +4227,17 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": false,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": false
         },
         {
-          "activity_updated": false,
           "lineage_usable": false
         }
       ]
@@ -6783,41 +4260,21 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
         {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:35:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
+          "transition": "check",
+          "owner_time": "2026-10-19T11:35:00.000Z",
+          "clock_trusted": true
         },
         {
           "transition": "refresh",
-          "owner_time": "2026-10-19T10:36:00.000Z",
+          "owner_time": "2026-10-19T11:36:00.000Z",
           "clock_trusted": true,
           "verified_success": true,
           "action": "ak.message.create",
@@ -6854,22 +4311,17 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": false,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": false
         },
         {
-          "activity_updated": false,
           "lineage_usable": false
         }
       ]
@@ -6892,13 +4344,10 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
@@ -6956,18 +4405,14 @@
           "session_lineage": "session-b"
         },
         "started_at": "2026-10-19T10:30:00.000Z",
-        "last_activity_at": null,
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": true
         }
       ]
@@ -6990,13 +4435,10 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
@@ -7054,18 +4496,14 @@
           "session_lineage": "session-b"
         },
         "started_at": "2026-10-19T11:10:00.000Z",
-        "last_activity_at": null,
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": true
         }
       ]
@@ -7088,13 +4526,10 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
@@ -7152,18 +4587,14 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": true
         }
       ]
@@ -7186,13 +4617,10 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
@@ -7250,18 +4678,14 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": true
         }
       ]
@@ -7284,13 +4708,10 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
@@ -7317,27 +4738,9 @@
           "operation_identity": "operation-a"
         },
         {
-          "transition": "activity",
+          "transition": "check",
           "owner_time": "2026-10-19T10:31:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a",
-          "independent_authorization": true
+          "clock_trusted": true
         }
       ],
       "expected_state": {
@@ -7356,30 +4759,23 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:31:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [
-          "operation-a"
-        ],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": true
         },
         {
-          "activity_updated": true,
           "lineage_usable": true
         }
       ]
     },
     {
-      "name": "absolute_expiry_before_update",
+      "name": "absolute_expiry",
       "initial": {
         "binding": {
           "issuer": "issuer-a",
@@ -7396,36 +4792,17 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
           "max_session_duration": "PT1H"
         }
       },
       "steps": [
         {
-          "transition": "activity",
+          "transition": "check",
           "owner_time": "2026-10-19T11:00:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
+          "clock_trusted": true
         }
       ],
       "expected_state": {
@@ -7444,17 +4821,14 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": false,
         "verified": true,
-        "seen_operations": [],
         "policy": {
           "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": false
         }
       ]
@@ -7477,37 +4851,17 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
         {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:19:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
+          "transition": "check",
+          "owner_time": "2026-10-19T09:59:00.000Z",
+          "clock_trusted": true
         }
       ],
       "expected_state": {
@@ -7526,18 +4880,14 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": false
         }
       ]
@@ -7560,37 +4910,17 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "steps": [
         {
-          "transition": "activity",
+          "transition": "check",
           "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": false,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "human_device",
-              "device": "device-a",
-              "generation": "accepted-device-generation-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
+          "clock_trusted": false
         }
       ],
       "expected_state": {
@@ -7609,101 +4939,15 @@
           "session_lineage": "session-a"
         },
         "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
         "active": true,
         "verified": true,
-        "seen_operations": [],
         "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
+          "max_session_duration": "PT1H"
         }
       },
       "expected_outcomes": [
         {
-          "activity_updated": false,
           "lineage_usable": false
-        }
-      ]
-    },
-    {
-      "name": "agent_business_activity",
-      "initial": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "agent_runtime",
-            "key_authorization": "agent-key-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:20:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "steps": [
-        {
-          "transition": "activity",
-          "owner_time": "2026-10-19T10:30:00.000Z",
-          "clock_trusted": true,
-          "verified_success": true,
-          "action": "ak.message.create",
-          "binding": {
-            "issuer": "issuer-a",
-            "account_with_station": {
-              "principal": "alice",
-              "station": "station-a"
-            },
-            "audience": "station-a",
-            "holder_with_generation": {
-              "kind": "agent_runtime",
-              "key_authorization": "agent-key-a"
-            },
-            "session_lineage": "session-a"
-          },
-          "operation_identity": "operation-a"
-        }
-      ],
-      "expected_state": {
-        "binding": {
-          "issuer": "issuer-a",
-          "account_with_station": {
-            "principal": "alice",
-            "station": "station-a"
-          },
-          "audience": "station-a",
-          "holder_with_generation": {
-            "kind": "agent_runtime",
-            "key_authorization": "agent-key-a"
-          },
-          "session_lineage": "session-a"
-        },
-        "started_at": "2026-10-19T10:00:00.000Z",
-        "last_activity_at": "2026-10-19T10:30:00.000Z",
-        "active": true,
-        "verified": true,
-        "seen_operations": [
-          "operation-a"
-        ],
-        "policy": {
-          "max_session_duration": "PT1H",
-          "inactivity_timeout": "PT15M"
-        }
-      },
-      "expected_outcomes": [
-        {
-          "activity_updated": true,
-          "lineage_usable": true
         }
       ]
     }

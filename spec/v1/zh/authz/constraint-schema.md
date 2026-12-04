@@ -88,8 +88,8 @@ v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subk
 | --- | --- | --- | --- |
 | `temporal`（无 constraint_subkind、无 `recurrence`、无下述预算字段） | `stateless` | 全局缓存，TTL = `expires_at - now` | `not_before` / `expires_at` 是纯时间预算 |
 | `temporal` 带 `recurrence` 或 `applies_to_actions`，但无下述预算字段 | `stateless` | TTL ≤ 下一个 recurrence 边界或 window 剩余时间 | 仍是纯函数，但 TTL 必须缩短 |
-| `temporal` 带 `max_duration`，无 session／idle 字段 | Realm grant 为 `realm_state`；issuer 策略为 `external` | 绑定原授权接受证据、当前授权状态与截止时间 | 按原授权的实际 owner 分类，不能用 Event 自报时间代替接受时间 |
-| `temporal` 带 `max_session_duration` 或 `inactivity_timeout`（不论 subkind 是否省略） | `external` | 不跨请求缓存求值结果 | 依赖签发权威的当前会话／活动事实；单次验证结果不建立第二套会话 authority |
+| `temporal` 带 `max_duration`，无会话时长字段 | Realm grant 为 `realm_state`；issuer 策略为 `external` | 绑定原授权接受证据、当前授权状态与截止时间 | 按原授权的实际 owner 分类，不能用 Event 自报时间代替接受时间 |
+| `temporal` 带 `max_session_duration`（不论 subkind 是否省略） | `external` | 不跨请求缓存求值结果 | 依赖签发权威的当前会话起点与状态；单次验证结果不建立第二套会话 authority |
 | `field_access`（无 `condition`） | `stateless` | (constraint_digest, op_kind) | 仅 allow / deny 列表比较 |
 | `field_access` 带 `condition.kind` | `realm_state` | (realm_id, source_commit_ref, op_target) | 大多数 condition.kind（如 `object_is_owned_by_actor`）依赖对象当前 owner |
 | `kind_restriction` | `stateless` | (constraint_digest, op_target_kind) | |
@@ -154,8 +154,7 @@ v1 constraint object 上 approval / accountability / claim 相关字段是扁平
   "constraint_kind": "temporal",
   "effect": "allow",
   "max_duration": "PT8H",
-  "max_session_duration": "PT1H",
-  "inactivity_timeout": "PT30M"
+  "max_session_duration": "PT1H"
 }
 ```
 > Duration 字段使用 ISO 8601 持续时间格式（`P[n]Y[n]M[n]DT[n]H[n]M[n]S`）。`grant-constraint.schema.json` 中相应字段的 `pattern` 即此格式；`"8h"` / `"1h"` / `"30m"` compact 形态在 v1 wire 上 MUST 被 schema validator 拒绝。
@@ -168,23 +167,18 @@ v1 constraint object 上 approval / accountability / claim 相关字段是扁平
 | --- | --- | --- |
 | `max_duration` | 承载本约束的原授权被权威正式接受的时间，加 duration | Realm grant 取原接受 `RealmCommit.committed_at`；issuer 自身的 session 授权策略取其原 durable issuance acceptance。Event.created_at、not_before、首次使用与内省时间均不是起点。原授权更新／重放不得刷新；新的独立授权才有新起点。 |
 | `max_session_duration` | 当前认证会话首次成功建立的时间，加 duration | Account Authority 的 issuer ledger；不是当前短期 token 的 not_before／签发时间。同一 refresh 链、重连、进程重启沿用原起点。 |
-| `inactivity_timeout` | 当前会话最近一次合格业务活动的权威接受时间，加 duration；尚无活动时用会话起点 | 同一 issuer ledger，仅更新这个标量；活动资格见§3.2.2，不采集人类 presence 或按键。 |
 
 Account Authority MUST 绑定 exact issuer、完整 AccountId（含 Station）、audience、holder 与会话 lineage。Human holder 使用真实 accepted Device／授权 generation；Agent 使用实际 runtime holder／key authorization，不伪造 Device。轮换沿用既有 `session_id`，但不能只按同名 session_id 或 device_id 跨账号、issuer、audience、holder／generation 合并。新认证会话必须经现有正式 issue 与 proof 流程；普通 refresh 或换一张 grant 不能建立新起点，Agent 重新 issue 仍须当前 controller、key 与授权上限，不得重置父授权预算。
 
 授权接受事实由原授权权威验证；会话事实只由 issuer ledger 拥有，经已有认证验证上下文供给 evaluator。Station 不另建本地 session 授权记录，客户端不提交计时锚点。此处描述逻辑事实来源，不新增内部 RPC／receipt 的协议形状或公开 operation，也不改变 SessionGrant signed claims／introspection 的 closed wire schema。缺少供给的角色 MUST 返回 unknown，不能从本地 token 解析、presence、其它 session 或签名有效性补造事实。
 
-只对本次操作实际适用的预算求值。已登记的 operation 认证分支与已验证实际请求共同证明该操作没有跨请求认证会话时，`max_session_duration`／`inactivity_timeout` 不适用，对 allow 中立、对拒绝类不命中；`max_duration` 仍约束实际承载授权。不是因为缺少 session 事实就判 sessionless，unknown operation／未确认认证分支仍为 unknown。applies_to_actions 的排除先按§15.0处理。权威明确确认“从未有合格活动”才使用会话起点；活动事实丢失、缺失或是否存在无法确认均为 unknown，不能按从未活动初始化。已运行会话新启用 idle 策略而无既有事实时同样不能把当前时间当成起点。
+只对本次操作实际适用的预算求值。已登记的 operation 认证分支与已验证实际请求共同证明该操作没有跨请求认证会话时，`max_session_duration` 不适用，对 allow 中立、对拒绝类不命中；`max_duration` 仍约束实际承载授权。不是因为缺少 session 事实就判 sessionless，unknown operation／未确认认证分支仍为 unknown。applies_to_actions 的排除先按§15.0处理。
 
-#### 3.2.2 合格活动与最小状态（normative）
+#### 3.2.2 旧授权与会话终态（normative）
 
-合格活动的封闭 action 集合由 `capability_action_registry.constraint_evaluation_contract.session_budget_contract.activity_actions` 登记：成功接受的消息创建／修改／撤回、reaction、Relation／RSVP 业务修改，以及成功交付的内容读取。接受写入或完成交付的服务 MUST 已验证当前 session holder、实际 action／scope 与完整授权；单纯通过认证、拒绝／失败、exact replay、后台同步扫描／订阅／轮询、read cursor／receipt／notification ack、presence、凭据 refresh、连接 heartbeat 与客户端活动声明都不得更新活动时间。未登记 action 不计入，不能凭客户端“前台”标志增加资格。同一业务读取若由自动化发起，仍只证明服务使用，不能据此声称人类在场；普通后台同步使用的扫描／订阅面不在此集合。
+v1 已移除授权约束字段 `inactivity_timeout`。签发、接纳及持续求值时，含此字段的授权 MUST 按无效授权拒绝消费。不得删除字段后解释原签名授权；需要继续授权时，由授权方重新签发。读取、写入、重试及活动确认均不改变两个时长上限。
 
-issuer 只在经认证的既有部署内执行路径上确认成功 outcome 后，以自身可信接受时间单调更新 last activity；不接受客户端时间或迟到服务报告中的历史时间倒填。服务间无法取得该确认时保留原事实或报 unknown，不伪造新公开活动上报 API。一个逻辑操作的重试只算第一次，不因重放重新更新时间。并发更新与会话终结必须串行化：先检查旧状态、有效期、当前撤销与 issuer 会话策略，再接受活动；已经到期／撤销的会话不能被本次请求、迟到 outcome、refresh 或重启复活。接收较旧结果不得回退 last activity；不能可靠恢复的状态按 unknown。
-
-只保留原会话起点、最近合格活动时间及既有操作幂等／终态所需信息；不建立全局行为账本，不记录按键、阅读轨迹或 presence。活动状态最多保留至会话终结及既有重放／审计所需范围，不能以本约束新增无限期行为留存。
-
-grant 内的预算失败只关闭该授权路径，不触发全账号 logout；grant A 的局部 idle predicate 不命中也不终结仍由其它独立授权合法使用的 session。其它合法业务活动可以改变后续局部 idle predicate，但不能恢复已经终结的 session。真正由 issuer 会话策略规定的 session／idle 到期须终结该 lineage，终态不复活；两者不得混淆。每条 grant 内预算 AND，跨 grant 的 allow OR、拒绝类全局合并与 controller／祖先上限继续按§15.4执行；不能把另一个 grant 的 allow 用来绕过拒绝或父级上限。
+grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的硬截止终结该 lineage，已终结会话不能恢复。每条 grant 内预算 AND，跨 grant 的 allow OR、拒绝类全局合并与 controller／祖先上限继续按§15.4执行；不能把另一个 grant 的 allow 用来绕过拒绝或父级上限。
 
 #### 3.2.3 时钟、体验与验收（normative）
 
@@ -192,7 +186,7 @@ duration 使用 schema 定义的非负整数分量（年、月、周、日、时
 
 预算有效区间为 `[anchor, deadline)`，刚到 deadline 即不命中；同一求值固定可信 UTC verification time。这里是同一权威时间域内的持续时间预算，不借用§16.1普通时间窗口的对称 skew 宽限，也不得因内省缓存、网络重连或重启延长。若可信时钟只能给出范围，范围全部位于有效区间内才 match，全部不早于 deadline 才 no_match，跨边界或包含起点之前则 unknown。恢复时必须检测时钟回退，不能使已终结 lineage 复活。
 
-协议不强制所有部署配置这些预算，示例数字不是默认值。普通持续阅读、长通话／传输和 Agent 长任务不应默认启用短 idle；未有合格业务活动证明时，不得以“连接还在”或人类在线自动豁免已配置的限制。Agent 使用自身会话，主人暂时不操作不是其空闲事实。短期凭据继续按现有流程无感轮换；已知硬截止 SHOULD 提前提示，必要认证保留本地草稿／进度，但新受保护操作与后续交付仍按截止、撤销及各业务 gate 拒绝，不能给既有流无限授权。缺事实只阻断依赖该事实的授权路径并按§15.0处理拒绝类 unknown，不能伪报账号撤销或清除其它会话。
+协议不强制所有部署配置这些预算，示例数字不是默认值。Agent 使用自身会话。短期凭据继续按现有流程无感轮换；已知硬截止 SHOULD 提前提示，必要认证保留本地草稿／进度，但新受保护操作与后续交付仍按截止、撤销及各业务 gate 拒绝，不能给既有流无限授权。缺事实只阻断依赖该事实的授权路径并按§15.0处理拒绝类 unknown，不能伪报账号撤销或清除其它会话。
 
 正式验收材料为 [temporal-session-budget-fixture.json](../../artifacts/fixtures/temporal-session-budget-fixture.json)，由 artifact lint 执行预算运算、effect 合并及生命周期决策；其中 verified context 是数学测试输入，既不是内部 RPC／receipt schema，也不证明生产 issuer、SDK 或 consumer 已提供事实。完整支持仍须§19的正向 consumer 与拒绝／unknown 证据。
 
@@ -368,11 +362,14 @@ duration 使用 schema 定义的非负整数分量（年、月、周、日、时
   "effect": "allow",
   "max_authority_depth": 2,
   "authority_path_ids": [
-    "ak:did_core:webvh:zABpBQTRWzuVZjF4X1cTUVGZ8"
+    "ak:did_core:web:alice.example",
+    "ak:did_core:web:bob.example"
   ],
   "authority_regrant_allowed": false
 }
 ```
+普通 `authority_control` 的 `allow` 规则可以用 `authority_path_ids` 限定下一次签发的完整路线。例如 A 直授给 B，B 再签给 C，B 使用的父规则应声明 `[A, B]` 才能精确匹配；仅声明 `[B]` 不匹配。此处字母代表各签发者的 DID core id。字段省略或空数组表示该规则没有附加路径限制。
+
 ### 7.2 再授权范围
 
 ```json schema=schemas/grant-constraint.schema.json
@@ -412,6 +409,16 @@ Service parent 下放到其 accepted Bot／Ghost terminal child 时，唯一允�
 `issuer_authority_refs[]` 为签发依据的 `ak.capability.grant` 时 **MUST** 按下列规则求值，违反即
 fail closed。这些规则与 [`capabilities.md` §10.1](./capabilities.md) 的收窄约束表叠加生效
 （先过 §10.1 的 actions/resources/window 收窄，再过本节字段规则）。
+
+**完整签发路径（`authority_path_ids`）**
+
+对普通 grant parent 上适用于本次动作的正向路径规则，接纳与持续求值 MUST 使用相同的比较：
+
+1. 在同一授权 cut，按具体 `(action, resource)` 找出实际贡献的每条父路线。每条边先验证父记录、合法根及代次、父 `subject` 与子 `issuer_id` 的完整 ActorId 相等，以及既有状态、顺序和深度要求。GrantId 只定位记录。缺失来源且无法确定它是否贡献时，该依据为 unknown。
+2. 每条路线从已接纳的根直授 grant 的实际 `issuer_id` 开始，沿该支顺序列出签发者，直到本次子 grant 的 `issuer_id`（含）。子 grant 的收件人不计入。根控制人转移后仍取原直授记录的签发者。每项取已验证 ActorId 的签发主体 DID：account 取 `account_id.principal_id`，service 取 `service_id`，realm 取 `realm_actor_id.principal_id`。账号的 Station 和 Realm actor 所属 Realm 仍参与完整 ActorId 校验。
+3. 非空声明 MUST 与这条路线等长且逐项相等，保留重复 DID。不得按包含、前后缀、排序或去重比较。每个贡献父来源的适用声明须在经过它的每条贡献路线上分别满足；不可拼接分支或只取其中一支。已证明仅覆盖其它动作或资源的来源不参与本项判断。
+4. 规则约束携带它的父 grant 被用来签发子 grant 的那条边。接纳更深的后代或消费已接纳 grant 时，沿当前有效来源在各自原边复核，比较到该边子 grant 的签发者为止。末端 grant 自身携带的路径声明留待它作为父来源时检查。子 grant 新声明的路径不能覆盖或解除祖先原边上的检查。
+5. 已证实不匹配时，接纳 MUST 拒绝且零写入；证据缺失时 MUST 保留 unknown，按既有依赖处理且不得接纳。持续求值时，不匹配或 unknown 均不能提供该条正向授权；其它独立完整授权和全局拒绝规则仍按 §15 求值。路径匹配只满足这一项，仍须通过其它授权检查。
 
 **`authority_regrant_allowed`**：
 
@@ -1157,7 +1164,7 @@ function matches_temporal(operation, constraint):
         result = and3(result, truth(now - skew <= constraint.expires_at))
     if constraint.recurrence:
         result = and3(result, predicate_recurrence(now, skew, constraint.recurrence))
-    if constraint.max_duration or constraint.max_session_duration or constraint.inactivity_timeout:
+    if constraint.max_duration or constraint.max_session_duration:
         result = and3(result, predicate_verified_session_budget(operation, constraint, now))
     if constraint.expires_after:
         result = and3(result, unknown)  # approval expiry is not a temporal session anchor
@@ -1187,7 +1194,7 @@ function predicate_verified_session_budget(operation, constraint, now):
     if constraint.max_duration:
         anchor = verified_original_authorization_acceptance(operation, constraint)
         result = and3(result, budget_interval(anchor, constraint.max_duration, now))
-    if constraint.max_session_duration or constraint.inactivity_timeout:
+    if constraint.max_session_duration:
         if applicability == registered_sessionless:
             return result  # only session predicates are neutral
         if applicability != session_bound:
@@ -1195,11 +1202,7 @@ function predicate_verified_session_budget(operation, constraint, now):
         session = issuer_verified_current_session(operation)
         if not session or not exact_holder_lineage_binding(session, operation):
             return and3(result, unknown)
-        if constraint.max_session_duration:
-            result = and3(result, budget_interval(session.started_at, constraint.max_session_duration, now))
-        if constraint.inactivity_timeout:
-            anchor = session.last_activity_at or session.started_at
-            result = and3(result, budget_interval(anchor, constraint.inactivity_timeout, now))
+        result = and3(result, budget_interval(session.started_at, constraint.max_session_duration, now))
     return result
 
 function budget_interval(anchor, duration, now):
@@ -1217,7 +1220,7 @@ function budget_interval(anchor, duration, now):
     return unknown
 ```
 
-预算 helper 的名字表示§3.2逻辑事实，不是新增 wire 成员；精确 verification time 是 earliest=latest 的退化范围。完整输入形状／来源先验证，伪造或不一致的事实不得靠短路跳过。`only_session_budget_predicates` 表示至少一个 session／idle 字段存在，且无 max_duration、not_before、expires_at、recurrence、expires_after 或当前 action 适用的 object window；其它 temporal predicate 存在时继续独立求值，sessionless 分支中的初始 match 只是 AND 单位元。session 已被撤销／终结、账号／设备／Agent 不再有效时，独立认证与当前授权 gate 直接拒绝，不依赖本 predicate 的 effect，也不由 unrestricted grant 复活。
+预算 helper 的名字表示§3.2逻辑事实，不是新增 wire 成员；精确 verification time 是 earliest=latest 的退化范围。完整输入形状／来源先验证，伪造或不一致的事实不得靠短路跳过。`only_session_budget_predicates` 表示存在 max_session_duration，且无 max_duration、not_before、expires_at、recurrence、expires_after 或当前 action 适用的 object window；其它 temporal predicate 存在时继续独立求值，sessionless 分支中的初始 match 只是 AND 单位元。session 已被撤销／终结、账号／设备／Agent 不再有效时，独立认证与当前授权 gate 直接拒绝，不依赖本 predicate 的 effect，也不由 unrestricted grant 复活。
 
 `operation.target.created_at` MUST 来自 reducer 已验证的 canonical target object / Event，不得信任调用方另传的同名字段。目标不存在、`created_at` 不可验证、duration 无法解析或 UTC 加法溢出时 MUST fail closed。window 是从 target `created_at` 起算的闭区间上界；在 `deadline + skew` 之后不匹配。普通 `not_before` / `expires_at` / `recurrence` 与 object window 同时存在时全部按 AND 求交，伪码不得因 recurrence 命中而提前 `return true` 跳过 edit / redact window。
 
@@ -1337,7 +1340,7 @@ cache 依赖不是一个 producer constraint。reducer MUST 按 [capabilities §
 
 core 的必选归属维持§2.2：六个 core family 包含 temporal 普通窗口、window、session 及 quota.rate；机读下限由 `conformance-profiles.json` 的对应 required kinds／subkinds 表达。family 存在、字段可反序列化、全部拒绝或只有负例测试均不等于完整支持。支持声明及 verified conformance 证据 MUST 同时覆盖该实现角色负责的合法正向行为、拒绝／unknown 边界和真实 consumer；普通客户端不因此继承 Station 接纳／外部事实 authority 的全部义务。
 
-session duration、condition、authority scope／path 等需要已验证事实或领域判据时，实现 MUST 将事实绑定本次实际主体、目标和验证上下文；缺事实按§15.0处理，不从 grant 存在推定条件满足，不信任 caller 自报起点／活动状态。`expires_after` 的 approval 期限仍属审批合同，不能未经登记当作普通 temporal session 的替代锚点。未完成正向消费的实现必须如实保留 conformance 缺口，MUST NOT 用 unknown 拒绝结果领取完整支持信用。
+session duration、condition、authority scope／path 等需要已验证事实或领域判据时，实现 MUST 将事实绑定本次实际主体、目标和验证上下文；缺事实按§15.0处理，不从 grant 存在推定条件满足，不信任 caller 自报起点或会话状态。`expires_after` 的 approval 期限仍属审批合同，不能未经登记当作普通 temporal session 的替代锚点。未完成正向消费的实现必须如实保留 conformance 缺口，MUST NOT 用 unknown 拒绝结果领取完整支持信用。
 
 field_access 的 admit／deny 与§16.2.1的敏感读输出是两项独立义务。输出方必须在交付明文前完成规定的处理；无法执行指定 hash／redact 时按原规则 omit，无法确定输出责任或安全投影时拒绝相关读取。E2EE 场景的明文成员侧承担输出处理，不要求无明文的 Station 伪造敏感值转换。不得把共享 matcher 的 Allowed 直接当作“敏感投影已完成”。
 

@@ -13,7 +13,7 @@ from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tools.grant_lineage import derive_lineage, moderation_dependency, run_case, window_covered
+from tools.grant_lineage import derive_lineage, moderation_dependency, run_case, signing_did, window_covered
 
 
 class GrantLineageTest(unittest.TestCase):
@@ -107,9 +107,19 @@ class GrantLineageTest(unittest.TestCase):
         path = ROOT / "spec/v1/artifacts/fixtures/grant-lineage-lifetime-fixture.json"
         fixture = json.loads(path.read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(fixture["cases"]), 12)
+        path_names = {case["name"] for case in fixture["cases"] if case["operation"] == "authority_path"}
+        self.assertTrue({"path_exact", "path_swapped", "path_omitted_hop", "path_joint_all_match",
+                         "path_joint_one_mismatch", "path_missing_contribution"} <= path_names)
         for case in fixture["cases"]:
             with self.subTest(case=case["name"]):
-                self.assertEqual(run_case(case), case["expected"])
+                self.assertEqual(run_case(case, fixture["path_basis"]), case["expected"])
+
+    def test_project_verified_actor_to_issuing_principal(self):
+        self.assertEqual(signing_did(self.actor), "alice")
+        service = {"kind": "service", "service_id": "service"}
+        realm_actor = {"kind": "realm", "realm_actor_id": {"realm_id": "realm", "principal_id": "bot"}}
+        self.assertEqual(signing_did(service), "service")
+        self.assertEqual(signing_did(realm_actor), "bot")
 
     def test_wire_schema_uses_single_root_and_rejects_producer_hint(self):
         schemas = ROOT / "spec/v1/artifacts/schemas"

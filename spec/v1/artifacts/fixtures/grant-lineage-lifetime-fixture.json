@@ -685,6 +685,619 @@
       "expected": {
         "decision": "reject"
       }
+    },
+    {
+      "name": "path_exact",
+      "operation": "authority_path",
+      "input": {
+        "child": "bc",
+        "declarations": {
+          "ab": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "path_satisfied",
+        "current": "path_satisfied"
+      }
+    },
+    {
+      "name": "path_swapped",
+      "operation": "authority_path",
+      "input": {
+        "child": "bc",
+        "declarations": {
+          "ab": [
+            "ak:did_core:web:b.example",
+            "ak:did_core:web:a.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "reject",
+        "current": "unsatisfied"
+      }
+    },
+    {
+      "name": "path_omitted_hop",
+      "operation": "authority_path",
+      "input": {
+        "child": "bc_via_x",
+        "declarations": {
+          "xb": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "reject",
+        "current": "unsatisfied"
+      }
+    },
+    {
+      "name": "path_suffix_only",
+      "operation": "authority_path",
+      "input": {
+        "child": "bc",
+        "declarations": {
+          "ab": [
+            "ak:did_core:web:b.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "reject",
+        "current": "unsatisfied"
+      }
+    },
+    {
+      "name": "path_recipient_excluded",
+      "operation": "authority_path",
+      "input": {
+        "child": "bc",
+        "declarations": {
+          "ab": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example",
+            "ak:did_core:web:c.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "reject",
+        "current": "unsatisfied"
+      }
+    },
+    {
+      "name": "path_joint_all_match",
+      "operation": "authority_path",
+      "input": {
+        "child": "joint",
+        "declarations": {
+          "ab": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example"
+          ],
+          "xb": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:x.example",
+            "ak:did_core:web:b.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "path_satisfied",
+        "current": "path_satisfied"
+      }
+    },
+    {
+      "name": "path_joint_one_mismatch",
+      "operation": "authority_path",
+      "input": {
+        "child": "joint",
+        "declarations": {
+          "ab": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example"
+          ],
+          "xb": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "reject",
+        "current": "unsatisfied"
+      }
+    },
+    {
+      "name": "path_shared_parent_distinct_routes",
+      "operation": "authority_path",
+      "input": {
+        "child": "cd",
+        "declarations": {
+          "joint": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example",
+            "ak:did_core:web:c.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "reject",
+        "current": "unsatisfied"
+      }
+    },
+    {
+      "name": "path_ancestor_original_edge",
+      "operation": "authority_path",
+      "input": {
+        "child": "cd_single",
+        "declarations": {
+          "ab": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example"
+          ],
+          "bc": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example",
+            "ak:did_core:web:c.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "path_satisfied",
+        "current": "path_satisfied"
+      }
+    },
+    {
+      "name": "path_missing_contribution",
+      "operation": "authority_path",
+      "input": {
+        "child": "bc_missing",
+        "declarations": {
+          "ab": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "unproved",
+        "current": "unknown"
+      }
+    },
+    {
+      "name": "path_other_action_resource",
+      "operation": "authority_path",
+      "input": {
+        "child": "bc_filtered",
+        "declarations": {
+          "ab_other": [
+            "ak:did_core:web:x.example"
+          ],
+          "xb": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:x.example",
+            "ak:did_core:web:b.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "path_satisfied",
+        "current": "path_satisfied"
+      }
+    },
+    {
+      "name": "path_repeat_preserved",
+      "operation": "authority_path",
+      "input": {
+        "child": "repeated",
+        "declarations": {
+          "ab_again": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "path_satisfied",
+        "current": "path_satisfied"
+      }
+    },
+    {
+      "name": "path_deduplication_rejected",
+      "operation": "authority_path",
+      "input": {
+        "child": "repeated",
+        "declarations": {
+          "ab_again": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "reject",
+        "current": "unsatisfied"
+      }
+    },
+    {
+      "name": "path_full_actor_first",
+      "operation": "authority_path",
+      "input": {
+        "child": "bc_wrong_station",
+        "declarations": {
+          "ab": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "reject",
+        "current": "unsatisfied"
+      }
+    },
+    {
+      "name": "path_absent",
+      "operation": "authority_path",
+      "input": {
+        "child": "bc",
+        "declarations": {},
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "path_satisfied",
+        "current": "path_satisfied"
+      }
+    },
+    {
+      "name": "path_empty",
+      "operation": "authority_path",
+      "input": {
+        "child": "bc",
+        "declarations": {
+          "ab": []
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "path_satisfied",
+        "current": "path_satisfied"
+      }
+    },
+    {
+      "name": "path_terminal_rule_deferred",
+      "operation": "authority_path",
+      "input": {
+        "child": "bc",
+        "declarations": {
+          "bc": [
+            "ak:did_core:web:a.example",
+            "ak:did_core:web:b.example",
+            "ak:did_core:web:c.example"
+          ]
+        },
+        "right": [
+          "write",
+          "x"
+        ]
+      },
+      "expected": {
+        "admission": "path_satisfied",
+        "current": "path_satisfied"
+      }
     }
-  ]
+  ],
+  "path_basis": {
+    "description": "Aliases identify accepted records and full actors in one verified root generation. Empty parents denote a verified direct root grant. Rights are exact action/resource test pairs. Declarations in each case are applicable parent allow rules. Results cover the path gate only.",
+    "actors": {
+      "A": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:web:a.example",
+          "station_id": "ak:did_core:web:station.example"
+        }
+      },
+      "B": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:web:b.example",
+          "station_id": "ak:did_core:web:station.example"
+        }
+      },
+      "C": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:web:c.example",
+          "station_id": "ak:did_core:web:station.example"
+        }
+      },
+      "D": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:web:d.example",
+          "station_id": "ak:did_core:web:station.example"
+        }
+      },
+      "X": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:web:x.example",
+          "station_id": "ak:did_core:web:station.example"
+        }
+      },
+      "B2": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:web:b.example",
+          "station_id": "ak:did_core:web:other.example"
+        }
+      }
+    },
+    "records": {
+      "ab": {
+        "issuer": "A",
+        "recipient": "B",
+        "parents": [],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "ax": {
+        "issuer": "A",
+        "recipient": "X",
+        "parents": [],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "xb": {
+        "issuer": "X",
+        "recipient": "B",
+        "parents": [
+          "ax"
+        ],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "bc": {
+        "issuer": "B",
+        "recipient": "C",
+        "parents": [
+          "ab"
+        ],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "bc_via_x": {
+        "issuer": "B",
+        "recipient": "C",
+        "parents": [
+          "xb"
+        ],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "joint": {
+        "issuer": "B",
+        "recipient": "C",
+        "parents": [
+          "ab",
+          "xb"
+        ],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "cd": {
+        "issuer": "C",
+        "recipient": "D",
+        "parents": [
+          "joint"
+        ],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "cd_single": {
+        "issuer": "C",
+        "recipient": "D",
+        "parents": [
+          "bc"
+        ],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "aa": {
+        "issuer": "A",
+        "recipient": "A",
+        "parents": [],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "ab_again": {
+        "issuer": "A",
+        "recipient": "B",
+        "parents": [
+          "aa"
+        ],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "repeated": {
+        "issuer": "B",
+        "recipient": "C",
+        "parents": [
+          "ab_again"
+        ],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "bc_wrong_station": {
+        "issuer": "B2",
+        "recipient": "C",
+        "parents": [
+          "ab"
+        ],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "bc_missing": {
+        "issuer": "B",
+        "recipient": "C",
+        "parents": [
+          "ab",
+          "unresolved"
+        ],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      },
+      "ab_other": {
+        "issuer": "A",
+        "recipient": "B",
+        "parents": [],
+        "rights": [
+          [
+            "read",
+            "x"
+          ],
+          [
+            "write",
+            "y"
+          ]
+        ]
+      },
+      "bc_filtered": {
+        "issuer": "B",
+        "recipient": "C",
+        "parents": [
+          "ab_other",
+          "xb"
+        ],
+        "rights": [
+          [
+            "write",
+            "x"
+          ]
+        ]
+      }
+    }
+  }
 }

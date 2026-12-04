@@ -224,7 +224,7 @@ def check_grant_reaction(lint: Lint):
     try:
         grant = load_json(lint, GRANT_FIXTURE)
         for case in grant["cases"]:
-            actual = run_grant_case(case)
+            actual = run_grant_case(case, grant["path_basis"])
             if actual != case["expected"]:
                 lint.fail(GRANT_FIXTURE, f"{case['name']}: expected {case['expected']}, got {actual}")
         fixture = load_json(lint, REACTION_FIXTURE)

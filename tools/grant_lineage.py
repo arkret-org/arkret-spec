@@ -90,9 +90,60 @@ def moderation_dependency(actions, subject_dependencies=(), constraint_dependenc
                 or "moderation_state" in constraint_dependencies)
 
 
-def run_case(case):
+def signing_did(actor):
+    if actor["kind"] == "service":
+        return actor["service_id"]
+    if actor["kind"] == "account":
+        return actor["account_id"]["principal_id"]
+    if actor["kind"] == "realm":
+        return actor["realm_actor_id"]["principal_id"]
+    raise ValueError("unknown actor")
+
+
+def authority_path_case(basis, child, declarations, right):
+    """Use resolved prestate; a missing row has unknown contribution."""
+    actors, rows = basis["actors"], basis["records"]
+    outcomes = set()
+
+    def routes(record, visited):
+        if record in visited:
+            raise ValueError("cyclic fixture")
+        row = rows[record]
+        issuer = actors[row["issuer"]]
+        if not row["parents"]:
+            yield [signing_did(issuer)]
+            return
+        for ref in row["parents"]:
+            parent = rows.get(ref)
+            if parent is None:
+                outcomes.add("unknown")
+                continue
+            if right not in parent["rights"]:
+                continue
+            if actors[parent["recipient"]] != issuer:
+                outcomes.add("mismatch")
+                continue
+            for prefix in routes(ref, visited | {record}):
+                path = prefix + [signing_did(issuer)]
+                declared = declarations.get(ref)
+                if declared and declared != path:
+                    outcomes.add("mismatch")
+                yield path
+
+    # Walk each branch through its original edges, even after a shared ancestor.
+    paths = list(routes(child, set()))
+    if "mismatch" in outcomes:
+        return {"admission": "reject", "current": "unsatisfied"}
+    if "unknown" in outcomes or not paths:
+        return {"admission": "unproved", "current": "unknown"}
+    return {"admission": "path_satisfied", "current": "path_satisfied"}
+
+
+def run_case(case, path_basis=None):
     operation, value = case["operation"], copy.deepcopy(case["input"])
     try:
+        if operation == "authority_path":
+            return authority_path_case(path_basis, **value)
         if operation == "window":
             return {"allowed": window_covered(**value)}
         if operation == "lineage":

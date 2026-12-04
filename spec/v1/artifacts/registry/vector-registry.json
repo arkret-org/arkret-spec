@@ -1287,7 +1287,7 @@
         "protocol-edge-cases-fixture.json",
         "grant-lineage-lifetime-fixture.json"
       ],
-      "description": "Immutable accepted parent-before-child DAG, complete ActorId/current root agreement, terminal references and bounded depth; no generic cycle phase.",
+      "description": "Immutable accepted parent-before-child DAG, complete ActorId/current root agreement, terminal references and bounded depth. Admission and current evaluation compare the exact ordered issuing-principal DID path per contributing branch at the original edge, including missing evidence.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
         "spec/v1/zh/conformance/conformance-suite.md",

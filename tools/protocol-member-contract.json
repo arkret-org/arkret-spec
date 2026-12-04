@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:40286f5ff5df14f9e1c1089aab53133c3de14ab4eb12767f96274f9d92f3800c",
+  "contract_digest": "sha256:98bea8c79412671e36efa0e986fb82d41a04183b16e61b61098983be0be28409",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -70425,15 +70425,6 @@
             },
             "description": "From the issuer-ledger original authenticated session start. Refresh, reconnect and restart preserve the same lineage and start. Verified sessionless operations make only this predicate neutral. Nonnegative integer components, at least one; UTC calendar months clamp before elapsed components. Zero expires immediately. Empty components are forbidden; overflow is unknown."
           },
-          "inactivity_timeout": {
-            "type": "string",
-            "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$",
-            "minLength": 3,
-            "not": {
-              "pattern": "T$"
-            },
-            "description": "From issuer-confirmed last qualifying business activity, initially session start. No refresh, heartbeat, presence, replay or caller-supplied time. Verified sessionless operations make only this predicate neutral. Nonnegative integer components, at least one; UTC calendar months clamp before elapsed components. Zero expires immediately. Empty components are forbidden; overflow is unknown."
-          },
           "expires_after": {
             "type": "string",
             "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$",
@@ -70792,6 +70783,7 @@
             "description": "Maximum remaining authority hops. Bounded by the canonical authority-chain depth ceiling (4) defined in zh/conformance/scalability-constraints.md Â§3 and zh/authz/capabilities.md Â§10.2; reducers MUST reject grants declaring a larger value at accept time rather than only truncating during DFS."
           },
           "authority_path_ids": {
+            "description": "Exact ordered issuing-principal DID path from the accepted root grant issuer through the child issuer on each applicable contributing branch. Preserve repetitions. Absent or empty adds no path restriction. See constraint-schema section 7.4.",
             "type": "array",
             "items": {
               "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -117099,7 +117091,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:e8d991f8901586b6b1bbba10afc159ca7a45443144eea2d07361d0e0fd54c22c"
+      "digest": "sha256:172457821170d34112fed939089aa0f29fb514c2f0203a56f21430218b151259"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -117155,7 +117147,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:8ef327d51a212e71cfde43ceae695714309a0000c1480fef5cfc6964b3a36166"
+      "digest": "sha256:0397e3d5ecbd33d0a397b0adb33b5e0e990f09e9efd956862e1884af29efc299"
     },
     {
       "file": "operation-clause-registry.json",
@@ -117239,7 +117231,7 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:afff78280bd5806e53aec196d92a6e1e81b35b2b72d118b039d6680a71ea4ca5"
+      "digest": "sha256:20345486907cfe807d2515deec6b2dc27058992dc0b5804d1d531cfd113caf7f"
     }
   ],
   "openapi": {
