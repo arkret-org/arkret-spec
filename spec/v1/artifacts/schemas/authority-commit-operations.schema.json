@@ -1266,7 +1266,7 @@
     },
     "mls_group_state_material": {
       "type": "object",
-      "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; their sum is bounded by 8388608 bytes, the existing group-state-material response budget. No separate aggregate refusal. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
+      "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; their decoded sum is bounded by 8388608 bytes. The complete canonical peer submit body independently has an 8 MiB budget enforced before schema validation. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
       "required": [
         "group_info_base64url",
         "ratchet_tree_base64url"

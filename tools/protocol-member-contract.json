@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:9883d728895c933bda741b22c06a0fbfa0171c59faa61400f1edaf9f4e95a053",
+  "contract_digest": "sha256:d2dea436a7ed86ecb85cb88d33e7189db3e72b6a87ad2b154837e2a248b25f39",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -21005,7 +21005,7 @@
           },
           "mls_group_state_material": {
             "type": "object",
-            "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; their sum is bounded by 8388608 bytes, the existing group-state-material response budget. No separate aggregate refusal. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
+            "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; their decoded sum is bounded by 8388608 bytes. The complete canonical peer submit body independently has an 8 MiB budget enforced before schema validation. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
             "required": [
               "group_info_base64url",
               "ratchet_tree_base64url"
@@ -116802,7 +116802,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:0397e3d5ecbd33d0a397b0adb33b5e0e990f09e9efd956862e1884af29efc299"
+      "digest": "sha256:dcf1d1c86abd532993076e23df674b0b7f729a8d0b60e1b2a8d87478e9f69431"
     },
     {
       "file": "operation-clause-registry.json",
@@ -116886,7 +116886,7 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:20345486907cfe807d2515deec6b2dc27058992dc0b5804d1d531cfd113caf7f"
+      "digest": "sha256:a2779cb3d2d61dbe27f149e2835a3ba2ec145ac5a958414bafd9e25e7f00951c"
     }
   ],
   "openapi": {

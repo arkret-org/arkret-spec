@@ -47,7 +47,7 @@ Event canonical bytes、operation canonical body、HTTP wire bytes 是三个独�
 
 #### 2.1.2 JSON operation canonical body（8 MiB）
 
-在 schema validation 前执行有界 parse，在需要 transcript/JCS时再测 canonical body。更小 operation上限优先。
+在 schema validation 前执行有界 parse，在需要 transcript/JCS时再测 canonical body。更小 operation上限优先。跨站 MLS 转发按完整正文计入 base64url 材料、Event 与生产者证据；超过本预算时以 `payload_too_large` 拒绝，正文在预算内才执行材料成员校验。
 
 #### 2.1.3 HTTP wire message content（16 MiB）
 

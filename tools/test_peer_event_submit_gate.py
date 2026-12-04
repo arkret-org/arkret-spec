@@ -542,5 +542,69 @@ class PeerEventSubmitGateTest(unittest.TestCase):
         self.assert_red(widen_source, "mls_add_claim_source must bind only")
 
 
+class MlsMaterialBudgetTest(unittest.TestCase):
+    def setUp(self):
+        fixture = read(gate.FIXTURE.with_name("federation-authority-forward-mls-material-fixture.json"))
+        self.case = next(case for case in fixture["cases"] if case["name"] == "member_length_bounds_the_carrier")
+        self.variants = {variant["name"]: variant for variant in self.case["variants"]}
+        self.points = {point["id"]: point for point in fixture["decision_points"]}
+        self.case_index = fixture["cases"].index(self.case)
+        self.member_limit = 4 * 1024**2
+        self.body_limit = 8 * 1024**2
+        self.wire_limit = 16 * 1024**2
+        self.baseline = self.case["baseline_max_canonical_body_bytes"]
+
+    @staticmethod
+    def encoded_size(decoded):
+        return (decoded * 4 + 2) // 3
+
+    def assert_http_rejection(self, variant, point, code):
+        index = self.case["variants"].index(variant)
+        self.assertIn(f"/cases/{self.case_index}/variants/{index}", self.points[point]["reject"])
+        self.assertEqual(variant["operation_id"], "ak.self.events.command.submit.v1")
+        self.assertEqual(variant["event_kind"], "ak.mls.genesis")
+        expected = variant["expected"]
+        self.assertEqual(expected["decision"], "reject")
+        self.assertEqual(expected["error_code"], code)
+        self.assertIsNone(expected["reason_code"])
+        self.assertEqual(expected["rejected_by"], "governance_station")
+        self.assertIs(expected["forwarded"], True)
+        self.assertEqual((expected["realm_commits"], expected["public_blobs"]), (0, 0))
+
+    def test_local_shape_at_inclusive_limit(self):
+        variant = self.variants["both_members_at_the_bound"]
+        self.assertEqual(variant["operation"], "material_shape")
+        self.assertEqual(variant["expected"]["decision"], "accept")
+        properties = read(gate.SCHEMA)["$defs"]["mls_group_state_material"]["properties"]
+        for member in ("group_info", "ratchet_tree"):
+            self.assertEqual(variant["decoded_bytes"][member], self.member_limit)
+            encoded = self.encoded_size(self.member_limit)
+            self.assertEqual(variant["expected"]["encoded_chars"][member], encoded)
+            self.assertEqual(properties[member + "_base64url"]["maxLength"], encoded)
+        self.assertEqual(variant["expected"]["decoded_total"], 2 * self.member_limit)
+
+    def test_single_member_overflow_fits_complete_forward(self):
+        self.assertGreater(self.baseline, 0)
+        self.assertLessEqual(self.baseline, 1024**2)  # Includes the entire signed Event.
+        for member in ("group_info", "ratchet_tree"):
+            with self.subTest(member=member):
+                variant = self.variants[member + "_one_byte_over"]
+                sizes = variant["carried_decoded_bytes"]
+                self.assertEqual(sizes, {member: self.member_limit + 1})
+                # The baseline already includes the other exported member and all wrappers.
+                self.assertLessEqual(self.baseline + self.encoded_size(sizes[member]), self.body_limit)
+                self.assert_http_rejection(variant, "member_bound", "schema_violation")
+
+    def test_operation_overflow_fits_wire_with_valid_member_lengths(self):
+        variant = self.variants["both_members_at_bound_exceed_operation_budget"]
+        sizes = variant["carried_decoded_bytes"]
+        self.assertEqual(sizes, dict(group_info=self.member_limit, ratchet_tree=self.member_limit))
+        encoded = sum(self.encoded_size(size) for size in sizes.values())
+        self.assertGreater(encoded, self.body_limit)
+        self.assertLessEqual(self.baseline + encoded, self.wire_limit)
+        self.assert_http_rejection(variant, "operation_body_budget", "payload_too_large")
+        self.assertEqual(variant["expected"]["http_status"], 413)
+
+
 if __name__ == "__main__":
     unittest.main()

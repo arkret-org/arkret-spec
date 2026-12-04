@@ -45,8 +45,8 @@ Commit replica，经 scan 已保存 Commit 后的重放补写 Welcome 并返回 
 `ak.vector.keypackage.recipient_claim_read.v1` MUST 证明：`ak.self.keys.keypackages.read.claim.v1` 只向 claim record
 的 exact endpoint 返回逐字节相同的原 claim outcome，其它情形统一 `keypackage_unknown`，接收端读取并验证 receipt 后才
 解密。`ak.vector.federation.authority_forward_mls_material.v1` MUST证明：跨站Genesis、普通Member及获准External Commit经`authority_forward`携
-`mls_group_state_material` 经原签refs、RFC GroupInfo／external_pub及exact post-context／tree核验后与winning Commit原子保存；缺失／多余、成员超过 5592406 字符为 `schema_violation`，摘要不符为
-`digest_mismatch`，均零写入；两个成员各自的上限已蕴含 8388608 bytes 的响应上限，不另设合计拒绝。三者分别由
+`mls_group_state_material` 经原签refs、RFC GroupInfo／external_pub及exact post-context／tree核验后与winning Commit原子保存；在请求满足通用大小预算时，缺失／多余、成员超过 5592406 字符为 `schema_violation`，摘要不符为
+`digest_mismatch`，均零写入；局部材料形状允许两个成员各取上限。逐成员越界用例保留另一成员原件，使完整转发通过预算检查。另以两个合规成员构造 canonical 正文超过 8 MiB、wire 未超过 16 MiB 的转发，治理端须先返回 HTTP 413 `payload_too_large`，零写入。三者分别由
 `mls-cross-station-welcome-replication-fixture.json`、`keypackage-recipient-claim-read-fixture.json` 与
 `federation-authority-forward-mls-material-fixture.json` 的可执行用例承载。
 

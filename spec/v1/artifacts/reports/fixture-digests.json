@@ -234,7 +234,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/federation-authority-forward-mls-material-fixture.json",
-      "sha256": "92c4376fe8e1746893e66e0f60a8718000b9f935e74b5f08d5f2710639f37df4"
+      "sha256": "97a6052949c43c8a4e498f6d60bc07635cec51ab16a866f811d35806d4ba7c30"
     },
     {
       "path": "spec/v1/artifacts/fixtures/federation-idempotency-key-revoke-fixture.json",

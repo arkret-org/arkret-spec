@@ -687,9 +687,11 @@ self submit 进入转发队列前从本地 Blob 存储取两份原始字节并�
 该成员对`ak.mls.genesis`的event_submission及每份`ak.mls.commit`的mls_submission均必带，
 包括普通Member与获准的恢复External Commit；其它Event、atomic及replication分支禁带。
 同站接纳读取本地Blob，执行完全相同的字节、RFC及耐久验证。
-两个成员各自至多 5592406 个 unpadded base64url 字符，即解码后每份至多 4194304 bytes，两份合计因而不会超过
-`ak.peer.mls.read.group_state_material.v1` 的 8388608 bytes 响应上限；任一成员超长或不是 canonical unpadded base64url 均为
-`schema_violation`，本载体没有另外的合计上限检查。治理 Station 在任何写入前解码两份字节，按 ref 内嵌 suite 重算 digest，
+两个成员各自至多 5592406 个 unpadded base64url 字符，即解码后每份至多 4194304 bytes，两份解码后的字节合计至多 8388608 bytes。
+成员均取上限时，局部材料形状合法。完整转发请求仍适用 scalability-constraints §2.1 的独立预算：签名 Event 至多 1 MiB，
+非流式 HTTP content 至多 16 MiB，含编码材料和证据的完整 canonical operation body 至多 8 MiB。
+正文超预算时在 schema 校验前返回 `payload_too_large`；通过预算检查后，任一成员超长或编码不规范才返回
+`schema_violation`。两类拒绝均零写入。治理 Station 在任何写入前解码两份字节，按 ref 内嵌 suite 重算 digest，
 与原producer签名的Genesis／Commit payload ref逐字比较，不符以`digest_mismatch`零写入。
 Genesis按§5.1.1验证epoch 0；Commit先沿exact accepted base完成原RFC握手验证，再独立验证新GroupInfo签名、
 所含external_pub及同epoch tree，完整GroupContext原字节和tree必须与该winning transition的post-state一致。

@@ -85,7 +85,7 @@
     },
     {
       "id": "member_bound",
-      "requirement": "Each member is at most 5592406 canonical unpadded base64url characters; a longer or non-canonical member is schema_violation with zero writes, and two members at the bound decode to exactly the 8388608-byte response bound, so there is no separate aggregate refusal.",
+      "requirement": "Both members at their inclusive limits pass material_shape. On a forward within all request budgets, an overlong or non-canonical member yields schema_violation before digest checks, with zero writes.",
       "accept": [
         "/cases/4/variants/0"
       ],
@@ -93,6 +93,16 @@
         "/cases/4/variants/1",
         "/cases/4/variants/2",
         "/cases/4/variants/3"
+      ]
+    },
+    {
+      "id": "operation_body_budget",
+      "requirement": "The complete canonical peer submit body must fit in 8 MiB before member validation. Two individually in-bound members can exceed this budget under the 16 MiB wire ceiling. Governance rejects with HTTP 413 payload_too_large and zero writes.",
+      "accept": [
+        "/cases/0/variants/0"
+      ],
+      "reject": [
+        "/cases/4/variants/4"
       ]
     },
     {
@@ -354,7 +364,7 @@
     },
     {
       "name": "member_length_bounds_the_carrier",
-      "given": "each member is at most 5592406 unpadded base64url characters, 4194304 decoded bytes, so a full pair decodes to exactly the 8388608-byte ak.peer.mls.read.group_state_material.v1 response bound and no aggregate bound applies",
+      "given": "For HTTP variants start with a valid one-leaf Genesis authority_forward, including its signed Event, evidence and both original materials. Use compact canonical JSON as the HTTP content. The complete unmodified forward must fit in 65536 bytes (fixture setup). Change only the named carried material lengths, retaining every unlisted member's exact exported bytes. Measure the complete Event, canonical operation body and wire content after substitution. The material_shape variant checks only the local carrier.",
       "variants": [
         {
           "name": "both_members_at_the_bound",
@@ -377,8 +387,7 @@
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "carried_decoded_bytes": {
-            "group_info": 4194305,
-            "ratchet_tree": 4194304
+            "group_info": 4194305
           },
           "expected": {
             "decision": "reject",
@@ -395,7 +404,6 @@
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "carried_decoded_bytes": {
-            "group_info": 4194304,
             "ratchet_tree": 4194305
           },
           "expected": {
@@ -422,8 +430,28 @@
             "realm_commits": 0,
             "public_blobs": 0
           }
+        },
+        {
+          "name": "both_members_at_bound_exceed_operation_budget",
+          "operation_id": "ak.self.events.command.submit.v1",
+          "event_kind": "ak.mls.genesis",
+          "carried_decoded_bytes": {
+            "group_info": 4194304,
+            "ratchet_tree": 4194304
+          },
+          "expected": {
+            "decision": "reject",
+            "error_code": "payload_too_large",
+            "reason_code": null,
+            "rejected_by": "governance_station",
+            "forwarded": true,
+            "realm_commits": 0,
+            "public_blobs": 0,
+            "http_status": 413
+          }
         }
-      ]
+      ],
+      "baseline_max_canonical_body_bytes": 65536
     },
     {
       "name": "addressed_bytes_must_be_the_epoch_zero_public_state",
