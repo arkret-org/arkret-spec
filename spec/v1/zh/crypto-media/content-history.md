@@ -1097,6 +1097,10 @@ fresh ephemeral产生fresh AEAD key，旧端持有旧R／旧SSK也不能打开�
 - 新 runtime 凭已激活的原配对授权领取本次库存和获准的 Agent 材料，对自己实际恢复的内容及相应 cleanup 自签进度。不得要求它读取受托设备专读的原件，不得将保管者的摘要转签为 runtime 已恢复全部 PCR 的声明。保管者也不能代替 runtime 确认内容可用。
 - 站点将保管者完成事实与运行端完成事实绑定同一 Agent、替换授权和冻结切点。只收到其中一项时保留该项进度；两项均满足及清理终局成立才能对外报告整个 episode 完成。身份配对可先完成。恢复无需主人再次批准、旧端在线或先安装新端 MLS leaf。原治理归属、旧端永久隔离及逐群收尾条件沿 §6、§10 执行。
 
+两条完成记录都经普通私密 Event 提交。受托设备的记录使用 agent_custodian_recovery，actor_id 是 Agent，executed_by 是原 provision 指定的当前主人，authorization_ref 是原 controller_authorization_ref。verified_event_count 覆盖从创世至 pcr_cut 的原件；sealed_manifest_ref 指向交给这一个替换实例的密封清单。受托记录不声明运行端状态。恢复准备资源在受托记录接纳且清单可领取后提供 agent_delivery，包含受托记录的精确 Commit 引用和该清单的 Blob 引用。即使可交付内容为空，两条引用仍不可省略。取得清单无需接收端获得完整 PCR 的读取资格。
+
+新 Agent 运行端使用 agent_runtime_recovery 记录，其 custodian_commit 必须命中该次准备资源。restored_event_count 只计算在此清单中获准且已实际恢复的不同内容原件，不计私有控制原件；全部确认及群收尾完成后才签 ready。运行端签名和旧设备自恢复签名均无 executed_by 或 authorization_ref。历史已接纳记录沿原语义解释，不得将其转换成新受托证明。
+
 检查点pending必须cleanup_completed=false，带inventory_blob_ref、replacement、固定pcr_cut，不得带cleanup_blob_ref或
 cleanup_inventory_digest；ready则必须cleanup_completed=true、带完整cleanup引用与摘要。完整 PCR 的 coverage 摘要与恢复计数属于实际核对 PCR 的一方。
 允许多个后继检查点，但同一恢复episode的replacement／inventory／pcr_cut不变；只接受同current授权实例的连续进度，

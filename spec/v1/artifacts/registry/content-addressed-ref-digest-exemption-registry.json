@@ -560,6 +560,37 @@
       },
       "preimage": "SHA-256 over the complete canonical private first-leaf or replacement authorization including its random nonce and any target signature.",
       "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.content_encryption_agent_custodian_recovery_coverage_head_digest.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/content-encryption.schema.json",
+        "json_path": "$.$defs.agent_custodian_recovery.properties",
+        "digest_field": "coverage_head_digest",
+        "content_addressed_refs": [
+          "sealed_manifest_ref"
+        ]
+      },
+      "preimage": "SHA-256 of the final chained coverage page for the original private PCR cut. The manifest reference addresses the separate sealed delivery to the replacement.",
+      "spec_anchor": "spec/v1/zh/crypto-media/content-history.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.content_encryption_agent_runtime_recovery_cleanup_inventory_digest.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/content-encryption.schema.json",
+        "json_path": "$.$defs.agent_runtime_recovery.properties",
+        "digest_field": "cleanup_inventory_digest",
+        "content_addressed_refs": [
+          "inventory_blob_ref",
+          "cleanup_blob_ref"
+        ]
+      },
+      "preimage": "SHA-256 of UTF8(ak.content.cleanup_inventory.v1 followed by LF) concatenated with JCS(cleanup_inventory); Blob ref commits only raw JCS without the required domain prefix.",
+      "spec_anchor": "spec/v1/zh/crypto-media/content-history.md"
     }
   ]
 }

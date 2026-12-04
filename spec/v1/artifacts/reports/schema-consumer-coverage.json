@@ -47,7 +47,7 @@
       "outbound": 66,
       "prose": 100,
       "prose_only": 2,
-      "schema_reference": 167,
+      "schema_reference": 168,
       "startup_compile": 231,
       "vectors": 108
     },
@@ -1753,6 +1753,7 @@
       "file": "schemas/content-encryption.schema.json",
       "consumers": {
         "outbound": "exact",
+        "schema_reference": "fragment",
         "startup_compile": "exact"
       },
       "wire_covered": true,

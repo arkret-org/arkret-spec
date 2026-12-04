@@ -34,6 +34,37 @@ class ContentHistoryContractTest(unittest.TestCase):
         for malformed in (None, public[:-1], public + "="):
             self.invalid(attestation, {"kind": "self_asserted", "recipient_hpke_key_base64url": malformed})
 
+    def test_agent_custodian_and_runtime_sign_distinct_recovery_facts(self):
+        schema = "event-payload.schema.json#/$defs/mls_history_recovery_payload"
+        runtime = copy.deepcopy(self.fixture["recovery_checkpoint"])
+        runtime["replacement"]["endpoint"] = {
+            "kind": "agent_runtime",
+            "verification_method": "did:web:agent.example#runtime",
+        }
+        owner = {
+            "replacement": runtime["replacement"],
+            "pcr_cut": runtime["pcr_cut"],
+            "coverage_head_digest": runtime.pop("coverage_head_digest"),
+            "verified_event_count": "3",
+            "sealed_manifest_ref": runtime["inventory_blob_ref"],
+        }
+        runtime["custodian_commit"] = copy.deepcopy(runtime["pcr_cut"])
+        runtime["custodian_commit"]["stream_position"] = runtime["pcr_cut"]["stream_position"] + 1
+        runtime["restored_event_count"] = "0"
+        self.validate(schema, owner)
+        self.validate(schema, runtime)
+        preparation = {k: runtime[k] for k in ("pcr_cut", "replacement", "inventory_blob_ref")}
+        preparation.update(state="prepared", agent_delivery={
+            "custodian_commit": runtime["custodian_commit"], "sealed_manifest_ref": owner["sealed_manifest_ref"],
+        })
+        discovery = "content-encryption.schema.json#/$defs/recovery_preparation"
+        self.validate(discovery, preparation)
+        self.invalid(discovery, {**preparation, "state": "pending"})
+        self.invalid(discovery, {**preparation, "replacement": self.fixture["recovery_checkpoint"]["replacement"]})
+        self.invalid(schema, {**owner, "state": "ready"})
+        self.invalid(schema, {**runtime, "coverage_head_digest": owner["coverage_head_digest"]})
+        self.invalid(schema, {**owner, "replacement": self.fixture["recovery_checkpoint"]["replacement"]})
+
     @classmethod
     def setUpClass(cls):
         docs = [json.loads(path.read_text(encoding="utf-8")) for path in (ART / "schemas").glob("*.schema.json")]

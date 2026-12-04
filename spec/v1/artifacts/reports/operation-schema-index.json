@@ -8669,7 +8669,8 @@
           "state",
           "replacement",
           "pcr_cut",
-          "inventory_blob_ref"
+          "inventory_blob_ref",
+          "agent_delivery"
         ],
         "closed": true
       }

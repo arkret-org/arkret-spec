@@ -4977,19 +4977,44 @@
             "$ref": "./event-payload.schema.json#/$defs/mls_history_recovery_payload"
           }
         },
-        "not": {
-          "anyOf": [
-            {
+        "if": {
+          "properties": {
+            "payload": {
               "required": [
-                "executed_by"
-              ]
-            },
-            {
-              "required": [
-                "authorization_ref"
+                "verified_event_count"
               ]
             }
+          },
+          "required": [
+            "payload"
           ]
+        },
+        "then": {
+          "required": [
+            "executed_by",
+            "authorization_ref"
+          ],
+          "properties": {
+            "authorization_ref": {
+              "$ref": "#/$defs/did_delegation_ref"
+            }
+          }
+        },
+        "else": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "executed_by"
+                ]
+              },
+              {
+                "required": [
+                  "authorization_ref"
+                ]
+              }
+            ]
+          }
         }
       }
     },
@@ -10352,6 +10377,184 @@
                       "executed_by",
                       "authorization_ref"
                     ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ak.mls.history_recovery",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/if/properties/kind",
+                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/if/properties/kind",
+                  "values": [
+                    "ak.mls.history_recovery"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "allOf": [
+                      {
+                        "properties": {
+                          "payload": {
+                            "properties": {
+                              "replacement": {
+                                "properties": {
+                                  "endpoint": {
+                                    "properties": {
+                                      "kind": {
+                                        "const": "agent_runtime",
+                                        "x-arkret-value-ownership": {
+                                          "class": "owned_symbol",
+                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                          "values": [
+                                            "agent_runtime"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "kind"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "endpoint"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "replacement"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "payload"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "executed_by",
+                          "authorization_ref"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "allOf": [
+                            {
+                              "not": {
+                                "required": [
+                                  "executed_by"
+                                ]
+                              }
+                            },
+                            {
+                              "not": {
+                                "required": [
+                                  "authorization_ref"
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "allOf": [
+                      {
+                        "not": {
+                          "required": [
+                            "executed_by"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": [
+                            "authorization_ref"
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "allOf": [
+                            {
+                              "properties": {
+                                "payload": {
+                                  "properties": {
+                                    "replacement": {
+                                      "properties": {
+                                        "endpoint": {
+                                          "properties": {
+                                            "kind": {
+                                              "const": "agent_runtime",
+                                              "x-arkret-value-ownership": {
+                                                "class": "owned_symbol",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                                "values": [
+                                                  "agent_runtime"
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "endpoint"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "replacement"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "payload"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "executed_by",
+                                "authorization_ref"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
                   }
                 ]
               }

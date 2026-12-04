@@ -11221,7 +11221,17 @@
       "$ref": "./content-encryption.schema.json#/$defs/history_request"
     },
     "mls_history_recovery_payload": {
-      "$ref": "./content-encryption.schema.json#/$defs/history_recovery"
+      "oneOf": [
+        {
+          "$ref": "./content-encryption.schema.json#/$defs/history_recovery"
+        },
+        {
+          "$ref": "./content-encryption.schema.json#/$defs/agent_custodian_recovery"
+        },
+        {
+          "$ref": "./content-encryption.schema.json#/$defs/agent_runtime_recovery"
+        }
+      ]
     },
     "sidecar_member_state_payload": {
       "type": "object",
