@@ -282,6 +282,7 @@
         "ak.self.keys.backups.command.issue_delete_challenge.v1",
         "ak.self.keys.backups.command.issue_unlock_challenge.v1",
         "ak.self.keys.backups.resource.delete.v1",
+        "ak.self.mls.content_recovery.command.stage_manifest.v1",
         "ak.self.mls.content_recovery.resource.get.v1",
         "ak.self.keys.keypackages.read.disposal.v1",
         "ak.self.mls.command.issue_join_receipt.v1"
@@ -3717,6 +3718,22 @@
       }
     },
     {
+      "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
+      "http": "PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "typed_response",
+      "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_write",
+      "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_address",
+      "idempotency_mechanism": "canonical_hash",
+      "canonical_hash_input": "full_body",
+      "retry_safe": true,
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+      },
+      "notes": "Stage the exact recipient-sealed bytes under the already prepared Agent replacement authorization. Only the current original Human custodian device qualifies through the same native episode as the preparation read. The response identifies the actual stored bytes by content address. Repeating the same write is idempotent. A write alone does not publish a locator or attest recovery. Once admitted, the custodian commit fixes the immutable recipient delivery. Other readers, including an ordinary Agent runtime, cannot stage material."
+    },
+    {
       "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
       "http": "GET /_arkret/self/mls/content-recoveries/{authorization_event_ref}",
       "body_class": "non_streaming_json",
@@ -5315,6 +5332,10 @@
         },
         {
           "operation_id": "ak.self.mls.command.reconcile_recovery_scope.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
           "binding_kind": "http_json"
         },
         {

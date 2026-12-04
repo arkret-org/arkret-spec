@@ -807,10 +807,10 @@
       "target_event_kinds": [
         "ak.mls.history_recovery"
       ],
-      "profile": null,
+      "profile": "ak.profile.principal_control_realm.v1",
       "event_mapping_kind": "same_name",
-      "subject_only": true,
-      "notes": "Subject-only current native replacement endpoint in its own PCR; signed proof must equal inventory replacement key. Private control metadata allowed while MLS cleanup is pending, never business plaintext or cross-subject delegation."
+      "notes": "The sole delegated branch is the verified history record signed by the current native controller Device in its Agent PCR under the immutable custody provision. Replacement-authored progress uses its current native endpoint and the immutable recovery episode. Neither branch is grantable to another actor.",
+      "root_control_only": true
     },
     {
       "action": "ak.mls.history_request",

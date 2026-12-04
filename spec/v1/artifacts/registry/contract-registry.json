@@ -8586,14 +8586,42 @@
         "verb_form": "not_applicable",
         "wire_scope": "durable_event",
         "reducer_input": false,
-        "payload": "Exact replacement-endpoint-signed private PCR recovery checkpoint after the independent identity unit. Binds immutable inventory and cleanup Blobs; never modifies the pre-signed RecoveryReceipt or grants membership.",
+        "payload": "Signed private PCR recovery progress. The current Agent custodian records verified control history under the existing native delegation. The replacement signs its own restoration and cleanup.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/mls_history_recovery_payload",
         "id_source": "not_an_object_id",
         "effect_ownership": {
           "kind": "durable_fact_no_current_projection",
           "defined_in": "zh/crypto-media/content-history.md"
         },
-        "admission": "self_authored_proof"
+        "admission": "conditional",
+        "admission_variants": [
+          {
+            "when": {
+              "top_level_fields_present": [
+                "executed_by",
+                "authorization_ref"
+              ],
+              "payload_path": "replacement.endpoint.kind",
+              "const": "agent_runtime"
+            },
+            "admission": "capability_gated"
+          },
+          {
+            "when": {
+              "top_level_fields_absent": [
+                "executed_by",
+                "authorization_ref"
+              ]
+            },
+            "admission": "self_authored_proof"
+          },
+          {
+            "when": {
+              "otherwise": true
+            },
+            "admission": "deny"
+          }
+        ]
       }
     ],
     "actor_private_contracts": {
@@ -13078,6 +13106,7 @@
           "ak.self.keys.backups.command.issue_delete_challenge.v1",
           "ak.self.keys.backups.command.issue_unlock_challenge.v1",
           "ak.self.keys.backups.resource.delete.v1",
+          "ak.self.mls.content_recovery.command.stage_manifest.v1",
           "ak.self.mls.content_recovery.resource.get.v1",
           "ak.self.keys.keypackages.read.disposal.v1",
           "ak.self.mls.command.issue_join_receipt.v1"
@@ -16513,6 +16542,22 @@
         }
       },
       {
+        "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
+        "http": "PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_write",
+        "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_address",
+        "idempotency_mechanism": "canonical_hash",
+        "canonical_hash_input": "full_body",
+        "retry_safe": true,
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        },
+        "notes": "Stage the exact recipient-sealed bytes under the already prepared Agent replacement authorization. Only the current original Human custodian device qualifies through the same native episode as the preparation read. The response identifies the actual stored bytes by content address. Repeating the same write is idempotent. A write alone does not publish a locator or attest recovery. Once admitted, the custodian commit fixes the immutable recipient delivery. Other readers, including an ordinary Agent runtime, cannot stage material."
+      },
+      {
         "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
         "http": "GET /_arkret/self/mls/content-recoveries/{authorization_event_ref}",
         "body_class": "non_streaming_json",
@@ -18114,6 +18159,10 @@
             "binding_kind": "http_json"
           },
           {
+            "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
+            "binding_kind": "http_json"
+          },
+          {
             "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
             "binding_kind": "http_json"
           },
@@ -19303,10 +19352,10 @@
         "target_event_kinds": [
           "ak.mls.history_recovery"
         ],
-        "profile": null,
+        "profile": "ak.profile.principal_control_realm.v1",
         "event_mapping_kind": "same_name",
-        "subject_only": true,
-        "notes": "Subject-only current native replacement endpoint in its own PCR; signed proof must equal inventory replacement key. Private control metadata allowed while MLS cleanup is pending, never business plaintext or cross-subject delegation."
+        "notes": "The sole delegated branch is the verified history record signed by the current native controller Device in its Agent PCR under the immutable custody provision. Replacement-authored progress uses its current native endpoint and the immutable recovery episode. Neither branch is grantable to another actor.",
+        "root_control_only": true
       },
       {
         "action": "ak.mls.history_request",

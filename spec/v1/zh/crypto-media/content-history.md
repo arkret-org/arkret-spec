@@ -91,7 +91,7 @@ coverage按256项以内不可变页串联，从genesis至独立验证的cut逐�
 未完成页均不能宣称完整。可复算的旧清单不证明最新；current／nonce／authority资格必须独立验证。
 
 coverage是既有committed Event scan／get及其原签protection的可重建派生索引，不是第二个历史权威或
-未登记的上传／读取API。服务在原接纳事务保存该索引；恢复端按独立验证的cut扫描全部原件重建并核对
+未登记的上传／读取API。服务在原接纳事务保存该索引；由 §11.2 指定的 PCR 核对方按独立验证的 cut 扫描全部原件，重建并核对
 相同覆盖关系。缓存页可丢弃重建，原件／blob／根及其来源证明不可缺失；不能以缓存清单代替原件验证。
 
 ### 3.1 跨Station的根保管来源（normative）
@@ -584,6 +584,11 @@ recovery_policy_ref／recipient_key_ref在该custodian的accepted policy中解�
 按该原签批准上传，随后才接受首个依赖加密内容／profile，最后执行真正runtime pairing。
 不预写runtime key授权，不让服务端持有R；任何准备失败不得接受依赖内容。
 Controller可信客户端用自己的24词解Agent备份，仅将获准Agent根密封给经pairing批准的新runtime。
+需要领取密封材料时，候选 runtime 在本地生成独立的 X25519 接收密钥并保留私钥，公开部分使用既有配对请求的
+`runtime_attestation.recipient_hpke_key_base64url`。候选持钥证明已有的 runtime_key_binding_digest 覆盖完整
+attestation；主人签署的 key-authorize 保留同一 attestation。受托端从本次实际获准的原件取接收公钥。
+配对码、开放状态响应、旧实例公钥和未获准候选都不能指定收件人。该密钥只用于交付已获准的 Agent 材料，
+不改变控制历史读取资格。其缺席不影响身份配对；没有密封接收公钥时不得声称已交付需要恢复的密钥。
 24词、backup私钥、Human其它scope及DID root不进入runtime。新runtime使用该同一fresh签名key接续原group。
 旧runtime授权以完整supersedes／activation fence替换，不能套Human Device generation或创建新Agent。
 
@@ -619,7 +624,7 @@ Agent runtime supersedes 则只清理相应 Agent endpoints，保留合法 contr
 两类恢复的原件来源、fresh PoP、库存／exact base CAS、本群旧密钥排除及新根隔离规则均须满足。
 recovery_source、producer fact 和 roster 公钥绑定实际签名者，并通过完整原 Event／Commit
 保留 Agent 资源 Actor 与 executed_by 的原签关系，不添加另一种身份或把 Human fact 伪装为 Agent。
-Agent 自己的 history_recovery 检查点仍由对应 replacement runtime 自签，controller 不能冒签。
+Agent 自己的 history_recovery 检查点由获批的 replacement runtime 自签，只声明该端获准并实际恢复的内容与相应安全收尾。Agent 控制历史由 §8.2 的当前受托设备核对；两项完成责任见 §11.2。
 
 
 保留R意味着该epoch可恢复，不能同时声称逐条key密码销毁或MLS原生逐消息FS。
@@ -1056,7 +1061,7 @@ own Station按既有本episode三态结果及其分支原生来源完成验收�
 当前episode每项仍须自身合法三态结果及全部相关前序义务已满足，不能以满足记录代替其cleanup结果；原生来源未知时不得ready。
 群业务按本群获胜安全切面独立恢复。个人义务核销不得清除不相关 Actor、scope／genesis、无因果链或覆盖不足的恢复记录。
 
-ready仍要求PCR全部原件实际恢复且完整库存各项有有效rekeyed／removed／terminated结果；原缓存历史不可远程抹除。
+整个恢复实例完成时，§11.2 指定的持有方须分别完成 PCR 核对及获准内容恢复，完整库存各项须有有效的 rekeyed／removed／terminated 结果。原缓存历史不可远程抹除。
 该安全收尾不承诺24词恢复普通群全部历史；原retention与读取权限不变。声明支持本内容恢复策略的owning Station／governor
 须实现上述登记命令与合同；schema／签名KAT／reference模型不证明native RFC、物理import、事务耐久或生产支持。
 
@@ -1086,8 +1091,28 @@ fresh ephemeral产生fresh AEAD key，旧端持有旧R／旧SSK也不能打开�
 
 ### 11.2 进度原件与私密物料的读取
 
-检查点pending必须cleanup_completed=false，带inventory_blob_ref、replacement、固定pcr_cut和实际coverage摘要，不得带cleanup_blob_ref或
-cleanup_inventory_digest；ready则必须cleanup_completed=true、带完整cleanup引用与摘要，并且所有原历史实际解密验证完成。
+对于 Human 自恢复，同一替换设备核对自己的完整 PCR 和内容。对于用户管理的 Agent，以下责任按实际持有者分别成立：
+
+- 当前 controller 受托设备沿 §8.2 读取该 Agent 从创世至本次固定 pcr_cut（含）的完整原件，按 §11 构建 coverage，实际核对保护内容和备份。完整私有控制原件仅由既有受托资格读取。主人设备在接纳替换授权后自动办理；仅凭配对批准不能声称已核对覆盖该批准的 Commit。
+- 新 runtime 凭已激活的原配对授权领取本次库存和获准的 Agent 材料，对自己实际恢复的内容及相应 cleanup 自签进度。不得要求它读取受托设备专读的原件，不得将保管者的摘要转签为 runtime 已恢复全部 PCR 的声明。保管者也不能代替 runtime 确认内容可用。
+- 站点将保管者完成事实与运行端完成事实绑定同一 Agent、替换授权和冻结切点。只收到其中一项时保留该项进度；两项均满足及清理终局成立才能对外报告整个 episode 完成。身份配对可先完成。恢复无需主人再次批准、旧端在线或先安装新端 MLS leaf。原治理归属、旧端永久隔离及逐群收尾条件沿 §6、§10 执行。
+
+两条完成记录都经普通私密 Event 提交。受托设备的记录使用 agent_custodian_recovery，actor_id 是 Agent，executed_by 是原 provision 指定的当前主人，authorization_ref 是原 controller_authorization_ref。verified_event_count 覆盖从创世至 pcr_cut 的原件；sealed_manifest_ref 指向交给这一个替换实例的密封清单。受托记录不声明运行端状态。恢复准备资源在受托记录接纳且清单可领取后提供 agent_delivery，包含受托记录的精确 Commit 引用和该清单的 Blob 引用。即使可交付内容为空，两条引用仍不可省略。取得清单无需接收端获得完整 PCR 的读取资格。
+
+受托设备经 `PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest` 写入已为该次获批接收密钥密封的原始字节。写入沿用准备读取中原主人当前设备的资格，按原生替换授权定位，仅适用于已准备的 Agent 实例。站点按解码后实际字节的 SHA-256 返回 sealed_manifest_ref。相同字节可安全重试；暂存本身不能改变完成状态。站点在受托 Event 接纳事务中匹配同一实例已保存的字节及地址，固定该引用后才允许获批端以既有私密 Blob GET 领取。普通 Blob 发布或已知散列不能代替这一交付。
+
+密封使用已有 RFC 9180 base mode X25519/HKDF-SHA256/ChaCha20Poly1305，info 为 UTF-8 的 `ak.self.mls.content_recovery.command.stage_manifest.v1`，AAD 为 `[replacement,pcr_cut]` 的 JCS。写入字节为 32 字节 enc 后接 ciphertext（含 tag），用获批 attestation 的接收公钥密封。即使稍后取得受托 Commit，开封仍使用同一个冻结上下文。开封后逐项恢复才能确认内容可用。
+
+密封明文为 UTF-8 JCS 编码的 `content-encryption.schema.json#/$defs/agent_recovery_manifest`。无条目时明文字节为 `[]`。每项只含 `source`（既有 committed_event_ref）、`content_path`（§4 从不可变原 Event 起算的 RFC 6901 路径）和 `root`（§3 的 content_epoch_root）。同一原件的正文、加密 metadata、附件按需分别列项。写端按 event_id、再按 content_path 的 UTF-8 字节升序排列；同一 Event 和路径仅列一次。
+
+受托写端从已核实、向本次 Agent 仍可披露的业务原件选择全部获准恢复的受保护字段，取该字段原有 protection 与 §6、§8 获准的匹配备份根。只有对整个根具有既有领取资格时才交付该根。清单不承载 controller 专读原件、备份私钥或 MLS 成员状态。读端以 source 的四个坐标定位已按既有规则验证的原件，可复用本端留存；缺失时通过已有的 `GET /_arkret/self/committed-events/{event_id}` 取得有权读取的完整原件，并与 source 的 event_id、commit_id、stream_ref、stream_position 匹配。source 本身不授予披露权。首次交付不依赖旧 runtime 在线、群内 history_request 或新 MLS leaf。当前不得披露的原件不属于交付集合；暂时取不到本应交付的原件或根时，写端不得以省略条目代替交付，读端也不得计为完成。
+
+读端按原件的 content_path、原有 root_context、root_ref 和 §2、§4 的解密规则恢复并留存该字段；附件沿既有描述符与 Blob 读取规则恢复。某个 source 的全部清单字段都成功恢复后，restored_event_count 才按其 event_id 计一条。一个原件含多个字段、重读或中断重试均不重复计数。尚缺必需字段时该原件计零，episode 保持 pending。此处沿用原有原件、内容及群收尾条件。
+
+新 Agent 运行端使用 agent_runtime_recovery 记录，其 custodian_commit 必须命中该次准备资源。restored_event_count 只计算在此清单中获准且已实际恢复的不同内容原件，不计私有控制原件；全部确认及群收尾完成后才签 ready。运行端签名和旧设备自恢复签名均无 executed_by 或 authorization_ref。历史已接纳记录沿原语义解释，不得将其转换成新受托证明。
+
+检查点pending必须cleanup_completed=false，带inventory_blob_ref、replacement、固定pcr_cut，不得带cleanup_blob_ref或
+cleanup_inventory_digest；ready则必须cleanup_completed=true、带完整cleanup引用与摘要。完整 PCR 的 coverage 摘要与恢复计数属于实际核对 PCR 的一方。
 允许多个后继检查点，但同一恢复episode的replacement／inventory／pcr_cut不变；只接受同current授权实例的连续进度，
 不以较新时间戳、别的设备或旧episode的ready覆盖当前pending。Episode由replacement authorization Event唯一绑定，
 不添加第二版本／profile。current holder经既有PCR scan/get找自己的该实例原件；Agent的current controller可依§8.2读取，
@@ -1145,8 +1170,7 @@ replacement及pcr_cut不可重绑，prepared不得退回pending。重复GET返�
 `prepared`不表示历史已解密、External／Remove已完成或客户端history-ready。客户端取得并核原JCS Blob、
 带域inventory摘要与当前episode绑定后，即可按§11.2提交自己的pending进度；pending不以全部历史已到齐为前提。
 ready须按分支逐项验证：rekeyed核相应原件／名册、accepted RFC与充分Root备份；removed／terminated仅核§10.1
-窄原生证明及合法交付，不要求已失权scope的完整名册，也不由该证明获得业务历史。个人原PCR全部历史／coverage
-恢复及全库存终局仍是ready的必要条件，原RecoveryReceipt不变。
+窄原生证明及合法交付，不要求已失权scope的完整名册，也不由该证明获得业务历史。Human 自恢复由替换设备核对完整 PCR；Agent 由受托设备核对完整 PCR，新端核对本次交付的内容。站点只有在相应持有方完成并且全部库存收尾后才能报告整体完成，原 RecoveryReceipt 不变。
 若完整原生census证明从未激活任何MLS scope，inventory.entries和对应cleanup.scope_cleanups可都为空；
-仍须保存真实私密preimage并完成PCR全历史／coverage核验。已激活但无内容或无旧leaf的群必须保留真实entry，
+仍须保存真实私密preimage并由 §11.2 指定的持有者完成各自核验。空群库存不能代替受托设备核对 PCR 控制历史，也不要求 runtime 为未交付给它的原件签字。已激活但无内容或无旧leaf的群必须保留真实entry，
 不得为凑非空数组伪造Genesis、leaf、External或winning Remove，也不得以schema／摘要能接受空数组证明库存完整。

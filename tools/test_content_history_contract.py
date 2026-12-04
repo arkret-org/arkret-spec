@@ -26,6 +26,148 @@ ART = ROOT / "spec/v1/artifacts"
 
 
 class ContentHistoryContractTest(unittest.TestCase):
+    def test_agent_pairing_recovery_recipient_uses_the_history_request_key_shape(self):
+        attestation = "event-payload.schema.json#/$defs/agent_key_authorize_payload/properties/runtime_attestation"
+        self.validate(attestation, {"kind": "self_asserted"})
+        public = self._history_request()["recipient_hpke_key_base64url"]
+        self.validate(attestation, {"kind": "self_asserted", "recipient_hpke_key_base64url": public})
+        for malformed in (None, public[:-1], public + "="):
+            self.invalid(attestation, {"kind": "self_asserted", "recipient_hpke_key_base64url": malformed})
+
+    def test_agent_custodian_and_runtime_sign_distinct_recovery_facts(self):
+        schema = "event-payload.schema.json#/$defs/mls_history_recovery_payload"
+        runtime = copy.deepcopy(self.fixture["recovery_checkpoint"])
+        runtime["replacement"]["endpoint"] = {
+            "kind": "agent_runtime",
+            "verification_method": "did:web:agent.example#runtime",
+        }
+        owner = {
+            "replacement": runtime["replacement"],
+            "pcr_cut": runtime["pcr_cut"],
+            "coverage_head_digest": runtime.pop("coverage_head_digest"),
+            "verified_event_count": "3",
+            "sealed_manifest_ref": runtime["inventory_blob_ref"],
+        }
+        runtime["custodian_commit"] = copy.deepcopy(runtime["pcr_cut"])
+        runtime["custodian_commit"]["stream_position"] = runtime["pcr_cut"]["stream_position"] + 1
+        runtime["restored_event_count"] = "0"
+        self.validate(schema, owner)
+        self.validate(schema, runtime)
+        preparation = {k: runtime[k] for k in ("pcr_cut", "replacement", "inventory_blob_ref")}
+        preparation.update(state="prepared", agent_delivery={
+            "custodian_commit": runtime["custodian_commit"], "sealed_manifest_ref": owner["sealed_manifest_ref"],
+        })
+        discovery = "content-encryption.schema.json#/$defs/recovery_preparation"
+        self.validate(discovery, preparation)
+        self.invalid(discovery, {**preparation, "state": "pending"})
+        self.invalid(discovery, {**preparation, "replacement": self.fixture["recovery_checkpoint"]["replacement"]})
+        # Exercise the Event kind's admission shape separately from the payload sum.
+        envelope = "event-envelope.schema.json#/allOf/141"
+        event = {"kind": "ak.mls.history_recovery", "payload": runtime}
+        controller = copy.deepcopy(owner["replacement"]["actor_id"])
+        controller["account_id"]["principal_id"] = "ak:did_core:web:controller.example"
+        delegation = {"executed_by": controller,
+                      "authorization_ref": "did:web:controller.example#agent-control"}
+        self.validate(envelope, event)
+        self.invalid(envelope, {**event, **delegation})
+        owner_event = {**event, "payload": owner}
+        self.invalid(envelope, owner_event)
+        self.validate(envelope, {**owner_event, **delegation})
+        self.invalid(envelope, {**owner_event, **delegation,
+                                "authorization_ref": runtime["pcr_cut"]["event_id"]})
+        self.invalid(schema, {**owner, "state": "ready"})
+        self.invalid(schema, {**runtime, "coverage_head_digest": owner["coverage_head_digest"]})
+        self.invalid(schema, {**owner, "replacement": self.fixture["recovery_checkpoint"]["replacement"]})
+
+    def _agent_preparation(self):
+        checkpoint = self.fixture["recovery_checkpoint"]
+        replacement = copy.deepcopy(checkpoint["replacement"])
+        replacement["endpoint"] = {"kind": "agent_runtime", "verification_method": "did:web:agent.example#runtime"}
+        # The replacement authorization and the old business message are distinct originals.
+        authorization = replacement["authorization_event_ref"]
+        pcr_cut = {"event_id": authorization, "commit_id": "ak:realm_commit:" + b64(b"\x01" + b"P" * 32),
+                   "stream_ref": {"kind": "realm", "realm_id": "ak:realm:" + b64(b"\x01" + b"R" * 32)},
+                   "stream_position": 3}
+        return replacement, pcr_cut
+
+    def test_agent_manifest_writer_matches_wire_vector(self):
+        replacement, cut = self._agent_preparation()
+        original = self.fixture["kat"]["source_event"]
+        backup = self.fixture["root_backup"]["plaintext"]["items"]
+        roots = {item["root_ref"]: item for item in backup if item["item_kind"] == "content_epoch_root"}
+        source = self.fixture["hpke_grant"]["grant"]["history_cut"]
+        self.assertEqual(original["event_id"], source["event_id"])
+        entries = []
+        for field, envelope in sorted(original["payload"].items()):
+            ref = envelope["encryption_context"]["root_ref"]
+            entries.append({"source": source, "content_path": "/payload/" + field, "root": roots[ref]})
+        schema = "content-encryption.schema.json#/$defs/agent_recovery_manifest"
+        self.validate(schema, entries)
+        self.validate(schema, [])
+        self.invalid(schema, {"items": entries})
+        recipient = X25519PrivateKey.from_private_bytes(bytes.fromhex(self.fixture["hpke_grant"]["recipient_private_hex"]))
+        public = recipient.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        sealed = hpke_seal(bytes(range(32)), public, b"ak.self.mls.content_recovery.command.stage_manifest.v1",
+                           jcs(entries), jcs([replacement, cut]))
+        vector = Path(__file__).with_name("agent-recovery-manifest-kat.b64")
+        self.assertEqual(b64(sealed), vector.read_text().strip())
+
+    def test_agent_manifest_reader_recovers_one_old_message(self):
+        replacement, cut = self._agent_preparation()
+        sealed = unb64(Path(__file__).with_name("agent-recovery-manifest-kat.b64").read_text().strip())
+        secret = bytes.fromhex(self.fixture["hpke_grant"]["recipient_private_hex"])
+        plain = hpke_open(secret, sealed, b"ak.self.mls.content_recovery.command.stage_manifest.v1",
+                          jcs([replacement, cut]))
+        entries = json.loads(plain)
+        self.assertEqual(jcs(entries), plain)
+        self.validate("content-encryption.schema.json#/$defs/agent_recovery_manifest", entries)
+        # This table stands for an existing qualified committed-original read.
+        message_ref = self.fixture["hpke_grant"]["grant"]["history_cut"]
+        originals = {jcs(message_ref): self.fixture["kat"]["source_event"]}
+        producer = self.fixture["kat"]["content_context"]["producer"]
+
+        def recover(originals, stored):
+            required = set()
+            for entry in entries:
+                source, path = entry["source"], entry["content_path"]
+                location = (source["event_id"], path)
+                required.add(location)
+                original = originals.get(jcs(source))
+                if original is None or location in stored:
+                    continue
+                field = path.split("/")[2]
+                envelope = original["payload"][field]
+                header = envelope["encryption_context"]
+                root = entry["root"]
+                seed = unb64(root["root_base64url"])
+                self.assertEqual(root_ref(seed, root["root_context"]), header["root_ref"])
+                context = {"root_context": root["root_context"], "root_ref": header["root_ref"],
+                           "purpose": "event_body", "encryption_scheme": envelope["encryption_scheme"],
+                           "encryption_algorithm": "aes128_gcm", "producer": producer,
+                           "content_key_salt": header["content_key_salt"]}
+                key = content_key(seed, context)
+                self.assertEqual(key_commitment(key, context), header["key_commitment"])
+                try:
+                    stored[location] = AESGCM(key).decrypt(bytes(12), unb64(envelope["ciphertext"]),
+                                                          aad(original, envelope, context))
+                except InvalidTag:
+                    continue
+            missing = {event for event, path in required - stored.keys()}
+            return len({event for event, path in required} - missing)
+
+        stored = {}
+        other_commit = {**message_ref, "stream_position": message_ref["stream_position"] + 1}
+        self.assertEqual(recover({jcs(other_commit): originals[jcs(message_ref)]}, stored), 0)
+        damaged = copy.deepcopy(originals)
+        damaged[jcs(message_ref)]["payload"]["encrypted_metadata"]["ciphertext"] = b64(bytes(16))
+        self.assertEqual(recover(damaged, stored), 0)
+        self.assertEqual(recover(originals, stored), 1)
+        self.assertEqual(recover(originals, stored), 1)
+        self.assertEqual(stored, {
+            (message_ref["event_id"], "/payload/encrypted_content"): bytes.fromhex(self.fixture["kat"]["plaintext_hex"]),
+            (message_ref["event_id"], "/payload/encrypted_metadata"): bytes.fromhex(self.fixture["metadata_kat"]["plaintext_hex"]),
+        })
+
     @classmethod
     def setUpClass(cls):
         docs = [json.loads(path.read_text(encoding="utf-8")) for path in (ART / "schemas").glob("*.schema.json")]
@@ -793,6 +935,19 @@ class ContentHistoryContractTest(unittest.TestCase):
         activated["entries"][0]["old_leaves"] = []
         self.assertNotEqual(inventory_digest(inventory), inventory_digest(activated))
         with self.assertRaises(ValueError): cleanup_digest(activated, [])
+
+    def test_private_manifest_write_selects_no_controller_or_recipient(self):
+        registry = json.loads((ART / "registry/operation-registry.json").read_text(encoding="utf-8"))
+        op = next(row for row in registry["operations"] if row["operation_id"] ==
+                  "ak.self.mls.content_recovery.command.stage_manifest.v1")
+        self.assertEqual(op["http"], "PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest")
+        self.assertTrue(op["retry_safe"])
+        schema = "content-encryption.schema.json#/$defs/sealed_manifest_write"
+        body = {"sealed_bytes_base64url": "AQID"}
+        self.validate(schema, body)
+        for field in ("controller", "replacement", "recipient_hpke_key_base64url", "sealed_manifest_ref"):
+            self.invalid(schema, {**body, field: "other"})
+        self.invalid(schema, {})
 
     def test_preparation_registry_exposes_only_a_private_existing_authorization_lookup(self):
         registry = json.loads((ART / "registry/contract-registry.json").read_text(encoding="utf-8"))["operation_registry"]

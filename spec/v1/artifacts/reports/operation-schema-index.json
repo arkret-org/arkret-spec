@@ -8655,6 +8655,32 @@
       }
     },
     {
+      "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
+      "success_shape_kind": "typed_response",
+      "request": {
+        "schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_write",
+        "schema_kind": "object",
+        "required": [
+          "sealed_bytes_base64url"
+        ],
+        "properties": [
+          "sealed_bytes_base64url"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_address",
+        "schema_kind": "object",
+        "required": [
+          "sealed_manifest_ref"
+        ],
+        "properties": [
+          "sealed_manifest_ref"
+        ],
+        "closed": true
+      }
+    },
+    {
       "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
       "success_shape_kind": "typed_response",
       "response": {
@@ -8669,7 +8695,8 @@
           "state",
           "replacement",
           "pcr_cut",
-          "inventory_blob_ref"
+          "inventory_blob_ref",
+          "agent_delivery"
         ],
         "closed": true
       }

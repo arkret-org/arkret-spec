@@ -2220,6 +2220,16 @@
       "codes": []
     },
     {
+      "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
+      "http_alias": "PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest",
+      "operation_specific": [
+        "not_found",
+        "revision_unavailable"
+      ],
+      "description": "Stage the exact recipient-sealed bytes under the already prepared Agent replacement authorization. Only the current original Human custodian device qualifies through the same native episode as the preparation read. The response identifies the actual stored bytes by content address. Repeating the same write is idempotent. A write alone does not publish a locator or attest recovery. Once admitted, the custodian commit fixes the immutable recipient delivery. Other readers, including an ordinary Agent runtime, cannot stage material.",
+      "codes": []
+    },
+    {
       "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
       "http_alias": "GET /_arkret/self/mls/content-recoveries/{authorization_event_ref}",
       "operation_specific": [

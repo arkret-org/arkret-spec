@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:d2dea436a7ed86ecb85cb88d33e7189db3e72b6a87ad2b154837e2a248b25f39",
+  "contract_digest": "sha256:45ac95340fd2e12ec20c2aa3c512ac88766afd8bb59dc2ea9ac9f99b64a13f2f",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -34786,6 +34786,9 @@
               },
               "inventory_blob_ref": {
                 "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+              },
+              "agent_delivery": {
+                "$ref": "#/$defs/agent_recovery_delivery"
               }
             },
             "additionalProperties": false,
@@ -34842,6 +34845,23 @@
                           }
                         }
                       }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "agent_delivery"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "state": {
+                      "$ref": "#/$defs/recovery_preparation/allOf/0/if/properties/state"
+                    },
+                    "replacement": {
+                      "$ref": "#/$defs/agent_custodian_recovery/properties/replacement"
                     }
                   }
                 }
@@ -35938,6 +35958,156 @@
             },
             "additionalProperties": false,
             "description": "Current-governor signed delivery of one immutable historical proof. It certifies native proof and monotone fence retention/import at delivery, binds the exact fresh origin authorization, challenge, stable intent and recipient Station, and never rewrites the original proof. Signature domain: ak.mls.scope_retirement_delivery.v1 plus LF and JCS(attestation without signature). Freshness applies at receipt, not as a global completion lease."
+          },
+          "agent_custodian_recovery": {
+            "type": "object",
+            "required": [
+              "replacement",
+              "pcr_cut",
+              "coverage_head_digest",
+              "verified_event_count",
+              "sealed_manifest_ref"
+            ],
+            "properties": {
+              "replacement": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/endpoint"
+                  },
+                  {
+                    "properties": {
+                      "endpoint": {
+                        "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/1"
+                      }
+                    }
+                  }
+                ]
+              },
+              "pcr_cut": {
+                "$ref": "#/$defs/history_recovery/properties/pcr_cut"
+              },
+              "coverage_head_digest": {
+                "$ref": "#/$defs/history_recovery/properties/coverage_head_digest"
+              },
+              "verified_event_count": {
+                "$ref": "#/$defs/history_recovery/properties/restored_event_count"
+              },
+              "sealed_manifest_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+              }
+            },
+            "additionalProperties": false
+          },
+          "agent_runtime_recovery": {
+            "type": "object",
+            "required": [
+              "state",
+              "pcr_cut",
+              "restored_event_count",
+              "cleanup_completed",
+              "inventory_blob_ref",
+              "replacement",
+              "custodian_commit"
+            ],
+            "properties": {
+              "state": {
+                "$ref": "#/$defs/history_recovery/properties/state"
+              },
+              "pcr_cut": {
+                "$ref": "#/$defs/history_recovery/properties/pcr_cut"
+              },
+              "restored_event_count": {
+                "$ref": "#/$defs/history_recovery/properties/restored_event_count"
+              },
+              "cleanup_inventory_digest": {
+                "$ref": "#/$defs/history_recovery/properties/cleanup_inventory_digest"
+              },
+              "cleanup_completed": {
+                "$ref": "#/$defs/history_recovery/properties/cleanup_completed"
+              },
+              "inventory_blob_ref": {
+                "$ref": "#/$defs/history_recovery/properties/inventory_blob_ref"
+              },
+              "cleanup_blob_ref": {
+                "$ref": "#/$defs/history_recovery/properties/cleanup_blob_ref"
+              },
+              "replacement": {
+                "$ref": "#/$defs/agent_custodian_recovery/properties/replacement"
+              },
+              "custodian_commit": {
+                "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+              }
+            },
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "$ref": "#/$defs/history_recovery/allOf/0"
+              }
+            ]
+          },
+          "agent_recovery_delivery": {
+            "type": "object",
+            "required": [
+              "custodian_commit",
+              "sealed_manifest_ref"
+            ],
+            "properties": {
+              "custodian_commit": {
+                "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+              },
+              "sealed_manifest_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+              }
+            },
+            "additionalProperties": false
+          },
+          "sealed_manifest_write": {
+            "type": "object",
+            "required": [
+              "sealed_bytes_base64url"
+            ],
+            "properties": {
+              "sealed_bytes_base64url": {
+                "$ref": "./public-key.schema.json#/$defs/base64url"
+              }
+            },
+            "additionalProperties": false
+          },
+          "sealed_manifest_address": {
+            "type": "object",
+            "required": [
+              "sealed_manifest_ref"
+            ],
+            "properties": {
+              "sealed_manifest_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+              }
+            },
+            "additionalProperties": false
+          },
+          "agent_recovery_manifest": {
+            "description": "JCS plaintext sealed by the Agent history custodian. One authorized original field and its authorized epoch root per entry. See content-history section 11.2.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source",
+                "content_path",
+                "root"
+              ],
+              "properties": {
+                "source": {
+                  "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+                },
+                "content_path": {
+                  "$ref": "#/$defs/key_selector/oneOf/0/properties/content_path"
+                },
+                "root": {
+                  "$ref": "#/$defs/content_epoch_root"
+                }
+              },
+              "additionalProperties": false
+            }
           }
         }
       }
@@ -51594,19 +51764,44 @@
                   "$ref": "./event-payload.schema.json#/$defs/mls_history_recovery_payload"
                 }
               },
-              "not": {
-                "anyOf": [
-                  {
+              "if": {
+                "properties": {
+                  "payload": {
                     "required": [
-                      "executed_by"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "authorization_ref"
+                      "verified_event_count"
                     ]
                   }
+                },
+                "required": [
+                  "payload"
                 ]
+              },
+              "then": {
+                "required": [
+                  "executed_by",
+                  "authorization_ref"
+                ],
+                "properties": {
+                  "authorization_ref": {
+                    "$ref": "#/$defs/did_delegation_ref"
+                  }
+                }
+              },
+              "else": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "executed_by"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "authorization_ref"
+                      ]
+                    }
+                  ]
+                }
               }
             }
           },
@@ -56972,6 +57167,184 @@
                     }
                   ]
                 }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "ak.mls.history_recovery",
+                      "x-arkret-value-ownership": {
+                        "class": "namespaced_symbol",
+                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/if/properties/kind",
+                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/if/properties/kind",
+                        "values": [
+                          "ak.mls.history_recovery"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "anyOf": [
+                    {
+                      "allOf": [
+                        {
+                          "allOf": [
+                            {
+                              "properties": {
+                                "payload": {
+                                  "properties": {
+                                    "replacement": {
+                                      "properties": {
+                                        "endpoint": {
+                                          "properties": {
+                                            "kind": {
+                                              "const": "agent_runtime",
+                                              "x-arkret-value-ownership": {
+                                                "class": "owned_symbol",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                                "values": [
+                                                  "agent_runtime"
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "endpoint"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "replacement"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "payload"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "executed_by",
+                                "authorization_ref"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "not": {
+                            "anyOf": [
+                              {
+                                "allOf": [
+                                  {
+                                    "not": {
+                                      "required": [
+                                        "executed_by"
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "not": {
+                                      "required": [
+                                        "authorization_ref"
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "allOf": [
+                            {
+                              "not": {
+                                "required": [
+                                  "executed_by"
+                                ]
+                              }
+                            },
+                            {
+                              "not": {
+                                "required": [
+                                  "authorization_ref"
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "not": {
+                            "anyOf": [
+                              {
+                                "allOf": [
+                                  {
+                                    "properties": {
+                                      "payload": {
+                                        "properties": {
+                                          "replacement": {
+                                            "properties": {
+                                              "endpoint": {
+                                                "properties": {
+                                                  "kind": {
+                                                    "const": "agent_runtime",
+                                                    "x-arkret-value-ownership": {
+                                                      "class": "owned_symbol",
+                                                      "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                                      "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                                      "values": [
+                                                        "agent_runtime"
+                                                      ]
+                                                    }
+                                                  }
+                                                },
+                                                "required": [
+                                                  "kind"
+                                                ]
+                                              }
+                                            },
+                                            "required": [
+                                              "endpoint"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "replacement"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "payload"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "executed_by",
+                                      "authorization_ref"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -58286,6 +58659,10 @@
                   "attestation_ref": {
                     "$ref": "./common-ids.schema.json#/$defs/blob_ref",
                     "description": "Optional content-addressed reference to exact external verifiable attestation bytes (TEE quote, SLSA provenance, etc.). Its embedded suite and digest are the sole wire commitment to that material."
+                  },
+                  "recipient_hpke_key_base64url": {
+                    "$ref": "./content-encryption.schema.json#/$defs/history_request/properties/recipient_hpke_key_base64url",
+                    "description": "Fresh X25519 public key of this runtime for receiving approved Agent recovery material. Bound by the existing runtime-key possession transcript and accepted controller authorization. Presence confers no right to material."
                   }
                 },
                 "additionalProperties": false
@@ -68733,7 +69110,17 @@
             "$ref": "./content-encryption.schema.json#/$defs/history_request"
           },
           "mls_history_recovery_payload": {
-            "$ref": "./content-encryption.schema.json#/$defs/history_recovery"
+            "oneOf": [
+              {
+                "$ref": "./content-encryption.schema.json#/$defs/history_recovery"
+              },
+              {
+                "$ref": "./content-encryption.schema.json#/$defs/agent_custodian_recovery"
+              },
+              {
+                "$ref": "./content-encryption.schema.json#/$defs/agent_runtime_recovery"
+              }
+            ]
           },
           "sidecar_member_state_payload": {
             "type": "object",
@@ -116738,15 +117125,15 @@
     },
     {
       "file": "content-addressed-ref-digest-exemption-registry.json",
-      "digest": "sha256:a96e1e16ada619bb04bdfa5b43bcc3a4c6ad08c0a23bc3aa5bc3be302dd5be1b"
+      "digest": "sha256:784186e8cc006309facadf00bcd7da800fd311774d7b9ca9c2013beb846a3ffc"
     },
     {
       "file": "content-encryption-registry.json",
-      "digest": "sha256:d01282f2c0f881f7d9d18d5c36a925096acc75011349fb733e37198996a34b59"
+      "digest": "sha256:f4a7439991919d9f8d802abdb2362b731d109658949507c6808fcb4d8059c21c"
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:b163b6b2bf9e070f1eb899624e5e9f662408155d5d4d662b7dd00728cd239a90"
+      "digest": "sha256:4839c0d74b35077fdec53cd03edd4597c9ed4b6e209b40890706f085542c7903"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -116810,7 +117197,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:27a9defdfa3d4795ba9489a9ae808f5e592d595ec80bdcc1542d2e01c671ec9b"
+      "digest": "sha256:7bf544c54541af02638cda4d88bdf4be59b14cb46f945f0223cbb7b9d7fc6d81"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -117823,6 +118210,12 @@
         },
         "RelationQuery": {
           "$ref": "../schemas/query.schema.json#/$defs/relation_query"
+        },
+        "SealedManifestAddress": {
+          "$ref": "../schemas/content-encryption.schema.json#/$defs/sealed_manifest_address"
+        },
+        "SealedManifestWrite": {
+          "$ref": "../schemas/content-encryption.schema.json#/$defs/sealed_manifest_write"
         },
         "SearchRequestBody": {
           "$ref": "../schemas/query.schema.json#/$defs/search_request_body"
@@ -124138,6 +124531,88 @@
                 "application/json": {
                   "schema": {
                     "$ref": "#/components/schemas/ContentRecoveryPreparation"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Unknown, unauthorized, fenced or old-episode selector (not_found).",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Accepted source or required durable material is unavailable (revision_unavailable).",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest": {
+        "put": {
+          "operationId": "ak.self.mls.content_recovery.command.stage_manifest",
+          "parameters": [
+            {
+              "name": "Arkret-Operation",
+              "in": "header",
+              "required": true,
+              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
+              "schema": {
+                "type": "string",
+                "const": "ak.self.mls.content_recovery.command.stage_manifest.v1",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1mls~1content-recoveries~1{authorization_event_ref}~1manifest/put/parameters/0/schema",
+                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1mls~1content-recoveries~1{authorization_event_ref}~1manifest/put/parameters/0/schema",
+                  "values": [
+                    "ak.self.mls.content_recovery.command.stage_manifest.v1"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "authorization_event_ref",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "$ref": "#/components/schemas/EventId"
+              }
+            }
+          ],
+          "security": [
+            {
+              "SessionGrantAuth": [],
+              "DpopProof": []
+            }
+          ],
+          "summary": "Stage recipient-sealed material for the current owner's Agent replacement.",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SealedManifestWrite"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Content address of the exact privately staged bytes.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/SealedManifestAddress"
                   }
                 }
               }

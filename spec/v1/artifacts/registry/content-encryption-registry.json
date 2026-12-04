@@ -21,6 +21,7 @@
       "content_label": "ak.content-v1",
       "backup_item_schema_ref": "schemas/content-encryption.schema.json#/$defs/content_epoch_root",
       "history_grant_schema_ref": "schemas/content-encryption.schema.json#/$defs/history_grant",
+      "agent_recovery_manifest_plaintext_schema_ref": "schemas/content-encryption.schema.json#/$defs/agent_recovery_manifest",
       "pcr_full_history_recovery": true,
       "mutation": "create_locked",
       "normative_ref": "zh/crypto-media/content-history.md"
