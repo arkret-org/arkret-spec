@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:6f08146ad6a1c199c57a2c5ed7b8431d647c3218fd9164fc3698a5b59e3dbb4d",
+  "contract_digest": "sha256:d1fbe207e1dff4d2caff1979d13601163262f4b84fd69701d59244706f55328e",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -58286,6 +58286,10 @@
                   "attestation_ref": {
                     "$ref": "./common-ids.schema.json#/$defs/blob_ref",
                     "description": "Optional content-addressed reference to exact external verifiable attestation bytes (TEE quote, SLSA provenance, etc.). Its embedded suite and digest are the sole wire commitment to that material."
+                  },
+                  "recipient_hpke_key_base64url": {
+                    "$ref": "./content-encryption.schema.json#/$defs/history_request/properties/recipient_hpke_key_base64url",
+                    "description": "Fresh X25519 public key of this runtime for receiving approved Agent recovery material. Bound by the existing runtime-key possession transcript and accepted controller authorization. Presence confers no right to material."
                   }
                 },
                 "additionalProperties": false

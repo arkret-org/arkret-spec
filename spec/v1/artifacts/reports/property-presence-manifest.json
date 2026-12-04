@@ -13,10 +13,10 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10863,
+    "total_properties": 10864,
     "total_schema_documents": 171,
     "by_presence_class": {
-      "optional": 2454,
+      "optional": 2455,
       "optional_defaulted": 43,
       "required": 7697,
       "required_nullable": 384,
@@ -8501,6 +8501,7 @@
         "/$defs/agent_key_authorize_payload/properties/runtime_attestation": "optional",
         "/$defs/agent_key_authorize_payload/properties/runtime_attestation/properties/attestation_ref": "optional",
         "/$defs/agent_key_authorize_payload/properties/runtime_attestation/properties/kind": "required",
+        "/$defs/agent_key_authorize_payload/properties/runtime_attestation/properties/recipient_hpke_key_base64url": "optional",
         "/$defs/agent_key_authorize_payload/properties/runtime_attestation/properties/software": "optional",
         "/$defs/agent_key_authorize_payload/properties/runtime_attestation/properties/version": "optional",
         "/$defs/agent_key_authorize_payload/properties/supersedes": "optional",

@@ -26,6 +26,14 @@ ART = ROOT / "spec/v1/artifacts"
 
 
 class ContentHistoryContractTest(unittest.TestCase):
+    def test_agent_pairing_recovery_recipient_uses_the_history_request_key_shape(self):
+        attestation = "event-payload.schema.json#/$defs/agent_key_authorize_payload/properties/runtime_attestation"
+        self.validate(attestation, {"kind": "self_asserted"})
+        public = self._history_request()["recipient_hpke_key_base64url"]
+        self.validate(attestation, {"kind": "self_asserted", "recipient_hpke_key_base64url": public})
+        for malformed in (None, public[:-1], public + "="):
+            self.invalid(attestation, {"kind": "self_asserted", "recipient_hpke_key_base64url": malformed})
+
     @classmethod
     def setUpClass(cls):
         docs = [json.loads(path.read_text(encoding="utf-8")) for path in (ART / "schemas").glob("*.schema.json")]
