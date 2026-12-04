@@ -260,10 +260,7 @@
           "enum": [
             "object_is_owned_by_actor",
             "actor_is_assignee",
-            "actor_is_responsible",
-            "actor_is_guardian",
             "actor_is_controller",
-            "object_in_actor_container",
             "object_is_unencrypted",
             "object_is_encrypted",
             "always",
@@ -276,10 +273,7 @@
             "values": [
               "object_is_owned_by_actor",
               "actor_is_assignee",
-              "actor_is_responsible",
-              "actor_is_guardian",
               "actor_is_controller",
-              "object_in_actor_container",
               "object_is_unencrypted",
               "object_is_encrypted",
               "always",

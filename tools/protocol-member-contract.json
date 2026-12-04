@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:893b7fef0a2503bad1a600f0a8b17eea798599a25e50b2199ecdff423d97bb18",
+  "contract_digest": "sha256:9883d728895c933bda741b22c06a0fbfa0171c59faa61400f1edaf9f4e95a053",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -70115,10 +70115,7 @@
                 "enum": [
                   "object_is_owned_by_actor",
                   "actor_is_assignee",
-                  "actor_is_responsible",
-                  "actor_is_guardian",
                   "actor_is_controller",
-                  "object_in_actor_container",
                   "object_is_unencrypted",
                   "object_is_encrypted",
                   "always",
@@ -70131,10 +70128,7 @@
                   "values": [
                     "object_is_owned_by_actor",
                     "actor_is_assignee",
-                    "actor_is_responsible",
-                    "actor_is_guardian",
                     "actor_is_controller",
-                    "object_in_actor_container",
                     "object_is_unencrypted",
                     "object_is_encrypted",
                     "always",
