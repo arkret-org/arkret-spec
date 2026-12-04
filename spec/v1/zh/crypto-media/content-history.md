@@ -1101,6 +1101,8 @@ fresh ephemeral产生fresh AEAD key，旧端持有旧R／旧SSK也不能打开�
 
 受托设备经 `PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest` 写入已为该次获批接收密钥密封的原始字节。写入沿用准备读取中原主人当前设备的资格，按原生替换授权定位，仅适用于已准备的 Agent 实例。站点按解码后实际字节的 SHA-256 返回 sealed_manifest_ref。相同字节可安全重试；暂存本身不能改变完成状态。站点在受托 Event 接纳事务中匹配同一实例已保存的字节及地址，固定该引用后才允许获批端以既有私密 Blob GET 领取。普通 Blob 发布或已知散列不能代替这一交付。
 
+密封使用已有 RFC 9180 base mode X25519/HKDF-SHA256/ChaCha20Poly1305，info 为 UTF-8 的 `ak.self.mls.content_recovery.command.stage_manifest.v1`，AAD 为 `[replacement,pcr_cut]` 的 JCS。写入字节为 32 字节 enc 后接 ciphertext（含 tag），用获批 attestation 的接收公钥密封。即使稍后取得受托 Commit，开封仍使用同一个冻结上下文。开封后逐项恢复才能确认内容可用。
+
 新 Agent 运行端使用 agent_runtime_recovery 记录，其 custodian_commit 必须命中该次准备资源。restored_event_count 只计算在此清单中获准且已实际恢复的不同内容原件，不计私有控制原件；全部确认及群收尾完成后才签 ready。运行端签名和旧设备自恢复签名均无 executed_by 或 authorization_ref。历史已接纳记录沿原语义解释，不得将其转换成新受托证明。
 
 检查点pending必须cleanup_completed=false，带inventory_blob_ref、replacement、固定pcr_cut，不得带cleanup_blob_ref或
