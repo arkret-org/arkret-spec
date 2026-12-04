@@ -61,6 +61,20 @@ class ContentHistoryContractTest(unittest.TestCase):
         self.validate(discovery, preparation)
         self.invalid(discovery, {**preparation, "state": "pending"})
         self.invalid(discovery, {**preparation, "replacement": self.fixture["recovery_checkpoint"]["replacement"]})
+        # Exercise the Event kind's admission shape separately from the payload sum.
+        envelope = "event-envelope.schema.json#/allOf/141"
+        event = {"kind": "ak.mls.history_recovery", "payload": runtime}
+        controller = copy.deepcopy(owner["replacement"]["actor_id"])
+        controller["account_id"]["principal_id"] = "ak:did_core:web:controller.example"
+        delegation = {"executed_by": controller,
+                      "authorization_ref": "did:web:controller.example#agent-control"}
+        self.validate(envelope, event)
+        self.invalid(envelope, {**event, **delegation})
+        owner_event = {**event, "payload": owner}
+        self.invalid(envelope, owner_event)
+        self.validate(envelope, {**owner_event, **delegation})
+        self.invalid(envelope, {**owner_event, **delegation,
+                                "authorization_ref": runtime["pcr_cut"]["event_id"]})
         self.invalid(schema, {**owner, "state": "ready"})
         self.invalid(schema, {**runtime, "coverage_head_digest": owner["coverage_head_digest"]})
         self.invalid(schema, {**owner, "replacement": self.fixture["recovery_checkpoint"]["replacement"]})
