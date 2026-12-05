@@ -85,7 +85,7 @@ Bot／Ghost 创建批准完整 Service 原签 ak.realm.actor.create Event，签�
 
 Station **MUST** 在返回 pending 前耐久固定 request id、候选 canonical digest、请求人、scope、management operation、
 ownership/provision、controller join、候选 Agent join意图、installation/epoch、当前 Policy revisions、原 interaction／Profile revision、原签范围及 expires_at。
-申请 TTL **MUST** 不超过 24 hours；创建还受 authoring request 更短期限限制；Policy 变化或任一绑定变化使未消费批准 superseded，
+申请 TTL **MUST** 不超过 24 hours 且受命中规则 `max_age_seconds` 上界约束。对受管 Bot／Ghost 创建候选，时窗分三个时点严格判定：① **首次登记审批（`management_review.command.request`）** MUST 在 `now < authoring_request.expires_at` 且 `now < create_event.payload.expires_at`（≤ 5 minutes）均成立时完成，任一已过期则拒绝登记且零写入；② **登记后存续与决定（`decide`）** 由本审批记录自身的 `expires_at`／`max_age_seconds` 及冻结治理依据未 `superseded` 决定，初始 5 分钟 `authoring_request`／候选窗口不再截断已登记待决审批；③ **最终业务接纳（`ak.realm.actor.create`）** 在核实精确命中仍有效（`approved`、未过期、未 `superseded`、未消费）的审批记录后放行初始 `payload.expires_at` 门，但仍按本节末段在同一接纳事务重验全部当前权限与 quota。Policy 变化或任一绑定变化使未消费批准 superseded，
 不能靠新 Policy 更宽松就复活旧批准。一个请求 id 的 exact retry 返回同一 outcome；同 id 异 canonical candidate 拒绝 `duplicate_conflict`。
 同一请求人、scope、operation、候选摘要只允许一个非 terminal 申请；不同候选是不同请求，批准不得换主体、公钥、external tuple 或 scope。
 

@@ -165,6 +165,16 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "reject every cross-branch field")
 
+    def test_client_inline_material_and_peer_nested_forbid(self) -> None:
+        def drop_client_commit_material(documents: dict) -> None:
+            self.defs(documents)["client_mls_commit_submission"]["allOf"][1]["required"].remove("mls_group_state_material")
+
+        def allow_nested_peer_commit_material(documents: dict) -> None:
+            del self.defs(documents)["peer_submit_request_body"]["oneOf"][1]["properties"]["mls_submission"]
+
+        self.assert_red(drop_client_commit_material, "client_mls_commit_submission must require inline mls_group_state_material")
+        self.assert_red(allow_nested_peer_commit_material, "forbids nested mls_submission.mls_group_state_material")
+
     def test_commit_branch_material_presence_and_cross_branch_rejection(self) -> None:
         from jsonschema import Draft202012Validator
 

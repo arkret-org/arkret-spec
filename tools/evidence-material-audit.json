@@ -901,6 +901,29 @@
       "reason": "Locates the immutable historical signer evidence containing this exact device attestation; the client-facing device_key_view and the Station-to-Station peer_device_key_view carry the same reference."
     },
     {
+      "file": "mimi-operations.schema.json",
+      "key": "producer_agent_evidence",
+      "occurrences": 1,
+      "disposition": "polymorphic_container",
+      "reason": "Cross-Station MIMI original-signed message submission carries the same fresh actual-producer Agent signer dependencies as authority_forward; authority evidence never grants participation current.",
+      "material_families": [
+        "proof",
+        "attestation",
+        "transcript"
+      ]
+    },
+    {
+      "file": "mimi-operations.schema.json",
+      "key": "producer_device_evidence",
+      "occurrences": 1,
+      "disposition": "polymorphic_container",
+      "material_families": [
+        "proof",
+        "attestation"
+      ],
+      "reason": "Cross-Station MIMI original-signed message submission carries the same fresh account_device signer evidence (origin device projection attestation plus method-native Service resolution) as authority_forward so the target governance Station can verify a real Account Device producer."
+    },
+    {
       "file": "mls-creator-bootstrap-transaction-registry.json",
       "key": "evidence_source",
       "occurrences": 1,

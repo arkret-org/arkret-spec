@@ -270,7 +270,7 @@ MIMI facade 至少定义以下 canonical operation：
 | `ak.open.mimi.exchange.request_key_material.v1` | `POST /_arkret/open/mimi/key-material` | 现有 KeyPackage claim 的 MIMI 适配入口，复用原生请求、领取账本和带状态结果（§6）。 |
 | `ak.open.mimi.command.update_room.v1` | `POST /_arkret/open/mimi/strands/{strand_id}/update` | 提交或转发 room state / MLS update。 |
 | `ak.open.mimi.command.notify.v1` | `POST /_arkret/open/mimi/strands/{strand_id}/notify` | 向接收方现有获权读取路径提交短期刷新提示。 |
-| `ak.open.mimi.command.submit_message.v1` | `POST /_arkret/open/mimi/strands/{strand_id}/messages` | 提交 MIMI encrypted application message。 |
+| `ak.open.mimi.command.submit_message.v1` | `POST /_arkret/open/mimi/strands/{strand_id}/messages` | 透传参与者原签消息／反应／关系 Event 并同事务签发映射回执（§7）。 |
 | `ak.open.mimi.command.request_consent.v1` | `POST /_arkret/open/mimi/consent/request` | 请求建立跨 provider 联系或 room invite consent。 |
 | `ak.open.mimi.command.update_consent.v1` | `POST /_arkret/open/mimi/consent/update` | 提交调用方已签名的 `ak.consent.replace` Event。 |
 | `ak.open.mimi.read.identifiers.v1` | `POST /_arkret/open/mimi/identifiers/query` | 查询 connection identifier / MIMI URI 的可达性。 |
@@ -422,28 +422,20 @@ Bearer user session 只证明当前调用会话；它 MUST 与 `actor_id` 一致
 
 ## 7. Message Submission
 
-`ak.open.mimi.command.submit_message.v1` 接收 MIMI encrypted application message 后，facade MUST：
+`ak.open.mimi.command.submit_message.v1` 与 §5 `update_room`、§6 `request_key_material`、§10 `update_consent` 采用同一原签透传模型：操作幂等策略为 `canonical_hash`（`full_body`，`retry_safe = true`），接收 MIMI 房间提交与参与者原签 `event_submission`（`EventAdmissionSubmission`，允许种类仅限 `ak.message.create`、`ak.message.revise`、`ak.message.redact`、`ak.reaction.add`、`ak.reaction.remove`、`ak.relation.create`、`ak.relation.update`、`ak.relation.tombstone`）后，facade MUST：
 
-1. 验证 provider signature、room binding、destination、body digest 和重放窗口。在任何 Event 构造、提交、持久化 replay/delivery 状态或 fanout 前，MUST 从当前 accepted room binding 检查 `local_provider_role ∈ { hub, follower }`；若为 `observer`，整项 submit_message MUST 以 `mimi_observer_write_forbidden` 拒绝，且 Event、RealmCommit、current state、outbox、receipt、fanout 均为零。该 reason 的唯一生产路径是 `ak.open.mimi.command.submit_message.v1` 的 `mimi.submit_message.observer_role_guard`，由 operation registry 登记。
-2. 验证 MLS epoch、已认证 GroupInfo／GroupContext group id、`ak.mimi.room_binding.mls_group_id` 与当前 accepted `MlsGroupValue.effective_scope` 的唯一派生 group id 均匹配；任一不符按 §4.1 fail closed。
-3. 按 MLS key-access revision binding 验证：Commit 携带的 `governance_binding.key_access_revision` 与从 accepted key-access state 重算的值相同，消息 group/epoch 指向该 current winning group state；普通 Event 独立验证 producer proof，并验证 current governance Station 在接纳时解析授权实例后为它签发的 covering RealmCommit。Event 不把 Commit 或授权 basis 塞回 producer-signed bytes。
-4. 将 MIMI content container 映射为 `ak.message.create`、`ak.message.revise`、`ak.message.redact`、`ak.reaction.add`、`ak.reaction.remove` 或 `ak.relation.*`。
-5. 保留原始 MIMI envelope hash、provider id、message id 和 accepted timestamp 作为 interop metadata。
+1. 验证 provider RFC 9421 来源签名（覆盖 `MIMI-Room-URI`）、room binding、destination、body digest 和重放窗口，并校验 `Provider-ID == Source-Service-ID`。在任何提交、持久化 replay/delivery 状态或 fanout 前，MUST 从当前 accepted room binding 检查 `local_provider_role ∈ { hub, follower }`；若为 `observer`，整项 `submit_message` MUST 以 `mimi_observer_write_forbidden` 拒绝，且 Event、RealmCommit、current state、outbox、receipt、fanout 均为零。该 reason 的唯一生产路径是 `ak.open.mimi.command.submit_message.v1` 的 `mimi.submit_message.observer_role_guard`，由 operation registry 登记。
+2. 对已激活 MLS 的 E2EE room，请求 MUST 携带 `mls_group_id`；facade MUST 验证已认证 GroupInfo／GroupContext group id、`ak.mimi.room_binding.mls_group_id` 与当前 accepted `MlsGroupValue.effective_scope` 的唯一派生 group id 均逐字匹配，并核对当前 `key_access_revision`；任一不符按 §4.1 fail closed。明文 room MUST 省略 `mls_group_id`、`epoch`、`ciphertext` 与 `content_backup_source`。
+3. **闭合端点表示与跨站来源证据（normative）**：请求以 `sender_actor_id` 与闭合联合体 `sender_endpoint`（复用 `mls-welcome-delivery.schema.json#/properties/recipient_endpoint`）标识实际签名端点，禁止 `ActorId::service`：
+   - **Account Device**（Human／Organization `ActorId::account`）：`sender_endpoint = {kind: "device", device_id}`，来源 provider MUST 等于 `sender_actor_id.account_id.station_id`，且 `event.producer_proof.verification_method` 的设备片段精确匹配 `device_id`；同站（`H == G`）核本地 PCR 设备同 cut 有效，跨站（`H != G`）MUST 携带 `producer_device_evidence`（禁带 `producer_agent_evidence`）。
+   - **Personal Agent Runtime**（自有 Agent `ActorId::account`）：`sender_endpoint = {kind: "agent_runtime", verification_method}`（严禁伪造 `device_id`），来源 provider MUST 等于 `sender_actor_id.account_id.station_id`，且 `event.producer_proof.verification_method` 逐字等于 `verification_method`；同站（`H == G`）核本地 Agent PCR active lifecycle 与当前 `ak.agent.key.authorize`，跨站（`H != G`）MUST 携带 `producer_agent_evidence`（禁带 `producer_device_evidence`）。
+   - **Realm Actor Device**（受管 Bot／Ghost `ActorId::realm`）：`sender_endpoint = {kind: "device", device_id}`；因其控制流与原生根保管均在治理站 G 本地、无跨站来源包，**仅允许同站（`Provider-ID == Source-Service-ID == G`）本地核验准入，跨站（`Provider-ID != G`）MUST 零写入拒绝**，且严禁携带 `producer_device_evidence`、`producer_agent_evidence` 或 `content_backup_source`。
+4. **按实际加密槽分流密文比对与根备份来源（normative）**：按 `content-history.md` §3.1，令 `P` 为 `event_submission.event` 实际出现的已登记 `EpochContentAead` 槽投影集合：
+   - 当 `P` 非空时（E2EE room 下的 `ak.message.create`、`ak.message.revise` 与 `ak.reaction.add`／`ak.reaction.remove`）：发送端须先在归属站耐久保存当前 epoch 内容根，按 `content-history.md` §2 固定外层 `E` 并以自身已授权 MLS 叶密封对应槽位；请求外层 MUST 同时携带 `mls_group_id`、`epoch` 与 `ciphertext`，facade MUST 核对外层 `epoch`、`ciphertext` 与原签 Event 主加密槽（`encrypted_content` 或 `encrypted_payload`）及 `root_context.epoch` 逐字匹配；跨站（`H != G`）MUST 携带恰好一份 `content_backup_source`（先冻结该来源，再签 `producer_device_evidence`／`producer_agent_evidence` 以覆盖完整请求摘要，无循环依赖）。
+   - 当 `P` 为空时（包括 E2EE room 下的 `ak.message.redact` 与 `ak.relation.create`／`update`／`tombstone`，以及明文 room 的全部允许 Event）：请求外层 **MUST 省略 `ciphertext`、`epoch` 与 `content_backup_source`**（携带任一即零写入拒绝）；E2EE room 下的 `redact`／`relation.*` 仍须携带并核对 `mls_group_id`。
+   - 对全部种类，facade MUST 核对 `event.actual_signer() == sender_actor_id`，并核对 `strand_id`、目标 `message_id`、`target_ref` 或 `relation` 精确归属路径 `{strand_id}` 及其当前绑定 Realm／Strand；任何不一致均在准入前拒绝且零写入。
+5. **原字节准入与同事务映射回执（normative）**：facade **MUST NOT** 合成、改写、代签或 co-sign 参与者 Event，不存在 `mimi_provenance` 或消息 Event 上的 `service_attested` 旁路（外部非原生网络用户进 E2EE 群由 `applet-integration.md` §12 的 Ghost `RealmActor` 负责）。HTTP provider 签名只证明来源传输，不替代原 Event `producer_proof` 或转授权。facade 将原签 `event_submission` 原字节送入标准权威接纳事务签发 covering `RealmCommit`，并在**同一数据库事务内**以自身服务密钥签署并持久化 §8.1 `content_mapping_receipt`（绑定 `mimi_room_uri`、`original_envelope_digest = sha256(JCS(request))` 与 `arkret_event_id = event.event_id`）；精确重放幂等返回原接纳结果与回执，同请求哈希冲突或篡改原件零写入拒绝。
 6. 对无法确认授权、epoch、content 或 policy 的消息返回 `temporarily_unavailable`、`dependency_missing`、`capability_denied` 或 `quarantine`。
-
-**作者与外部归属（normative）**：入站映射生成的
-`ak.message.create` / `ak.message.revise` / `ak.message.redact` Event 必须由 facade
-自己的 service DID 签名，envelope `actor_id` 不得伪装成外部发送者。这三个 kind 的
-admission 是 conditional：payload 省略 `mimi_provenance` 时走普通
-`capability_gated`；携带 `mimi_provenance.provenance="mimi_facade"` 时走
-`service_attested`。`mimi_provenance` 必须同时绑定来源 provider service DID、经 §10
-consent / holder-claim 规则解析出的外部 sender actor、sender device、完整原始 submit
-envelope 的 canonical SHA-256，以及当前 accepted `ak.mimi.room_binding` Event ref。
-Reducer 必须验证 facade service 对目标 Realm/binding 的运营权限、binding 的
-provider/room/Realm/Strand/MLS group 与 current key-access revision、来源 provider proof、
-外部 sender 的 consent/membership/action 授权；revise/redact 还必须验证外部 sender 对
-目标 Message 的修改/删除权限。HTTP provider signature 只证明来源传输，不能替代 Event
-proof，也不能把外部 sender 的 authority 转授给 facade。两种 admission 分支不得同时匹配。
 
 Arkret native 客户端发送到 MIMI room 时，facade MUST 将 signed Arkret Event 转换为 MIMI message，并把 MIMI provider accepted timestamp / message id 写回可验证 receipt 或 interop metadata。不得把 MIMI provider accepted timestamp 当作 Arkret Event 的 creation truth 或排序权：同一 Arkret stream 的事实顺序只由已验证 RealmCommit 的 `stream_position` 与 `previous_commit_ref` 决定；跨 stream 没有协议总序，只能使用已登记的 caller-scoped 展示排序规则。
 
@@ -481,7 +473,7 @@ MIMI facade MUST 支持接收：
 
 facade 在 Arkret ↔ MIMI 之间转换一条内容时，SHOULD 生成 **Content Mapping Receipt**（`receipt_kind="content_mapping_receipt"`，schema `ak.schema.mimi_interop.v1`，见 [`mimi-interop.schema.json`](../../artifacts/schemas/mimi-interop.schema.json)），作为该次格式映射的可审计证据。它记录 `mimi_room_uri`、`source_format` → `target_format`、被映射源信封摘要 `original_envelope_digest` 与目标 `mapped_operation_id`（可选携带 `mimi_message_id` / `arkret_event_id` / `accepted_at`），使双向投递的内容转换可被追溯与对账。该回执是 facade 本地或受控 interop-audit store 中的 signed metadata，**不是 Event Envelope、`receipt_kind` 不是 event kind、不得以裸 `kind` 写入 Realm history，也不在 event-kind-registry 登记**。需要把回执锚定到 durable history 时，facade MUST 另发已注册的 audit Event，并只引用 receipt digest；回执本体仍留在受控审计存储。该回执是 EXTENSION 范围对象，不进入 v1 core 互操作必需集。
 
-**生成强度（normative）**：Content Mapping Receipt 是跨协议内容映射的唯一可审计证据。在 E2EE Realm、regulated-audit Realm（Realm policy 声明合规审计要求），或本地 binding `local_provider_role="hub"`（本地 facade 即拥有该 room URI、对外承担 room 真相投影责任）时，facade 在每次 Arkret ↔ MIMI 内容转换时 MUST 生成 Content Mapping Receipt；这些场景下缺失 receipt 的映射 MUST 被视为不可审计而拒绝或 quarantine。其余普通场景仍为 SHOULD。
+**生成强度（normative）**：Content Mapping Receipt 是跨协议内容映射的唯一可审计证据。`ak.open.mimi.command.submit_message.v1` 每次成功接纳原签入站 Event 时，facade MUST 在同一接纳事务内生成并持久化由自身服务密钥签署的 Content Mapping Receipt（绑定 `mimi_room_uri`、`original_envelope_digest` 与 `arkret_event_id`）。对于出站及其它转换，在 E2EE Realm、regulated-audit Realm（Realm policy 声明合规审计要求），或本地 binding `local_provider_role="hub"`（本地 facade 即拥有该 room URI、对外承担 room 真相投影责任）时，facade 在每次 Arkret ↔ MIMI 内容转换时亦 MUST 生成 Content Mapping Receipt；这些场景下缺失 receipt 的映射 MUST 被视为不可审计而拒绝或 quarantine。其余普通出站场景仍为 SHOULD。
 
 ## 9. Policy Mapping
 

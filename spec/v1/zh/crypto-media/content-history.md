@@ -543,7 +543,7 @@ Human授权ref必须来自已accepted的policy-authorized RecoveryTransaction两
 Agent必须来自当前controller批准且完整supersedes的实际pairing授权。普通DeviceAuthorize、普通Add或仅当前membership
 不能授予此恢复例外。新replacement签名pub必须不等于该Actor任何被替换端的旧pub，并有独立fresh PoP。
 未授权外部加入继续拒绝；握手不创造membership。External Commit 仍是 RFC PublicMessage；有旧叶时后续 Remove 不可省略。
-仍含旧叶或旧准入未封住的中间 epoch 禁止业务；若已无旧叶，须按当前获胜树和永久禁入核实，禁止伪造 Remove。所有winning Commit必须耐久签入新GroupInfo／tree refs，existing group-state-material读取
+仍含旧叶或旧准入未封住的中间 epoch 禁止业务；若已无旧叶，须按当前获胜树和永久禁入核实，禁止伪造 Remove。所有winning Commit必须耐久签入新GroupInfo／tree refs，客户端在`client_mls_commit_submission.mls_group_state_material`随提交内联携带两份新epoch字节（无需`ak.self.blob.upload.create.v1`权限），existing group-state-material读取
 可以请求对应accepted Commit的公开材料，不再只限epoch0；仍按当前／target cut及恢复policy私有授权披露。
 可恢复群的GroupInfo必须包含RFC 9420 external_pub扩展，并与同一accepted tree／epoch核对，不能只保留缺少ExternalInit所需公钥的普通GroupInfo。
 同base仅一个CAS winner；恢复fence、原件、reserved材料及step结果耐久，崩溃后对账续跑，不清空义务。
@@ -776,9 +776,9 @@ Member PublicMessage按RFC核membership MAC；恢复NewMemberCommit没有Member 
 
 ### 9.1 独立origin来源，禁止公开Agent私有权威闭包
 
-恢复握手的MlsCommitSubmission在origin Account Station完成current native replacement校验后，由该Station生成
+恢复握手的MlsCommitSubmission（含External Commit与后继Member Remove清理Commit）由在职replacement在`client_mls_commit_submission.mls_group_state_material`内联携带新GroupInfo与ratchet_tree字节提交给origin Account Station；origin在完成current native replacement、prepared恢复清单与内联材料摘要／RFC校验后生成
 recovery_source，包含exact recovery_source_attestation及在attested_at冻结的完整authenticated_service_resolution。
-原客户端self提交禁止自报该字段；origin同事务保留它与outgoing intent，然后以既有peer MLS submission转发。
+原客户端self提交禁止自报`recovery_source`；origin同事务保留它、内联群材料字节与outgoing intent，然后以既有peer `authority_forward`顶层`mls_group_state_material`与`mls_submission`转发，不要求为个人Agent授予通用Blob上传服务动作。
 本地治理时同一Station仍须生成并保留同样的原件。peer缺它、来源Station与Actor.account.station_id不符即零接纳。
 原Actor Event先冻结ID；source仅在submission wrapper，不进入该Event preimage，不形成自引用。
 

@@ -490,14 +490,6 @@
       "reason": "Caller/service request correlation token scoped to its operation and not an Arkret object identity."
     },
     {
-      "name": "request_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{22,128}$\"]]",
-      "category": "opaque_correlation",
-      "reason": "Random creation intent correlation, scoped by Realm and Applet. The alphabet excludes the typed ID namespace.",
-      "occurrences": 4,
-      "example_path": "realm-actor.schema.json#/$defs/create_payload/properties/request_id"
-    },
-    {
       "name": "revokes_statement_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",

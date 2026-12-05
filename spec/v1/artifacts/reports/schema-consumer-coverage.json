@@ -272,6 +272,7 @@
           "ak.schema.controller_account_gate_attestation.v1",
           "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
+          "ak.schema.mimi_operations.v1",
           "ak.schema.watch_audit_operations.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
@@ -619,6 +620,7 @@
           "ak.schema.controller_account_gate_attestation.v1",
           "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
+          "ak.schema.mimi_operations.v1",
           "ak.schema.watch_audit_operations.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
@@ -3066,6 +3068,7 @@
           "ak.schema.event_payload.v1",
           "ak.schema.keypackage_operations.v1",
           "ak.schema.keys_operations.v1",
+          "ak.schema.mimi_operations.v1",
           "ak.schema.mls_commit_submission.v1",
           "ak.schema.mls_roster_authority.v1",
           "ak.schema.recovery_scope_cleanup_request_body.v1",

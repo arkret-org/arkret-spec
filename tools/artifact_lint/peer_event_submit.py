@@ -268,8 +268,24 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         )
         if kind_const != "ak.mls.genesis" or _required(genesis_rule.get("then", {})) != {"mls_group_state_material"} or _required(genesis_rule.get("else", {}).get("not", {})) != {"mls_group_state_material"}:
             _fail(lint, SCHEMA, "the Event kind alone must decide mls_group_state_material: required for ak.mls.genesis, forbidden otherwise")
-        if len(branches) > 1 and _required(branches[1]) != {"branch", "mls_submission", "mls_group_state_material"}:
-            _fail(lint, SCHEMA, "every forwarded MLS Commit requires exact mls_group_state_material")
+        if len(branches) > 1:
+            if _required(branches[1]) != {"branch", "mls_submission", "mls_group_state_material"}:
+                _fail(lint, SCHEMA, "every forwarded MLS Commit requires exact mls_group_state_material")
+            nested_mls_forbid = branches[1].get("properties", {}).get("mls_submission", {}).get("not", {})
+            if _required(nested_mls_forbid) != {"mls_group_state_material"}:
+                _fail(lint, SCHEMA, "forwarded MLS Commit forbids nested mls_submission.mls_group_state_material")
+    client_mls = defs.get("client_mls_commit_submission", {}).get("allOf", [])
+    if not any(isinstance(rule, dict) and _required(rule) == {"mls_group_state_material"} and _required(rule.get("not", {})) == {"recovery_source"} for rule in client_mls):
+        _fail(lint, SCHEMA, "client_mls_commit_submission must require inline mls_group_state_material and forbid recovery_source")
+    self_single = (defs.get("self_submit_request_body", {}).get("oneOf") or [{}])[0].get("allOf", [])
+    if not any(
+        isinstance(rule, dict)
+        and rule.get("if", {}).get("properties", {}).get("event", {}).get("properties", {}).get("kind", {}).get("const") == "ak.mls.genesis"
+        and _required(rule.get("then", {})) == {"mls_group_state_material"}
+        and _required(rule.get("else", {}).get("not", {})) == {"mls_group_state_material"}
+        for rule in self_single
+    ):
+        _fail(lint, SCHEMA, "self_submit_request_body single-Event branch must require inline mls_group_state_material iff ak.mls.genesis")
     if _ref_name(peer_properties.get("producer_device_evidence")) != "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence":
         _fail(lint, SCHEMA, "authority_forward producer_device_evidence must directly reuse closed forward account-device-signer-evidence")
     if isinstance(branches, list):

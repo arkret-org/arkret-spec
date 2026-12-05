@@ -198,9 +198,10 @@ RFC9420 BasicCredential 使用完整 ActorId 的 canonical bytes；Device 与 ke
 ## 6. 创建与控制更新签名
 
 唯一创建 payload 是 `ak.schema.realm_actor_create.v1` 的 RealmActorCreateCandidate，包含完整 actor、
-Applet、Service、角色、128-bit 以上随机 request_id、creation_scope、registration_ref、
+Applet、Service、角色、标准 Typed ID `request_id`（`ak:request:<uuidv7>`）、creation_scope、registration_ref、
 creation_authorization_ref、initial_resolution、完整 method_history_evidence、control_method_kid、expires_at、
 仅 Ghost 必填的 external_ref、control_signature、recovery={kind:"manager_native",enabled:true,content_backup_recipient}；content_backup_recipient 的原签与密钥职责见§10.9。所有精确成员以 closed schema 为准。
+`provision_bot` 路径的候选与 transcript `request_id` **MUST** 逐字等于治理站签发的 `bot_authoring_request_basis.request_id`（禁止派生或换号）；`provision_ghost` 路径由 Applet runtime 在首次构造候选时分配并持久化固定的独立 `ak:request:<uuidv7>`。
 WebVH 证据遵守既有 1 MiB／4096 log entries 等限制。主体控制方法必须由这些原生证据授权。
 
 candidate.control_signature 使用 `ak.realm_actor_creation_signature.v1`，签完整 candidate 仅删除此签名。
@@ -209,7 +210,7 @@ envelope.applet_id 与 authorization_ref 逐字对应 candidate。candidate 不�
 审批签名由提交外层保存，绑定精确 Event／登记摘要，不能回填到被批准 Event 内。
 
 去重键为 RealmId＋AppletId＋request_id，固定完整 candidate bytes；Ghost 另锁 Realm／Applet／外部 tuple，
-身份唯一性锁完整 actor。首次过期拒绝；已接受精确重试先验认证／披露权，再恢复原结果，不再扣配额或重建。
+身份唯一性锁完整 actor；同去重键携带不同候选字节一律返回 `duplicate_conflict` 且零写入。无待决审批的首次提交要求 `accepted_at < payload.expires_at`；若在 `payload.expires_at` 与 `authoring_request.expires_at` 有效期内已合法登记 `management_review`，后续携仍有效 `approved` 批准接纳该精确候选时按 [managed-governance §3](../authz/managed-governance.md#3-可执行审批与申请生命周期) 放行初始 `payload.expires_at` 门并重验全部当前权限与 quota。若候选已在 Applet 签名落盘但在 `payload.expires_at` 前既未被接纳也未登记审批，Applet 冷重启仍返回原冻结候选，治理站首次接纳／首次登记审批 **MUST** 返回确定性的不可重试过期拒绝（不得作暂态 503 重放）；对 Ghost 仅在向当前治理站权威确认原 `request_id` 既未接纳亦无有效审批（已证明无任何生效效果）后，才允许将该死候选终态作废并为同一 `external_ref` 领新预览与新 `request_id`。已接受精确重试先验认证／披露权，再恢复原结果，不再扣配额或重建。
 未知结果只可恢复／重试原请求，不能换 nonce 延长意图、取消尚未证明不存在的效果或重造主体。
 
 control.update 保留旧有效方法签完整 Event；新方法用
@@ -449,7 +450,7 @@ begin payload 固定以下字段，所有 revision 均非 null，target_actor_id
 
 `target_actor_id, request_id, manager_ref, recovery_ref, expected_control_commit_id, expected_owner_status_commit_id, expected_governance_status_commit_id, expected_device_generation_commit_id, expected_generation, new_generation, replaces_recovery_ref, next_resolution, method_history_evidence, next_control_method_kid, expires_at, control_signature`。
 
-- request_id 使用至少 128-bit 随机值；去重域为完整 actor＋manager binding＋request_id。manager_ref／recovery_ref 是对应 current 来源的完整 CommittedEventRef，不把二字段 revision 猜成 EventId。
+- request_id 使用标准 Typed ID `ak:request:<uuidv7>`；去重域为完整 actor＋manager binding＋request_id。manager_ref／recovery_ref 是对应 current 来源的完整 CommittedEventRef，不把二字段 revision 猜成 EventId。
 - method_history_evidence 在 begin 中使用 closed `webvh_recovery_plan={log_entries,witness_records}`，不携带声称已发布验证成功的 evidence receipt；accepted 前缀的 witness 必须齐全，未接受后继的 witness 可在 finish 补齐，已携带的 witness 一律核验。finish 使用原有完整 `webvh_method_history_evidence`，两种载体不得互换。
 - next_resolution／method_history_evidence 是本次拟发布的精确原生后继和完整前缀，验证必须延伸已接受 anchor、保持 core 与 locator；不允许删除已接受前缀、sibling fork 或回滚。可包含先前被取消但已发布的合法后继，最终目标必须与本次新 control 方法一致。证据上限沿现有 1 MiB／4096 entries。
 - 准备阶段验证原生签名／commitment、旧前缀与新 control PoP；最终发布可用性和适用 witness 完整性仍在 finish 核验，不能把 begin 的计划当已生效 DID。签名 bytes、目标日志和私钥必须先在 Applet 耐久保存。

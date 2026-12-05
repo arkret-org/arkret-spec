@@ -170,9 +170,9 @@ outcome只确认service registration、actual grants、scope effects与rejection
 Service可用已登记authority material读取面取得自己的parent及current；不需要先成为群成员或领取AppletSessionGrant。
 
 managed author请求只消费provision_bot／provision_ghost。两种basis都携完整effective_scope、accepted registration／
-creation authority／epoch evidence、target Station、Applet/Service和package；Bot另钉request_id，Ghost另钉external tuple。
+creation authority／epoch evidence、target Station、Applet/Service和package；Bot另钉标准 `request_id`（`ak:request:<uuidv7>`），Ghost另钉external tuple。
 Station request proof绑定exactbasis、current governance identity、issued_at/expires_at，期限≤5minutes；
-Service 返回唯一原签 create_event，其中候选的控制签名与外层 Service 签名独立验证。创立单元、runtimecompletion、current复验、审批及重试按
+Service 返回唯一原签 create_event，其中候选的控制签名与外层 Service 签名独立验证；`provision_bot` 返回的 `create_event.payload.request_id` 与 creation transcript `request_id` **MUST** 与 `basis.request_id` 逐字相等，禁止派生或换号。Service 一旦在预览有效期内生成并落盘原签 `create_event`，后续冷热重放即使原 `authoring_request.expires_at` 已过或治理换任，仍逐字节返回同一 `create_event`；仅当崩溃发生在候选签名落盘前且预览已过期时，才以同一持久化 `request_id` 重新请求 preview 刷新时窗后再签唯一候选。创立单元、runtimecompletion、current复验、审批及重试按
 [Applet integration §9.1、§18](./applet-integration.md)和[managed governance](../authz/managed-governance.md)执行。
 不同purpose须逐字匹配，Bot不冒用Ghosttuple；同Applet新增主体不更新Serviceepoch。
 

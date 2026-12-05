@@ -57,9 +57,6 @@
     "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
-    "device_id": {
-      "$ref": "./account-operations.schema.json#/$defs/device_id"
-    },
     "consent_id": {
       "type": "string",
       "pattern": "^ak:consent:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -339,17 +336,68 @@
     },
     "mimi_submit_message_request_body": {
       "type": "object",
+      "description": "Original-signed participant Event submission over MIMI room transport. The actual sender endpoint signs event_submission.event directly; facade synthesis and service_attested message provenance do not exist. Ciphertext, epoch and cross-Station content_backup_source follow the presence of registered EpochContentAead slots on event_submission.event.",
       "required": [
         "sender_actor_id",
-        "device_id",
-        "ciphertext"
+        "sender_endpoint",
+        "event_submission"
       ],
       "properties": {
         "sender_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
+        "sender_endpoint": {
+          "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint"
+        },
+        "event_submission": {
+          "allOf": [
+            {
+              "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+            },
+            {
+              "not": {
+                "required": [
+                  "mls_group_state_material"
+                ]
+              },
+              "properties": {
+                "event": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "ak.message.create",
+                        "ak.message.revise",
+                        "ak.message.redact",
+                        "ak.reaction.add",
+                        "ak.reaction.remove",
+                        "ak.relation.create",
+                        "ak.relation.update",
+                        "ak.relation.tombstone"
+                      ],
+                      "x-arkret-value-ownership": {
+                        "class": "namespaced_symbol",
+                        "authority": "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/event_submission/allOf/1/properties/event/properties/kind",
+                        "owner": "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/event_submission/allOf/1/properties/event/properties/kind",
+                        "values": [
+                          "ak.message.create",
+                          "ak.message.revise",
+                          "ak.message.redact",
+                          "ak.reaction.add",
+                          "ak.reaction.remove",
+                          "ak.relation.create",
+                          "ak.relation.update",
+                          "ak.relation.tombstone"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              }
+            }
+          ]
         },
         "ciphertext": {
           "$ref": "#/$defs/ciphertext"
@@ -362,8 +410,189 @@
         },
         "associated_data": {
           "$ref": "#/$defs/opaque_payload"
+        },
+        "content_backup_source": {
+          "$ref": "./content-encryption.schema.json#/$defs/backup_source"
+        },
+        "producer_device_evidence": {
+          "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
+        },
+        "producer_agent_evidence": {
+          "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
         }
       },
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "sender_actor_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/account_actor"
+                }
+              }
+            },
+            {
+              "properties": {
+                "sender_actor_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "required": [
+              "producer_device_evidence",
+              "producer_agent_evidence"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event_submission": {
+                "properties": {
+                  "event": {
+                    "properties": {
+                      "payload": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "encrypted_content"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "encrypted_payload"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "payload"
+                    ]
+                  }
+                },
+                "required": [
+                  "event"
+                ]
+              }
+            },
+            "required": [
+              "event_submission"
+            ]
+          },
+          "then": {
+            "required": [
+              "ciphertext",
+              "mls_group_id",
+              "epoch"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ciphertext"
+                  ]
+                },
+                {
+                  "required": [
+                    "epoch"
+                  ]
+                },
+                {
+                  "required": [
+                    "content_backup_source"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sender_endpoint": {
+                "properties": {
+                  "kind": {
+                    "const": "agent_runtime",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/1/properties/kind",
+                      "owner": "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/3/if/properties/sender_endpoint/properties/kind",
+                      "values": [
+                        "agent_runtime"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "required": [
+              "sender_endpoint"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sender_actor_id": {
+                "$ref": "./common-ids.schema.json#/$defs/account_actor"
+              }
+            },
+            "not": {
+              "required": [
+                "producer_device_evidence"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "producer_agent_evidence"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sender_actor_id": {
+                "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+              }
+            },
+            "required": [
+              "sender_actor_id"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "producer_device_evidence"
+                  ]
+                },
+                {
+                  "required": [
+                    "producer_agent_evidence"
+                  ]
+                },
+                {
+                  "required": [
+                    "content_backup_source"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
       "additionalProperties": false
     },
     "mimi_submit_message_response_body": {

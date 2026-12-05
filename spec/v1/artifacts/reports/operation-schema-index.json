@@ -1728,16 +1728,20 @@
         "schema_kind": "object",
         "required": [
           "sender_actor_id",
-          "device_id",
-          "ciphertext"
+          "sender_endpoint",
+          "event_submission"
         ],
         "properties": [
           "sender_actor_id",
-          "device_id",
+          "sender_endpoint",
+          "event_submission",
           "ciphertext",
           "mls_group_id",
           "epoch",
-          "associated_data"
+          "associated_data",
+          "content_backup_source",
+          "producer_device_evidence",
+          "producer_agent_evidence"
         ],
         "closed": true
       },
@@ -2883,6 +2887,7 @@
         "required": [],
         "properties": [
           "branch",
+          "mls_submission",
           "atomic_submission"
         ],
         "closed": false,
@@ -2908,7 +2913,8 @@
               "mls_group_state_material"
             ],
             "properties": [
-              "branch"
+              "branch",
+              "mls_submission"
             ],
             "closed": false
           },

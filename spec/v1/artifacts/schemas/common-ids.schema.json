@@ -46,6 +46,11 @@
       "type": "string",
       "pattern": "^ak:device:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
+    "request_id": {
+      "type": "string",
+      "pattern": "^ak:request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Producer-allocated typed UUIDv7 request identifier (id:request). Authenticity comes from the enclosing caller/controller/Service cryptographic proof and domain tuple rather than token secrecy."
+    },
     "push_target_id": {
       "type": "string",
       "pattern": "^ak:pseudonym:push:[A-Za-z0-9_-]{42}[048AEIMQUYcgkosw]$",
@@ -251,6 +256,31 @@
       "additionalProperties": false,
       "x-arkret-composite-identifier": true,
       "description": "Stable Realm-owned Bot/Ghost identity. Both components are required for equality; governance handoff does not change either. No Station binding or AccountId is implied."
+    },
+    "account_actor": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/actor_id"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "account",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "common-ids.schema.json#/$defs/account_actor/allOf/1/properties/kind",
+                "owner": "common-ids.schema.json#/$defs/account_actor/allOf/1/properties/kind",
+                "values": [
+                  "account"
+                ]
+              }
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
     },
     "realm_actor": {
       "allOf": [

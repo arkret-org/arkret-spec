@@ -118,8 +118,7 @@
           }
         },
         "request_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{22,128}$"
+          "$ref": "./common-ids.schema.json#/$defs/request_id"
         },
         "creation_scope": {
           "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
@@ -277,8 +276,7 @@
           }
         },
         "request_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{22,128}$"
+          "$ref": "./common-ids.schema.json#/$defs/request_id"
         },
         "creation_scope": {
           "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
@@ -715,8 +713,7 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         },
         "request_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{22,128}$"
+          "$ref": "./common-ids.schema.json#/$defs/request_id"
         },
         "manager_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -814,8 +811,7 @@
               "$ref": "./common-ids.schema.json#/$defs/realm_actor"
             },
             "request_id": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{22,128}$"
+              "$ref": "./common-ids.schema.json#/$defs/request_id"
             },
             "manager_ref": {
               "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"

@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:45ac95340fd2e12ec20c2aa3c512ac88766afd8bb59dc2ea9ac9f99b64a13f2f",
+  "contract_digest": "sha256:3b5089cafc29eb69101eca632c6f7135da84d70588c032a24a399679bdb322c8",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -19766,7 +19766,7 @@
         ],
         "$defs": {
           "submit_request_body": {
-            "description": "One ordinary producer Event with the approval signatures its two approval layers require for the Event action or for this registered submit operation, or one atomic MLS Commit plus all recipient Welcome deliveries required by that Commit. The ordinary branch is EventAdmissionSubmission itself, not a second declaration of it: the approval evidence a constraint demands has to be carriable on the primary ingress, otherwise no execution could ever satisfy the constraint (zh/authz/constraint-schema.md section 9.2.5).",
+            "description": "One ordinary producer Event with the approval signatures its two approval layers require for the Event action or for this registered submit operation, or one atomic MLS Commit plus all recipient Welcome deliveries and inline mls_group_state_material required by that Commit. The ordinary branch is EventAdmissionSubmission itself, requiring inline mls_group_state_material for ak.mls.genesis and forbidding it for all other kinds: the approval evidence a constraint demands has to be carriable on the primary ingress, otherwise no execution could ever satisfy the constraint (zh/authz/constraint-schema.md section 9.2.5).",
             "oneOf": [
               {
                 "allOf": [
@@ -19791,6 +19791,45 @@
                             }
                           }
                         }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "event": {
+                          "properties": {
+                            "kind": {
+                              "const": "ak.mls.genesis",
+                              "x-arkret-value-ownership": {
+                                "class": "namespaced_symbol",
+                                "authority": "authority-commit-operations.schema.json#/$defs/submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
+                                "owner": "authority-commit-operations.schema.json#/$defs/submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
+                                "values": [
+                                  "ak.mls.genesis"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "event"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "mls_group_state_material"
+                      ]
+                    },
+                    "else": {
+                      "not": {
+                        "required": [
+                          "mls_group_state_material"
+                        ]
                       }
                     }
                   }
@@ -19865,7 +19904,7 @@
             "x-arkret-name-role": "response_body"
           },
           "self_submit_request_body": {
-            "description": "Closed self Event-submit union: single producer Event, MLS Commit, and exactly the registered ordinary Realm bootstrap, Direct Conversation founding, membership compensation or audit_paired_event unit. Shared atomic execution rules are in authority-commit-log section 5.1 and contract-registry.atomic_unit_registry; each registered branch retains its own typed shape and admission policy. No arbitrary events[] or atomic=true. Every first ak.mls.commit uses the complete client MLS branch, including no-Add Commit with welcomes=[]; the single-Event branch excludes that kind for every Actor. Client recovery_source is forbidden; only the independent peer recovery specialization may carry it.",
+            "description": "Closed self Event-submit union: single producer Event, MLS Commit, and exactly the registered ordinary Realm bootstrap, Direct Conversation founding, membership compensation or audit_paired_event unit. Shared atomic execution rules are in authority-commit-log section 5.1 and contract-registry.atomic_unit_registry; each registered branch retains its own typed shape and admission policy. No arbitrary events[] or atomic=true. Every ak.mls.genesis in the single-Event branch and every ak.mls.commit in client_mls_commit_submission MUST inline mls_group_state_material instead of pre-uploading via ak.self.blob.upload.create.v1; every other Event kind forbids mls_group_state_material. Every first ak.mls.commit uses the complete client MLS branch, including no-Add Commit with welcomes=[]; the single-Event branch excludes that kind for every Actor. Client recovery_source is forbidden; only the independent peer recovery specialization may carry it.",
             "oneOf": [
               {
                 "allOf": [
@@ -19890,6 +19929,45 @@
                             }
                           }
                         }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "event": {
+                          "properties": {
+                            "kind": {
+                              "const": "ak.mls.genesis",
+                              "x-arkret-value-ownership": {
+                                "class": "namespaced_symbol",
+                                "authority": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
+                                "owner": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
+                                "values": [
+                                  "ak.mls.genesis"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "event"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "mls_group_state_material"
+                      ]
+                    },
+                    "else": {
+                      "not": {
+                        "required": [
+                          "mls_group_state_material"
+                        ]
                       }
                     }
                   }
@@ -19983,6 +20061,13 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "mls_group_state_material"
+                      ]
+                    }
                   }
                 ],
                 "description": "Organization delegated_pcr_genesis uses this same single Event and registered approval_signatures for finite independent root authorization, or its exact historical DID bootstrap delegation. No Human descriptor/device, extra Event slots or generic non-device producer authority follows. The native acceptance transaction also fixes the full Account/PCR/source/current/proof/nonce/original-outcome closure."
@@ -19992,7 +20077,7 @@
               },
               "mls_group_state_material": {
                 "$ref": "#/$defs/mls_group_state_material",
-                "description": "Only authority_forward: required for an event_submission containing ak.mls.genesis and for every mls_submission containing ak.mls.commit, including approved External recovery. Forbidden on other Event kinds, atomic submissions and replication branches. The forwarding Actor's owning Station loads and freezes both raw Blob bytes from its own store before forwarding. The signed Event group_info_ref and ratchet_tree_ref are the only digest carriers. The governor checks canonical encoding, each embedded digest suite, RFC GroupInfo signature, external_pub, exact accepted-transition epoch, complete post-GroupContext and ratchet tree before any acceptance writes, then stores both Blobs atomically with the winning Commit. Missing/unavailable local material is bare failed_precondition without forwarding; a digest mismatch is digest_mismatch with zero writes. Candidate uploads retain the subject/episode private Blob ACL. See zh/crypto-media/encryption-and-audit.md section 5.1.2."
+                "description": "Only authority_forward: required at the top level for an event_submission containing ak.mls.genesis and for every mls_submission containing ak.mls.commit, including approved External recovery. Forbidden on other Event kinds, inside nested peer event_submission/mls_submission, and on atomic submissions and replication branches. The forwarding Actor's owning Station validates the inline mls_group_state_material from the client self submission against group_info_ref and ratchet_tree_ref, freezes exact bytes in its forward journal, and forwards them at this top-level field. The signed Event group_info_ref and ratchet_tree_ref are the only digest carriers. Both Stations check canonical encoding and each embedded digest suite (digest_mismatch with zero writes on mismatch); the governor additionally checks RFC GroupInfo signature, external_pub, exact accepted-transition epoch, complete post-GroupContext and ratchet tree before any acceptance writes, then stores both public Blobs atomically with the winning Commit. See zh/crypto-media/encryption-and-audit.md section 5.1.2."
               },
               "mls_add_claim_sources": {
                 "type": "array",
@@ -20182,6 +20267,13 @@
                       "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/1/properties/branch",
                       "values": [
                         "authority_forward"
+                      ]
+                    }
+                  },
+                  "mls_submission": {
+                    "not": {
+                      "required": [
+                        "mls_group_state_material"
                       ]
                     }
                   }
@@ -20986,6 +21078,17 @@
                     }
                   }
                 }
+              },
+              {
+                "properties": {
+                  "event_submission": {
+                    "not": {
+                      "required": [
+                        "mls_group_state_material"
+                      ]
+                    }
+                  }
+                }
               }
             ],
             "additionalProperties": false,
@@ -21005,7 +21108,7 @@
           },
           "mls_group_state_material": {
             "type": "object",
-            "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; their decoded sum is bounded by 8388608 bytes. The complete canonical peer submit body independently has an 8 MiB budget enforced before schema validation. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
+            "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. Supplied inline by the client on ak.self.events.command.submit.v1 (for ak.mls.genesis and every client_mls_commit_submission) and forwarded at the top level of peer authority_forward; never pre-uploaded via ak.self.blob.upload.create.v1. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; their decoded sum is bounded by 8388608 bytes. Complete canonical self and peer submit bodies independently have an 8 MiB budget enforced before schema validation. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
             "required": [
               "group_info_base64url",
               "ratchet_tree_base64url"
@@ -23812,12 +23915,15 @@
             "description": "Minimal immutable Agent runtime signer fact derived only after native authority verification at original admission. The fact includes original producer Event ref but no target Commit coordinate. Its SHA256(JCS) is committed as producer_signer_fact_digest. Native private Agent scope stays at its Account Station; recovery uses the separately signed exact origin recovery source."
           },
           "client_mls_commit_submission": {
-            "description": "Client specialization of the existing MlsCommitSubmission<NoRecoverySource>: identical Commit/Welcome/key members, with no Station-issued recovery_source. This allOf view adds no DTO, wrapper, field or separate wire identity. The peer specialization retains its independent ContentRecoverySource and dedicated native recovery contract.",
+            "description": "Client specialization of MlsCommitSubmission<NoRecoverySource>: requires inline mls_group_state_material and forbids Station-issued recovery_source. The peer specialization strips nested mls_group_state_material to top-level peer_submit_request_body.mls_group_state_material and retains its independent ContentRecoverySource on recovery.",
             "allOf": [
               {
                 "$ref": "./mls-commit-submission.schema.json"
               },
               {
+                "required": [
+                  "mls_group_state_material"
+                ],
                 "not": {
                   "required": [
                     "recovery_source"
@@ -27182,6 +27288,11 @@
             "type": "string",
             "pattern": "^ak:device:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
           },
+          "request_id": {
+            "type": "string",
+            "pattern": "^ak:request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "description": "Producer-allocated typed UUIDv7 request identifier (id:request). Authenticity comes from the enclosing caller/controller/Service cryptographic proof and domain tuple rather than token secrecy."
+          },
           "push_target_id": {
             "type": "string",
             "pattern": "^ak:pseudonym:push:[A-Za-z0-9_-]{42}[048AEIMQUYcgkosw]$",
@@ -27387,6 +27498,31 @@
             "additionalProperties": false,
             "x-arkret-composite-identifier": true,
             "description": "Stable Realm-owned Bot/Ghost identity. Both components are required for equality; governance handoff does not change either. No Station binding or AccountId is implied."
+          },
+          "account_actor": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/actor_id"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "account",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "common-ids.schema.json#/$defs/account_actor/allOf/1/properties/kind",
+                      "owner": "common-ids.schema.json#/$defs/account_actor/allOf/1/properties/kind",
+                      "values": [
+                        "account"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            ]
           },
           "realm_actor": {
             "allOf": [
@@ -53283,317 +53419,11 @@
                 "if": {
                   "properties": {
                     "kind": {
-                      "const": "ak.message.create",
+                      "const": "ak.profile.create",
                       "x-arkret-value-ownership": {
                         "class": "namespaced_symbol",
                         "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/4/if/properties/kind",
                         "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/4/if/properties/kind",
-                        "values": [
-                          "ak.message.create"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                },
-                "then": {
-                  "anyOf": [
-                    {
-                      "allOf": [
-                        {
-                          "properties": {
-                            "payload": {
-                              "properties": {
-                                "mimi_provenance": {
-                                  "properties": {
-                                    "provenance": {
-                                      "const": "mimi_facade",
-                                      "x-arkret-value-ownership": {
-                                        "class": "owned_symbol",
-                                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/4/then/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/4/then/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                        "values": [
-                                          "mimi_facade"
-                                        ]
-                                      }
-                                    }
-                                  },
-                                  "required": [
-                                    "provenance"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "mimi_provenance"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "payload"
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "not": {
-                        "anyOf": [
-                          {
-                            "allOf": [
-                              {
-                                "properties": {
-                                  "payload": {
-                                    "properties": {
-                                      "mimi_provenance": {
-                                        "properties": {
-                                          "provenance": {
-                                            "const": "mimi_facade",
-                                            "x-arkret-value-ownership": {
-                                              "class": "owned_symbol",
-                                              "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/4/then/anyOf/1/not/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                              "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/4/then/anyOf/1/not/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                              "values": [
-                                                "mimi_facade"
-                                              ]
-                                            }
-                                          }
-                                        },
-                                        "required": [
-                                          "provenance"
-                                        ]
-                                      }
-                                    },
-                                    "required": [
-                                      "mimi_provenance"
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "payload"
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.message.redact",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/if/properties/kind",
-                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/if/properties/kind",
-                        "values": [
-                          "ak.message.redact"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                },
-                "then": {
-                  "anyOf": [
-                    {
-                      "allOf": [
-                        {
-                          "properties": {
-                            "payload": {
-                              "properties": {
-                                "mimi_provenance": {
-                                  "properties": {
-                                    "provenance": {
-                                      "const": "mimi_facade",
-                                      "x-arkret-value-ownership": {
-                                        "class": "owned_symbol",
-                                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/then/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/then/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                        "values": [
-                                          "mimi_facade"
-                                        ]
-                                      }
-                                    }
-                                  },
-                                  "required": [
-                                    "provenance"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "mimi_provenance"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "payload"
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "not": {
-                        "anyOf": [
-                          {
-                            "allOf": [
-                              {
-                                "properties": {
-                                  "payload": {
-                                    "properties": {
-                                      "mimi_provenance": {
-                                        "properties": {
-                                          "provenance": {
-                                            "const": "mimi_facade",
-                                            "x-arkret-value-ownership": {
-                                              "class": "owned_symbol",
-                                              "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/then/anyOf/1/not/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                              "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/then/anyOf/1/not/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                              "values": [
-                                                "mimi_facade"
-                                              ]
-                                            }
-                                          }
-                                        },
-                                        "required": [
-                                          "provenance"
-                                        ]
-                                      }
-                                    },
-                                    "required": [
-                                      "mimi_provenance"
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "payload"
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.message.revise",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/if/properties/kind",
-                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/if/properties/kind",
-                        "values": [
-                          "ak.message.revise"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                },
-                "then": {
-                  "anyOf": [
-                    {
-                      "allOf": [
-                        {
-                          "properties": {
-                            "payload": {
-                              "properties": {
-                                "mimi_provenance": {
-                                  "properties": {
-                                    "provenance": {
-                                      "const": "mimi_facade",
-                                      "x-arkret-value-ownership": {
-                                        "class": "owned_symbol",
-                                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                        "values": [
-                                          "mimi_facade"
-                                        ]
-                                      }
-                                    }
-                                  },
-                                  "required": [
-                                    "provenance"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "mimi_provenance"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "payload"
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "not": {
-                        "anyOf": [
-                          {
-                            "allOf": [
-                              {
-                                "properties": {
-                                  "payload": {
-                                    "properties": {
-                                      "mimi_provenance": {
-                                        "properties": {
-                                          "provenance": {
-                                            "const": "mimi_facade",
-                                            "x-arkret-value-ownership": {
-                                              "class": "owned_symbol",
-                                              "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/1/not/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                              "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/1/not/anyOf/0/allOf/0/properties/payload/properties/mimi_provenance/properties/provenance",
-                                              "values": [
-                                                "mimi_facade"
-                                              ]
-                                            }
-                                          }
-                                        },
-                                        "required": [
-                                          "provenance"
-                                        ]
-                                      }
-                                    },
-                                    "required": [
-                                      "mimi_provenance"
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "payload"
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.profile.create",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/properties/kind",
-                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/properties/kind",
                         "values": [
                           "ak.profile.create"
                         ]
@@ -53616,8 +53446,8 @@
                                   "const": "realm_control",
                                   "x-arkret-value-ownership": {
                                     "class": "owned_symbol",
-                                    "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/then/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
-                                    "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/then/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
+                                    "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/4/then/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
+                                    "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/4/then/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
                                     "values": [
                                       "realm_control"
                                     ]
@@ -53648,8 +53478,8 @@
                                         "const": "realm_control",
                                         "x-arkret-value-ownership": {
                                           "class": "owned_symbol",
-                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/then/anyOf/1/not/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
-                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/then/anyOf/1/not/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
+                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/4/then/anyOf/1/not/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
+                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/4/then/anyOf/1/not/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
                                           "values": [
                                             "realm_control"
                                           ]
@@ -53680,8 +53510,8 @@
                       "const": "ak.profile.update",
                       "x-arkret-value-ownership": {
                         "class": "namespaced_symbol",
-                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/properties/kind",
-                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/properties/kind",
+                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/if/properties/kind",
+                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/if/properties/kind",
                         "values": [
                           "ak.profile.update"
                         ]
@@ -53704,8 +53534,8 @@
                                   "const": "realm_control",
                                   "x-arkret-value-ownership": {
                                     "class": "owned_symbol",
-                                    "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/then/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
-                                    "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/then/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
+                                    "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/then/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
+                                    "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/then/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
                                     "values": [
                                       "realm_control"
                                     ]
@@ -53736,8 +53566,8 @@
                                         "const": "realm_control",
                                         "x-arkret-value-ownership": {
                                           "class": "owned_symbol",
-                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/then/anyOf/1/not/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
-                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/then/anyOf/1/not/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
+                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/then/anyOf/1/not/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
+                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/5/then/anyOf/1/not/anyOf/0/allOf/0/properties/scope_ref/properties/kind",
                                           "values": [
                                             "realm_control"
                                           ]
@@ -53768,8 +53598,8 @@
                       "const": "ak.realm.actor.status.set",
                       "x-arkret-value-ownership": {
                         "class": "namespaced_symbol",
-                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/properties/kind",
-                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/properties/kind",
+                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/if/properties/kind",
+                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/if/properties/kind",
                         "values": [
                           "ak.realm.actor.status.set"
                         ]
@@ -53794,8 +53624,8 @@
                                       "const": "owner",
                                       "x-arkret-value-ownership": {
                                         "class": "owned_symbol",
-                                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/gate",
-                                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/gate",
+                                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/gate",
+                                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/gate",
                                         "values": [
                                           "owner"
                                         ]
@@ -53826,8 +53656,8 @@
                                             "const": "governance",
                                             "x-arkret-value-ownership": {
                                               "class": "owned_symbol",
-                                              "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/then/anyOf/0/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/gate",
-                                              "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/then/anyOf/0/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/gate",
+                                              "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/0/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/gate",
+                                              "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/0/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/gate",
                                               "values": [
                                                 "governance"
                                               ]
@@ -53862,8 +53692,8 @@
                                       "const": "governance",
                                       "x-arkret-value-ownership": {
                                         "class": "owned_symbol",
-                                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/then/anyOf/1/allOf/0/allOf/0/properties/payload/properties/gate",
-                                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/then/anyOf/1/allOf/0/allOf/0/properties/payload/properties/gate",
+                                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/1/allOf/0/allOf/0/properties/payload/properties/gate",
+                                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/1/allOf/0/allOf/0/properties/payload/properties/gate",
                                         "values": [
                                           "governance"
                                         ]
@@ -53894,8 +53724,8 @@
                                             "const": "owner",
                                             "x-arkret-value-ownership": {
                                               "class": "owned_symbol",
-                                              "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/gate",
-                                              "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/gate",
+                                              "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/gate",
+                                              "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/6/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/gate",
                                               "values": [
                                                 "owner"
                                               ]
@@ -53930,8 +53760,8 @@
                           "const": "ak.realm.create",
                           "x-arkret-value-ownership": {
                             "class": "namespaced_symbol",
-                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/0/properties/kind",
-                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/0/properties/kind",
+                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/0/properties/kind",
+                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/0/properties/kind",
                             "values": [
                               "ak.realm.create"
                             ]
@@ -53956,8 +53786,8 @@
                                           "const": "principal_control",
                                           "x-arkret-value-ownership": {
                                             "class": "owned_symbol",
-                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                             "values": [
                                               "principal_control"
                                             ]
@@ -54009,8 +53839,8 @@
                                                 "const": "agent_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "agent_control"
                                                   ]
@@ -54051,8 +53881,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -54093,8 +53923,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -54124,8 +53954,8 @@
                                               "const": "direct_conversation_contact_round",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_contact_round"
                                                 ]
@@ -54135,8 +53965,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -54170,8 +54000,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -54201,8 +54031,8 @@
                                               "const": "direct_conversation_agent_provision",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_agent_provision"
                                                 ]
@@ -54212,8 +54042,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -54247,8 +54077,8 @@
                                                 "const": "collaboration",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/7/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "collaboration"
                                                   ]
@@ -54301,8 +54131,8 @@
                           "const": "ak.realm.create",
                           "x-arkret-value-ownership": {
                             "class": "namespaced_symbol",
-                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/0/properties/kind",
-                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/0/properties/kind",
+                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/0/properties/kind",
+                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/0/properties/kind",
                             "values": [
                               "ak.realm.create"
                             ]
@@ -54327,8 +54157,8 @@
                                           "const": "agent_control",
                                           "x-arkret-value-ownership": {
                                             "class": "owned_symbol",
-                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                             "values": [
                                               "agent_control"
                                             ]
@@ -54372,8 +54202,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -54422,8 +54252,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -54464,8 +54294,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -54495,8 +54325,8 @@
                                               "const": "direct_conversation_contact_round",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_contact_round"
                                                 ]
@@ -54506,8 +54336,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -54541,8 +54371,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -54572,8 +54402,8 @@
                                               "const": "direct_conversation_agent_provision",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_agent_provision"
                                                 ]
@@ -54583,8 +54413,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -54618,8 +54448,8 @@
                                                 "const": "collaboration",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/8/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "collaboration"
                                                   ]
@@ -54674,8 +54504,8 @@
                           "const": "ak.realm.create",
                           "x-arkret-value-ownership": {
                             "class": "namespaced_symbol",
-                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/0/properties/kind",
-                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/0/properties/kind",
+                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/0/properties/kind",
+                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/0/properties/kind",
                             "values": [
                               "ak.realm.create"
                             ]
@@ -54700,8 +54530,8 @@
                                           "const": "principal_control",
                                           "x-arkret-value-ownership": {
                                             "class": "owned_symbol",
-                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                             "values": [
                                               "principal_control"
                                             ]
@@ -54745,8 +54575,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -54795,8 +54625,8 @@
                                                 "const": "agent_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "agent_control"
                                                   ]
@@ -54837,8 +54667,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -54868,8 +54698,8 @@
                                               "const": "direct_conversation_contact_round",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_contact_round"
                                                 ]
@@ -54879,8 +54709,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -54914,8 +54744,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -54945,8 +54775,8 @@
                                               "const": "direct_conversation_agent_provision",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_agent_provision"
                                                 ]
@@ -54956,8 +54786,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -54991,8 +54821,8 @@
                                                 "const": "collaboration",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/9/if/allOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "collaboration"
                                                   ]
@@ -55045,8 +54875,8 @@
                       "const": "ak.realm.create",
                       "x-arkret-value-ownership": {
                         "class": "namespaced_symbol",
-                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/if/properties/kind",
-                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/if/properties/kind",
+                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/properties/kind",
+                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/if/properties/kind",
                         "values": [
                           "ak.realm.create"
                         ]
@@ -55073,8 +54903,8 @@
                                           "const": "principal_control",
                                           "x-arkret-value-ownership": {
                                             "class": "owned_symbol",
-                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                             "values": [
                                               "principal_control"
                                             ]
@@ -55126,8 +54956,8 @@
                                                 "const": "agent_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "agent_control"
                                                   ]
@@ -55168,8 +54998,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -55210,8 +55040,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -55241,8 +55071,8 @@
                                               "const": "direct_conversation_contact_round",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_contact_round"
                                                 ]
@@ -55252,8 +55082,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -55287,8 +55117,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -55318,8 +55148,8 @@
                                               "const": "direct_conversation_agent_provision",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_agent_provision"
                                                 ]
@@ -55329,8 +55159,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -55364,8 +55194,8 @@
                                                 "const": "collaboration",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/0/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/0/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "collaboration"
                                                   ]
@@ -55407,8 +55237,8 @@
                                           "const": "agent_control",
                                           "x-arkret-value-ownership": {
                                             "class": "owned_symbol",
-                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                             "values": [
                                               "agent_control"
                                             ]
@@ -55452,8 +55282,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -55502,8 +55332,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -55544,8 +55374,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -55575,8 +55405,8 @@
                                               "const": "direct_conversation_contact_round",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_contact_round"
                                                 ]
@@ -55586,8 +55416,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -55621,8 +55451,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -55652,8 +55482,8 @@
                                               "const": "direct_conversation_agent_provision",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_agent_provision"
                                                 ]
@@ -55663,8 +55493,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -55698,8 +55528,8 @@
                                                 "const": "collaboration",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/1/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "collaboration"
                                                   ]
@@ -55741,8 +55571,8 @@
                                           "const": "principal_control",
                                           "x-arkret-value-ownership": {
                                             "class": "owned_symbol",
-                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                             "values": [
                                               "principal_control"
                                             ]
@@ -55786,8 +55616,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -55836,8 +55666,8 @@
                                                 "const": "agent_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "agent_control"
                                                   ]
@@ -55878,8 +55708,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -55909,8 +55739,8 @@
                                               "const": "direct_conversation_contact_round",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_contact_round"
                                                 ]
@@ -55920,8 +55750,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -55955,8 +55785,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -55986,8 +55816,8 @@
                                               "const": "direct_conversation_agent_provision",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_agent_provision"
                                                 ]
@@ -55997,8 +55827,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -56032,8 +55862,8 @@
                                                 "const": "collaboration",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/2/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/2/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "collaboration"
                                                   ]
@@ -56075,8 +55905,8 @@
                                           "const": "direct_conversation",
                                           "x-arkret-value-ownership": {
                                             "class": "owned_symbol",
-                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                             "values": [
                                               "direct_conversation"
                                             ]
@@ -56106,8 +55936,8 @@
                                         "const": "direct_conversation_contact_round",
                                         "x-arkret-value-ownership": {
                                           "class": "owned_symbol",
-                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/0/allOf/1/properties/semantic_refs/contains/properties/role",
-                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/0/allOf/1/properties/semantic_refs/contains/properties/role",
+                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/0/allOf/1/properties/semantic_refs/contains/properties/role",
+                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/0/allOf/1/properties/semantic_refs/contains/properties/role",
                                           "values": [
                                             "direct_conversation_contact_round"
                                           ]
@@ -56117,8 +55947,8 @@
                                         "const": true,
                                         "x-arkret-value-ownership": {
                                           "class": "numeric",
-                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
                                           "values": [
                                             true
                                           ]
@@ -56155,8 +55985,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -56205,8 +56035,8 @@
                                                 "const": "agent_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "agent_control"
                                                   ]
@@ -56247,8 +56077,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -56289,8 +56119,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -56320,8 +56150,8 @@
                                               "const": "direct_conversation_agent_provision",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_agent_provision"
                                                 ]
@@ -56331,8 +56161,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -56366,8 +56196,8 @@
                                                 "const": "collaboration",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/3/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/3/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "collaboration"
                                                   ]
@@ -56409,8 +56239,8 @@
                                           "const": "direct_conversation",
                                           "x-arkret-value-ownership": {
                                             "class": "owned_symbol",
-                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                             "values": [
                                               "direct_conversation"
                                             ]
@@ -56440,8 +56270,8 @@
                                         "const": "direct_conversation_agent_provision",
                                         "x-arkret-value-ownership": {
                                           "class": "owned_symbol",
-                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/0/allOf/1/properties/semantic_refs/contains/properties/role",
-                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/0/allOf/1/properties/semantic_refs/contains/properties/role",
+                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/0/allOf/1/properties/semantic_refs/contains/properties/role",
+                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/0/allOf/1/properties/semantic_refs/contains/properties/role",
                                           "values": [
                                             "direct_conversation_agent_provision"
                                           ]
@@ -56451,8 +56281,8 @@
                                         "const": true,
                                         "x-arkret-value-ownership": {
                                           "class": "numeric",
-                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                          "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                          "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
                                           "values": [
                                             true
                                           ]
@@ -56489,8 +56319,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -56539,8 +56369,8 @@
                                                 "const": "agent_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "agent_control"
                                                   ]
@@ -56581,8 +56411,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -56623,8 +56453,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -56654,8 +56484,8 @@
                                               "const": "direct_conversation_contact_round",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_contact_round"
                                                 ]
@@ -56665,8 +56495,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -56700,8 +56530,8 @@
                                                 "const": "collaboration",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/4/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/4/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "collaboration"
                                                   ]
@@ -56743,8 +56573,8 @@
                                           "const": "collaboration",
                                           "x-arkret-value-ownership": {
                                             "class": "owned_symbol",
-                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                            "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                             "values": [
                                               "collaboration"
                                             ]
@@ -56782,8 +56612,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -56832,8 +56662,8 @@
                                                 "const": "agent_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/1/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "agent_control"
                                                   ]
@@ -56874,8 +56704,8 @@
                                                 "const": "principal_control",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/2/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "principal_control"
                                                   ]
@@ -56916,8 +56746,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/3/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -56947,8 +56777,8 @@
                                               "const": "direct_conversation_contact_round",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_contact_round"
                                                 ]
@@ -56958,8 +56788,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -56993,8 +56823,8 @@
                                                 "const": "direct_conversation",
                                                 "x-arkret-value-ownership": {
                                                   "class": "owned_symbol",
-                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
-                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
+                                                  "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/4/allOf/0/properties/payload/properties/object/properties/purpose",
                                                   "values": [
                                                     "direct_conversation"
                                                   ]
@@ -57024,8 +56854,8 @@
                                               "const": "direct_conversation_agent_provision",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/role",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/role",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/role",
                                                 "values": [
                                                   "direct_conversation_agent_provision"
                                                 ]
@@ -57035,8 +56865,8 @@
                                               "const": true,
                                               "x-arkret-value-ownership": {
                                                 "class": "numeric",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/critical",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/then/anyOf/5/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/critical",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/10/then/anyOf/5/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/critical",
                                                 "values": [
                                                   true
                                                 ]
@@ -57073,8 +56903,8 @@
                       "const": "ak.self.agent.deactivate",
                       "x-arkret-value-ownership": {
                         "class": "namespaced_symbol",
-                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/14/if/properties/kind",
-                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/14/if/properties/kind",
+                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/properties/kind",
+                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/11/if/properties/kind",
                         "values": [
                           "ak.self.agent.deactivate"
                         ]
@@ -57107,8 +56937,8 @@
                       "const": "ak.self.agent.pause",
                       "x-arkret-value-ownership": {
                         "class": "namespaced_symbol",
-                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/15/if/properties/kind",
-                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/15/if/properties/kind",
+                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/properties/kind",
+                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/12/if/properties/kind",
                         "values": [
                           "ak.self.agent.pause"
                         ]
@@ -57141,8 +56971,8 @@
                       "const": "ak.self.agent.resume",
                       "x-arkret-value-ownership": {
                         "class": "namespaced_symbol",
-                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/16/if/properties/kind",
-                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/16/if/properties/kind",
+                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/if/properties/kind",
+                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/13/if/properties/kind",
                         "values": [
                           "ak.self.agent.resume"
                         ]
@@ -57175,8 +57005,8 @@
                       "const": "ak.mls.history_recovery",
                       "x-arkret-value-ownership": {
                         "class": "namespaced_symbol",
-                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/if/properties/kind",
-                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/if/properties/kind",
+                        "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/14/if/properties/kind",
+                        "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/14/if/properties/kind",
                         "values": [
                           "ak.mls.history_recovery"
                         ]
@@ -57205,8 +57035,8 @@
                                               "const": "agent_runtime",
                                               "x-arkret-value-ownership": {
                                                 "class": "owned_symbol",
-                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
-                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                                "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/14/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                                "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/14/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
                                                 "values": [
                                                   "agent_runtime"
                                                 ]
@@ -57303,8 +57133,8 @@
                                                     "const": "agent_runtime",
                                                     "x-arkret-value-ownership": {
                                                       "class": "owned_symbol",
-                                                      "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
-                                                      "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/17/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                                      "authority": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/14/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
+                                                      "owner": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/14/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/replacement/properties/endpoint/properties/kind",
                                                       "values": [
                                                         "agent_runtime"
                                                       ]
@@ -63781,47 +63611,6 @@
               }
             ]
           },
-          "mimi_message_provenance": {
-            "type": "object",
-            "description": "External attribution for a message Event authored and signed by a MIMI facade service. This object never transfers the attributed sender's signing authority to the facade.",
-            "required": [
-              "provenance",
-              "source_provider_id",
-              "attributed_sender_actor_id",
-              "attributed_sender_device_id",
-              "source_envelope_digest",
-              "room_binding_ref"
-            ],
-            "properties": {
-              "provenance": {
-                "const": "mimi_facade",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "event-payload.schema.json#/$defs/mimi_message_provenance/properties/provenance",
-                  "owner": "event-payload.schema.json#/$defs/mimi_message_provenance/properties/provenance",
-                  "values": [
-                    "mimi_facade"
-                  ]
-                }
-              },
-              "source_provider_id": {
-                "$ref": "#/$defs/did_core_id"
-              },
-              "attributed_sender_actor_id": {
-                "$ref": "./common-ids.schema.json#/$defs/actor_id"
-              },
-              "attributed_sender_device_id": {
-                "$ref": "#/$defs/device_id"
-              },
-              "source_envelope_digest": {
-                "$ref": "#/$defs/digest"
-              },
-              "room_binding_ref": {
-                "$ref": "#/$defs/event_ref"
-              }
-            },
-            "additionalProperties": false
-          },
           "message_create_payload": {
             "type": "object",
             "not": {
@@ -63917,9 +63706,6 @@
               "reply_to_id": {
                 "$ref": "#/$defs/message_id",
                 "description": "Optional creation convenience: the message this one replies to. The reducer records it as the message's reply linkage (lifting it onto the message content) and surfaces it as a replies_to relation in the message projection; it does not require a separate canonical ak.relation event. The materialized Message object itself carries no reply_to scalar. See strand-and-message.md §9.1."
-              },
-              "mimi_provenance": {
-                "$ref": "#/$defs/mimi_message_provenance"
               },
               "poll_response_heads": {
                 "type": "array",
@@ -64162,9 +63948,6 @@
                 "items": {
                   "type": "string"
                 }
-              },
-              "mimi_provenance": {
-                "$ref": "#/$defs/mimi_message_provenance"
               }
             },
             "additionalProperties": false
@@ -64229,9 +64012,6 @@
               },
               "reason": {
                 "type": "string"
-              },
-              "mimi_provenance": {
-                "$ref": "#/$defs/mimi_message_provenance"
               }
             },
             "additionalProperties": false
@@ -87904,9 +87684,6 @@
           "event_id": {
             "$ref": "./account-operations.schema.json#/$defs/event_id"
           },
-          "device_id": {
-            "$ref": "./account-operations.schema.json#/$defs/device_id"
-          },
           "consent_id": {
             "type": "string",
             "pattern": "^ak:consent:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -88185,17 +87962,68 @@
           },
           "mimi_submit_message_request_body": {
             "type": "object",
+            "description": "Original-signed participant Event submission over MIMI room transport. The actual sender endpoint signs event_submission.event directly; facade synthesis and service_attested message provenance do not exist. Ciphertext, epoch and cross-Station content_backup_source follow the presence of registered EpochContentAead slots on event_submission.event.",
             "required": [
               "sender_actor_id",
-              "device_id",
-              "ciphertext"
+              "sender_endpoint",
+              "event_submission"
             ],
             "properties": {
               "sender_actor_id": {
                 "$ref": "./common-ids.schema.json#/$defs/actor_id"
               },
-              "device_id": {
-                "$ref": "#/$defs/device_id"
+              "sender_endpoint": {
+                "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint"
+              },
+              "event_submission": {
+                "allOf": [
+                  {
+                    "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "mls_group_state_material"
+                      ]
+                    },
+                    "properties": {
+                      "event": {
+                        "properties": {
+                          "kind": {
+                            "enum": [
+                              "ak.message.create",
+                              "ak.message.revise",
+                              "ak.message.redact",
+                              "ak.reaction.add",
+                              "ak.reaction.remove",
+                              "ak.relation.create",
+                              "ak.relation.update",
+                              "ak.relation.tombstone"
+                            ],
+                            "x-arkret-value-ownership": {
+                              "class": "namespaced_symbol",
+                              "authority": "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/event_submission/allOf/1/properties/event/properties/kind",
+                              "owner": "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/event_submission/allOf/1/properties/event/properties/kind",
+                              "values": [
+                                "ak.message.create",
+                                "ak.message.revise",
+                                "ak.message.redact",
+                                "ak.reaction.add",
+                                "ak.reaction.remove",
+                                "ak.relation.create",
+                                "ak.relation.update",
+                                "ak.relation.tombstone"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      }
+                    }
+                  }
+                ]
               },
               "ciphertext": {
                 "$ref": "#/$defs/ciphertext"
@@ -88208,8 +88036,189 @@
               },
               "associated_data": {
                 "$ref": "#/$defs/opaque_payload"
+              },
+              "content_backup_source": {
+                "$ref": "./content-encryption.schema.json#/$defs/backup_source"
+              },
+              "producer_device_evidence": {
+                "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
+              },
+              "producer_agent_evidence": {
+                "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
               }
             },
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "properties": {
+                      "sender_actor_id": {
+                        "$ref": "./common-ids.schema.json#/$defs/account_actor"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "sender_actor_id": {
+                        "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "required": [
+                    "producer_device_evidence",
+                    "producer_agent_evidence"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "event_submission": {
+                      "properties": {
+                        "event": {
+                          "properties": {
+                            "payload": {
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "encrypted_content"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "encrypted_payload"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "payload"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "event"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "event_submission"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "ciphertext",
+                    "mls_group_id",
+                    "epoch"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "ciphertext"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "epoch"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "content_backup_source"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "sender_endpoint": {
+                      "properties": {
+                        "kind": {
+                          "const": "agent_runtime",
+                          "x-arkret-value-ownership": {
+                            "class": "owned_symbol",
+                            "authority": "mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/1/properties/kind",
+                            "owner": "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/3/if/properties/sender_endpoint/properties/kind",
+                            "values": [
+                              "agent_runtime"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "sender_endpoint"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "sender_actor_id": {
+                      "$ref": "./common-ids.schema.json#/$defs/account_actor"
+                    }
+                  },
+                  "not": {
+                    "required": [
+                      "producer_device_evidence"
+                    ]
+                  }
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "producer_agent_evidence"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "sender_actor_id": {
+                      "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+                    }
+                  },
+                  "required": [
+                    "sender_actor_id"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "producer_device_evidence"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "producer_agent_evidence"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "content_backup_source"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
             "additionalProperties": false
           },
           "mimi_submit_message_response_body": {
@@ -88707,6 +88716,10 @@
           },
           "recovery_source": {
             "$ref": "./content-encryption.schema.json#/$defs/recovery_source"
+          },
+          "mls_group_state_material": {
+            "$ref": "./authority-commit-operations.schema.json#/$defs/mls_group_state_material",
+            "description": "Inline exported post-transition GroupInfo and ratchet_tree bytes required on client self MLS Commit submissions and forbidden inside peer inner mls_submission (where authority_forward carries mls_group_state_material at the top level)."
           },
           "approval_signatures": {
             "type": "array",
@@ -96534,8 +96547,7 @@
                 }
               },
               "request_id": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{22,128}$"
+                "$ref": "./common-ids.schema.json#/$defs/request_id"
               },
               "creation_scope": {
                 "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
@@ -96693,8 +96705,7 @@
                 }
               },
               "request_id": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{22,128}$"
+                "$ref": "./common-ids.schema.json#/$defs/request_id"
               },
               "creation_scope": {
                 "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
@@ -97131,8 +97142,7 @@
                 "$ref": "./common-ids.schema.json#/$defs/realm_actor"
               },
               "request_id": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{22,128}$"
+                "$ref": "./common-ids.schema.json#/$defs/request_id"
               },
               "manager_ref": {
                 "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -97230,8 +97240,7 @@
                     "$ref": "./common-ids.schema.json#/$defs/realm_actor"
                   },
                   "request_id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_-]{22,128}$"
+                    "$ref": "./common-ids.schema.json#/$defs/request_id"
                   },
                   "manager_ref": {
                     "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -108460,6 +108469,10 @@
                     ]
                   }
                 }
+              },
+              "mls_group_state_material": {
+                "$ref": "./authority-commit-operations.schema.json#/$defs/mls_group_state_material",
+                "description": "Inline exported GroupInfo and ratchet_tree bytes for a client self ak.mls.genesis submission. Forbidden on every other Event kind and on peer inner EventAdmissionSubmission carriers (where authority_forward carries mls_group_state_material at the top level)."
               }
             },
             "additionalProperties": false,
@@ -108470,6 +108483,31 @@
                     "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_member_event"
                   }
                 }
+              },
+              "mls_group_state_material": {
+                "properties": {
+                  "event": {
+                    "properties": {
+                      "kind": {
+                        "const": "ak.mls.genesis",
+                        "x-arkret-value-ownership": {
+                          "class": "namespaced_symbol",
+                          "authority": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_group_state_material/properties/event/properties/kind",
+                          "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_group_state_material/properties/event/properties/kind",
+                          "values": [
+                            "ak.mls.genesis"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                },
+                "required": [
+                  "event"
+                ]
               }
             },
             "dependentRequired": {
@@ -117125,7 +117163,7 @@
     },
     {
       "file": "content-addressed-ref-digest-exemption-registry.json",
-      "digest": "sha256:784186e8cc006309facadf00bcd7da800fd311774d7b9ca9c2013beb846a3ffc"
+      "digest": "sha256:fab45d178e8bd704e6c206c942c28afbb67d509ff09cbdc50dc539e5f36e6edc"
     },
     {
       "file": "content-encryption-registry.json",
@@ -117133,7 +117171,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:4839c0d74b35077fdec53cd03edd4597c9ed4b6e209b40890706f085542c7903"
+      "digest": "sha256:7cca0e610b09a6f125ef514be0798e6a32b630e1dbb77364825e56b367661b7a"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -117189,7 +117227,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:dcf1d1c86abd532993076e23df674b0b7f729a8d0b60e1b2a8d87478e9f69431"
+      "digest": "sha256:f8b0e7af177e5d3e82196123fe26c2ed49cff964c67b95c4bad519213f41af5d"
     },
     {
       "file": "operation-clause-registry.json",

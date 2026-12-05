@@ -403,7 +403,7 @@ reducer 与客户端 MUST 拒绝该候选，不得据其构造 invite 或 join �
 **适用范围（normative，逐条对应 v1 wire）**：v1 中自带 subject 载体的引用只有 mention 一处，本节的 `subject_account_id` 规则即指它——`event-payload.schema.json#/$defs/mention_node`，经 `content_block.mentions[]` 承载（[`../models/strand-and-message.md` §9.4](../models/strand-and-message.md)）。其余同族引用在 v1 里各有自己的已登记载体，**都已经是 exact 形态、都不是裸 principal**，本节不改写它们：
 - reply target 的作者引用是 `content_block.reply_context.sender_actor_id`，类型为完整 `ActorId`（它引用的是一条已签名 Event 的作者，作者身份的登记类型就是 ActorId）；
 - reaction 的目标是 `reaction_payload.target_ref`（object ref），发起方身份来自 envelope `actor_id`，该 payload 没有、也不需要 subject 载体；
-- quoted profile 与 forwarded message 在 v1 wire 上没有独立的 `$defs`，因此没有可被本节约束的字段；MIMI 互通的 `mimi_message_provenance.attributed_sender_actor_id` 同样是完整 `ActorId`。
+- quoted profile 与 forwarded message 在 v1 wire 上没有独立的 `$defs`，因此没有可被本节约束的字段；MIMI 互通的 `mimi_submit_message_request_body.sender_actor_id` 同样是完整 `ActorId`。
 
 共同的硬约束只有一条：**任何一侧都不得退化到裸 `principal_id` 比较**（[`common-ids.schema.json#/$defs/actor_id`](../../artifacts/schemas/common-ids.schema.json) 明文禁止），也不得把同 principal 的另一 Station 账号合并（[`../discovery/discovery-directory.md` §9](../discovery/discovery-directory.md)）。AccountId 与 ActorId 的选择按被引用者的角色决定：mention 寻址的是**账号**，故用 `AccountId`；Event 作者身份寻址的是**actor**，故用 `ActorId`。同一事件 MAY 同时携带 handle / display name / controller-scoped agent selector 的历史快照作为 audit / search / 兜底展示的 metadata（见 §3.8.1），但这些 metadata 字段不参与协议层信任决策（见 §3.8.3）。
 

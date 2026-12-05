@@ -4346,26 +4346,6 @@
       ]
     },
     {
-      "schema_path": "event-payload.schema.json#/$defs/mimi_message_provenance/properties/attributed_sender_actor_id",
-      "property_name": "attributed_sender_actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-payload.schema.json#/$defs/mimi_message_provenance/properties/source_provider_id",
-      "property_name": "source_provider_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "did_core_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:did_core_id"
-      ]
-    },
-    {
       "schema_path": "event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/follower_provider_ids",
       "property_name": "follower_provider_ids",
       "semantic_category": "responsibility_identity_material",

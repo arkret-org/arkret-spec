@@ -5882,47 +5882,6 @@
         }
       ]
     },
-    "mimi_message_provenance": {
-      "type": "object",
-      "description": "External attribution for a message Event authored and signed by a MIMI facade service. This object never transfers the attributed sender's signing authority to the facade.",
-      "required": [
-        "provenance",
-        "source_provider_id",
-        "attributed_sender_actor_id",
-        "attributed_sender_device_id",
-        "source_envelope_digest",
-        "room_binding_ref"
-      ],
-      "properties": {
-        "provenance": {
-          "const": "mimi_facade",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "event-payload.schema.json#/$defs/mimi_message_provenance/properties/provenance",
-            "owner": "event-payload.schema.json#/$defs/mimi_message_provenance/properties/provenance",
-            "values": [
-              "mimi_facade"
-            ]
-          }
-        },
-        "source_provider_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "attributed_sender_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
-        },
-        "attributed_sender_device_id": {
-          "$ref": "#/$defs/device_id"
-        },
-        "source_envelope_digest": {
-          "$ref": "#/$defs/digest"
-        },
-        "room_binding_ref": {
-          "$ref": "#/$defs/event_ref"
-        }
-      },
-      "additionalProperties": false
-    },
     "message_create_payload": {
       "type": "object",
       "not": {
@@ -6020,9 +5979,6 @@
         "reply_to_id": {
           "$ref": "#/$defs/message_id",
           "description": "Optional creation convenience: the message this one replies to. The reducer records it as the message's reply linkage (lifting it onto the message content) and surfaces it as a replies_to relation in the message projection; it does not require a separate canonical ak.relation event. The materialized Message object itself carries no reply_to scalar. See strand-and-message.md §9.1."
-        },
-        "mimi_provenance": {
-          "$ref": "#/$defs/mimi_message_provenance"
         },
         "poll_response_heads": {
           "type": "array",
@@ -6266,9 +6222,6 @@
           "items": {
             "type": "string"
           }
-        },
-        "mimi_provenance": {
-          "$ref": "#/$defs/mimi_message_provenance"
         }
       },
       "additionalProperties": false
@@ -6333,9 +6286,6 @@
         },
         "reason": {
           "type": "string"
-        },
-        "mimi_provenance": {
-          "$ref": "#/$defs/mimi_message_provenance"
         }
       },
       "additionalProperties": false

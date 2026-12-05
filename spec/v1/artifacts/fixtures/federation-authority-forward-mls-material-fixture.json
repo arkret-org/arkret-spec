@@ -10,12 +10,14 @@
   "machine_contracts": [
     "registry/contract-registry.json",
     "registry/operations-error-mapping.json",
+    "schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body",
+    "schemas/authority-commit-operations.schema.json#/$defs/client_mls_commit_submission",
     "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
     "schemas/authority-commit-operations.schema.json#/$defs/mls_group_state_material",
     "schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody",
     "schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialResponseBody"
   ],
-  "description": "Executable evidence for ak.vector.federation.authority_forward_mls_material.v1 (zh/crypto-media/encryption-and-audit.md sections 5.1.1 and 5.1.2, zh/sync/federation.md section 4.1, decisions 0119 and 0123). The creator is a human device Account on the forwarding Station and a joined member of a Realm the governance Station governs, granted ak.mls.genesis. Unless a variant says otherwise the creator's epoch-0 group holds only its own leaf under the 0 -> 0 governance binding, both refs are sha256 content addresses of its exported GroupInfo and ratchet_tree, the forwarding Station holds both Blobs and forwards the Genesis through ak.peer.events.command.submit.v1 authority_forward with fresh producer_device_evidence and mls_group_state_material holding the exact bytes. carried, carried_mutation and carried_decoded_bytes replace what the forward carries; forwarded tells whether a request left the forwarding Station, realm_commits counts accepted Genesis Commits and public_blobs the Blobs the governance Station stores. Every case starts from fresh Stations and later variants continue from the state earlier ones left; a refused variant MUST leave both Stations exactly as before. Commit cases start from a separately accepted exact base and exercise both ordinary Member and approved External recovery; material must be the new epoch public state, not base bytes. These named-suite cases are requirements for a native runner, not an assertion that service production admission is implemented by the specification tools.",
+  "description": "Executable evidence for ak.vector.federation.authority_forward_mls_material.v1 (zh/crypto-media/encryption-and-audit.md sections 5.1.1 and 5.1.2, zh/sync/federation.md section 4.1, decisions 0119 and 0123, and 2026-12-05 ruling 0034). The creator is an Account or Agent runtime on the forwarding Station and a joined member of a Realm the governance Station governs, granted ak.mls.genesis. Unless a variant says otherwise the creator's epoch-0 group holds only its own leaf under the 0 -> 0 governance binding, both refs are sha256 content addresses of its exported GroupInfo and ratchet_tree, the client submits mls_group_state_material inline on ak.self.events.command.submit.v1 (never pre-uploaded via ak.self.blob.upload.create.v1), and the forwarding Station validates the inline bytes against both refs and forwards the Genesis through ak.peer.events.command.submit.v1 authority_forward with fresh producer evidence and top-level mls_group_state_material holding the exact bytes. carried, carried_mutation and carried_decoded_bytes replace what the request carries; forwarded tells whether a request left the forwarding Station, realm_commits counts accepted Genesis Commits and public_blobs the Blobs the governance Station stores. Every case starts from fresh Stations and later variants continue from the state earlier ones left; a refused variant MUST leave both Stations exactly as before. Commit cases start from a separately accepted exact base and exercise both ordinary Member and approved External recovery; material must be the new epoch public state, not base bytes. These named-suite cases are requirements for a native runner, not an assertion that service production admission is implemented by the specification tools.",
   "world": {
     "forwarding_station": "the creator's Account Station, a member Station of the Realm",
     "governance_station": "the Realm's current governance Station",
@@ -106,8 +108,8 @@
       ]
     },
     {
-      "id": "forwarding_station_holds_blobs",
-      "requirement": "The forwarding Station reads both Blobs from its own store and checks their content addresses before forwarding; a missing or non-addressing Blob is a bare failed_precondition and nothing is forwarded.",
+      "id": "forwarding_station_verifies_inline_material",
+      "requirement": "The client supplies mls_group_state_material inline on ak.self.events.command.submit.v1. The forwarding Station checks required inline presence and content addresses before forwarding; missing inline material is schema_violation, non-addressing bytes on a first submission are digest_mismatch, and nothing is forwarded.",
       "accept": [
         "/cases/1/variants/4"
       ],
@@ -131,13 +133,13 @@
   "cases": [
     {
       "name": "forwarded_genesis_is_admitted_stored_and_served",
-      "given": "the creator's Account Station holds both Genesis Blobs it uploaded through ak.self.blob.*",
+      "given": "the creator submits ak.mls.genesis with inline mls_group_state_material to its Account Station through ak.self.events.command.submit.v1",
       "variants": [
         {
-          "name": "forward_with_both_blobs_held",
+          "name": "forward_with_inline_material",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
-          "forwarding_station_holds": [
+          "client_inline_members": [
             "group_info",
             "ratchet_tree"
           ],
@@ -164,11 +166,11 @@
           "name": "exact_replay_returns_the_original_commit",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
-          "retry_of": "forward_with_both_blobs_held",
+          "retry_of": "forward_with_inline_material",
           "expected": {
             "decision": "replay",
             "status": "duplicate",
-            "outcome_of": "forward_with_both_blobs_held",
+            "outcome_of": "forward_with_inline_material",
             "realm_commits": 1,
             "public_blobs": 2
           }
@@ -176,17 +178,17 @@
       ]
     },
     {
-      "name": "the_forwarding_station_must_hold_both_blobs",
-      "given": "the creator authored the same Genesis; the Blobs its Account Station holds vary per variant",
+      "name": "the_forwarding_station_verifies_inline_material",
+      "given": "the creator authored the same Genesis; the inline mls_group_state_material on ak.self.events.command.submit.v1 varies per variant",
       "variants": [
         {
-          "name": "neither_blob_held",
+          "name": "inline_material_omitted",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
-          "forwarding_station_holds": [],
+          "client_inline_members": [],
           "expected": {
             "decision": "reject",
-            "error_code": "failed_precondition",
+            "error_code": "schema_violation",
             "reason_code": null,
             "rejected_by": "forwarding_station",
             "forwarded": false,
@@ -198,11 +200,11 @@
           "name": "refused_genesis_resubmitted_unchanged",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
-          "retry_of": "neither_blob_held",
-          "forwarding_station_holds": [],
+          "retry_of": "inline_material_omitted",
+          "client_inline_members": [],
           "expected": {
             "decision": "reject",
-            "error_code": "failed_precondition",
+            "error_code": "schema_violation",
             "reason_code": null,
             "rejected_by": "forwarding_station",
             "forwarded": false,
@@ -211,15 +213,15 @@
           }
         },
         {
-          "name": "ratchet_tree_not_held",
+          "name": "ratchet_tree_member_omitted",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
-          "forwarding_station_holds": [
+          "client_inline_members": [
             "group_info"
           ],
           "expected": {
             "decision": "reject",
-            "error_code": "failed_precondition",
+            "error_code": "schema_violation",
             "reason_code": null,
             "rejected_by": "forwarding_station",
             "forwarded": false,
@@ -228,17 +230,17 @@
           }
         },
         {
-          "name": "held_bytes_do_not_address_the_ref",
+          "name": "inline_bytes_do_not_address_the_ref",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
-          "forwarding_station_holds": [
+          "client_inline_members": [
             "group_info",
             "ratchet_tree"
           ],
-          "held_object_mutation": "ratchet_tree_last_byte_flipped",
+          "inline_object_mutation": "ratchet_tree_last_byte_flipped",
           "expected": {
             "decision": "reject",
-            "error_code": "failed_precondition",
+            "error_code": "digest_mismatch",
             "reason_code": null,
             "rejected_by": "forwarding_station",
             "forwarded": false,
@@ -247,10 +249,10 @@
           }
         },
         {
-          "name": "both_blobs_held",
+          "name": "both_inline_members_valid",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
-          "forwarding_station_holds": [
+          "client_inline_members": [
             "group_info",
             "ratchet_tree"
           ],

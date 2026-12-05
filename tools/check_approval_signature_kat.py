@@ -729,41 +729,74 @@ def check_mls_commit_approval(case: dict[str, Any], public_key: Ed25519PublicKey
     if payload or not verify(public_key, b64u_decode(signature),
                              (header + "." + b64u(signing_bytes(vote))).encode()):
         errors.append("MLS approval signature mismatch")
-    base = {"commit_event": event, "welcomes": replica["welcomes"]}
+    peer_base = {"commit_event": event, "welcomes": replica["welcomes"]}
+    material = case.get("mls_group_state_material")
+    if material != {"group_info_base64url": "Z3JvdXBfaW5mbw", "ratchet_tree_base64url": "cmF0Y2hldF90cmVl"}:
+        errors.append("MLS approval fixture must carry canonical inline mls_group_state_material")
+        return errors
+    base = dict(peer_base, mls_group_state_material=material)
     short = dict(base, idempotency_key=case["short_key"])
     accepted = dict(base, idempotency_key=case["supplement_key"], approval_signatures=[ticket])
+    peer_short = dict(peer_base, idempotency_key=case["short_key"])
+    peer_accepted = dict(peer_base, idempotency_key=case["supplement_key"], approval_signatures=[ticket])
     for name, value in (("retry_comparison_digest", base), ("short_unit_digest", short),
                         ("accepted_unit_digest", accepted)):
         if digest(value) != case[name]:
             errors.append(f"MLS approval {name} differs from its full canonical transcript")
     registry = schema_registry()
-    for path in ("self_submit_request_body", "peer_submit_request_body/properties/mls_submission"):
+    for path, candidate_short, candidate_accepted in (
+        ("self_submit_request_body", short, accepted),
+        ("peer_submit_request_body/properties/mls_submission", peer_short, peer_accepted),
+    ):
         schema = {"$ref": "https://arkret.org/v1/schemas/authority-commit-operations.schema.json#/$defs/" + path}
         validator = Draft202012Validator(schema, registry=registry)
         for deliveries in ([], base["welcomes"]):
-            for unit, expected in ((short, True), (accepted, True), (dict(short, approval_signatures=[]), False),
-                                   (dict(short, approval_signatures=None), False)):
+            for unit, expected in ((candidate_short, True), (candidate_accepted, True),
+                                   (dict(candidate_short, approval_signatures=[]), False),
+                                   (dict(candidate_short, approval_signatures=None), False)):
                 if validator.is_valid(dict(unit, welcomes=deliveries)) != expected:
                     errors.append(f"{path} disagrees with private approval array shape")
         for input_change in ({"approval_target": {"target_kind": "operation"}},
                              {"operation": "ak.peer.events.command.submit.v1"}):
             altered = dict(ticket, input=dict(vote, **input_change))
-            if validator.is_valid(dict(short, approval_signatures=[altered])):
+            if validator.is_valid(dict(candidate_short, approval_signatures=[altered])):
                 errors.append(f"{path} accepts approval for another target or operation")
+    self_validator = Draft202012Validator(
+        {"$ref": "https://arkret.org/v1/schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body"},
+        registry=registry,
+    )
+    if self_validator.is_valid(peer_short):
+        errors.append("self_submit_request_body must reject MLS Commit without inline mls_group_state_material")
+    peer_mls_validator = Draft202012Validator(
+        {"$ref": "https://arkret.org/v1/schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body"},
+        registry=registry,
+    )
+    if peer_mls_validator.is_valid({
+        "branch": "authority_forward",
+        "mls_submission": short,
+        "mls_group_state_material": material,
+    }):
+        errors.append("peer_submit_request_body must reject nested mls_submission.mls_group_state_material")
     outcomes = {}
     committed = False
     consumed = set()
     for attempt in case["attempts"]:
         key = attempt["key"]
         ballots = [ticket] * attempt["votes"]
-        unit = dict(base, idempotency_key=case.get(key + "_key", "019aa000-0000-7000-8000-000000000125"))
+        attempt_material = (
+            dict(material, ratchet_tree_base64url="cmF0Y2hldF90cmVlX2FsdGVyZWQ")
+            if attempt.get("mutated_material")
+            else material
+        )
+        attempt_base = dict(peer_base, mls_group_state_material=attempt_material)
+        unit = dict(attempt_base, idempotency_key=case.get(key + "_key", "019aa000-0000-7000-8000-000000000125"))
         if ballots:
             unit["approval_signatures"] = ballots
         fingerprint = digest(unit)
         if key in outcomes:
             old_hash, old_result = outcomes[key]
             result = old_result if old_hash == fingerprint else "duplicate_conflict"
-        elif committed:
+        elif committed or digest(attempt_base) != case["retry_comparison_digest"]:
             result = "duplicate_conflict"
         elif len({b["input"]["approver_did"] for b in ballots if attempt["current_approver"]}) < case["quorum"]:
             result = "approval_required"

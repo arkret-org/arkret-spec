@@ -62,7 +62,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/approval-signature-kat-fixture.json",
-      "sha256": "161331b47dfabca11cf5b163c98c49c9e36c4203cee3769cb37e7b8b91f63a9d"
+      "sha256": "e6ef3a946c3a9cbb43237cd853355d0b0b0452c88fe1933b5858e3135caa30ce"
     },
     {
       "path": "spec/v1/artifacts/fixtures/arkret-private-kdf-fixture.json",
@@ -234,7 +234,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/federation-authority-forward-mls-material-fixture.json",
-      "sha256": "97a6052949c43c8a4e498f6d60bc07635cec51ab16a866f811d35806d4ba7c30"
+      "sha256": "0edcae24d31c9d7bafb4c72c711eea395d992e52028db0b9877789216f6c7c67"
     },
     {
       "path": "spec/v1/artifacts/fixtures/federation-idempotency-key-revoke-fixture.json",
@@ -434,11 +434,11 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json",
-      "sha256": "370f9da87e936f467a253de75df81b0716d058279406ac7d63b5b081ed2ce25a"
+      "sha256": "e83b3138c1c8f81b0555f22ddee9fc7e20f8397e21240481c4d1fa50bb12c8a5"
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json",
-      "sha256": "bee2040989f09ed6080e89de434d0918222d8c16bac03db9eac1fa22ab8fbd75"
+      "sha256": "369a27e10f9bc52900272a7ae5984de68c406dfe4d4d61dcbfdae96a94a5af1b"
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-invite-link-proof-kat-fixture.json",

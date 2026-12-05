@@ -1443,6 +1443,10 @@
               ]
             }
           }
+        },
+        "mls_group_state_material": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/mls_group_state_material",
+          "description": "Inline exported GroupInfo and ratchet_tree bytes for a client self ak.mls.genesis submission. Forbidden on every other Event kind and on peer inner EventAdmissionSubmission carriers (where authority_forward carries mls_group_state_material at the top level)."
         }
       },
       "additionalProperties": false,
@@ -1453,6 +1457,31 @@
               "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_member_event"
             }
           }
+        },
+        "mls_group_state_material": {
+          "properties": {
+            "event": {
+              "properties": {
+                "kind": {
+                  "const": "ak.mls.genesis",
+                  "x-arkret-value-ownership": {
+                    "class": "namespaced_symbol",
+                    "authority": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_group_state_material/properties/event/properties/kind",
+                    "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_group_state_material/properties/event/properties/kind",
+                    "values": [
+                      "ak.mls.genesis"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          },
+          "required": [
+            "event"
+          ]
         }
       },
       "dependentRequired": {

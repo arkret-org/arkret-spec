@@ -459,9 +459,8 @@ digest。旧方在精确 cut 后永久拒写；新方未完整导入时不得启
 
 ## 5. MLS
 
-MLS Genesis 与 Commit 仍是 producer-signed Event，由 current governance Station 接纳。Add Commit 使用
-`mls-commit-submission.schema.json`，将 exact Commit Event 和所有 producer-signed Welcome delivery 作为一个原子请求；
-任一 delivery 缺失、超限、claim 不匹配或 proof 无效时整体零写入。
+MLS Genesis 与 Commit 仍是 producer-signed Event，由 current governance Station 接纳。客户端通过 `ak.self.events.command.submit.v1` 提交 `ak.mls.genesis`（单 Event 分支）或 `ak.mls.commit`（`client_mls_commit_submission`，基于 `mls-commit-submission.schema.json`）时，MUST 单轨内联携带 `mls_group_state_material`，将 exact Genesis／Commit Event、新 epoch 公开群状态字节及（Commit 所需的）所有 producer-signed Welcome delivery 作为一个原子请求提交，不经 `ak.self.blob.upload.create.v1` 预上传；
+任一材料摘要不符（首次提交返 `digest_mismatch`）、delivery 缺失、超限、claim 不匹配或 proof 无效时整体零写入。
 
 Commit 成功后立即成为 winning epoch，本站 recipient 的 Welcome 由治理 Station 的 recipient queue 耐久重试，跨站
 recipient 的 Welcome 随 Commit 的 committed-replication item 投到其 Account Station；不等待接收者 ACK 才提交。Station 只验证 RFC 9420 公开 transition、roster、sender 和 `key_access_revision`，

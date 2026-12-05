@@ -3039,22 +3039,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "admission": "conditional",
-      "admission_variants": [
-        {
-          "when": {
-            "payload_path": "mimi_provenance.provenance",
-            "const": "mimi_facade"
-          },
-          "admission": "service_attested"
-        },
-        {
-          "when": {
-            "otherwise": true
-          },
-          "admission": "capability_gated"
-        }
-      ],
+      "admission": "capability_gated",
       "payload": "Message create. Payload MUST omit message_id; reducer materializes Message.id by retyping the creating Event's full 33-byte / 44-character content-bound token.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/message_create_payload",
       "reducer_effects": [
@@ -3094,22 +3079,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "admission": "conditional",
-      "admission_variants": [
-        {
-          "when": {
-            "payload_path": "mimi_provenance.provenance",
-            "const": "mimi_facade"
-          },
-          "admission": "service_attested"
-        },
-        {
-          "when": {
-            "otherwise": true
-          },
-          "admission": "capability_gated"
-        }
-      ],
+      "admission": "capability_gated",
       "payload": "Message-scoped redaction; does not grant generic redaction authority",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/message_redact_payload",
       "id_source": "not_an_object_id",
@@ -3146,22 +3116,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "admission": "conditional",
-      "admission_variants": [
-        {
-          "when": {
-            "payload_path": "mimi_provenance.provenance",
-            "const": "mimi_facade"
-          },
-          "admission": "service_attested"
-        },
-        {
-          "when": {
-            "otherwise": true
-          },
-          "admission": "capability_gated"
-        }
-      ],
+      "admission": "capability_gated",
       "payload": "Message edit patch",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/message_revise_payload",
       "id_source": "not_an_object_id",

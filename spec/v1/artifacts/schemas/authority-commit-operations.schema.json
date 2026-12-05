@@ -27,7 +27,7 @@
   ],
   "$defs": {
     "submit_request_body": {
-      "description": "One ordinary producer Event with the approval signatures its two approval layers require for the Event action or for this registered submit operation, or one atomic MLS Commit plus all recipient Welcome deliveries required by that Commit. The ordinary branch is EventAdmissionSubmission itself, not a second declaration of it: the approval evidence a constraint demands has to be carriable on the primary ingress, otherwise no execution could ever satisfy the constraint (zh/authz/constraint-schema.md section 9.2.5).",
+      "description": "One ordinary producer Event with the approval signatures its two approval layers require for the Event action or for this registered submit operation, or one atomic MLS Commit plus all recipient Welcome deliveries and inline mls_group_state_material required by that Commit. The ordinary branch is EventAdmissionSubmission itself, requiring inline mls_group_state_material for ak.mls.genesis and forbidding it for all other kinds: the approval evidence a constraint demands has to be carriable on the primary ingress, otherwise no execution could ever satisfy the constraint (zh/authz/constraint-schema.md section 9.2.5).",
       "oneOf": [
         {
           "allOf": [
@@ -52,6 +52,45 @@
                       }
                     }
                   }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "event": {
+                    "properties": {
+                      "kind": {
+                        "const": "ak.mls.genesis",
+                        "x-arkret-value-ownership": {
+                          "class": "namespaced_symbol",
+                          "authority": "authority-commit-operations.schema.json#/$defs/submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
+                          "owner": "authority-commit-operations.schema.json#/$defs/submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
+                          "values": [
+                            "ak.mls.genesis"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                },
+                "required": [
+                  "event"
+                ]
+              },
+              "then": {
+                "required": [
+                  "mls_group_state_material"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "mls_group_state_material"
+                  ]
                 }
               }
             }
@@ -126,7 +165,7 @@
       "x-arkret-name-role": "response_body"
     },
     "self_submit_request_body": {
-      "description": "Closed self Event-submit union: single producer Event, MLS Commit, and exactly the registered ordinary Realm bootstrap, Direct Conversation founding, membership compensation or audit_paired_event unit. Shared atomic execution rules are in authority-commit-log section 5.1 and contract-registry.atomic_unit_registry; each registered branch retains its own typed shape and admission policy. No arbitrary events[] or atomic=true. Every first ak.mls.commit uses the complete client MLS branch, including no-Add Commit with welcomes=[]; the single-Event branch excludes that kind for every Actor. Client recovery_source is forbidden; only the independent peer recovery specialization may carry it.",
+      "description": "Closed self Event-submit union: single producer Event, MLS Commit, and exactly the registered ordinary Realm bootstrap, Direct Conversation founding, membership compensation or audit_paired_event unit. Shared atomic execution rules are in authority-commit-log section 5.1 and contract-registry.atomic_unit_registry; each registered branch retains its own typed shape and admission policy. No arbitrary events[] or atomic=true. Every ak.mls.genesis in the single-Event branch and every ak.mls.commit in client_mls_commit_submission MUST inline mls_group_state_material instead of pre-uploading via ak.self.blob.upload.create.v1; every other Event kind forbids mls_group_state_material. Every first ak.mls.commit uses the complete client MLS branch, including no-Add Commit with welcomes=[]; the single-Event branch excludes that kind for every Actor. Client recovery_source is forbidden; only the independent peer recovery specialization may carry it.",
       "oneOf": [
         {
           "allOf": [
@@ -151,6 +190,45 @@
                       }
                     }
                   }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "event": {
+                    "properties": {
+                      "kind": {
+                        "const": "ak.mls.genesis",
+                        "x-arkret-value-ownership": {
+                          "class": "namespaced_symbol",
+                          "authority": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
+                          "owner": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
+                          "values": [
+                            "ak.mls.genesis"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                },
+                "required": [
+                  "event"
+                ]
+              },
+              "then": {
+                "required": [
+                  "mls_group_state_material"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "mls_group_state_material"
+                  ]
                 }
               }
             }
@@ -244,6 +322,13 @@
                   }
                 }
               }
+            },
+            {
+              "not": {
+                "required": [
+                  "mls_group_state_material"
+                ]
+              }
             }
           ],
           "description": "Organization delegated_pcr_genesis uses this same single Event and registered approval_signatures for finite independent root authorization, or its exact historical DID bootstrap delegation. No Human descriptor/device, extra Event slots or generic non-device producer authority follows. The native acceptance transaction also fixes the full Account/PCR/source/current/proof/nonce/original-outcome closure."
@@ -253,7 +338,7 @@
         },
         "mls_group_state_material": {
           "$ref": "#/$defs/mls_group_state_material",
-          "description": "Only authority_forward: required for an event_submission containing ak.mls.genesis and for every mls_submission containing ak.mls.commit, including approved External recovery. Forbidden on other Event kinds, atomic submissions and replication branches. The forwarding Actor's owning Station loads and freezes both raw Blob bytes from its own store before forwarding. The signed Event group_info_ref and ratchet_tree_ref are the only digest carriers. The governor checks canonical encoding, each embedded digest suite, RFC GroupInfo signature, external_pub, exact accepted-transition epoch, complete post-GroupContext and ratchet tree before any acceptance writes, then stores both Blobs atomically with the winning Commit. Missing/unavailable local material is bare failed_precondition without forwarding; a digest mismatch is digest_mismatch with zero writes. Candidate uploads retain the subject/episode private Blob ACL. See zh/crypto-media/encryption-and-audit.md section 5.1.2."
+          "description": "Only authority_forward: required at the top level for an event_submission containing ak.mls.genesis and for every mls_submission containing ak.mls.commit, including approved External recovery. Forbidden on other Event kinds, inside nested peer event_submission/mls_submission, and on atomic submissions and replication branches. The forwarding Actor's owning Station validates the inline mls_group_state_material from the client self submission against group_info_ref and ratchet_tree_ref, freezes exact bytes in its forward journal, and forwards them at this top-level field. The signed Event group_info_ref and ratchet_tree_ref are the only digest carriers. Both Stations check canonical encoding and each embedded digest suite (digest_mismatch with zero writes on mismatch); the governor additionally checks RFC GroupInfo signature, external_pub, exact accepted-transition epoch, complete post-GroupContext and ratchet tree before any acceptance writes, then stores both public Blobs atomically with the winning Commit. See zh/crypto-media/encryption-and-audit.md section 5.1.2."
         },
         "mls_add_claim_sources": {
           "type": "array",
@@ -443,6 +528,13 @@
                 "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/1/properties/branch",
                 "values": [
                   "authority_forward"
+                ]
+              }
+            },
+            "mls_submission": {
+              "not": {
+                "required": [
+                  "mls_group_state_material"
                 ]
               }
             }
@@ -1247,6 +1339,17 @@
               }
             }
           }
+        },
+        {
+          "properties": {
+            "event_submission": {
+              "not": {
+                "required": [
+                  "mls_group_state_material"
+                ]
+              }
+            }
+          }
         }
       ],
       "additionalProperties": false,
@@ -1266,7 +1369,7 @@
     },
     "mls_group_state_material": {
       "type": "object",
-      "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; their decoded sum is bounded by 8388608 bytes. The complete canonical peer submit body independently has an 8 MiB budget enforced before schema validation. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
+      "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. Supplied inline by the client on ak.self.events.command.submit.v1 (for ak.mls.genesis and every client_mls_commit_submission) and forwarded at the top level of peer authority_forward; never pre-uploaded via ak.self.blob.upload.create.v1. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; their decoded sum is bounded by 8388608 bytes. Complete canonical self and peer submit bodies independently have an 8 MiB budget enforced before schema validation. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
       "required": [
         "group_info_base64url",
         "ratchet_tree_base64url"
@@ -4084,12 +4187,15 @@
       "description": "Minimal immutable Agent runtime signer fact derived only after native authority verification at original admission. The fact includes original producer Event ref but no target Commit coordinate. Its SHA256(JCS) is committed as producer_signer_fact_digest. Native private Agent scope stays at its Account Station; recovery uses the separately signed exact origin recovery source."
     },
     "client_mls_commit_submission": {
-      "description": "Client specialization of the existing MlsCommitSubmission<NoRecoverySource>: identical Commit/Welcome/key members, with no Station-issued recovery_source. This allOf view adds no DTO, wrapper, field or separate wire identity. The peer specialization retains its independent ContentRecoverySource and dedicated native recovery contract.",
+      "description": "Client specialization of MlsCommitSubmission<NoRecoverySource>: requires inline mls_group_state_material and forbids Station-issued recovery_source. The peer specialization strips nested mls_group_state_material to top-level peer_submit_request_body.mls_group_state_material and retains its independent ContentRecoverySource on recovery.",
       "allOf": [
         {
           "$ref": "./mls-commit-submission.schema.json"
         },
         {
+          "required": [
+            "mls_group_state_material"
+          ],
           "not": {
             "required": [
               "recovery_source"

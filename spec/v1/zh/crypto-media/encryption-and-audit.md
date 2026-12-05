@@ -52,18 +52,19 @@ LeafNode/KeyPackage 逐字节向量见
 
 每个首次 `ak.mls.commit` transition MUST 使用一个 closed `MlsCommitSubmission`，不因 Actor 种类、Self／peer 路径或没有 Add 而例外。
 没有新增 recipient 时 `welcomes` 为显式空数组；普通 Event 子分支 MUST 拒绝裸 Commit。
-Genesis 仍按 §5.1.2 使用其独立普通 Event 分支，不伪造 MLS submission key。
-client 使用同一泛型的 `NoRecoverySource` specialization，不得自报 `recovery_source`；只有 owning Station 的 peer specialization
+Genesis 仍按 §5.1.2 使用其独立单 Event 分支并内联 `mls_group_state_material`，不伪造 MLS submission key。
+client 使用 `client_mls_commit_submission` specialization，MUST 内联携带 `mls_group_state_material` 且不得自报 `recovery_source`；`peer_submit_request_body` 将 `mls_group_state_material` 放在 `authority_forward` 顶层（内层 `mls_submission` 禁带重复嵌套），只有 owning Station 的 peer specialization
 可附加正式 native recovery source，并仍受 content-history 的独立 episode／inventory／current 门约束，不能退化为普通 capability 接纳。
 新规则不改写旧已 accepted 的 Event／Commit，不为历史 Event-only 原件合成不存在的完整重试身份。
 
-完整载体为：
+客户端完整载体为：
 
 ```text
 MlsCommitSubmission {
   commit_event
   welcomes[]
   idempotency_key
+  mls_group_state_material
   approval_signatures[]?
 }
 ```
@@ -679,28 +680,20 @@ signature key，并验证该 leaf 的 RFC 自签名；任一不符以 `failed_pr
 后来的成员须按 exact accepted Genesis Event／Commit 和历史签名 key 独立重验该绑定；
 缺 `creator_leaf_authority` 的旧 Genesis 不得被静默推断或由 current keys lookup 补齐。
 
-**跨站 MLS 状态的 public material（normative）**：Genesis 或 Commit 引用的 GroupInfo 与 ratchet tree 是 producer 经
-`ak.self.blob.*` 上传到自己 Account Station 的内容寻址 Blob。producer 的 Account Station 不是治理 Station 时，它在接纳
-self submit 进入转发队列前从本地 Blob 存储取两份原始字节并按 `group_info_ref`／`ratchet_tree_ref` 各自的 digest suite
-核对，缺失或不符以不带 reason 的 `failed_precondition` 拒绝，不能先接受待补物料；随后 `ak.peer.events.command.submit.v1` 的
-`authority_forward` 在 `event_submission` 或 `mls_submission` 旁携 `mls_group_state_material`（两份 unpadded base64url 原始字节）。
-该成员对`ak.mls.genesis`的event_submission及每份`ak.mls.commit`的mls_submission均必带，
-包括普通Member与获准的恢复External Commit；其它Event、atomic及replication分支禁带。
-同站接纳读取本地Blob，执行完全相同的字节、RFC及耐久验证。
+**MLS 状态的 public material 内联交付与跨站转发（normative）**：Genesis 或 Commit 引用的 GroupInfo 与 ratchet tree 不通过 `ak.self.blob.upload.create.v1` 预上传，而是由客户端在调用 `ak.self.events.command.submit.v1` 时随请求单轨必带内联 `mls_group_state_material`（`{group_info_base64url, ratchet_tree_base64url}`，两份 unpadded base64url 原始字节）：单 Event 分支仅 `ak.mls.genesis` 必带（其余全部 Event kind 禁带），MLS 分支每份 `client_mls_commit_submission`（包括普通 Member、日常 `self-update`、获准的恢复 External Commit 与后继 Member Remove 清理 Commit，以及同站受管 Bot／Ghost 提交）均必带。producer 的 Account Station 不是治理 Station 时，它在接纳 self submit 进入转发队列前先验证调用方提交资格、原签 producer 及恢复 episode，再校验两份内联字节的规范编码并按 `group_info_ref`／`ratchet_tree_ref` 各自内嵌的 digest suite 重算核对，不符以 `digest_mismatch` 零写入拒绝，缺失或越支携带以 `schema_violation` 零写入拒绝，不得转发未通过核验的请求；随后 `ak.peer.events.command.submit.v1` 的 `authority_forward` 在顶层 `event_submission` 或 `mls_submission` 旁必带同一 `mls_group_state_material`（内层 `event_submission`／`mls_submission`、其它 Event、`atomic` 及 `committed_replication` 分支一律禁带）。同站接纳直接核验客户端内联材料，执行完全相同的字节、RFC 及耐久验证。
 两个成员各自至多 5592406 个 unpadded base64url 字符，即解码后每份至多 4194304 bytes，两份解码后的字节合计至多 8388608 bytes。
-成员均取上限时，局部材料形状合法。完整转发请求仍适用 scalability-constraints §2.1 的独立预算：签名 Event 至多 1 MiB，
+成员均取上限时，局部材料形状合法。完整客户端提交与转发请求均适用 scalability-constraints §2.1 的独立预算：签名 Event 至多 1 MiB，
 非流式 HTTP content 至多 16 MiB，含编码材料和证据的完整 canonical operation body 至多 8 MiB。
 正文超预算时在 schema 校验前返回 `payload_too_large`；通过预算检查后，任一成员超长或编码不规范才返回
-`schema_violation`。两类拒绝均零写入。治理 Station 在任何写入前解码两份字节，按 ref 内嵌 suite 重算 digest，
-与原producer签名的Genesis／Commit payload ref逐字比较，不符以`digest_mismatch`零写入。
-Genesis按§5.1.1验证epoch 0；Commit先沿exact accepted base完成原RFC握手验证，再独立验证新GroupInfo签名、
+`schema_violation`。两类拒绝均零写入。自站与治理 Station 在任何写入前解码两份字节，按 ref 内嵌 suite 重算 digest，
+与原 producer 签名的 Genesis／Commit payload ref 逐字比较：首次提交（未命中已登记的 `idempotency_key`、请求幂等哈希或已终局 Event）摘要不符以 `digest_mismatch` 零写入拒绝；复用已登记同一幂等键或对已终局 Event 换键而增删／篡改材料字节则以 `duplicate_conflict` 拒绝。
+Genesis 按§5.1.1验证epoch 0；Commit先沿exact accepted base完成原RFC握手验证，再独立验证新GroupInfo签名、
 所含external_pub及同epoch tree，完整GroupContext原字节和tree必须与该winning transition的post-state一致。
 仅比较epoch、binding或leaf集合不充分；恢复External Commit按§2.5.1核AAD和继承extensions，不能要求旧extension等于新binding。
 原签有效而公开物料不能供RFC ExternalInit使用、缺external_pub、错transcript／tree／epoch均为`schema_violation`零写入。
-两份原字节及其Blob记录必须与winning Event／RealmCommit在同一接纳事务耐久，不能只保留tracker生成的tree或稍后重新导出GroupInfo。
-随后既有`ak.peer.mls.read.group_state_material.v1`按原refs原样提供；候选prepare时即保留content-history §11.2的subject／episode私密ACL，
-接受后的公开握手读取仍受current／target cut门，不因携public material就公开PCR业务或候选Blob。
-origin与outgoing intent耐久冻结exact物料，终局未知仅重放原件；exact重复返回原outcome，不能换物料、Event或base。
+两份原字节及其公开 Blob 记录必须仅在治理 Station 的 winning Event／RealmCommit 同一接纳事务耐久，CAS 失利或拒绝时零孤儿 Blob，不能只保留 tracker 生成的 tree 或稍后重新导出 GroupInfo；未获治理接纳前，转发站不得将内联候选字节暴露为通用可读 Blob。
+随后既有 `ak.peer.mls.read.group_state_material.v1` 按原 refs 原样提供；接受后的公开握手读取仍受 current／target cut 门，不因携 public material 就公开 PCR 业务。
+origin 与 outgoing intent 耐久冻结 exact 物料，终局未知仅重放原件；exact 重复返回原 outcome，普通 MLS 缺票（`approval_required`）换键补交须按 authority-commit-log §10 保持原静态材料与来源不变。
 
 **MLS 准入的其它拒绝（normative）**：Genesis roster 不是恰好创建者一个 leaf、Commit 的 Welcome 与其新增 leaf 不
 一一对应、治理方负责核验的本地 claim 已不再 live、Welcome recipient 不是该 scope 的 current joined 成员、

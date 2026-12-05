@@ -295,7 +295,7 @@ class AppletManagementSourceTests(unittest.TestCase):
                     self.assertFalse(v.is_valid(bad),field)
     def test_registered_event_carrier_and_configuration_domains(self):
         d=json.loads((ART/'schemas/service-operation-dtos.schema.json').read_text(encoding='utf-8'))['$defs']['EventAdmissionSubmission']
-        self.assertEqual(set(d['properties']), {'event','approval_signatures','mls_join_admission_receipt','membership_compensation_delegation'})
+        self.assertEqual(set(d['properties']), {'event','approval_signatures','mls_join_admission_receipt','membership_compensation_delegation','mls_group_state_material'})
         domains=json.loads((ART/'registry/proof-context-registry.json').read_text(encoding='utf-8'))['domain_separations']
         for domain in ['ak.applet.configuration_command.v1','ak.applet.configuration_outcome.v1']:
             row=next(x for x in domains if x['domain']==domain)

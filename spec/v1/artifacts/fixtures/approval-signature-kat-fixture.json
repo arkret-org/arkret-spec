@@ -1560,9 +1560,13 @@
     },
     "short_key": "019aa000-0000-7000-8000-000000000123",
     "supplement_key": "019aa000-0000-7000-8000-000000000124",
-    "retry_comparison_digest": "sha256:ae766b5594e4ba02d12a95c4212491e79ff893de484cae63f3fe7329c386097d",
-    "short_unit_digest": "sha256:a84694ccc3a73dc206ede20e5ec11add3bd42f321970a0ecee996d1dc56b7130",
-    "accepted_unit_digest": "sha256:42f56fb4f7a3ccc843205511fde902f77bba7e8b11d125b2a637f376a667a714",
+    "mls_group_state_material": {
+      "group_info_base64url": "Z3JvdXBfaW5mbw",
+      "ratchet_tree_base64url": "cmF0Y2hldF90cmVl"
+    },
+    "retry_comparison_digest": "sha256:2ffebd4c6e108c911654b9dff0e54436f74d72db742c8abbcf24f60b77883878",
+    "short_unit_digest": "sha256:9ce2593f3382ad8f711d46fe32f61fe2765e6246e209bb1cd929c9a9b4565db1",
+    "accepted_unit_digest": "sha256:958dd9ecd9cb328492dff86ebe15273bad186e041a85b7a7a2fd451157ee6fb9",
     "quorum": 1,
     "attempts": [
       {
@@ -1589,6 +1593,16 @@
         "current_approver": true,
         "transaction_available": true,
         "outcome": "approval_required",
+        "total_commits": 0,
+        "total_consumed_nonces": 0
+      },
+      {
+        "key": "mutated",
+        "votes": 1,
+        "mutated_material": true,
+        "current_approver": true,
+        "transaction_available": true,
+        "outcome": "duplicate_conflict",
         "total_commits": 0,
         "total_consumed_nonces": 0
       },

@@ -264,7 +264,7 @@ registration current 在 Realm 内按 `(applet_id, service_id)` 独立定位。r
 
 InstallPlan、revoke 请求／计划、Bot preview 和配置 intent **MUST** 明确 service_id，且与 basis、package、原签 Event、plan digest、原意图及目标 endpoint 一致。Ghost preview、authority material 与入站 transaction 的 Service 唯一取自已认证 HTTP 来源；material outcome 回显该 Service，current_binding 只判断它自己的 scope。配置已有主体另核其 accepted manager；new_bot 的选择由 intent.service_id 固定，执行／重试不得改投“最新”Service。portal、widget 与非主体 transaction 亦按实际安装与来源选择，不向多个 Service 广播私有内容。配置意图的 Service 一旦固定，不能通过重试改写。非主体 alias／namespace 命中多个 Service 时，调用者必须先选定已有的精确 Service 安装；未能消歧则拒绝，不取首条、不以最新登记裁决归属。目标 Service 仍由实际 endpoint 和已签 Destination-Service-ID 绑定。
 
-精确 installation Policy target **MUST** 包含 Service；明确的全 Applet／Realm Policy 和聚合 quota 继续覆盖所有 Service，不因多登记重置额度或规避 deny。省略 Service 的精确撤销请求不合法，不解释为撤销全部。Ghost tuple 唯一键继续为 Realm＋Applet＋protocol／instance／external_id，Bot 创建幂等继续为 Realm＋Applet＋request_id，不增加 Service 维度；并发只能创建一个身份。其它 Service 查询同 tuple 不取得私有原件或管理资格，只有当前 caller／原意图有权的结果可交付，不能借 duplicate 恢复泄漏另一 Service 的结果。
+精确 installation Policy target **MUST** 包含 Service；明确的全 Applet／Realm Policy 和聚合 quota 继续覆盖所有 Service，不因多登记重置额度或规避 deny。省略 Service 的精确撤销请求不合法，不解释为撤销全部。Ghost tuple 唯一键继续为 Realm＋Applet＋protocol／instance／external_id，Bot 创建幂等继续为 Realm＋Applet＋request_id（preview basis 与 `ak.realm.actor.create` 候选共享逐字相等的 `ak:request:<uuidv7>`），不增加 Service 维度；并发只能创建一个身份。其它 Service 查询同 tuple 不取得私有原件或管理资格，只有当前 caller／原意图有权的结果可交付，不能借 duplicate 恢复泄漏另一 Service 的结果。
 
 ## 5. Namespace
 
@@ -798,7 +798,7 @@ Ghost Actor MUST NOT 被静默合并到 native DID，除非 native holder 显式
 
 ### 9.1 Ghost Actor Provisioning（normative）
 
-Bot／Ghost 统一使用 [Realm actor 创建候选](./realm-actors.md#6-创建与控制更新签名)。
+Bot／Ghost 统一使用 [Realm actor 创建候选](./realm-actors.md#6-创建与控制更新签名)（`request_id` 统一为 `ak:request:<uuidv7>`，Bot 候选逐字等于 `provision_bot` basis 的 `request_id`，Ghost 候选由 Applet 首次构造时分配并固定）。
 preview 固定创建意图；Applet author 操作只生成独立控制方法签名的 candidate 和 Service 原签
 `ak.realm.actor.create`，治理方通过 `ak.self.events.command.submit.v1` 接纳这一 Event。
 创建只初始化身份／控制／manager／双 status／generation，不再提交四 Event 账号聚合。
