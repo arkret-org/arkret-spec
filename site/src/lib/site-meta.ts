@@ -14,7 +14,7 @@ import releaseMetadata from "@spec/release-metadata.json";
  * adapted from its canonical JSON rather than copied into this module.
  */
 
-export const repoUrl = "https://github.com/arkret-org/arkret-spec";
+export const repoUrl = "https://github.com/arkret-org/arkret";
 export const repoMain = `${repoUrl}/blob/main`;
 
 /** Returns a URL to a file under spec/v1/ on the canonical repo. */

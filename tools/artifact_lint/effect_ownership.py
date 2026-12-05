@@ -268,7 +268,7 @@ def _owner_report_exists(owner: str) -> bool:
     workspace = ROOT.parent
     work = workspace / "arkret-work"
     if not work.is_dir():
-        # Standalone arkret-spec checkouts cannot validate a sibling repository,
+        # Standalone arkret checkouts cannot validate a sibling repository,
         # but the closed path shape remains mandatory below.
         return True
     prefix = "arkret-work/"

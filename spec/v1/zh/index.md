@@ -19,7 +19,7 @@ see_also:
 
 ## 1. 范围（Scope）
 
-`arkret-spec` 是 **Arkret v1 联邦式协作协议规范**。个人、组织与 AI Agent 可通过独立运营的 Station
+`arkret` 是 **Arkret v1 联邦式协作协议规范**。个人、组织与 AI Agent 可通过独立运营的 Station
 在 Realm 中跨域协作；每个 Realm 在同一任期只有一个治理 Station，负责接纳写入、确定逐 stream 顺序并
 签发 RealmCommit。启用 MLS 的 Realm / Agent Sidecar 以独立 scope 保护正文，服务器仍承担授权、
 同步与投递职责，并可见路由等元数据。Agent 以独立 Actor 参与，受 capability、accountability 与 Realm policy

@@ -163,7 +163,7 @@ class EffectOwnershipTest(unittest.TestCase):
                 "closure_condition": "Register ak.schema.define state_writes[] including family, selector, projection, value schema, guard and field source.",
             }
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory).resolve() / "arkret-spec"
+            root = Path(directory).resolve() / "arkret"
             root.mkdir()
             (root.parent / "arkret-work").mkdir()
             with patch.object(gate, "ROOT", root):

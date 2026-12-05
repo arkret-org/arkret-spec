@@ -230,7 +230,7 @@ class RequestMaterialSupplyLintTest(unittest.TestCase):
                                     "heading": heading,
                                 }
 
-                    with patch.object(core, "ROOT", workspace / "arkret-spec"):
+                    with patch.object(core, "ROOT", workspace / "arkret"):
                         errors = self._run(json_mutations={REGISTRY_PATH: mutate})
                     if expected_error is None:
                         self.assertEqual(errors, [])

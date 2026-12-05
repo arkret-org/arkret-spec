@@ -92,7 +92,7 @@ site/
 
 ## Netlify 部署
 
-- GitHub 仓库：`arkret-org/arkret-spec`；生产分支：`main`。
+- GitHub 仓库：`arkret-org/arkret`；生产分支：`main`。
 - 正式域名：`arkret.org`；Astro 的 canonical URL 已设为 `https://arkret.org`。
 - 仓库根目录 `netlify.toml` 定义 base directory `site`、构建命令
   `pnpm run crossref && pnpm run build`、publish directory `dist`。

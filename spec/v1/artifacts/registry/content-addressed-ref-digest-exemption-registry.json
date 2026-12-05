@@ -11,7 +11,7 @@
     "prose_binding": "spec/v1/zh/conformance/encoding.md#401-引用验证",
     "machine_gate": "tools/artifact_lint:content_addressed_ref_sibling_digests",
     "candidate_scope": "Every properties object in spec/v1/artifacts/schemas whose members, after $ref resolution, include at least one string pattern that is exactly one ak:<kind>: form of a content_addressed special form with a 64-hex digest payload (unions that also admit UUID, Event or DID forms are outside the gate by construction) and at least one string pattern of the shape ^(sha256|blake3):[0-9a-f]{64}$.",
-    "row_rule": "Each row exempts exactly one digest field. preimage MUST name the bytes the digest commits to and why they differ from every listed content-addressed ref. spec_anchor MUST cite a spec/v1 prose path or heading anchor inside arkret-spec; the registry never references another repository and never carries an undecided row.",
+    "row_rule": "Each row exempts exactly one digest field. preimage MUST name the bytes the digest commits to and why they differ from every listed content-addressed ref. spec_anchor MUST cite a spec/v1 prose path or heading anchor inside arkret; the registry never references another repository and never carries an undecided row.",
     "retained_mirror": "proof.event_digest inside the enclosing Event's producer/admission proofs is the only content digest that v1 deliberately retains next to the Event identity; it is registered here as a distinct_preimage row against the signer evidence refs and remains governed by encoding.md §3.1."
   },
   "exemptions": [
