@@ -92,6 +92,9 @@ class FixedRegistryMetadataTest(unittest.TestCase):
         self.assertEqual(registry_metadata_key_errors("contract-registry.json", document), [])
 
     def test_normative_keyword_as_metadata_key_is_not_prose(self):
+        document = self.contract()
+        document["operation_registry"]["operations"].append({"auth_requirements": {"MUST": True}})
+        self.assertTrue(registry_metadata_key_errors("contract-registry.json", document))
 
 
 if __name__ == "__main__":

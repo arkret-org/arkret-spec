@@ -181,7 +181,9 @@
         },
         "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$",
+          "minLength": 86,
+          "maxLength": 86,
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
           "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 detached signature over canonical response bytes (zero trailing pad bits; '=' padding is rejected)."
         }
       },

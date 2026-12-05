@@ -88,7 +88,7 @@
     },
     {
       "operation_id": "ak.gate.account.command.issue_recovery_completion_grant.v1",
-      "sha256": "sha256:cf51380213a4091236d428e6917d8830836af895328189dac34012662fa16e1d"
+      "sha256": "sha256:32c7a6fe8f30decb821c6a21f1b157029a19584229bd251356f01d40f1744f8b"
     },
     {
       "operation_id": "ak.gate.account.command.issue_session_grant.v1",
@@ -536,7 +536,7 @@
     },
     {
       "operation_id": "ak.self.blob.upload.create.v1",
-      "sha256": "sha256:b7afdc66df2878789c8ec3119fbe3c2af870f92994bf2af4d18501469810b6fe"
+      "sha256": "sha256:f7209b82efebc886c224106fcb80fb7bc6946c56ea345fdfbb41ca401d131d58"
     },
     {
       "operation_id": "ak.self.call.invitation.command.send.v1",
@@ -672,7 +672,7 @@
     },
     {
       "operation_id": "ak.self.keys.backups.command.unlock.v1",
-      "sha256": "sha256:743dfbe97266af321239356d07c2e25fc1867b855612a3c668586043d03f5930"
+      "sha256": "sha256:e97fbc8859549ef1edd21649ebdc7d1afda5a0b753955fb16c190becfde6d540"
     },
     {
       "operation_id": "ak.self.keys.backups.read.list.v1",
@@ -728,7 +728,7 @@
     },
     {
       "operation_id": "ak.self.media.read.ice_config.v1",
-      "sha256": "sha256:64ceac85ddae3e1defca4275252bedb1044b0bf1776685e16c4b7d69a49c7e6f"
+      "sha256": "sha256:935fe6ffffd081b262670e63d85dc5d28234366bcc7761caf885d000e4301499"
     },
     {
       "operation_id": "ak.self.media_service_binding.read.resolve.v1",
@@ -808,15 +808,15 @@
     },
     {
       "operation_id": "ak.self.security_transaction.command.continue.v1",
-      "sha256": "sha256:6daa7bd70e0afd795f946ce2473f362f34695ce6ced3ca8184ee910b256f19b5"
+      "sha256": "sha256:f8d21bfe9049c047cf2f510faba0d66091c8a5c406557874df3c7fb169e18e7d"
     },
     {
       "operation_id": "ak.self.security_transaction.command.create.v1",
-      "sha256": "sha256:f12dd75a35567d61ec01816f2b3d11c723eb77c39150c737186e7877880c688b"
+      "sha256": "sha256:0bb041924cf270b9ec211d8e0959c3c0b69a28142978ba2e867e258b6cb96222"
     },
     {
       "operation_id": "ak.self.security_transaction.resource.get.v1",
-      "sha256": "sha256:bade39801680c7860be7b250af2ff13e881d1d04af2d7d91ea34943da6883fee"
+      "sha256": "sha256:9b180ba60d409c75b3cdee5d6f22b12047c7decf9f55fe960a4706e3ee08c0d9"
     },
     {
       "operation_id": "ak.self.signal.command.send.v1",

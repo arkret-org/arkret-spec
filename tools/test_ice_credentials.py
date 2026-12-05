@@ -135,12 +135,30 @@ class IceCredentialTest(unittest.TestCase):
             for bad_sig in (
                 canonical_b64 + "==",
                 canonical_b64 + "=",
-                canonical_b64[:-1] + "B",  # non-zero trailing 2 pad bits
+                canonical_b64[:-1] + "B",
                 base64.urlsafe_b64encode(sig_bytes[:63]).rstrip(b"=").decode("ascii"),
                 base64.urlsafe_b64encode(sig_bytes + b"\x00").rstrip(b"=").decode("ascii"),
             ):
                 bad_obj = dict(valid_obj, signature=bad_sig)
                 self.assertTrue(list(validator.iter_errors(bad_obj)), f"{schema_name} accepted invalid sig {bad_sig!r}")
+
+    def test_ed25519_signature_schemas_require_zero_unused_bits(self):
+        fragments = (
+            ("blob-operations", "/$defs/signature"),
+            ("key-backup-unlock-proof", "/properties/signature_proof"),
+            ("media-ice-configuration-response-body", "/$defs/signature"),
+            ("recovery-receipt", "/properties/signature_proof"),
+            ("sdk-conformance-claim", "/$defs/proof"),
+        )
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+        for schema, fragment in fragments:
+            validator = gate.schema_validator(
+                gate.ARTIFACTS / "schemas" / f"{schema}.schema.json", f"#{fragment}/properties/signature"
+            )
+            self.assertFalse(validator.is_valid("A" * 86 + "\n"), schema)
+            for index, tail in enumerate(alphabet):
+                with self.subTest(schema=schema, tail=tail):
+                    self.assertEqual(validator.is_valid("A" * 85 + tail), index % 16 == 0)
 
 
 if __name__ == "__main__":
