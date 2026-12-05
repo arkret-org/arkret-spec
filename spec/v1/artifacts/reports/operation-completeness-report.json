@@ -2187,16 +2187,15 @@
     {
       "operation_id": "ak.self.events.read.delivery_status.v1",
       "surface_class": "core",
-      "http": "QUERY /_arkret/self/events/delivery-status",
+      "http": "GET /_arkret/self/committed-events/{event_id}/delivery-status",
       "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusRequestBody",
+      "request_schema_ref": null,
       "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusResponseBody",
       "openapi_component_refs": {
-        "request": "#/components/schemas/EventDeliveryStatusRequestBody",
         "response": "#/components/schemas/EventDeliveryStatusResponseBody"
       },
       "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
+      "reason": "registry declares artifact schema ref(s) for response."
     },
     {
       "operation_id": "ak.self.identity.read.resolution_audit.v1",

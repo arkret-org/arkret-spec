@@ -632,7 +632,7 @@
     },
     {
       "operation_id": "ak.self.events.read.delivery_status.v1",
-      "sha256": "sha256:e3b4dff4e71dfc8692f1d575f07f1e9080eecd6168f6dfff2c570ef38c8f34e2"
+      "sha256": "sha256:7b52a4f4891a921ae7ae677bf3231136a23496454f7687ae8e9c761444fd7396"
     },
     {
       "operation_id": "ak.self.identity.read.resolution_audit.v1",

@@ -1357,12 +1357,6 @@
     },
     {
       "schema": "service-operation-dtos.schema.json",
-      "json_pointer": "/$defs/EventDeliveryStatusRequestBody/properties/event_id",
-      "field": "event_id",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "service-operation-dtos.schema.json",
       "json_pointer": "/$defs/EventDeliveryStatusResponseBody/properties/event_id",
       "field": "event_id",
       "classification": "complete_event_id"

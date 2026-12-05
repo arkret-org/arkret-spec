@@ -90,8 +90,8 @@ ak.<surface>.<domain-or-subject...>.<kind>.<action>.v1
 
 | kind | 语义边界 | HTTP/JSON binding 关系 |
 | --- | --- | --- |
-| `read` | 安全、幂等的只读计算：扫描、批量解析、checkpoint/head 投影、proof materialization。不得产生 server-side mutation。 | 简单 selector 可使用 `GET`，typed request content 优先使用 RFC 10008 `QUERY`，需要隐藏 selector 或承载复杂 body 时可使用 `POST`；唯一 binding 由 operation registry 固定。 |
-| `stream` | 长连接、live tail、增量同步或 bounded catch-up stream。 | 通常 `GET`；响应可以是 NDJSON、SSE、WebSocket frame 或等价 stream。 |
+| `read` | 安全、幂等的只读计算：扫描、批量解析、checkpoint/head 投影、proof materialization。不得产生 server-side mutation。 | 简单 selector 使用 `GET`；需要隐藏 selector 或承载 typed request body 时使用 `POST`；唯一 binding 由 operation registry 固定。 |
+| `stream` | 长连接、live tail、增量同步或 bounded catch-up stream。 | 核心 HTTP 流使用 `GET` 与登记的 NDJSON framing；可选实时 WebSocket 按信号绑定。 |
 | `resource` | URI 明确标识一个资源、binding 或 slot；请求语义围绕该 URI 的当前表示。 | `resource.get` 使用 `GET`/`HEAD`；`resource.replace` 使用 `PUT`；`resource.delete` 使用 `DELETE`。 |
 | `command` | 触发协议动作、状态推进、发布、入队、fanout、ack、领取、消费、授权、撤销、注册或流程推进。 | 通常 `POST`。命令可通过 idempotency key、对象 id、序列号或签名 transcript 实现幂等，但不因此变成 `PUT`。 |
 | `upload` | 上传 blob、KeyPackage、密钥材料或可续传 artifact。 | 通常 `POST`；若某 binding 定义客户端指定对象 URI 的完整内容替换，才可单独使用 `PUT`。 |
@@ -198,12 +198,7 @@ ledger、缓存或补偿实现。上述内部实现只有在其可观察的 retr
 
 ### 2.4.4 非 HTTP binding 名称（normative）
 
-<!-- rule_id: NC-TRANSPORT-001 --> **非 HTTP transport 命名合同（normative）**：[`non-http-bindings.yaml`](../../artifacts/bindings/non-http-bindings.yaml) 中的 binding 名称 MUST 按所属 transport 的命名域校验，MUST NOT 机械复制 HTTP 路径或 JSON 字段的分隔符：
-
-- **SSE**：`frame_schemas.sse.event_types[]` 的 transport event label 使用逐段严格 snake_case 的点分形态，不得重复。这些 label 只是已登记 transport frame 的分派名，不是 Arkret durable Event kind，也不替代 payload 中的 exact `operation_id`。
-- **libp2p**：`suggested_protocols[]` 保留其独立协议标识语法 `/arkret/<kebab-name>/1.0.0`，不得重复。这里的 `1.0.0` 是候选 transport protocol identifier 的逐字组成部分，不是 HTTP URL version segment；MUST NOT 套用 §2.4.3 的 HTTP 路径模板规则删掉它或改成 `/_arkret/*`。新增协议标识仍须由其 binding profile 明确登记，不能从语法通过推导协议已受支持。
-
-机器门禁 `check_transport_naming` 校验非 HTTP binding 表中的 SSE event label 和 libp2p protocol identifier。命名门禁不激活这些 transport，不意味着发布了非 HTTP conformance profile；启用与支持声明仍严格服从 [`transport-bindings.md` §6／§7](./transport-bindings.md)。
+非 HTTP binding 的名称和分派值 MUST 由已登记的 binding profile 按其传输命名域定义。可选实时 WebSocket 使用 [WebSocket 绑定](./websocket-binding.md)及[信号 Schema](../../artifacts/schemas/signal-envelope.schema.json)定义的值。其它传输的登记条件见 [`transport-bindings.md` §6／§7](./transport-bindings.md)。
 
 ### 2.5 HTTP method 语义
 

@@ -2006,7 +2006,6 @@ def check_fixture_runner_contract(lint: Lint) -> None:
         "operation-registry-coverage-fixture.json": {
             "catalog_registry_bijection",
             "registry_openapi_endpoint_projection",
-            "registry_binding_coverage",
             "schema_refs_resolve",
             "write_retry_contract",
             "read_retry_contract",

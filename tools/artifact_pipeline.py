@@ -9,7 +9,6 @@ Layout (post-restructure):
   spec/v1/artifacts/profiles/          conformance profiles
   spec/v1/artifacts/schemas/           JSON Schemas
   spec/v1/artifacts/openapi/           OpenAPI document(s)
-  spec/v1/artifacts/bindings/          non-HTTP bindings
   spec/v1/artifacts/fixtures/          conformance fixtures
 
 This pipeline owns three responsibilities:

@@ -80,9 +80,6 @@
       "$ref": "#/$defs/EventDeliveryStatusResponseBody"
     },
     {
-      "$ref": "#/$defs/EventDeliveryStatusRequestBody"
-    },
-    {
       "$ref": "./event-envelope.schema.json"
     },
     {
@@ -1271,19 +1268,6 @@
         },
         "service_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        }
-      },
-      "additionalProperties": false
-    },
-    "EventDeliveryStatusRequestBody": {
-      "type": "object",
-      "description": "Authenticated, non-enumerating request for the durable fanout state of one caller-visible accepted Event.",
-      "required": [
-        "event_id"
-      ],
-      "properties": {
-        "event_id": {
-          "$ref": "#/$defs/EventId"
         }
       },
       "additionalProperties": false

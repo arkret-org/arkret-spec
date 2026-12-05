@@ -4,8 +4,7 @@
     "inputs": [
       "registry/contract-registry.json",
       "registry/operation-registry.json",
-      "openapi/arkret-service-api.openapi.yaml",
-      "bindings/non-http-bindings.yaml"
+      "openapi/arkret-service-api.openapi.yaml"
     ]
   },
   "assertions": [
@@ -16,10 +15,6 @@
     {
       "id": "registry_openapi_endpoint_projection",
       "rule": "Every registered HTTP operation projects to exactly one OpenAPI method/path endpoint whose stable operationId is the versioned operation_id without its terminal .vN; multiple operation_id versions may share that endpoint."
-    },
-    {
-      "id": "registry_binding_coverage",
-      "rule": "Every operation not marked http_only_variant=true appears in the parsed non-HTTP binding artifact; every http_only_variant operation is absent."
     },
     {
       "id": "schema_refs_resolve",

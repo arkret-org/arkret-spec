@@ -73,7 +73,7 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 | --- | --- | --- |
 | 唯一事实 envelope | `zh/sync/operations-sync.md`, `artifacts/schemas/event-envelope.schema.json`, `artifacts/schemas/event-payload.schema.json` | Event Envelope 是唯一共享 wire fact；Operation 只用于服务 operation 或 SDK 内部构造路径。 |
 | Event kind 与 payload | `artifacts/registry/event-kind-registry.json`, `artifacts/schemas/event-payload.schema.json` | active 标准 kind 必须选择对应 payload class，失败即 `schema_violation`。 |
-| 服务 operation 映射 | `artifacts/registry/contract-registry.json`, `artifacts/registry/operation-registry.json`, `artifacts/reports/operation-schema-index.json`, `artifacts/openapi/arkret-service-api.openapi.yaml`, `artifacts/bindings/non-http-bindings.yaml` | `contract-registry.json#operation_registry` 是 operation 的 canonical source；`operation-schema-index.json` 是由 schema refs 生成的 DTO 字段集合索引。 |
+| 服务 operation 映射 | `artifacts/registry/contract-registry.json`, `artifacts/registry/operation-registry.json`, `artifacts/reports/operation-schema-index.json`, `artifacts/openapi/arkret-service-api.openapi.yaml` | `contract-registry.json#operation_registry` 是 operation 的 canonical source；`operation-schema-index.json` 是由 schema refs 生成的 DTO 字段集合索引。 |
 | Schema registry | `artifacts/registry/schema-registry.json`, `zh/conformance/schema-registry.md` | 对象、Event、snapshot、moderation、MIMI 等 schema 已注册。 |
 | Typed ID prefix | `artifacts/registry/id-kind-registry.json` | 标准 `ak:<kind>:` prefix 以机器注册表为准。 |
 | Profile 矩阵 | `zh/conformance/conformance-profiles.md`, `artifacts/profiles/conformance-profiles.json` | `core_event_store`、`chat_mvp`、`kanban_mvp` 与客户端/服务角色可独立声明。 |

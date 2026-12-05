@@ -230,7 +230,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/fanout-route-miss-fixture.json",
-      "sha256": "300943a5d56e19297b2035f81a690f78ca669574d1ced34310ea7e0710b8bedd"
+      "sha256": "beca6927b508ea487dc73761116bea08d9ab9003b1b1b1ef88d8edc8cc1dd8db"
     },
     {
       "path": "spec/v1/artifacts/fixtures/federation-authority-forward-mls-material-fixture.json",
@@ -370,7 +370,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/operation-registry-coverage-fixture.json",
-      "sha256": "ee42c8f31433fc8a23b6dd98594c255b17d102e579d564fd3eafc25b71151e4c"
+      "sha256": "9882aa8bc4b804804faa8ccbe17e6e23b422da823370f8d32218cb88b1f16734"
     },
     {
       "path": "spec/v1/artifacts/fixtures/organization-registration-fixture.json",

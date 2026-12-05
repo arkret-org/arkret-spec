@@ -27,7 +27,7 @@ OPENAPI = ROOT / "spec/v1/artifacts/openapi/arkret-service-api.openapi.yaml"
 REGISTRY = ROOT / "spec/v1/artifacts/registry/contract-registry.json"
 OPERATION_ID = re.compile(r"^      operationId: (ak\.[a-z0-9_.]+)$")
 VERSIONED_OPERATION_ID = re.compile(r"^(ak\.[a-z0-9_.]+)\.v([1-9][0-9]*)$")
-METHOD = re.compile(r"^    (get|post|put|delete|patch|head|options|query|trace):$")
+METHOD = re.compile(r"^    (get|post|put|delete|patch|head|options|trace):$")
 
 
 def operation_ranges(lines: list[str]) -> list[tuple[int, int, str]]:

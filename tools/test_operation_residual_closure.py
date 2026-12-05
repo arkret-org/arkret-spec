@@ -34,7 +34,8 @@ class OperationResidualClosureTest(unittest.TestCase):
     def test_delivery_status_is_a_complete_registered_operation(self) -> None:
         operation_id = "ak.self.events.read.delivery_status.v1"
         row = self.operations[operation_id]
-        self.assertEqual("QUERY /_arkret/self/events/delivery-status", row["http"])
+        self.assertEqual("GET /_arkret/self/committed-events/{event_id}/delivery-status", row["http"])
+        self.assertIsNone(row.get("request_schema_ref"))
         events_surface = next(
             row
             for row in self.contract["operation_registry"]["surface_groups"]
@@ -49,16 +50,18 @@ class OperationResidualClosureTest(unittest.TestCase):
                 encoding="utf-8"
             )
         )
-        endpoint = openapi["paths"]["/_arkret/self/events/delivery-status"]["query"]
+        endpoint = openapi["paths"]["/_arkret/self/committed-events/{event_id}/delivery-status"]["get"]
+        self.assertNotIn("/_arkret/self/events/delivery-status", openapi["paths"])
         self.assertEqual("ak.self.events.read.delivery_status", endpoint["operationId"])
         selector = next(
             row for row in endpoint["parameters"] if row.get("name") == "Arkret-Operation"
         )
         self.assertEqual(operation_id, selector["schema"]["const"])
-        self.assertEqual(
-            "#/components/schemas/EventDeliveryStatusRequestBody",
-            endpoint["requestBody"]["content"]["application/json"]["schema"]["$ref"],
-        )
+        self.assertNotIn("requestBody", endpoint)
+        path_param = next(row for row in endpoint["parameters"] if row.get("in") == "path")
+        self.assertEqual("event_id", path_param["name"])
+        self.assertTrue(path_param["required"])
+        self.assertEqual("#/components/schemas/EventId", path_param["schema"]["$ref"])
         self.assertEqual(
             "#/components/schemas/EventDeliveryStatusResponseBody",
             endpoint["responses"]["200"]["content"]["application/json"]["schema"]["$ref"],
@@ -68,8 +71,8 @@ class OperationResidualClosureTest(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(
-            "| `ak.self.events.read.delivery_status.v1` | `QUERY "
-            "/_arkret/self/events/delivery-status` |",
+            "| `ak.self.events.read.delivery_status.v1` | `GET "
+            "/_arkret/self/committed-events/{event_id}/delivery-status` |",
             binding,
         )
 
@@ -100,12 +103,11 @@ class OperationResidualClosureTest(unittest.TestCase):
         self.assertEqual("opaque_correlation", rows[0]["category"])
         self.assertEqual(1, rows[0]["occurrences"])
 
-    def test_delivery_status_dtos_are_closed(self) -> None:
+    def test_delivery_status_response_is_closed(self) -> None:
         defs = load("schemas/service-operation-dtos.schema.json")["$defs"]
-        request = defs["EventDeliveryStatusRequestBody"]
+        self.assertNotIn("EventDeliveryStatusRequestBody", defs)
         outcome = defs["EventDeliveryStatusResponseBody"]
         target = defs["EventDeliveryTargetStatus"]
-        self.assertFalse(request["additionalProperties"])
         self.assertEqual(["event_id", "targets"], outcome["required"])
         self.assertFalse(outcome["additionalProperties"])
         self.assertFalse(target["additionalProperties"])
@@ -123,7 +125,7 @@ class OperationResidualClosureTest(unittest.TestCase):
         text = (ARTIFACTS / "fixtures" / "fanout-route-miss-fixture.json").read_text(
             encoding="utf-8"
         )
-        self.assertIn("QUERY ak.self.events.read.delivery_status.v1", text)
+        self.assertIn("GET ak.self.events.read.delivery_status.v1", text)
         self.assertNotIn("pending_delivery_count", text)
 
     def test_abandonment_has_no_preceding_challenge_contract(self) -> None:

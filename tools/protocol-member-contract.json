@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:313efb9db10dcd14485efcb78988c544b4911e6a8933185758f674251fe1348b",
+  "contract_digest": "sha256:4bf4a1fd7f61d160bc558bcdf794bb031ccb17ef962410dffc7ee116c28bb783",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -106705,9 +106705,6 @@
             "$ref": "#/$defs/EventDeliveryStatusResponseBody"
           },
           {
-            "$ref": "#/$defs/EventDeliveryStatusRequestBody"
-          },
-          {
             "$ref": "./event-envelope.schema.json"
           },
           {
@@ -107896,19 +107893,6 @@
               },
               "service_id": {
                 "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-              }
-            },
-            "additionalProperties": false
-          },
-          "EventDeliveryStatusRequestBody": {
-            "type": "object",
-            "description": "Authenticated, non-enumerating request for the durable fanout state of one caller-visible accepted Event.",
-            "required": [
-              "event_id"
-            ],
-            "properties": {
-              "event_id": {
-                "$ref": "#/$defs/EventId"
               }
             },
             "additionalProperties": false
@@ -116770,7 +116754,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:435c800020ca2cb6f2dbdf0ffde3387711287dcf121740784bd81f9e08205d59"
+      "digest": "sha256:d835768f1ffec16eae40cce243fce36b7968228128f0ee98aa176abbe26f60f8"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -116826,7 +116810,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:f8b0e7af177e5d3e82196123fe26c2ed49cff964c67b95c4bad519213f41af5d"
+      "digest": "sha256:0096e33aa9797c75e95b9b4a040ce1567ef09c5a692708ae7346308c61ecb880"
     },
     {
       "file": "operation-clause-registry.json",
@@ -116834,7 +116818,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:16e79a1c34236cd49a8e4a1b2fb3467f2ab42a141aa39837a56b0d15c09a71f2"
+      "digest": "sha256:d38d7d01797e5f8650e19c7f6a7d0651715cb742c13af883858488a826b76ac0"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -117423,9 +117407,6 @@
         },
         "ErasureReceiptSubmitResponseBody": {
           "$ref": "../schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_submit_response_body"
-        },
-        "EventDeliveryStatusRequestBody": {
-          "$ref": "../schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusRequestBody"
         },
         "EventDeliveryStatusResponseBody": {
           "$ref": "../schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusResponseBody"
@@ -119665,8 +119646,8 @@
           ]
         }
       },
-      "/_arkret/self/events/delivery-status": {
-        "query": {
+      "/_arkret/self/committed-events/{event_id}/delivery-status": {
+        "get": {
           "operationId": "ak.self.events.read.delivery_status",
           "parameters": [
             {
@@ -119679,12 +119660,20 @@
                 "const": "ak.self.events.read.delivery_status.v1",
                 "x-arkret-value-ownership": {
                   "class": "namespaced_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1events~1delivery-status/query/parameters/0/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1events~1delivery-status/query/parameters/0/schema",
+                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1committed-events~1{event_id}~1delivery-status/get/parameters/0/schema",
+                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1committed-events~1{event_id}~1delivery-status/get/parameters/0/schema",
                   "values": [
                     "ak.self.events.read.delivery_status.v1"
                   ]
                 }
+              }
+            },
+            {
+              "name": "event_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "$ref": "#/components/schemas/EventId"
               }
             }
           ],
@@ -119695,17 +119684,7 @@
             }
           ],
           "summary": "Read the durable frozen fanout target set for one visible Event.",
-          "description": "Canonical RFC 10008 QUERY binding for\n`ak.self.events.read.delivery_status.v1`. Unknown and caller-invisible Events\nshare the same `not_found` response. This read does not resolve a new route,\nadvance delivery retry state, mutate an intent, or create another fanout round.\n",
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EventDeliveryStatusRequestBody"
-                }
-              }
-            }
-          },
+          "description": "Bodyless GET binding for\n`ak.self.events.read.delivery_status.v1`. Unknown and caller-invisible Events\nshare the same `not_found` response. This read does not resolve a new route,\nadvance delivery retry state, mutate an intent, or create another fanout round.\n",
           "responses": {
             "200": {
               "description": "Complete frozen target set, sorted byte-wise by opaque target_id.",
@@ -119760,7 +119739,7 @@
             }
           ],
           "summary": "Streaming event subscription with optional catch-up replay.",
-          "description": "Opens a streaming subscription scoped by `realms[]` / `actors[]`. Returns\nevents from `after=<cursor>` (exclusive) forward. Subscribe naturally\nmoves only toward newer events; there is no `before` / `order`\nparameter.\n\nWith `catchup=true` and `after=<cursor>` the server first replays\nthe bounded catch-up range from that cursor up to the current checkpoint,\nthen emits `catchup_complete` per Realm and continues with live frames.\nThis is not a request for all historical events; full history is read\nthrough `QUERY /_arkret/self/events` pagination / range queries.\n",
+          "description": "Opens a streaming subscription scoped by `realms[]` / `actors[]`. Returns\nevents from `after=<cursor>` (exclusive) forward. Subscribe naturally\nmoves only toward newer events; there is no `before` / `order`\nparameter.\n\nWith `catchup=true` and `after=<cursor>` the server first replays\nthe bounded catch-up range from that cursor up to the current checkpoint,\nthen emits `catchup_complete` per Realm and continues with live frames.\nThis is not a request for all historical events; full history is read\nthrough `POST /_arkret/self/committed-events/scan`.\n",
           "parameters": [
             {
               "name": "Arkret-Operation",

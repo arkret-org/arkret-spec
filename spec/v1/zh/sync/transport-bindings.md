@@ -123,7 +123,7 @@ HTTP/JSON 是默认 profile：
 - 写操作使用 `Idempotency-Key` header 或 body 内 `idempotency_key`。
 
 > **PQ-hybrid TLS 传输层姿态（canonical 表述）**：本节是 TLS PQ-hybrid 义务的真相源。生产 v1 部署的 service-to-service（federation peer）与 client-service TLS 1.3 连接 SHOULD 支持并优先协商混合后量子 group `X25519MLKEM768`（TLS 1.3 hybrid named group，经典 X25519 + ML-KEM-768 / NIST FIPS 203；`draft-ietf-tls-ecdhe-mlkem-05`）。`ak.profile.high_security_organization.v1`、`ak.profile.sovereign_deployment.v1` 及继承它们的 profile 下，service-to-service 与 client-service 连接 MUST 协商 `X25519MLKEM768`；对端不提供该 group 时 MUST fail closed，MUST NOT 静默降级到纯经典 key exchange。default profile MAY 在对端不支持该 group 时回落到经典 TLS 1.3 key exchange，但 MUST 把该连接记录为 `transport_pq=not_negotiated`（或等价部署探针证据），并且 MUST NOT 宣称该连接具备 Harvest-Now-Decrypt-Later resistant transport posture。该姿态把 HNDL 缓解扩到仅靠 TLS 保护、不进 MLS / E2EE 的传输面（联邦 transaction 元数据、public plaintext Realm 内容、directory / sync 流量），不改任何 canonical `operation_id`、binding、Arkret wire envelope / schema / object model，也不触碰 envelope `scheme` / `version`，与请求级 RFC 9421 签名正交。高安全 / sovereign conformance 验证为 deployment-profile 握手探针：握手完成后检查协商出的 TLS named group 是否等于 `X25519MLKEM768`，并验证对端不提供时 fail closed，而非 object-model conformance vector。完整威胁论据见 [`../security/server-threat-model.md` §2.4](../security/server-threat-model.md)；联邦链路呼应见 [`federation.md` §3.2](./federation.md)；sovereign / 高安全部署的探针落地见 [`sovereign-deployment.md` §3 / §11](./sovereign-deployment.md)。
-- 流式结果 MAY 使用 SSE、WebSocket 或 newline-delimited JSON。
+- 核心 HTTP 流 MUST 使用 OpenAPI 登记的 `application/x-ndjson`。可选 WebSocket 的通道及帧使用 [WebSocket 绑定](./websocket-binding.md)定义；信号载荷遵循[信号 Schema](../../artifacts/schemas/signal-envelope.schema.json)。
 - 错误使用统一 JSON error object，并映射到 HTTP status。
 
 HTTP binding 的 canonical 路径和请求/响应 shape SHOULD 遵循 `service-http-binding.md`、OpenAPI 以及生成的 `artifacts/reports/operation-schema-index.json`；`service-api-schema.mdx` 只提供 operation 分组与治理说明视图。实现不得把未注册路径宣称为 Arkret canonical binding，不得在 `/_arkret` namespace 中表达版本，也不得包含 `/v1/`、`/api/v1`、`/arkret/v1` 等版本 path 段。v1 core conformance 测试始终以 canonical HTTP/JSON path 与字段为基准。
@@ -144,8 +144,7 @@ extension profile slot，不具有可互操作的 wire format、operation mappin
 - 服务发现如何在 `transport_bindings` 中声明该 binding 与其能力。
 
 未声明对应 binding profile 的实现 MUST NOT 接受非 HTTP/JSON 流量，也不得要求对端支持。
-v1.0 conformance suite 不测试任何非 HTTP binding；gRPC / WS / WebTransport / MQ / libp2p 等
-transport MUST 各自通过 binding profile 单独 normative 化。
+核心一致性验证使用 HTTP/JSON。可选 WebSocket 由其绑定 profile 单独验证。新增传输必须随实际承载的操作、帧格式和一致性向量一同登记。
 
 ### 6.1 Per-operation HTTP 伴生 binding（normative）
 

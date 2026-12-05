@@ -129,7 +129,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#2-http-传输与编码",
-      "section_digest": "sha256:3463c23a115de6e42268b2c6b28eb89ccd0ce0de0c49b441bdb98bbe2d1264cc",
+      "section_digest": "sha256:6f8a8560538b43d92473430e4479b603d2da24b0f9a7fad1f37318f640d73989",
       "requirement": "Transport encoding bounds: Content-Encoding is forbidden on non-streaming JSON operations and every size limit MUST be enforced before the body is fully buffered or parsed.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -144,7 +144,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#24-operation-id-kindaction-taxonomy",
-      "section_digest": "sha256:601bd0521c7e73f853c1e723d21f8e10f085d59b531034cc3cb756f6d288f23d",
+      "section_digest": "sha256:bbff45a6733a8f7afce2401a56c3c734b0d509c8d9a4c3cf2c7cfa41d7cb7fb3",
       "requirement": "Every operation_id ends with <kind>.<action> drawn from the closed kind set, and the action MUST describe a protocol effect rather than an HTTP method name.",
       "testability_grade": "api_shape",
       "test_plan": "Enforced mechanically by tools/artifact_lint: every operation_id in operation-registry.json is checked against the closed kind set and against forbidden HTTP-method action names. There is no runtime vector because the obligation is on the published contract, not on request handling."

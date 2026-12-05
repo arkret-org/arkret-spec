@@ -149,7 +149,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         fixture = {
             "suite": "probe",
             "semantic_cases": [
-                {"action": "QUERY ak.self.events.read.delivery_status.v1"}
+                {"action": "GET ak.self.events.read.delivery_status.v1"}
             ],
         }
         errors = self.run_gate(fixtures={"fixtures/probe-fixture.json": fixture})

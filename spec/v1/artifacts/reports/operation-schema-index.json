@@ -7071,17 +7071,6 @@
     {
       "operation_id": "ak.self.events.read.delivery_status.v1",
       "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusRequestBody",
-        "schema_kind": "object",
-        "required": [
-          "event_id"
-        ],
-        "properties": [
-          "event_id"
-        ],
-        "closed": true
-      },
       "response": {
         "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusResponseBody",
         "schema_kind": "object",

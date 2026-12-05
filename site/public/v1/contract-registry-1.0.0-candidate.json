@@ -12799,7 +12799,7 @@
       "Each operation MUST declare success_shape_kind so SDKs can determine success handling without endpoint-name hard-coding.",
       "Operations with typed OpenAPI bodies SHOULD declare request_schema_ref and/or response_schema_ref. The referenced schema fragment is the source for generated DTO docs and MUST match the OpenAPI component referenced by the HTTP binding.",
       "Operations that still bind OpenAPI request/response bodies to OperationRequest or OperationResponseBody MUST declare generic_binding with request/response booleans, reason, profile_gate, and migration_plan; core-tier operations MUST NOT use generic bindings.",
-      "operation_id values MUST end with <kind>.<action>.v1. The kind segment MUST be one of read, stream, resource, command, upload, or exchange; the action segment MUST describe protocol semantics and MUST NOT use post, put, or patch as a semantic action. The registered resource actions get, delete, and head retain their resource semantics and do not infer an HTTP binding. read is the only safe/idempotent computation kind; its exact GET, QUERY, or POST binding is declared by the operation row according to request shape.",
+      "operation_id values MUST end with <kind>.<action>.v1. The kind segment MUST be one of read, stream, resource, command, upload, or exchange; the action segment MUST describe protocol semantics and MUST NOT use post, put, or patch as a semantic action. The registered resource actions get, delete, and head retain their resource semantics and do not infer an HTTP binding. read is the only safe/idempotent computation kind; its exact GET or POST binding is declared by the operation row according to request shape.",
       "An operation row MUST declare exactly one HTTP binding and MUST NOT declare unregistered method/path aliases.",
       "resource.replace operations MUST bind to HTTP PUT; resource.delete operations MUST bind to HTTP DELETE; command, upload, exchange, and complex read-body operations SHOULD bind to HTTP POST unless their operation notes define a stricter resource URI replacement contract.",
       "Every write operation (kind command/upload/exchange, and resource.replace / resource.delete) MUST declare idempotency_mechanism (one of idempotency_key, object_id, request_id, canonical_hash, protocol_sequence, none) and retry_safe (boolean). Read-only operations (read/stream/resource.get/resource.head) MUST NOT declare these fields.",
@@ -15863,11 +15863,9 @@
       },
       {
         "operation_id": "ak.self.events.read.delivery_status.v1",
-        "http": "QUERY /_arkret/self/events/delivery-status",
+        "http": "GET /_arkret/self/committed-events/{event_id}/delivery-status",
         "notes": "Return the complete durable frozen fanout target set for one caller-visible accepted Event. Unknown and invisible Events share not_found. Rows use stable opaque target_id and are sorted byte-wise; service_id is included only when the caller can currently read an exact contributing joined-member ActorId routing projection. The query has no retry, route-resolution or delivery state side effect.",
-        "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusRequestBody",
         "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusResponseBody"
       },
       {

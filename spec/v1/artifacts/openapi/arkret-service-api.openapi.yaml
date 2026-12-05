@@ -558,8 +558,6 @@ components:
       $ref: ../schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_package
     ErasureReceiptSubmitResponseBody:
       $ref: ../schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_submit_response_body
-    EventDeliveryStatusRequestBody:
-      $ref: ../schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusRequestBody
     EventDeliveryStatusResponseBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusResponseBody
     EventId:
@@ -2004,8 +2002,8 @@ paths:
         SourceServiceId: []
         DestinationServiceId: []
         ContentDigest: []
-  /_arkret/self/events/delivery-status:
-    query:
+  /_arkret/self/committed-events/{event_id}/delivery-status:
+    get:
       operationId: ak.self.events.read.delivery_status
       parameters:
       - name: Arkret-Operation
@@ -2017,15 +2015,20 @@ paths:
           const: ak.self.events.read.delivery_status.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1events~1delivery-status/query/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1events~1delivery-status/query/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1committed-events~1{event_id}~1delivery-status/get/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1committed-events~1{event_id}~1delivery-status/get/parameters/0/schema
             values:
             - ak.self.events.read.delivery_status.v1
+      - name: event_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/EventId'
       security:
       - SessionGrantAuth: []
         DpopProof: []
       summary: Read the durable frozen fanout target set for one visible Event.
-      description: 'Canonical RFC 10008 QUERY binding for
+      description: 'Bodyless GET binding for
 
         `ak.self.events.read.delivery_status.v1`. Unknown and caller-invisible Events
 
@@ -2034,12 +2037,6 @@ paths:
         advance delivery retry state, mutate an intent, or create another fanout round.
 
         '
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EventDeliveryStatusRequestBody'
       responses:
         '200':
           description: Complete frozen target set, sorted byte-wise by opaque target_id.
@@ -2088,7 +2085,7 @@ paths:
 
         This is not a request for all historical events; full history is read
 
-        through `QUERY /_arkret/self/events` pagination / range queries.
+        through `POST /_arkret/self/committed-events/scan`.
 
         '
       parameters:

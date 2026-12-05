@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10853,
+    "total_properties": 10852,
     "total_schema_documents": 171,
     "by_presence_class": {
       "optional": 2452,
       "optional_defaulted": 43,
-      "required": 7690,
+      "required": 7689,
       "required_nullable": 382,
       "tristate": 286
     },
@@ -14251,7 +14251,6 @@
         "/$defs/EventAdmissionSubmission/properties/membership_compensation_delegation/properties/core": "required_nullable",
         "/$defs/EventAdmissionSubmission/properties/mls_group_state_material": "optional",
         "/$defs/EventAdmissionSubmission/properties/mls_join_admission_receipt": "optional",
-        "/$defs/EventDeliveryStatusRequestBody/properties/event_id": "required",
         "/$defs/EventDeliveryStatusResponseBody/properties/event_id": "required",
         "/$defs/EventDeliveryStatusResponseBody/properties/targets": "required",
         "/$defs/EventDeliveryTargetStatus/properties/service_id": "optional",

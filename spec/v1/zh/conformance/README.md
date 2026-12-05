@@ -37,7 +37,7 @@ conformance 目录只引用 canonical machine artifact，不保存 schema / fixt
 | JSON Schema | [`spec/v1/artifacts/schemas/`](../../artifacts/schemas/) |
 | Conformance fixture | [`spec/v1/artifacts/fixtures/`](../../artifacts/fixtures/) |
 | OpenAPI HTTP binding | [`spec/v1/artifacts/openapi/arkret-service-api.openapi.yaml`](../../artifacts/openapi/arkret-service-api.openapi.yaml) |
-| 非 HTTP transport binding（extension profile） | [`spec/v1/artifacts/bindings/non-http-bindings.yaml`](../../artifacts/bindings/non-http-bindings.yaml) |
+| 可选 WebSocket 绑定 | [WebSocket 绑定](../sync/websocket-binding.md) · [信号 Schema](../../artifacts/schemas/signal-envelope.schema.json) |
 | Conformance profile 矩阵 | [`spec/v1/artifacts/profiles/conformance-profiles.json`](../../artifacts/profiles/conformance-profiles.json) |
 
 修改 canonical machine artifact 时，先改 [`spec/v1/artifacts/`](../../artifacts/) 下的 canonical 源，

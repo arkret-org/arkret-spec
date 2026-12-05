@@ -340,7 +340,7 @@ def parse_openapi_operation_http_map(text: str) -> tuple[dict[str, str], list[st
             current_method = None
             continue
 
-        method_match = re.match(r"^    (get|post|put|patch|delete|head|options|trace|query):\s*$", line)
+        method_match = re.match(r"^    (get|post|put|patch|delete|head|options|trace):\s*$", line)
         if method_match and current_path is not None:
             current_method = method_match.group(1).upper()
             continue
@@ -369,7 +369,7 @@ def check_openapi_contract_shape(lint: Lint, path: Path, text: str) -> None:
     has_request_body = False
 
     def finish_operation(line_no: int) -> None:
-        if current_method in {"post", "put", "patch", "query"} and not has_request_body:
+        if current_method in {"post", "put", "patch"} and not has_request_body:
             label = current_operation_id or f"{current_method.upper()} {current_path}"
             lint.fail(path, f"line {line_no}: write operation missing requestBody: {label}")
 
@@ -391,7 +391,7 @@ def check_openapi_contract_shape(lint: Lint, path: Path, text: str) -> None:
             has_request_body = False
             continue
 
-        method_match = re.match(r"^    (get|post|put|patch|delete|head|options|trace|query):\s*$", line)
+        method_match = re.match(r"^    (get|post|put|patch|delete|head|options|trace):\s*$", line)
         if method_match and current_path is not None:
             finish_operation(line_no)
             current_method = method_match.group(1)
@@ -492,7 +492,7 @@ def check_operation_surfaces(lint: Lint, known: dict[str, set[str]]) -> None:
     operation_registry = load_json(lint, ARTIFACTS / "registry" / "operation-registry.json")
     if isinstance(openapi, dict) and isinstance(operation_registry, dict):
         if openapi.get("openapi") != "3.2.0":
-            lint.fail(openapi_path, "Arkret OpenAPI must use 3.2.0 so RFC 10008 QUERY is represented by the standard query field")
+            lint.fail(openapi_path, "Arkret OpenAPI must use version 3.2.0")
         if "x-arkret-compatibility-binding-of" in openapi_path.read_text(encoding="utf-8"):
             lint.fail(openapi_path, "removed HTTP compatibility bindings must not remain in OpenAPI")
 
@@ -579,7 +579,7 @@ def openapi_operations_by_id(openapi: dict[str, Any]) -> dict[str, dict[str, Any
     for path_item in paths.values():
         if not isinstance(path_item, dict):
             continue
-        for method in ("get", "post", "put", "patch", "delete", "head", "query"):
+        for method in ("get", "post", "put", "patch", "delete", "head"):
             operation = path_item.get(method)
             if not isinstance(operation, dict):
                 continue
@@ -626,7 +626,7 @@ def check_openapi_dedicated_operation_schemas(lint: Lint) -> None:
         for path_item in paths.values():
             if not isinstance(path_item, dict):
                 continue
-            for method in ("get", "post", "put", "patch", "delete", "head", "query"):
+            for method in ("get", "post", "put", "patch", "delete", "head"):
                 operation = path_item.get(method)
                 if isinstance(operation, dict) and operation.get("operationId") == endpoint_id_for_operation(operation_id):
                     return operation
@@ -683,7 +683,7 @@ def check_openapi_dedicated_operation_schemas(lint: Lint) -> None:
     for path_item in paths.values():
         if not isinstance(path_item, dict):
             continue
-        for method in ("get", "post", "put", "patch", "delete", "head", "query"):
+        for method in ("get", "post", "put", "patch", "delete", "head"):
             operation = path_item.get(method)
             if not isinstance(operation, dict):
                 continue
@@ -1267,7 +1267,7 @@ def collect_openapi_operation_facts(lint: Lint, openapi_path: Path) -> dict[str,
     for path_item in paths.values():
         if not isinstance(path_item, dict):
             continue
-        for method in ("get", "post", "put", "patch", "delete", "head", "query"):
+        for method in ("get", "post", "put", "patch", "delete", "head"):
             operation = path_item.get(method)
             if not isinstance(operation, dict):
                 continue

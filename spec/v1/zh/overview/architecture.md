@@ -85,7 +85,7 @@ Arkret 记录的是 **协作 Event**——授权状态、协作事实、E2EE han
 stream 可以由以下形态承载：
 
 - 用户设备上的本地 append-only log。
-- Station 内置的 Event 存储实现与 `/_arkret/self/events/*` surface。
+- Station 内置的 Event 存储实现与 `/_arkret/self/events` 与 `/_arkret/self/committed-events/*` surface。
 - 多个受控 storage replica 保存的只读副本。
 - Station 在 DID Document 中声明的服务 endpoint。
 

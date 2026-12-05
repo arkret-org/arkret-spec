@@ -383,8 +383,7 @@ Typed current operation 只接受封闭 selector union。响应中的 revision �
 
 #### 3.1.5 Realm fanout delivery status（normative）
 
-`QUERY /_arkret/self/events/delivery-status`（`ak.self.events.read.delivery_status.v1`）以封闭
-`{event_id}` 请求读取一个 caller-visible、已接受 Event 的完整 frozen target set。服务 MUST 先执行与
+`GET /_arkret/self/committed-events/{event_id}/delivery-status`（`ak.self.events.read.delivery_status.v1`）通过路径参数 `event_id` 读取一个 caller-visible、已接受 Event 的完整 frozen target set。请求无消息体。DPoP 的 `htm` 为 `GET`，`htu` 绑定包含具体 EventId 的子资源 URI。服务 MUST 先执行与
 该 Event 资源读取相同的可见性判定；未知与不可见统一返回 `not_found`。读取 MUST NOT 解析新 route、
 推进 retry、改变 intent 状态或创建第二轮 fanout。
 
@@ -793,7 +792,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.device_messages.read.list.v1` | `GET /_arkret/self/device-messages` | - | - | response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/DeviceMessagesGetResponseBody |
 | `ak.self.direct_conversation.read.resolve.v1` | `POST /_arkret/self/direct-conversations/resolve` | - | - | request_schema_ref=schemas/direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_request_body; response_schema_ref=schemas/direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body |
 | `ak.self.events.command.submit.v1` | `POST /_arkret/self/events` | - | - | request_schema_ref=schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body; response_schema_ref=schemas/authority-commit-operations.schema.json#/$defs/self_submit_response_body |
-| `ak.self.events.read.delivery_status.v1` | `QUERY /_arkret/self/events/delivery-status` | - | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusResponseBody |
+| `ak.self.events.read.delivery_status.v1` | `GET /_arkret/self/committed-events/{event_id}/delivery-status` | - | - | response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/EventDeliveryStatusResponseBody |
 | `ak.self.identity.read.resolution_audit.v1` | `POST /_arkret/self/identity/resolution-audit/query` | - | - | request_schema_ref=schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_request_body; response_schema_ref=schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence |
 | `ak.self.invite_locator.command.issue.v1` | `POST /_arkret/self/invite-locators` | - | - | request_schema_ref=schemas/principal-locator.schema.json#/$defs/invite_locator_issue_request_body; response_schema_ref=schemas/principal-locator.schema.json#/$defs/invite_locator_issue_response_body |
 | `ak.self.invite_locator.command.revoke.v1` | `POST /_arkret/self/invite-locators/revoke` | - | - | request_schema_ref=schemas/principal-locator.schema.json#/$defs/invite_locator_revoke_request_body; response_schema_ref=schemas/principal-locator.schema.json#/$defs/invite_locator_revoke_response_body |

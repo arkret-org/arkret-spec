@@ -1212,40 +1212,6 @@
       "residual_gap": "All declared machine bindings are enumerated and their lexical forms, uniqueness and authority links checked; semantic action choice and whether a literal belongs to an external standard remain human review. Prose candidates are inventoried separately and are not counted as machine-decided semantics."
     },
     {
-      "rule_id": "NC-TRANSPORT-001",
-      "title": "非 HTTP transport 命名合同",
-      "normative_anchor": {
-        "file": "spec/v1/zh/sync/api-conventions.md",
-        "section": "2.4.4",
-        "quote": "非 HTTP transport 命名合同"
-      },
-      "applies_to": [
-        "grpc_service",
-        "grpc_method",
-        "mq_topic",
-        "sse_event",
-        "libp2p_protocol"
-      ],
-      "enforcement_kind": "predicate",
-      "enforced_by": {
-        "predicates": [],
-        "functions": [
-          "http_naming.py:check_transport_naming"
-        ],
-        "registries": [
-          "spec/v1/artifacts/registry/operation-registry.json"
-        ]
-      },
-      "entry_points": [
-        "transport_naming"
-      ],
-      "tests": [
-        "tools/test_http_naming.py"
-      ],
-      "coverage_level": "partial",
-      "residual_gap": "All declared machine bindings are enumerated and their lexical forms, uniqueness and authority links checked; semantic action choice and whether a literal belongs to an external standard remain human review. Prose candidates are inventoried separately and are not counted as machine-decided semantics."
-    },
-    {
       "rule_id": "NC-METADATA-001",
       "title": "Fixed Arkret registry and OpenAPI extension members use snake_case",
       "normative_anchor": {

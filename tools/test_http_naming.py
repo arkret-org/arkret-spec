@@ -8,7 +8,7 @@ from urllib.parse import quote, unquote
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from .artifact_lint.http_naming import http_naming_errors, operation_id_errors, path_name_errors, transport_naming_errors, http_index_errors, SCALAR_PARAMETER_REFS
+from .artifact_lint.http_naming import http_naming_errors, operation_id_errors, path_name_errors, http_index_errors, SCALAR_PARAMETER_REFS
 from .artifact_lint.core import ARTIFACTS, Lint, load_json, load_yaml
 
 
@@ -463,41 +463,6 @@ class HttpNamingTests(unittest.TestCase):
         path = "/_arkret/self/resources:send"
         document = {"paths": {path: {"post": {"operationId": "x"}}}}
         self.assertTrue(http_naming_errors(document, [{"operation_id": "x.v1", "http": "POST " + path}]))
-
-
-class TransportNamingTests(unittest.TestCase):
-    def specimen(self):
-        document = {
-            "frame_schemas": {"sse": {"event_types": ["sync.event", "sync.realm_state_snapshot"]}},
-            "libp2p": {"suggested_protocols": ["/arkret/sync/1.0.0", "/arkret/blob/1.0.0"]},
-        }
-        return document
-
-    def test_each_binding_keeps_its_own_registered_namespace(self):
-        document = self.specimen()
-        self.assertEqual(transport_naming_errors(document), [])
-
-    def test_sse_segments_are_all_checked(self):
-        for value in ("self._private", "self.123", "self.management-review", "self.review_", "self..review"):
-            document = self.specimen()
-            document["frame_schemas"]["sse"]["event_types"] = [value]
-            self.assertTrue(transport_naming_errors(document), value)
-
-    def test_libp2p_versioned_protocol_is_not_an_http_route(self):
-        document = self.specimen()
-        self.assertEqual(transport_naming_errors(document), [])
-        for value in ("/_arkret/self/sync", "/arkret/sync", "/arkret/Sync/1.0.0", "/arkret/sync/01.0.0"):
-            document["libp2p"]["suggested_protocols"] = [value]
-            self.assertTrue(transport_naming_errors(document), value)
-
-    def test_duplicate_events_and_protocols_fail_closed(self):
-        for mutation in ("duplicate_event", "duplicate_protocol"):
-            document = self.specimen()
-            if mutation == "duplicate_event":
-                document["frame_schemas"]["sse"]["event_types"] = ["sync.event", "sync.event"]
-            else:
-                document["libp2p"]["suggested_protocols"] = ["/arkret/sync/1.0.0", "/arkret/sync/1.0.0"]
-            self.assertTrue(transport_naming_errors(document), mutation)
 
 
 if __name__ == "__main__":

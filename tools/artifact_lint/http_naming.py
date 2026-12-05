@@ -16,7 +16,7 @@ from .core import ARTIFACTS, ROOT, Lint, load_json, load_yaml
 
 SURFACES = frozenset({"self", "gate", "root", "find", "peer", "open", "edge"})
 KINDS = frozenset({"read", "stream", "resource", "command", "upload", "exchange"})
-HTTP_METHODS = frozenset({"get", "head", "post", "put", "patch", "delete", "options", "trace", "query"})
+HTTP_METHODS = frozenset({"get", "head", "post", "put", "patch", "delete", "options", "trace"})
 SNAKE = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*\Z")
 KEBAB = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
 HEADER_TOKEN = re.compile(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+\Z")
@@ -25,9 +25,7 @@ FORBIDDEN_QUERY_SET_SUFFIXES = ("_allow", "_deny", "_allowlist", "_denylist")
 META_OPERATION = "ak.server.read.describe.v1"
 META_PATH = "/_arkret/describe"
 RULE = "NC-HTTP-001"
-TRANSPORT_RULE = "NC-TRANSPORT-001"
 PASCAL = re.compile(r"[A-Z][A-Za-z0-9]*\Z")
-LIBP2P_PROTOCOL = re.compile(r"/arkret/[a-z][a-z0-9]*(?:-[a-z0-9]+)*/1\.0\.0\Z")
 COMPOUND_ID_CARRIERS = ("realm_actor_id", "account_id", "actor_id")
 COMPONENT_NAMESPACES = frozenset({"schemas", "requestBodies", "parameters", "responses", "headers", "examples",
                                   "securitySchemes", "links", "callbacks", "pathItems", "mediaTypes"})
@@ -553,49 +551,3 @@ def check_http_naming(lint: Lint) -> None:
 
 def _pascal_name(value: Any) -> bool:
     return isinstance(value, str) and bool(PASCAL.fullmatch(value)) and not re.search(r"[A-Z]{2,}", value)
-
-
-def _topic_name(value: Any) -> bool:
-    return isinstance(value, str) and all(SNAKE.fullmatch(part) for part in value.split("."))
-
-
-def transport_naming_errors(document: Any) -> list[str]:
-    """Validate every named alternative binding without enabling that binding."""
-    if not isinstance(document, dict):
-        return [f"{TRANSPORT_RULE}: non-HTTP binding catalog must be an object"]
-    errors = []
-    frames = document.get("frame_schemas", {})
-    sse = frames.get("sse", {}) if isinstance(frames, dict) else None
-    events = sse.get("event_types", []) if isinstance(sse, dict) else None
-    if not isinstance(events, list):
-        errors.append("frame_schemas/sse/event_types must be an array")
-    else:
-        seen_events = set()
-        for index, event in enumerate(events):
-            if not _topic_name(event):
-                errors.append(f"frame_schemas/sse/event_types/{index}: event type must use dot-separated strict snake_case segments")
-            elif event in seen_events:
-                errors.append(f"frame_schemas/sse/event_types/{index}: duplicate event type {event!r}")
-            if isinstance(event, str):
-                seen_events.add(event)
-    libp2p = document.get("libp2p", {})
-    protocols = libp2p.get("suggested_protocols", []) if isinstance(libp2p, dict) else None
-    if not isinstance(protocols, list):
-        errors.append("libp2p/suggested_protocols must be an array")
-    else:
-        seen_protocols = set()
-        for index, protocol in enumerate(protocols):
-            if not isinstance(protocol, str) or not LIBP2P_PROTOCOL.fullmatch(protocol):
-                errors.append(f"libp2p/suggested_protocols/{index}: current protocol identifier must be /arkret/<kebab-name>/1.0.0, not an HTTP route")
-            elif protocol in seen_protocols:
-                errors.append(f"libp2p/suggested_protocols/{index}: duplicate protocol identifier")
-            if isinstance(protocol, str):
-                seen_protocols.add(protocol)
-    return [f"{TRANSPORT_RULE} {error}" for error in errors]
-
-
-def check_transport_naming(lint: Lint) -> None:
-    binding_path = ARTIFACTS / "bindings" / "non-http-bindings.yaml"
-    binding = load_yaml(lint, binding_path)
-    for error in transport_naming_errors(binding):
-        lint.fail(binding_path, error)

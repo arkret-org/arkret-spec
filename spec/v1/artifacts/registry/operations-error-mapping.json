@@ -1599,7 +1599,7 @@
     },
     {
       "operation_id": "ak.self.events.read.delivery_status.v1",
-      "http_alias": "QUERY /_arkret/self/events/delivery-status",
+      "http_alias": "GET /_arkret/self/committed-events/{event_id}/delivery-status",
       "operation_specific": [
         "not_found"
       ],

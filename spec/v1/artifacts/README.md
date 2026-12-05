@@ -25,8 +25,6 @@ updated: 2026-05-25
   - 核心对象、Event Envelope payload、sync、blob/media、push、identity、moderation、MIMI interop 的 JSON Schema。
 - `artifacts/openapi/arkret-service-api.openapi.yaml`
   - HTTP/JSON binding shape；与 operation registry 对齐，不构成第二套 operation namespace。
-- `artifacts/bindings/non-http-bindings.yaml`
-  - gRPC / WS / SSE / MQ / libp2p 等 binding extension profile 概要。
 - `artifacts/fixtures/*.json`
   - 一致性测试向量（encoding、crypto signature、Event Envelope 负向、authority-commit/authority-ordered projection、capability、sync、privacy/security、federation、MIMI 等）。
 - `artifacts/deployment-probes.json`
