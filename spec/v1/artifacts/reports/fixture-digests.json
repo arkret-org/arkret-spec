@@ -282,7 +282,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/key-backup-fixture.json",
-      "sha256": "1fc0c2ca4dd54352d00e9440afade17092d7d214ffda1c0512d7c3a9a423fdb8"
+      "sha256": "6468ff42e0e68e4088380a963ca8df97486cb271bdceb868ef3b7218e94837b2"
     },
     {
       "path": "spec/v1/artifacts/fixtures/key-backup-hardening-fixture.json",

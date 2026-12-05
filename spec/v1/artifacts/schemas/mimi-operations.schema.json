@@ -79,7 +79,7 @@
     },
     "base64url": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9_-]+={0,2}$",
+      "pattern": "^[A-Za-z0-9_-]+$",
       "minLength": 1
     },
     "non_empty_string": {
@@ -412,13 +412,16 @@
           "$ref": "#/$defs/opaque_payload"
         },
         "content_backup_source": {
-          "$ref": "./content-encryption.schema.json#/$defs/backup_source"
+          "$ref": "./content-encryption.schema.json#/$defs/backup_source",
+          "description": "Cross-Station (Provider-ID != G) content-epoch root custody source when and only when the original Event carries registered EpochContentAead slots (content-history.md section 3.1). On the Account Device branch it is frozen before signing producer_device_evidence (whose event_authorization.forward_body_digest covers JCS of this request with producer_device_evidence omitted). On the Personal Agent branch (where producer_agent_evidence carries no request digest member), request-level binding is jointly enforced by the verified origin Account Station RFC 9421 HTTP signature (covering Content-Digest and MIMI-Room-URI), this source's origin-Station attestation signature (binding event_original_digest, producer, effective_scope, destination_service_id, and protections_digest), and the original Event producer_proof. Forbidden when P is empty or when Provider-ID == G."
         },
         "producer_device_evidence": {
-          "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
+          "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
+          "description": "Cross-Station (Provider-ID != G) fresh Account Device signer evidence for sender_endpoint.kind == 'device' under an Account ActorId. Its event_authorization.forward_body_digest covers sha256(JCS(request without producer_device_evidence)), including content_backup_source when present. Forbidden for same-Station submissions, Agent runtimes, and Realm Actors."
         },
         "producer_agent_evidence": {
-          "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
+          "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence",
+          "description": "Cross-Station (Provider-ID != G) portable four-member Personal Agent signer evidence for sender_endpoint.kind == 'agent_runtime'. Contains no MIMI request-digest field; full-request integrity and anti-substitution binding are enforced by the verified origin Account Station RFC 9421 HTTP signature (Provider-ID == Source-Service-ID == sender_actor_id.account_id.station_id, covering Content-Digest and MIMI-Room-URI), content_backup_source.attestation when P is non-empty, and event.producer_proof. Forbidden for same-Station submissions, Account Devices, and Realm Actors."
         }
       },
       "allOf": [

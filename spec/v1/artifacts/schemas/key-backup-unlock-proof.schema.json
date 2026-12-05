@@ -88,8 +88,8 @@
         },
         "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "base64url signature over RFC 8785 JCS(unlock proof without signature_proof.signature), including every present closed-branch field."
+          "pattern": "^[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$",
+          "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 signature (zero trailing pad bits)."
         }
       },
       "additionalProperties": false
@@ -223,8 +223,7 @@
       "$ref": "./account-operations.schema.json#/$defs/device_id"
     },
     "recovery_session_id": {
-      "type": "string",
-      "pattern": "^ak:recovery_session:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      "$ref": "./common-ids.schema.json#/$defs/recovery_session_id"
     },
     "backup_kind": {
       "$ref": "./key-backup-active-series.schema.json#/$defs/backup_kind"

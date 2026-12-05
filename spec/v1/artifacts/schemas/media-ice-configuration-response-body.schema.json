@@ -161,8 +161,7 @@
       ],
       "properties": {
         "kid": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
           "description": "DID URL of the concrete media-service verification method. Bare DID is not accepted because the response must pin one already accepted service key binding."
         },
         "signature_algorithm": {
@@ -182,8 +181,8 @@
         },
         "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+={0,2}$",
-          "description": "base64url-encoded detached signature over canonical response bytes."
+          "pattern": "^[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$",
+          "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 detached signature over canonical response bytes (zero trailing pad bits; '=' padding is rejected)."
         }
       },
       "additionalProperties": false

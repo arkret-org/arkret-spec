@@ -88,7 +88,7 @@
     },
     {
       "operation_bundle_id": "ak.operation_bundle.station.agent_runtime.v1",
-      "sha256": "sha256:3daad16b340e84c59f356538f14698e075f7fd012ec51d6f79baf1b8d05146f2"
+      "sha256": "sha256:cf9868ac620540d0d01819cbac57281d38372851598de0a0111e46643590ee71"
     },
     {
       "operation_bundle_id": "ak.operation_bundle.station.applet.v1",
@@ -116,7 +116,7 @@
     },
     {
       "operation_bundle_id": "ak.operation_bundle.station.http_core_current.v1",
-      "sha256": "sha256:4955df44b34b984d88f7cc7a8b316662b71b05ea7707db6926f1851bff7a5e59"
+      "sha256": "sha256:db1df1a5d2276974071bc3d5e49f726561d221191f6127a6d37c5139ae0c83aa"
     },
     {
       "operation_bundle_id": "ak.operation_bundle.station.http_peer_watch_current.v1",

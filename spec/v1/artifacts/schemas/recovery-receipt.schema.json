@@ -384,8 +384,8 @@
         },
         "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "base64url signature over UTF8('ak.identity.recovery_receipt.signature.v1\\n') followed by RFC 8785 JCS of all present top-level receipt members except signature_proof. The closed receipt shape fixes the projection; absent optional members are omitted and every present optional member is authenticated."
+          "pattern": "^[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$",
+          "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 signature."
         }
       },
       "additionalProperties": false

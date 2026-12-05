@@ -428,18 +428,13 @@
     },
     {
       "page": "crypto-media/device-lifecycle.md",
-      "heading": "8.1 `device_signature` canonical 签名输入（normative）",
-      "fragment": "81-device_signature-canonical-签名输入normative"
-    },
-    {
-      "page": "crypto-media/device-lifecycle.md",
       "heading": "8.2 设备验签公钥目录（normative）",
       "fragment": "82-设备验签公钥目录normative"
     },
     {
       "page": "crypto-media/device-lifecycle.md",
-      "heading": "8.2.1 跨站 peer 设备目录与 prekey lookup（normative）",
-      "fragment": "821-跨站-peer-设备目录与-prekey-lookupnormative"
+      "heading": "8.2.1 跨站 peer 设备目录查询（normative）",
+      "fragment": "821-跨站-peer-设备目录查询normative"
     },
     {
       "page": "crypto-media/device-lifecycle.md",

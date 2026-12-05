@@ -31,12 +31,10 @@
   ],
   "$defs": {
     "request_id": {
-      "type": "string",
-      "pattern": "^ak:request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      "$ref": "./common-ids.schema.json#/$defs/request_id"
     },
     "invite_id": {
-      "type": "string",
-      "pattern": "^ak:invite:[A-Za-z0-9_-]{44}$"
+      "$ref": "./common-ids.schema.json#/$defs/invite_id"
     },
     "join_target": {
       "type": "object",

@@ -6,12 +6,12 @@
   ],
   "description": "Exhaustive classification of operation DTO schema/status/reason_code/reason properties into closed literals/enums, validated open protocol tokens, or bounded human-readable text. Any unconstrained audited string fails generation.",
   "summary": {
-    "total_fields": 77,
+    "total_fields": 73,
     "by_classification": {
-      "bounded_free_text": 6,
-      "closed_enum": 32,
+      "bounded_free_text": 4,
+      "closed_enum": 31,
       "closed_literal": 21,
-      "validated_open_reason_code": 18
+      "validated_open_reason_code": 17
     },
     "unclassified": 0
   },
@@ -83,27 +83,11 @@
     },
     {
       "schema_file": "agent-operations.schema.json",
-      "shape": "agent_deactivate_request_body",
-      "field": "reason",
-      "pointer": "#/$defs/agent_deactivate_request_body/properties/reason",
-      "classification": "bounded_free_text",
-      "basis": "human-readable text with schema boundary"
-    },
-    {
-      "schema_file": "agent-operations.schema.json",
       "shape": "agent_human_approval_problem_extensions",
       "field": "reason_code",
       "pointer": "#/$defs/agent_human_approval_problem_extensions/properties/reason_code",
       "classification": "closed_literal",
       "basis": "JSON Schema const"
-    },
-    {
-      "schema_file": "agent-operations.schema.json",
-      "shape": "agent_pause_request_body",
-      "field": "reason",
-      "pointer": "#/$defs/agent_pause_request_body/properties/reason",
-      "classification": "bounded_free_text",
-      "basis": "human-readable text with schema boundary"
     },
     {
       "schema_file": "agent-operations.schema.json",
@@ -118,14 +102,6 @@
       "shape": "agent_runtime_approval_response_body",
       "field": "status",
       "pointer": "#/$defs/agent_runtime_approval_response_body/properties/status",
-      "classification": "closed_enum",
-      "basis": "JSON Schema enum"
-    },
-    {
-      "schema_file": "agent-operations.schema.json",
-      "shape": "operation_status_view",
-      "field": "status",
-      "pointer": "#/$defs/operation_status_view/properties/status",
       "classification": "closed_enum",
       "basis": "JSON Schema enum"
     },
@@ -384,14 +360,6 @@
       "pointer": "#/$defs/backup_series_erase_confirmation/properties/schema",
       "classification": "closed_literal",
       "basis": "JSON Schema const"
-    },
-    {
-      "schema_file": "keys-operations.schema.json",
-      "shape": "failure",
-      "field": "reason_code",
-      "pointer": "#/$defs/failure/properties/reason_code",
-      "classification": "validated_open_reason_code",
-      "basis": "^[a-z][a-z0-9_]{0,63}$"
     },
     {
       "schema_file": "keys-operations.schema.json",

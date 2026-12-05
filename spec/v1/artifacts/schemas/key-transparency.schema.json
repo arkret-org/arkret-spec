@@ -60,8 +60,7 @@
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"
     },
     "did_url": {
-      "type": "string",
-      "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
+      "$ref": "./common-ids.schema.json#/$defs/did_url",
       "maxLength": 2048
     },
     "digest": {

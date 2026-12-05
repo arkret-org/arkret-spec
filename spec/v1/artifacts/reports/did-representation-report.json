@@ -5796,16 +5796,6 @@
       ]
     },
     {
-      "schema_path": "keys-operations.schema.json#/$defs/account_device_algorithm_entries/items/properties/account_id",
-      "property_name": "account_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "account_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:account_id"
-      ]
-    },
-    {
       "schema_path": "keys-operations.schema.json#/$defs/account_device_event_authorization/properties/destination_service_id",
       "property_name": "destination_service_id",
       "semantic_category": "responsibility_identity_material",
@@ -5836,16 +5826,6 @@
       ]
     },
     {
-      "schema_path": "keys-operations.schema.json#/$defs/account_device_key_entries/items/properties/account_id",
-      "property_name": "account_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "account_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:account_id"
-      ]
-    },
-    {
       "schema_path": "keys-operations.schema.json#/$defs/backup_active_series_state/properties/account_id",
       "property_name": "account_id",
       "semantic_category": "responsibility_identity_material",
@@ -5867,16 +5847,6 @@
     },
     {
       "schema_path": "keys-operations.schema.json#/$defs/device_projection_attestation_core/properties/account_id",
-      "property_name": "account_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "account_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:account_id"
-      ]
-    },
-    {
-      "schema_path": "keys-operations.schema.json#/$defs/failure/properties/account_id",
       "property_name": "account_id",
       "semantic_category": "responsibility_identity_material",
       "representation_profile": "account_id",
@@ -6262,7 +6232,7 @@
       "representation_profile": "did_url",
       "external_literal_owner": false,
       "terminal_signature": [
-        "pattern:^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+        "ref:did_url"
       ]
     },
     {
@@ -7742,7 +7712,7 @@
       "representation_profile": "did_url",
       "external_literal_owner": false,
       "terminal_signature": [
-        "pattern:^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+        "ref:did_url"
       ]
     },
     {

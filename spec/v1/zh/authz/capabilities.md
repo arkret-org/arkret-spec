@@ -191,7 +191,7 @@ owned Agent 的普通行为仍须与主人当前行动权求 AND；转根后 `Ro
 
 normal first-admission 必须独立解析 patch 指定 successor 的真实 current accepted Account Device 身份 key；它不是外层作者 Device。Human `ak.device.authorize.scopes` 省略时沿原无显式 ceiling；若声明 string-list，此有限 acceptance 用途必须逐字包含已有 `ak.realm.owner.transfer`。未知 token、空列表或 wildcard 不授本用途，显式 null 原 payload 非法（possession transcript 的省略归一化 null 不改变 payload 合同）。这只是 Device-key 用途 ceiling，不要求 prospective 在成为 controller 前已经拥有不可 grant 的 root action。当前作者自己的 root_control_only、approval／quota 和所有原 current 门独立保持。
 
-跨站 successor 当前来源仅走 [`device-lifecycle.md` §8.2.1](../crypto-media/device-lifecycle.md#821-跨站-peer-设备目录与-prekey-lookupnormative) 的有限 owner-transfer peer 用途与独立 `successor_device_evidence`，不能用媒体／MLS目录目的冒取材料。原作者自己的 Station 正当查询 successor Station；治理方不创建代理账号，不直读 foreign PCR。C 的原签绑定本 intent，≤30s 观察在最终接纳锁后仍须有效；这不承诺跨站即时原子或租约。首次接受的原 C 完整证据／自己的 ref／B proof 与原 Event／Commit 在同事务保留，后来的 exact replay／handoff 不重取当前 key 改释历史。
+跨站 successor 当前来源仅走 [`device-lifecycle.md` §8.2.1](../crypto-media/device-lifecycle.md#821-跨站-peer-设备目录查询normative) 的有限 owner-transfer peer 用途与独立 `successor_device_evidence`，不能用媒体／MLS目录目的冒取材料。原作者自己的 Station 正当查询 successor Station；治理方不创建代理账号，不直读 foreign PCR。C 的原签绑定本 intent，≤30s 观察在最终接纳锁后仍须有效；这不承诺跨站即时原子或租约。首次接受的原 C 完整证据／自己的 ref／B proof 与原 Event／Commit 在同事务保留，后来的 exact replay／handoff 不重取当前 key 改释历史。
 
 实际治理 Station 必须在原 root CAS 的同一接纳 cut 重核双方身份／资格、successor 原方法／key 撤销与代次、expected root digest 及签名；来源不可得时沿既有不可用合同拒绝，不能伪造 verified flag、用外层签名代替第二主体，或跨服务读其它业务库。任一首次门失败不得写 root、Commit 或消费 approval／quota。exact 已 accepted 完整 Event 则沿原件路返回同一个原 Commit，不按后来 successor 换 key／生命周期或当前 controller 重做一次转移。未 accepted 的签名不等于已接受事实；stale digest、A→B→A 不同 epoch、overflow 和并发仍由原 CAS／checked_add 拒绝。
 
@@ -314,7 +314,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 | surface_class | 含义 | 实例 |
 | --- | --- | --- |
-| `command` | 改变状态的 POST | `ak.self.agent.command.pause.v1`、`ak.self.blob.command.presign.v1` |
+| `command` | 改变状态的 POST | `ak.self.agent.command.renew_pairing.v1`、`ak.self.blob.command.presign.v1` |
 | `resource` | 只读 GET / HEAD | `ak.self.blob.resource.get.v1`、`ak.self.blob.resource.head.v1` |
 | `read` | 查询 / 扫描 | `ak.self.committed_event.read.scan.v1`、`ak.self.account.read.describe.v1` |
 | `stream` | 长连接订阅 | `ak.self.committed_event.stream.subscribe.v1`、`ak.self.account.stream.subscribe.v1` |
@@ -432,9 +432,9 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.agent.key.revoke`（high risk；撤销 agent key，target=`ak.agent.key.revoke`）
 - `ak.self.agent.command.provision.v1`(aggregate admin action,`target_event_kinds=[ak.agent.provision]`,profile=`ak.profile.agent_provisioning.v1`；controller 先生成并发布不含 PCR binding 的 Agent DID inception，服务端 prepare 只验证并返回 exact `initial_resolution`/delegation/allocation，**不**生成 Agent DID/私钥或分配 PCR id。controller 把该承诺写入本地冻结的 PCR genesis，取 `retype(event_id)` 作为 `principal_control_realm_id`，再提交唯一 closed controller-signed `ak.agent.provision` Event。Station MUST NOT 代签、重建 proof transcript、自选 realm id 或用 service/dev proof 替代。provision accepted 后为 `awaiting_pcr_genesis`；genesis accepted 后为 `awaiting_did_binding`；controller 使用 inception 预承诺 key 发布 exact PCR service update，accepted 后才 complete 并暴露 pairing/list/get。Agent Profile 与首次 `ak.agent.key.authorize` 都是后续独立提交。Provisioning MUST NOT 物化任何 `ak.capability.grant`；完整时序见 [`../identity/key-management.md` §3.6.3](../identity/key-management.md))
 - `ak.self.agent.command.renew_pairing.v1`(controller-only,high risk;重开一次性 pairing handle；bootstrap 状态或已持有 active authorized key 且 lifecycle 为 `active | paused` 的 agent 均可调用，`active` 无需先 pause；怀疑旧 key 失陷时 SHOULD 先 pause；`target_event_kinds=[]`,`event_mapping_kind=non_event_surface`，不产生 durable Event，也不创建、撤销或重发 Realm grant；语义见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md))
-- `ak.self.agent.command.pause.v1`(controller-only;target=`ak.self.agent.pause`)
-- `ak.self.agent.command.resume.v1`(controller-only;target=`ak.self.agent.resume`)
-- `ak.self.agent.command.deactivate.v1`(controller-only,terminal;target=`ak.self.agent.deactivate`；请求只提交一个 lifecycle Event，accepted parent lifecycle AND gate 使全部 child authority ineffective，cleanup 非成功前置；见 [`../identity/account-lifecycle.md` §9.1](../identity/account-lifecycle.md))
+- `ak.self.agent.pause`(controller-only;target=`ak.self.agent.pause`，经原账号站 `ak.self.events.command.submit.v1` 提交至 Agent PCR，按 `agent_status` 当前状态前置执行 `active -> paused`)
+- `ak.self.agent.resume`(controller-only;target=`ak.self.agent.resume`，经原账号站 `ak.self.events.command.submit.v1` 提交至 Agent PCR，按 `agent_status` 当前状态前置执行 `paused -> active`)
+- `ak.self.agent.deactivate`(controller-only,terminal;target=`ak.self.agent.deactivate`；经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交恰好一个 lifecycle Event，accepted parent lifecycle AND gate 使全部 child authority ineffective，cleanup 非成功前置；见 [`../identity/account-lifecycle.md` §9.1](../identity/account-lifecycle.md))
 - `ak.agent.draft.propose`(agent-initiated draft;target=`ak.agent.draft.propose`,wire_scope=`actor_private_event`)
 - `ak.agent.action_request`(agent-initiated action request;target=`ak.agent.action_request`)
 - `ak.agent.action_approve`(controller-only;target=`ak.agent.action_approve`)

@@ -701,43 +701,13 @@ Content-Type: application/json
 
 确认语义（normative，完整定义见 [`client-sync.md` §10.1](../sync/client-sync.md)）：确认累计作用于签发时冻结的实际交付身份集合。已确认或已永久失效的项计零，其余首次确认项各计一；重复确认不回退或改写终态。unknown / 过期 / cross-binding 令牌 MUST 返回 `param_invalid`（reason `invalid_ack_token`）且 MUST NOT 删除任何排队消息。客户端 MUST 在该批次密钥材料 / secret **持久化落盘之后**才 ack；未 ack 的消息在重连时由服务端重新投递，客户端 MUST 先按 closed sender 分支查询 durable 去重记录：human device 使用 `(sender_account_id,sender_device_id,device_message_id)`，Agent 使用 `(sender_agent_id,device_message_id)`，Station service 使用 `(sender_id,device_message_id)`。已成功持久化的消息不得再次执行副作用，但仍计入连续完成位点并允许累计 ack。kind-specific `transaction_id` / `request_id` 只用于业务 transcript 关联，不得替代 envelope 级去重键。
 
-## 8. One-Time and Fallback Keys
+## 8. 设备公钥与信任状态目录（`keys/query`）
 
-设备支持非 MLS 加密或引导 MLS 时，MUST 发布 one-time / fallback prekey：
+Arkret v1 全线采用 §9 的 RFC 9420 MLS KeyPackage 承载异步单次入群握手，并采用设备投影上的 `hpke_key` 承载点对点与备份封装，不提供非 MLS（类 Olm／X3DH）one-time / fallback prekey 的上传、单次领取或跨站 prekey bundle 读取。设备公钥与信任状态目录仅暴露关系门控的查询接口：
 
 ```http
-POST /_arkret/self/keys/upload
 POST /_arkret/self/keys/query
-POST /_arkret/self/keys/claim
 ```
-
-`POST /_arkret/self/keys/upload` 请求字段：
-
-| 字段 | 位置 | 类型 | 必填 | 说明与约束 |
-| --- | --- | --- | --- | --- |
-| `device_id` | body | `id:device` | required | 当前上传设备。 |
-| `device_signature` | body | `signature` | required | 当前设备签名；`kid` MUST 为 PCR current accepted-device 投影中的规范设备 method。canonical 签名输入见下方 §8.1。 |
-| `one_time_keys` | body | `object` | optional | 算法名到 one-time key 的映射。 |
-| `fallback_keys` | body | `object` | optional | 算法名到 fallback key 的映射。 |
-
-响应字段：`one_time_key_counts: object` required；`fallback_keys: object` optional。
-
-#### 8.1 `device_signature` canonical 签名输入（normative）
-
-`keys/upload` 的 `device_signature` 由该设备的**设备身份 key**(event-signer 的 Ed25519 `did:key`，即 §5.2 `device_public_key_did` 对应私钥)对本次上传批次签名，绑定 `device_id` 与所上传的 OTK / fallback 批次。canonical 签名输入：
-
-```text
-"ak.keys-upload-v1\n"
-+ canonical_json({
-    "device_id": <id:device>,
-    "one_time_keys": <one_time_keys or {}>,
-    "fallback_keys": <fallback_keys or {}>
-  })
-```
-
-- `canonical_json` 为 RFC 8785 JCS（见 [`../conformance/encoding.md`](../conformance/encoding.md)）；缺省的 `one_time_keys` / `fallback_keys` MUST 规范化为空对象 `{}` 后参与签名，不得省略键，保证发送方与验签方对同一批次得到逐字节一致的输入。
-- 批次内每个 `signed_prekey.signature` 仍按其各自语义独立链接到 PCR current accepted-device key；`device_signature` 额外对**整批**签名，防止服务端或中间人对批次做增删/重排。
-- `device_signature.kid` MUST 指向该设备身份 key；服务端 MUST 用该设备权威 `device_public_key_did`(§5.2)验签，失败 MUST 拒绝上传（`param_invalid`）。
 
 `POST /_arkret/self/keys/query` 请求字段：
 
@@ -750,17 +720,15 @@ POST /_arkret/self/keys/claim
 
 服务端在处理 `keys/query` 时 MUST 先认证 requester，并且 MUST 仅在 requester AccountId 与被查询 `account_id` 之间存在当前有效的授权关系时返回目录记录：至少同属一个 requester 可见且 requester 仍为 `join` 的 Realm，或存在当前 Contact／call／session 明确定义的共享上下文（Contact 场景不要求存在共同 Realm）。否则 MUST 使用与不存在不可区分的失败形态（省略该 `(account_id, device_id)` 记录或写入 `failures` 的非枚举性失败），不得让任意已登录用户枚举其它 principal 的设备存在性 / 吊销状态。
 
-响应字段：`device_keys: array` required，每项 `{account_id, device_keys}`，内层 `device_keys` 为 device ID → `device_key_view`；`failures: array` optional，账号级失败用 exact `account_id`；`device_generations: array` optional，每项 `{account_id, generation_state}`（§8.2 第 3 条的输入）。两个外层数组按 JCS(account_id) 无符号 UTF-8 字节排序，重复 AccountId MUST 拒绝，同 core 不同 Station 不得合并。每个 `(account_id, device_id)` 的 `device_key_view`：prekey bundle 收在 `algorithms`（算法名 → signed_prekey）子字段下；同级只携带 `trust_algorithms`、`device_projection` 与 `signer_evidence_ref`（见下方 §8.2）。设备公钥、状态与 authorization/generation 坐标只在 `device_projection` 内出现一次，不在 row 或更外层重复展开。schema 见 [`keys-operations.schema.json`](../../artifacts/schemas/keys-operations.schema.json) 的 `$defs/device_key_view`；Station↔Station 面的已签 row 是另一个类型 `$defs/peer_device_key_view`。
-
-`POST /_arkret/self/keys/claim` 的 `one_time_keys` 请求为 closed `{account_id, device_algorithms}` entries，内层 `device_algorithms` 是 device ID 到算法名的映射；响应同名字段为 `{account_id, device_keys}` entries，内层为 device ID 到算法/signed_prekey 的映射。外层均按 JCS(account_id) 无符号 UTF-8 字节排序，重复 AccountId MUST 拒绝；one-time key 的原子消费、授权、失败与重试定位都绑定 exact `(account_id, device_id)`，不得把同 core 不同 Station 合并。scalar device ID / algorithm map 不承载复合账号身份，继续保留。每个 `account_id.station_id` MUST 等于本 Station：单次 one-time prekey 的原子消费只在其 origin Station 成立，跨站单次材料走 §9.2 的 KeyPackage claim，MUST NOT 为非 MLS one-time prekey 另建第二套联邦消费 ledger；非本 Station 目标按 §8.2 的非枚举形态失败。
+响应字段：`device_keys: array` required，每项 `{account_id, device_keys}`，内层 `device_keys` 为 device ID → `device_key_view`；`failures: array` optional，账号级失败用 exact `account_id`；`device_generations: array` optional，每项 `{account_id, generation_state}`（§8.2 第 3 条的输入）。两个外层数组按 JCS(account_id) 无符号 UTF-8 字节排序，重复 AccountId MUST 拒绝，同 core 不同 Station 不得合并。每个 `(account_id, device_id)` 的 `device_key_view` 只携带 `trust_algorithms`、`device_projection` 与 `signer_evidence_ref`（见下方 §8.2）。设备公钥、状态与 authorization/generation 坐标只在 `device_projection` 内出现一次，不在 row 或更外层重复展开。schema 见 [`keys-operations.schema.json`](../../artifacts/schemas/keys-operations.schema.json) 的 `$defs/device_key_view`；Station↔Station 面的已签 row 是另一个类型 `$defs/peer_device_key_view`。
 
 #### 8.2 设备验签公钥目录（normative）
 
 `keys/query` 是**跨账号** 的关系门控面。它有两个**不同类型**的 device row，不得互相替代：客户端面的 `device_key_view` 与 Station↔Station 面（§8.2.1）的 `peer_device_key_view`。
 
-客户端面的 `device_key_view` MUST 恰以 `algorithms`、`trust_algorithms`、`device_projection` 与 `signer_evidence_ref` 为成员。`device_projection` MUST 恰以 `device_signing_key_did`、`hpke_key`、`device_authorize_event_id`、`authorized_generation_ref`、`device_status`、`attested_at`、`expires_at` 与 `authorization_window` 为成员，是这些值在本 row 内的**唯一**出现位置。该 row **MUST NOT** 携带 origin 的 `device_projection_attestation`、其 detached proof/JWS，或任何只为验证该 proof 而存在的 wrapper；客户端也 MUST NOT 把 `device_projection` 当作可转交的 portable evidence。
+客户端面的 `device_key_view` MUST 恰以 `trust_algorithms`、`device_projection` 与 `signer_evidence_ref` 为成员。`device_projection` MUST 恰以 `device_signing_key_did`、`hpke_key`、`device_authorize_event_id`、`authorized_generation_ref`、`device_status`、`attested_at`、`expires_at` 与 `authorization_window` 为成员，是这些值在本 row 内的**唯一**出现位置。该 row **MUST NOT** 携带 origin 的 `device_projection_attestation`、其 detached proof/JWS，或任何只为验证该 proof 而存在的 wrapper；客户端也 MUST NOT 把 `device_projection` 当作可转交的 portable evidence。
 
-Station↔Station 面的 `peer_device_key_view` MUST 恰以 `algorithms`、`trust_algorithms`、`device_projection_attestation` 与 `signer_evidence_ref` 为成员；设备公钥、状态与 authorization/generation 坐标只存在于已签 attestation 中。
+Station↔Station 面的 `peer_device_key_view` MUST 恰以 `trust_algorithms`、`device_projection_attestation` 与 `signer_evidence_ref` 为成员；设备公钥、状态与 authorization/generation 坐标只存在于已签 attestation 中。
 
 两个 row 的 `account_id` 都由外层 entry 定位、`device_id` 都由内层 map key 定位，不是 device row 的镜像字段，MUST NOT 作为冗余字段重复出现。设备 row 不得回显 DID Document 的设备或 service authority。
 
@@ -795,7 +763,7 @@ projection 后只返回本次冻结操作的公钥；不披露 PCR 授权 Commit
 [server-trusted-results §5.6](../sync/server-trusted-results.md#56-按次-current-与精确历史签名公钥)。
 Contact 列表的 peer_endpoint 只提供首次 exact device selector，不代替本节 current gates。
 
-#### 8.2.1 跨站 peer 设备目录与 prekey lookup（normative）
+#### 8.2.1 跨站 peer 设备目录查询（normative）
 
 `keys/query` 的目标 AccountId 的 `station_id` 不是本 Station 时，本 Station MUST 通过
 `ak.peer.keys.read.lookup.v1`（`POST /_arkret/peer/keys/query`）向该 exact `station_id` 取材，验证后把受限
@@ -808,10 +776,7 @@ typed 结果放进同一个 `keys_query_response_body`。客户端 MUST NOT 直�
 
 **既有操作已覆盖的范围（normative 盘点）**：`ak.peer.keys.keypackages.command.claim.v1` 是跨站单次 MLS 材料的
 **唯一**原子领取合同；跨站 Event 接纳所需的 producer 设备证据只随 `authority_forward` 携带（§8.2.2），不经任何
-peer 读取面交付。因此 v1 的
-`self/keys/claim` 单次 one-time prekey 领取 MUST 只针对 `account_id.station_id` 等于本 Station 的目标；跨站单次
-材料走 KeyPackage claim，不得为非 MLS one-time prekey 另建第二套联邦消费 ledger。本节只补它们都不覆盖的那段：
-**跨站设备目录与已发布 prekey bundle 的只读取材**。
+peer 读取面交付。本节只负责它们都不覆盖的那段：**跨站设备公钥与信任状态目录的只读取材**。
 
 请求字段：
 
@@ -961,7 +926,7 @@ Realm Bot／Ghost 的身份、Device 与业务治理位于同一所属 Realm，�
 
 ## 9. MLS KeyPackage Claim API
 
-MLS KeyPackage 使用独立的 single-use claim API，而不是复用 one-time prekey 语义。
+MLS KeyPackage 使用专用的 single-use claim API 承载异步单次入群握手。
 
 本节 self 与 peer HTTP operation 的闭合 DTO schema 见 [`schemas/keypackage-operations.schema.json`](../../artifacts/schemas/keypackage-operations.schema.json)。OpenAPI 与 `sync/service-http-binding.md` 的字段表 MUST 引用同一 schema fragment；不得再以开放 `OperationRequest` / `OperationResponseBody` 作为这些安全敏感路径的 generated-SDK 契约。
 

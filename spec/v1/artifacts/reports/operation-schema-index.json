@@ -4815,60 +4815,6 @@
       }
     },
     {
-      "operation_id": "ak.self.agent.command.deactivate.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_deactivate_request_body",
-        "schema_kind": "object",
-        "required": [
-          "lifecycle_event"
-        ],
-        "properties": [
-          "reason",
-          "lifecycle_event"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/operation_status_view",
-        "schema_kind": "object",
-        "required": [
-          "status"
-        ],
-        "properties": [
-          "status"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.self.agent.command.pause.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_pause_request_body",
-        "schema_kind": "object",
-        "required": [
-          "lifecycle_event"
-        ],
-        "properties": [
-          "reason",
-          "lifecycle_event"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/operation_status_view",
-        "schema_kind": "object",
-        "required": [
-          "status"
-        ],
-        "properties": [
-          "status"
-        ],
-        "closed": true
-      }
-    },
-    {
       "operation_id": "ak.self.agent.command.provision.v1",
       "success_shape_kind": "typed_response",
       "request": {
@@ -5001,32 +4947,6 @@
           "pairing_request_id",
           "pairing_code",
           "expires_at"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.self.agent.command.resume.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_resume_request_body",
-        "schema_kind": "object",
-        "required": [
-          "lifecycle_event"
-        ],
-        "properties": [
-          "lifecycle_event"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/operation_status_view",
-        "schema_kind": "object",
-        "required": [
-          "status"
-        ],
-        "properties": [
-          "status"
         ],
         "closed": true
       }
@@ -8000,33 +7920,6 @@
       }
     },
     {
-      "operation_id": "ak.self.keys.command.claim.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_claim_request_body",
-        "schema_kind": "object",
-        "required": [
-          "one_time_keys"
-        ],
-        "properties": [
-          "one_time_keys"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_claim_response_body",
-        "schema_kind": "object",
-        "required": [
-          "one_time_keys"
-        ],
-        "properties": [
-          "one_time_keys",
-          "failures"
-        ],
-        "closed": true
-      }
-    },
-    {
       "operation_id": "ak.self.keys.keypackages.command.claim.v1",
       "success_shape_kind": "typed_response",
       "request": {
@@ -8301,37 +8194,6 @@
           "device_keys",
           "failures",
           "device_generations"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.self.keys.upload.create.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_upload_request_body",
-        "schema_kind": "object",
-        "required": [
-          "device_id",
-          "device_signature"
-        ],
-        "properties": [
-          "device_id",
-          "device_signature",
-          "one_time_keys",
-          "fallback_keys"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_upload_response_body",
-        "schema_kind": "object",
-        "required": [
-          "one_time_key_counts"
-        ],
-        "properties": [
-          "one_time_key_counts",
-          "fallback_keys"
         ],
         "closed": true
       }

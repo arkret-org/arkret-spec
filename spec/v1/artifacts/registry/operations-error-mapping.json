@@ -1111,31 +1111,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.agent.command.deactivate.v1",
-      "http_alias": "POST /_arkret/self/agents/{agent_id}/deactivate",
-      "operation_specific": [
-        "agent_deactivated",
-        "failed_precondition",
-        "controller_signed_event_required",
-        "snapshot_capacity_exceeded"
-      ],
-      "description": "agent_deactivated is returned for idempotent re-deactivation of an already-terminal Agent. Missing or invalid proof on the sole controller-authored lifecycle Event returns controller_signed_event_required. Once that Event is accepted, the terminal parent lifecycle gate immediately makes every child authorization ineffective; client-supplied key/grant revoke bundles are schema-invalid and asynchronous cleanup failure cannot roll back deactivation.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.agent.command.pause.v1",
-      "http_alias": "POST /_arkret/self/agents/{agent_id}/pause",
-      "operation_specific": [
-        "agent_paused",
-        "agent_deactivated",
-        "failed_precondition",
-        "controller_signed_event_required",
-        "snapshot_capacity_exceeded"
-      ],
-      "description": "agent_paused is returned for idempotent re-pause; agent_deactivated is terminal. A lifecycle Event without its required controller proof returns controller_signed_event_required.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.self.agent.command.provision.v1",
       "http_alias": "POST /_arkret/self/agents",
       "operation_specific": [
@@ -1158,19 +1133,6 @@
         "agent_requested_scope_commitment_invalid"
       ],
       "description": "Re-open bootstrap pairing or replace an Agent runtime. A renewed pairing MUST issue a fresh single-use `pairing_request_id` + `pairing_code` and MUST leave every previously issued handle permanently unresolvable. An Agent without an active accepted runtime-key authorization uses bootstrap; an Agent holding an active authorized key (lifecycle `active` or `paused`) uses replacement, whose single controller-signed authorize Event atomically supersedes prior authorization dots while preserving lifecycle intent. Generic views expose open-handle fields and readiness blockers, never runtime_state. `deactivated` returns `agent_deactivated`. Neither branch creates, revokes, or re-issues Realm grants; handle expiry has no side effects beyond clearing open-handle fields and recomputing readiness.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.agent.command.resume.v1",
-      "http_alias": "POST /_arkret/self/agents/{agent_id}/resume",
-      "operation_specific": [
-        "agent_deactivated",
-        "failed_precondition",
-        "accountability_grant_missing",
-        "controller_signed_event_required",
-        "snapshot_capacity_exceeded"
-      ],
-      "description": "Resume revalidates controller, agent key, capability, Realm policy, and accountability grant freshness; any stale precondition fails closed. Sidecar desired membership is re-derived after admission and is not a request precondition. A lifecycle Event without its required controller proof returns controller_signed_event_required.",
       "codes": []
     },
     {
@@ -1770,15 +1732,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.command.claim.v1",
-      "http_alias": "POST /_arkret/self/keys/claim",
-      "operation_specific": [
-        "one_time_keys_exhausted",
-        "device_unknown"
-      ],
-      "codes": []
-    },
-    {
       "operation_id": "ak.self.keys.keypackages.command.claim.v1",
       "http_alias": "POST /_arkret/self/keys/keypackages/claim",
       "operation_specific": [
@@ -1829,15 +1782,6 @@
       "http_alias": "POST /_arkret/self/keys/query",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.keys.upload.create.v1",
-      "http_alias": "POST /_arkret/self/keys/upload",
-      "operation_specific": [
-        "device_unknown",
-        "key_replay"
-      ],
       "codes": []
     },
     {

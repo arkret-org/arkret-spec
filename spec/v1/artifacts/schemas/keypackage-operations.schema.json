@@ -239,9 +239,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "claim_request_id": {
-          "$ref": "#/$defs/base64url",
-          "minLength": 22,
-          "maxLength": 128
+          "$ref": "#/$defs/claim_request_id"
         },
         "request_digest": {
           "$ref": "#/$defs/digest"
@@ -841,9 +839,7 @@
       ],
       "properties": {
         "claim_request_id": {
-          "$ref": "#/$defs/base64url",
-          "minLength": 22,
-          "maxLength": 128
+          "$ref": "#/$defs/claim_request_id"
         },
         "target_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -1360,9 +1356,7 @@
       ],
       "properties": {
         "claim_request_id": {
-          "$ref": "#/$defs/base64url",
-          "minLength": 22,
-          "maxLength": 128
+          "$ref": "#/$defs/claim_request_id"
         },
         "target_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -1997,9 +1991,7 @@
       ],
       "properties": {
         "claim_request_id": {
-          "$ref": "#/$defs/base64url",
-          "minLength": 22,
-          "maxLength": 128
+          "$ref": "#/$defs/claim_request_id"
         },
         "request_digest": {
           "$ref": "#/$defs/digest"
@@ -2095,9 +2087,7 @@
           }
         },
         "claim_request_id": {
-          "$ref": "#/$defs/base64url",
-          "minLength": 22,
-          "maxLength": 128
+          "$ref": "#/$defs/claim_request_id"
         },
         "request_digest": {
           "$ref": "#/$defs/digest"
@@ -2201,9 +2191,7 @@
       ],
       "properties": {
         "claim_request_id": {
-          "$ref": "#/$defs/base64url",
-          "minLength": 22,
-          "maxLength": 128
+          "$ref": "#/$defs/claim_request_id"
         },
         "claims": {
           "type": "array",
@@ -2242,9 +2230,7 @@
       ],
       "properties": {
         "claim_request_id": {
-          "$ref": "#/$defs/base64url",
-          "minLength": 22,
-          "maxLength": 128
+          "$ref": "#/$defs/claim_request_id"
         },
         "request_digest": {
           "$ref": "#/$defs/digest"
@@ -2260,9 +2246,7 @@
       ],
       "properties": {
         "claim_request_id": {
-          "$ref": "#/$defs/base64url",
-          "minLength": 22,
-          "maxLength": 128
+          "$ref": "#/$defs/claim_request_id"
         },
         "state": {
           "type": "string",
@@ -2894,9 +2878,7 @@
           }
         },
         "claim_request_id": {
-          "$ref": "#/$defs/base64url",
-          "minLength": 22,
-          "maxLength": 128
+          "$ref": "#/$defs/claim_request_id"
         },
         "keypackage_ref": {
           "$ref": "#/$defs/non_empty_string"
@@ -3312,7 +3294,7 @@
               "$ref": "#/$defs/mls_join_reservation"
             },
             "claim_request_id": {
-              "$ref": "#/$defs/keypackages_claim_request_body/properties/claim_request_id",
+              "$ref": "#/$defs/claim_request_id",
               "description": "Preallocated requester nonce for this private journal attempt. Its presence allocates no package and attests no membership Commit."
             }
           },
@@ -3729,6 +3711,12 @@
         }
       ],
       "x-arkret-signature-domain": "ak.mls_leaf_allocation.v1"
+    },
+    "claim_request_id": {
+      "$ref": "#/$defs/base64url",
+      "minLength": 22,
+      "maxLength": 128,
+      "description": "CSPRNG-minted claim transaction token carrying at least 128 bits of unpredictable entropy (device-lifecycle.md section 9.2.1); never a UUIDv7."
     }
   }
 }

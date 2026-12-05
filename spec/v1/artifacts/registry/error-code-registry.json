@@ -189,15 +189,6 @@
       "status": "active"
     },
     {
-      "code": "controller_signed_event_required",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "An Agent operation that must preserve controller authorship omitted the required controller-signed durable Event proof. The service MUST NOT synthesize, service-sign, or directly project the missing controller fact. The controller must author and submit the exact closed Event required by the operation. See zh/identity/key-management.md §3.6.1 Lifecycle.",
-      "type_uri": "https://arkret.org/problems/controller_signed_event_required",
-      "title": "Controller signed event required",
-      "status": "active"
-    },
-    {
       "code": "response_invalid",
       "http_status": 400,
       "scope": "service_call",
@@ -1021,15 +1012,6 @@
       "status": "active"
     },
     {
-      "code": "device_unknown",
-      "http_status": 404,
-      "scope": "endpoint",
-      "description": "The referenced device id is unknown, not visible, or no longer active for the target principal.",
-      "type_uri": "https://arkret.org/problems/device_unknown",
-      "title": "Device unknown",
-      "status": "active"
-    },
-    {
       "code": "did_already_exists",
       "http_status": 409,
       "scope": "endpoint",
@@ -1066,15 +1048,6 @@
       "status": "active"
     },
     {
-      "code": "key_replay",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "A key upload, claim, consume, or device-message operation reuses one-time key material or a claim nonce outside the allowed single-use window.",
-      "type_uri": "https://arkret.org/problems/key_replay",
-      "title": "Key replay",
-      "status": "active"
-    },
-    {
       "code": "keypackage_already_consumed",
       "http_status": 409,
       "scope": "endpoint",
@@ -1099,15 +1072,6 @@
       "description": "An atomic one-time key, pre-key, or KeyPackage claim failed. On privacy-sensitive claim surfaces this code deliberately collapses target absence, visibility, inventory, consent, policy, capability, freshness, and abuse-control failures into one non-enumerable outward result.",
       "type_uri": "https://arkret.org/problems/claim_failed",
       "title": "Claim failed",
-      "status": "active"
-    },
-    {
-      "code": "one_time_keys_exhausted",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "No suitable one-time key or KeyPackage remains available for the requested device, principal, cipher suite, or profile.",
-      "type_uri": "https://arkret.org/problems/one_time_keys_exhausted",
-      "title": "One time keys exhausted",
       "status": "active"
     },
     {
@@ -2749,7 +2713,7 @@
         "auth_decision",
         "service_call"
       ],
-      "description": "Returned in three surfaces. (1) `event_envelope` / `auth_decision`: an Actor Profile update declares an `accountable_principal_ids[]` entry without a corresponding active `ak.identity.accountability_grant` (issuer=that DID, subject=profile.principal_id, grant_status=active, within validity window). Reducer MUST reject the entire Event with this reason and MUST NOT accept a field-stripped projection. See zh/models/actor.md §3.3.1. (2) `service_call`: returned by orchestrator HTTP operations that fan-out an accountability grant â€” `ak.self.agent.command.provision.v1` rejects when the controller cannot present an issuable accountability grant for the new agent principal, and `ak.self.agent.command.resume.v1` rejects when the controller's accountability grant over the agent has been revoked or has lapsed its freshness window since `ak.self.agent.command.pause.v1`. HTTP callers MUST treat this as a precondition-class failure, not transient.",
+      "description": "Returned in three surfaces. (1) `event_envelope` / `auth_decision`: an Actor Profile update declares an `accountable_principal_ids[]` entry without a corresponding active `ak.identity.accountability_grant` (issuer=that DID, subject=profile.principal_id, grant_status=active, within validity window). Reducer MUST reject the entire Event with this reason and MUST NOT accept a field-stripped projection. See zh/models/actor.md §3.3.1. (2) `service_call`: returned by orchestrator HTTP operations that fan-out an accountability grant â€” `ak.self.agent.command.provision.v1` rejects when the controller cannot present an issuable accountability grant for the new agent principal, and `ak.self.agent.resume` rejects when the controller's accountability grant over the agent has been revoked or has lapsed its freshness window since `ak.self.agent.pause`. HTTP callers MUST treat this as a precondition-class failure, not transient.",
       "status": "active"
     },
     {
@@ -2842,7 +2806,7 @@
         "service_call",
         "event_envelope"
       ],
-      "description": "A request targeted an agent principal whose current `agent_status` current state is `paused`. Auth Server MUST reject new agent session grants, and any submit / sidecar / grant-management call by or for the paused agent MUST fail closed until `ak.self.agent.command.resume.v1` lands. Distinct from `capability_denied` so callers can surface the recoverable lifecycle state. See zh/identity/key-management.md §3.6.1.",
+      "description": "A request targeted an agent principal whose current `agent_status` current state is `paused`. Auth Server MUST reject new agent session grants, and any submit / sidecar / grant-management call by or for the paused agent MUST fail closed until `ak.self.agent.resume` lands. Distinct from `capability_denied` so callers can surface the recoverable lifecycle state. See zh/identity/key-management.md §3.6.1.",
       "status": "active"
     },
     {

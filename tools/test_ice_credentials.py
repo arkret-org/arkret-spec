@@ -114,6 +114,34 @@ class IceCredentialTest(unittest.TestCase):
         prose = gate.PROSE.read_text(encoding="utf-8")
         self.assertTrue(self.run_gate(prose=prose + "\nRefresh 请求 MUST 与原 ICE config 请求一致地携带 pseudonym"))
 
+    def test_ed25519_detached_signature_canonical_64_byte_roundtrip(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        sk = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+        sig_bytes = sk.sign(b"ak.media.ice_config.v1\x00{\"test\":1}")
+        self.assertEqual(len(sig_bytes), 64)
+        canonical_b64 = base64.urlsafe_b64encode(sig_bytes).rstrip(b"=").decode("ascii")
+        self.assertEqual(len(canonical_b64), 86)
+        self.assertEqual(base64.urlsafe_b64decode(canonical_b64 + "=="), sig_bytes)
+
+        for schema_name in ("media-ice-configuration-response-body.schema.json", "blob-operations.schema.json"):
+            validator = gate.schema_validator(gate.ARTIFACTS / "schemas" / schema_name, "#/$defs/signature")
+            valid_obj = {
+                "kid": "did:web:media.example#ed25519-1",
+                "signature_algorithm": "Ed25519",
+                "signature": canonical_b64,
+            }
+            self.assertEqual(list(validator.iter_errors(valid_obj)), [])
+            for bad_sig in (
+                canonical_b64 + "==",
+                canonical_b64 + "=",
+                canonical_b64[:-1] + "B",  # non-zero trailing 2 pad bits
+                base64.urlsafe_b64encode(sig_bytes[:63]).rstrip(b"=").decode("ascii"),
+                base64.urlsafe_b64encode(sig_bytes + b"\x00").rstrip(b"=").decode("ascii"),
+            ):
+                bad_obj = dict(valid_obj, signature=bad_sig)
+                self.assertTrue(list(validator.iter_errors(bad_obj)), f"{schema_name} accepted invalid sig {bad_sig!r}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4894,7 +4894,6 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
                     "identifier-query vector must reject missing and invalid signatures before response construction",
                 )
     forbidden_claim_details = {
-        "one_time_keys_exhausted",
         "principal_unknown",
         "keypackage_unknown",
         "keypackage_already_consumed",

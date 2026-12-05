@@ -330,6 +330,16 @@
       },
       "additionalProperties": false,
       "description": "Complete non-secret portable identity of one immutable SessionGrant issuer record."
+    },
+    "invite_id": {
+      "type": "string",
+      "pattern": "^ak:invite:[A-Za-z0-9_-]{44}$",
+      "description": "Event-derived Realm invitation identifier (id:invite), carrying the 33-octet suite-tagged digest in canonical unpadded Base64URL."
+    },
+    "recovery_session_id": {
+      "type": "string",
+      "pattern": "^ak:recovery_session:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Issuer-allocated typed UUIDv7 recovery session identifier (id:recovery_session)."
     }
   }
 }

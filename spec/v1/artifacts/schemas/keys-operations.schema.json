@@ -2,14 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/keys-operations.schema.json",
   "title": "Arkret Device Key Operation DTOs",
-  "description": "Closed request and response DTOs for ak.keys.{upload,query,claim}, the Station-to-Station device directory read and ak.keys.backups.{put,list,delete}. Individual OpenAPI components reference the $defs entries in this bundle.",
+  "description": "Closed request and response DTOs for ak.self.keys.read.lookup.v1, the Station-to-Station device directory read ak.peer.keys.read.lookup.v1, and ak.self.keys.backups.{replace,list,delete,unlock}. Individual OpenAPI components reference the $defs entries in this bundle.",
   "oneOf": [
-    {
-      "$ref": "#/$defs/keys_upload_request_body"
-    },
-    {
-      "$ref": "#/$defs/keys_upload_response_body"
-    },
     {
       "$ref": "#/$defs/keys_query_request_body"
     },
@@ -21,12 +15,6 @@
     },
     {
       "$ref": "#/$defs/peer_keys_query_response_body"
-    },
-    {
-      "$ref": "#/$defs/keys_claim_request_body"
-    },
-    {
-      "$ref": "#/$defs/keys_claim_response_body"
     },
     {
       "$ref": "#/$defs/keys_backups_replace_response_body"
@@ -78,9 +66,6 @@
     "base64url": {
       "$ref": "./agent-operations.schema.json#/$defs/base64url"
     },
-    "signature": {
-      "$ref": "./keypackage-operations.schema.json#/$defs/signature"
-    },
     "request_id": {
       "$ref": "#/$defs/base64url",
       "minLength": 22,
@@ -90,55 +75,6 @@
     "keys_backups_delete_proof": {
       "$ref": "./high-risk-authority-proof.schema.json",
       "description": "High-risk authority proof over the canonical delete-intent transcript of key-management.md section 7.8.1. Exactly one of recovery_unlock, device_quorum or trusted_recovery_service; an ordinary current-device session proof is not accepted for active-series tail deletion."
-    },
-    "algorithm_counts": {
-      "type": "object",
-      "propertyNames": {
-        "$ref": "#/$defs/non_empty_string"
-      },
-      "additionalProperties": {
-        "type": "integer",
-        "minimum": 0
-      }
-    },
-    "algorithm_prekeys": {
-      "type": "object",
-      "propertyNames": {
-        "$ref": "#/$defs/non_empty_string"
-      },
-      "additionalProperties": {
-        "$ref": "#/$defs/signed_prekey"
-      }
-    },
-    "device_prekeys": {
-      "type": "object",
-      "propertyNames": {
-        "$ref": "#/$defs/device_id"
-      },
-      "additionalProperties": {
-        "$ref": "#/$defs/algorithm_prekeys"
-      }
-    },
-    "account_device_key_entries": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "object",
-        "required": [
-          "account_id",
-          "device_keys"
-        ],
-        "properties": {
-          "account_id": {
-            "$ref": "./common-ids.schema.json#/$defs/account_id"
-          },
-          "device_keys": {
-            "$ref": "#/$defs/device_prekeys"
-          }
-        },
-        "additionalProperties": false
-      },
-      "description": "One entry per exact AccountId. Entries MUST be sorted by unsigned UTF-8 bytes of RFC 8785 JCS(account_id); duplicate AccountIds MUST be rejected even when values differ."
     },
     "did_key": {
       "type": "string",
@@ -359,10 +295,9 @@
     },
     "device_key_view": {
       "type": "object",
-      "description": "Per-(account_id, device_id) entry in keys_query_response_body, the client-facing self surface. account_id and device_id are the device_keys entry and map keys, not row fields. The row is the restricted typed result the client's own authenticated Station produces after it verified the origin Station's device_projection_attestation, so it carries the verified projection plus the prekey material and the signer_evidence_ref the client actually uses, and never the origin proof or its verification wrapper. A device whose generation is fenced, or which is revoked, is not degraded into a partial row -- it is omitted from device_keys or reported through the non-enumerating failures shape, so an incomplete row can never be mistaken for a usable one.",
+      "description": "Per-(account_id, device_id) entry in keys_query_response_body, the client-facing self surface. account_id and device_id are the device_keys entry and map keys, not row fields. The row is the restricted typed result the client's own authenticated Station produces after it verified the origin Station's device_projection_attestation, so it carries the verified projection and the signer_evidence_ref the client actually uses, and never the origin proof or its verification wrapper. A device whose generation is fenced, or which is revoked, is not degraded into a partial row -- it is omitted from device_keys or reported through the non-enumerating failures shape, so an incomplete row can never be mistaken for a usable one.",
       "required": [
         "signer_evidence_ref",
-        "algorithms",
         "trust_algorithms",
         "device_projection"
       ],
@@ -371,15 +306,12 @@
           "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref",
           "description": "Exact account_device signer evidence the origin Station retained with its Station attester closure before the row was returned. It keeps pointing at that complete immutable evidence object: it is neither recomputed from this pruned projection nor an additional device-authority claim."
         },
-        "algorithms": {
-          "$ref": "#/$defs/algorithm_prekeys"
-        },
         "trust_algorithms": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/non_empty_string"
           },
-          "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms; together with device_signing_key and hpke_key this is the material the section 5.2 ak.device-trust-bind-v1 transcript covers. Distinct from the sibling `algorithms` prekey-bundle map."
+          "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms; together with device_signing_key and hpke_key this is the material the section 5.2 ak.device-trust-bind-v1 transcript covers."
         },
         "device_projection": {
           "$ref": "#/$defs/verified_device_projection"
@@ -423,7 +355,6 @@
       "description": "Per-(account_id, device_id) entry in peer_keys_query_response_body, the Station-to-Station surface. account_id and device_id are the device_keys entry and map keys, not row fields. Every returned row is complete and attested: the origin Station signs the exact projection, so the requesting Station can verify the row without ever seeing PCR material. This is deliberately a different type from the client-facing device_key_view: the signed attestation is the object the requesting Station verifies, and a Station MUST NOT turn an unverified peer row into a client result by dropping its proof. A device whose generation is fenced, or which is revoked, is not degraded into a partial row -- it is omitted from device_keys or reported through the non-enumerating failures shape, so an incomplete row can never be mistaken for a usable one.",
       "required": [
         "signer_evidence_ref",
-        "algorithms",
         "trust_algorithms",
         "device_projection_attestation"
       ],
@@ -432,15 +363,12 @@
           "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref",
           "description": "Exact account_device signer evidence retained with its Station attester closure before this row is returned. Its embedded attestation equals this row's attestation byte for byte; the ref is not an additional device-authority claim."
         },
-        "algorithms": {
-          "$ref": "#/$defs/algorithm_prekeys"
-        },
         "trust_algorithms": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/non_empty_string"
           },
-          "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms; together with device_signing_key and hpke_key this is the material the Ã‚Â§5.2 ak.device-trust-bind-v1 transcript covers. Distinct from the sibling `algorithms` prekey-bundle map."
+          "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms; together with device_signing_key and hpke_key this is the material the Ã‚Â§5.2 ak.device-trust-bind-v1 transcript covers."
         },
         "device_projection_attestation": {
           "$ref": "#/$defs/device_projection_attestation",
@@ -480,36 +408,6 @@
       },
       "description": "One device-key result group per exact AccountId on the Station-to-Station surface. Each signed device projection MUST match this account_id and its enclosing device_id key. Entries MUST be sorted by RFC 8785 JCS AccountId bytes with no duplicate account identity."
     },
-    "device_algorithm_map": {
-      "type": "object",
-      "propertyNames": {
-        "$ref": "#/$defs/device_id"
-      },
-      "additionalProperties": {
-        "$ref": "#/$defs/non_empty_string"
-      }
-    },
-    "account_device_algorithm_entries": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "object",
-        "required": [
-          "account_id",
-          "device_algorithms"
-        ],
-        "properties": {
-          "account_id": {
-            "$ref": "./common-ids.schema.json#/$defs/account_id"
-          },
-          "device_algorithms": {
-            "$ref": "#/$defs/device_algorithm_map"
-          }
-        },
-        "additionalProperties": false
-      },
-      "description": "One claim target group per exact AccountId. Entries MUST be sorted by RFC 8785 JCS AccountId bytes with no duplicate account identity."
-    },
     "query_account_device_selectors": {
       "type": "array",
       "uniqueItems": true,
@@ -538,75 +436,6 @@
       "description": "Explicit account/device selectors sorted by unsigned UTF-8 bytes of RFC 8785 JCS(account_id). Neither AccountId component may be inferred from the target service, caller session or another entry. Duplicate AccountIds MUST be rejected; use one entry containing all selected device_ids for that account. At most 16 accounts and 32 devices per account bound the local read and its cross-Station fan-out alike; an over-limit request fails whole and is never truncated.",
       "minItems": 1,
       "maxItems": 16
-    },
-    "signed_prekey": {
-      "type": "object",
-      "required": [
-        "key",
-        "algorithm",
-        "signature"
-      ],
-      "properties": {
-        "key": {
-          "$ref": "#/$defs/base64url"
-        },
-        "algorithm": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "signature": {
-          "$ref": "#/$defs/signature"
-        },
-        "key_id": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ],
-          "maxLength": 256
-        },
-        "key_digest": {
-          "$ref": "#/$defs/digest"
-        },
-        "fallback": {
-          "type": "boolean"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "created_at": {
-          "$ref": "#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false
-    },
-    "failure": {
-      "type": "object",
-      "required": [
-        "reason_code"
-      ],
-      "properties": {
-        "account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
-        },
-        "algorithm": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "reason_code": {
-          "$ref": "#/$defs/non_empty_string",
-          "pattern": "^[a-z][a-z0-9_]{0,63}$"
-        },
-        "retry_after_ms": {
-          "type": "integer",
-          "minimum": 1
-        }
-      },
-      "additionalProperties": false
     },
     "query_failure": {
       "type": "object",
@@ -753,44 +582,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "keys_upload_request_body": {
-      "type": "object",
-      "required": [
-        "device_id",
-        "device_signature"
-      ],
-      "properties": {
-        "device_id": {
-          "$ref": "#/$defs/device_id"
-        },
-        "device_signature": {
-          "$ref": "#/$defs/signature"
-        },
-        "one_time_keys": {
-          "$ref": "#/$defs/algorithm_prekeys"
-        },
-        "fallback_keys": {
-          "$ref": "#/$defs/algorithm_prekeys"
-        }
-      },
-      "additionalProperties": false
-    },
-    "keys_upload_response_body": {
-      "type": "object",
-      "required": [
-        "one_time_key_counts"
-      ],
-      "properties": {
-        "one_time_key_counts": {
-          "$ref": "#/$defs/algorithm_counts"
-        },
-        "fallback_keys": {
-          "$ref": "#/$defs/algorithm_prekeys"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
     },
     "keys_query_request_body": {
       "type": "object",
@@ -1279,37 +1070,6 @@
           }
         }
       }
-    },
-    "keys_claim_request_body": {
-      "type": "object",
-      "required": [
-        "one_time_keys"
-      ],
-      "properties": {
-        "one_time_keys": {
-          "$ref": "#/$defs/account_device_algorithm_entries"
-        }
-      },
-      "additionalProperties": false
-    },
-    "keys_claim_response_body": {
-      "type": "object",
-      "required": [
-        "one_time_keys"
-      ],
-      "properties": {
-        "one_time_keys": {
-          "$ref": "#/$defs/account_device_key_entries"
-        },
-        "failures": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/failure"
-          }
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
     },
     "keys_backups_replace_response_body": {
       "oneOf": [

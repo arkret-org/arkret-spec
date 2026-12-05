@@ -178,9 +178,7 @@
       ],
       "properties": {
         "kid": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
-          "maxLength": 2048
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature_algorithm": {
           "type": "string",
@@ -198,9 +196,8 @@
         },
         "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+$",
-          "minLength": 43,
-          "maxLength": 8192
+          "pattern": "^[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$",
+          "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 signature."
         }
       }
     },

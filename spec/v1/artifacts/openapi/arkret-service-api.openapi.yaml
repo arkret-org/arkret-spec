@@ -365,16 +365,12 @@ components:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody
     ActorPrivateEventSubmitResponseBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody
-    AgentDeactivateRequestBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_deactivate_request_body
     AgentHumanApprovalProblemExtensions:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_human_approval_problem_extensions
     AgentKeyPairRequestBody:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_key_pair_request_body
     AgentKeyPairResponseBody:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_key_pair_response_body
-    AgentLifecycleState:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/operation_status_view
     AgentPage:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_page
     AgentPairingBootstrap:
@@ -385,8 +381,6 @@ components:
       $ref: ../schemas/principal-operations.schema.json#/$defs/agent_participation_replace_request_body
     AgentParticipationResponseBody:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_participation_response_body
-    AgentPauseRequestBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_pause_request_body
     AgentProvisionRequestBody:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_provision_request_body
     AgentProvisionResponseBody:
@@ -395,8 +389,6 @@ components:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_renew_pairing_request_body
     AgentRenewPairingResponseBody:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_renew_pairing_response_body
-    AgentResumeRequestBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_resume_request_body
     AgentRuntimeApprovalRequestBody:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_request_body
     AgentRuntimeApprovalResponseBody:
@@ -659,18 +651,10 @@ components:
       $ref: ../schemas/keys-operations.schema.json#/$defs/keys_backups_unlock_request_body
     KeysBackupsUnlockResponseBody:
       $ref: ../schemas/keys-operations.schema.json#/$defs/keys_backups_unlock_response_body
-    KeysClaimRequestBody:
-      $ref: ../schemas/keys-operations.schema.json#/$defs/keys_claim_request_body
-    KeysClaimResponseBody:
-      $ref: ../schemas/keys-operations.schema.json#/$defs/keys_claim_response_body
     KeysQueryRequestBody:
       $ref: ../schemas/keys-operations.schema.json#/$defs/keys_query_request_body
     KeysQueryResponseBody:
       $ref: ../schemas/keys-operations.schema.json#/$defs/keys_query_response_body
-    KeysUploadRequestBody:
-      $ref: ../schemas/keys-operations.schema.json#/$defs/keys_upload_request_body
-    KeysUploadResponseBody:
-      $ref: ../schemas/keys-operations.schema.json#/$defs/keys_upload_response_body
     MediaIceConfigurationRequestBody:
       $ref: ../schemas/media-operations.schema.json#/$defs/media_ice_configuration_request_body
     MediaIceConfigurationResponseBody:
@@ -5136,39 +5120,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeviceMessagesAcknowledgementResponseBody'
-  /_arkret/self/keys/upload:
-    post:
-      operationId: ak.self.keys.upload.create
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.keys.upload.create.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1upload/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1upload/post/parameters/0/schema
-            values:
-            - ak.self.keys.upload.create.v1
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      responses:
-        '200':
-          description: Key upload result
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/KeysUploadResponseBody'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/KeysUploadRequestBody'
   /_arkret/self/keys/query:
     post:
       operationId: ak.self.keys.read.lookup
@@ -5206,43 +5157,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/KeysQueryRequestBody'
-  /_arkret/self/keys/claim:
-    post:
-      operationId: ak.self.keys.command.claim
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.keys.command.claim.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1claim/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1claim/post/parameters/0/schema
-            values:
-            - ak.self.keys.command.claim.v1
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      - HttpMessageSignature: []
-        SourceServiceId: []
-        DestinationServiceId: []
-        ContentDigest: []
-      responses:
-        '200':
-          description: One-time key claim result
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/KeysClaimResponseBody'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/KeysClaimRequestBody'
   /_arkret/self/actor-profiles/query:
     post:
       operationId: ak.self.actor_profile.read.resolve
@@ -10570,126 +10484,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AgentRenewPairingRequestBody'
-  /_arkret/self/agents/{agent_id}/pause:
-    post:
-      operationId: ak.self.agent.command.pause
-      description: Pause an Agent and reject new agent sessions.
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.agent.command.pause.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1pause/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1pause/post/parameters/0/schema
-            values:
-            - ak.self.agent.command.pause.v1
-      - in: path
-        name: agent_id
-        required: true
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/did_core_id
-      responses:
-        '200':
-          description: Agent paused
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentLifecycleState'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AgentPauseRequestBody'
-  /_arkret/self/agents/{agent_id}/resume:
-    post:
-      operationId: ak.self.agent.command.resume
-      description: Resume a paused Agent after freshness and sidecar disclosure checks.
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.agent.command.resume.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1resume/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1resume/post/parameters/0/schema
-            values:
-            - ak.self.agent.command.resume.v1
-      - in: path
-        name: agent_id
-        required: true
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/did_core_id
-      responses:
-        '200':
-          description: Agent resumed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentLifecycleState'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AgentResumeRequestBody'
-  /_arkret/self/agents/{agent_id}/deactivate:
-    post:
-      operationId: ak.self.agent.command.deactivate
-      description: Terminally deactivate an Agent with one controller-authorized lifecycle Event. Once accepted,
-        the parent lifecycle AND gate makes every subordinate key, session, pairing handle, capability grant, KeyPackage,
-        presence and future submission ineffective; client-authored revoke bundles are forbidden and asynchronous
-        cleanup is not a success prerequisite.
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.agent.command.deactivate.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1deactivate/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1deactivate/post/parameters/0/schema
-            values:
-            - ak.self.agent.command.deactivate.v1
-      - in: path
-        name: agent_id
-        required: true
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/did_core_id
-      responses:
-        '200':
-          description: Agent deactivated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentLifecycleState'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AgentDeactivateRequestBody'
   /_arkret/self/agent-sidecars:ensure:
     post:
       operationId: ak.self.agent.sidecar.command.ensure

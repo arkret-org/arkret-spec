@@ -15,10 +15,10 @@
     "schema_missing": "OpenAPI declares a typed request/response component not yet mirrored to an artifact schema ref."
   },
   "summary": {
-    "total_operations": 217,
+    "total_operations": 212,
     "by_completeness_class": {
       "binary_or_redirect": 2,
-      "typed_schema": 215
+      "typed_schema": 210
     },
     "by_surface_class_and_completeness_class": {
       "core": {
@@ -29,7 +29,7 @@
       },
       "extension": {
         "binary_or_redirect": 2,
-        "typed_schema": 133
+        "typed_schema": 128
       },
       "interop_bridge": {
         "typed_schema": 21
@@ -1548,34 +1548,6 @@
       "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
-      "operation_id": "ak.self.agent.command.deactivate.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/self/agents/{agent_id}/deactivate",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_deactivate_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/operation_status_view",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AgentDeactivateRequestBody",
-        "response": "#/components/schemas/AgentLifecycleState"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
-      "operation_id": "ak.self.agent.command.pause.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/self/agents/{agent_id}/pause",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_pause_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/operation_status_view",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AgentPauseRequestBody",
-        "response": "#/components/schemas/AgentLifecycleState"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
       "operation_id": "ak.self.agent.command.provision.v1",
       "surface_class": "extension",
       "http": "POST /_arkret/self/agents",
@@ -1599,20 +1571,6 @@
       "openapi_component_refs": {
         "request": "#/components/schemas/AgentRenewPairingRequestBody",
         "response": "#/components/schemas/AgentRenewPairingResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
-      "operation_id": "ak.self.agent.command.resume.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/self/agents/{agent_id}/resume",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_resume_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/operation_status_view",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AgentResumeRequestBody",
-        "response": "#/components/schemas/AgentLifecycleState"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for request, response."
@@ -2420,20 +2378,6 @@
       "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
-      "operation_id": "ak.self.keys.command.claim.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/self/keys/claim",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_claim_request_body",
-      "response_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_claim_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/KeysClaimRequestBody",
-        "response": "#/components/schemas/KeysClaimResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
       "operation_id": "ak.self.keys.keypackages.command.claim.v1",
       "surface_class": "extension",
       "http": "POST /_arkret/self/keys/keypackages/claim",
@@ -2527,20 +2471,6 @@
       "openapi_component_refs": {
         "request": "#/components/schemas/KeysQueryRequestBody",
         "response": "#/components/schemas/KeysQueryResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
-      "operation_id": "ak.self.keys.upload.create.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/self/keys/upload",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_upload_request_body",
-      "response_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_upload_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/KeysUploadRequestBody",
-        "response": "#/components/schemas/KeysUploadResponseBody"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for request, response."

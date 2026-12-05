@@ -105,7 +105,6 @@ PREEXISTING_BOUND_OWNERS = [
     ('grant-constraint.schema.json', '/properties/allowed_session_ids/items'),
     ('key-backup-plaintext.schema.json', '/$defs/secret_storage_item/properties/secret_id'),
     ('key-backup.schema.json', '/properties/contents/items/properties/secret_id'),
-    ('keys-operations.schema.json', '/$defs/signed_prekey/properties/key_id'),
     ('service-describe.schema.json', '/properties/verified_profiles/items/properties/verification_run_id'),
     ('service-operation-dtos.schema.json', '/$defs/SessionGrantMetadata/properties/session_id'),
 ]
@@ -154,7 +153,7 @@ class ScopedIdentifierHandleTests(unittest.TestCase):
             self.assertTrue(list(validator.iter_errors(invalid)), invalid)
 
     def test_preexisting_opaque_and_local_roles_have_actual_upper_bounds(self):
-        self.assertEqual(len(PREEXISTING_BOUND_OWNERS), 13)
+        self.assertEqual(len(PREEXISTING_BOUND_OWNERS), 12)
         for file_name, pointer in PREEXISTING_BOUND_OWNERS:
             with self.subTest(owner=file_name+"#"+pointer):
                 validator = self.validator(file_name, pointer)

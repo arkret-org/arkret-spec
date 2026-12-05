@@ -29,7 +29,8 @@ DISTINCT_PURPOSES = {
     frozenset({
         'blob-operations.schema.json#/$defs/signature',
         'media-ice-configuration-response-body.schema.json#/$defs/signature',
-    }): 'Blob receipt signatures and Media ICE response signatures cover different purpose-bound preimages.',
+        'sdk-conformance-claim.schema.json#/$defs/proof',
+    }): 'Blob receipt signatures, Media ICE response signatures, and SDK conformance claim proofs cover different purpose-bound preimages.',
     frozenset({
         'event-payload.schema.json#/$defs/capability_relinquish_payload',
         'event-payload.schema.json#/$defs/capability_revoke_payload',

@@ -471,7 +471,7 @@
       "file": "schemas/keys-operations.schema.json",
       "fragment": "#/$defs/backup_series_erase_confirmation",
       "status": "active",
-      "description": "Immutable transaction-bound completion artifact proving all planned old secret_storage backup objects were erased after authoritative pointer switch.",
+      "description": "Closed request/response DTO bundle for ak.self.keys.read.lookup.v1, ak.peer.keys.read.lookup.v1, and key backup put/list/delete/unlock operations.",
       "consumer_binding": {
         "kind": "standalone_schema_alias",
         "selector": "schemas/keys-operations.schema.json#/$defs/backup_series_erase_confirmation",
@@ -1011,7 +1011,7 @@
       "schema_id": "ak.schema.keys_operations.v1",
       "file": "schemas/keys-operations.schema.json",
       "status": "active",
-      "description": "Closed request/response DTO bundle for ak.self.keys.upload.create.v1, query, claim, and key backup put/list/delete responses."
+      "description": "Closed request/response DTO bundle for ak.self.keys.read.lookup.v1, ak.peer.keys.read.lookup.v1, and key backup put/list/delete/unlock operations."
     },
     {
       "schema_id": "ak.schema.management_review_operations.v1",

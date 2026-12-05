@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:3b5089cafc29eb69101eca632c6f7135da84d70588c032a24a399679bdb322c8",
+  "contract_digest": "sha256:0cf0c556698608029b04ad2a93afb4ee982b8f5c930e6a0c82ad3581770f3012",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -764,15 +764,13 @@
             "$ref": "./common-ids.schema.json#/$defs/human_principal_did"
           },
           "did_url": {
-            "type": "string",
-            "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+            "$ref": "./common-ids.schema.json#/$defs/did_url"
           },
           "device_id": {
             "$ref": "./common-ids.schema.json#/$defs/device_id"
           },
           "event_id": {
-            "type": "string",
-            "pattern": "^ak:event:[A-Za-z0-9_-]{44}$"
+            "$ref": "./common-ids.schema.json#/$defs/event_id"
           },
           "session_grant_id": {
             "$ref": "./common-ids.schema.json#/$defs/session_grant_id"
@@ -790,8 +788,7 @@
             "pattern": "^sha256:[0-9a-f]{64}$"
           },
           "request_id": {
-            "type": "string",
-            "pattern": "^ak:request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            "$ref": "./common-ids.schema.json#/$defs/request_id"
           },
           "opaque_registration_id": {
             "type": "string",
@@ -8129,18 +8126,6 @@
             "$ref": "#/$defs/agent_view"
           },
           {
-            "$ref": "#/$defs/agent_pause_request_body"
-          },
-          {
-            "$ref": "#/$defs/operation_status_view"
-          },
-          {
-            "$ref": "#/$defs/agent_resume_request_body"
-          },
-          {
-            "$ref": "#/$defs/agent_deactivate_request_body"
-          },
-          {
             "$ref": "./principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body"
           },
           {
@@ -8762,19 +8747,6 @@
           },
           "agent_key_scope": {
             "$ref": "./event-payload.schema.json#/$defs/agent_key_scope"
-          },
-          "operation_status_view": {
-            "type": "object",
-            "required": [
-              "status"
-            ],
-            "properties": {
-              "status": {
-                "$ref": "#/$defs/agent_status"
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-name-role": "status_view"
           },
           "account_device_pair_request_body": {
             "type": "object",
@@ -9649,138 +9621,6 @@
               },
               "key_state": {
                 "$ref": "#/$defs/key_state"
-              }
-            },
-            "additionalProperties": false
-          },
-          "agent_pause_request_body": {
-            "type": "object",
-            "required": [
-              "lifecycle_event"
-            ],
-            "properties": {
-              "reason": {
-                "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
-              },
-              "lifecycle_event": {
-                "allOf": [
-                  {
-                    "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-                  },
-                  {
-                    "properties": {
-                      "event": {
-                        "properties": {
-                          "kind": {
-                            "const": "ak.self.agent.pause",
-                            "x-arkret-value-ownership": {
-                              "class": "namespaced_symbol",
-                              "authority": "agent-operations.schema.json#/$defs/agent_pause_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                              "owner": "agent-operations.schema.json#/$defs/agent_pause_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                              "values": [
-                                "ak.self.agent.pause"
-                              ]
-                            }
-                          }
-                        },
-                        "required": [
-                          "kind"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "event"
-                    ]
-                  }
-                ],
-                "description": "Closed ak.self.agent.pause Event authored in the Agent PCR and executed/signed by the authenticated controller delegation. The service submits these exact bytes through authority Event submission and never synthesizes an Agent-authored Event. Its optional payload.reason MUST equal the request reason exactly (both absent or the same string)."
-              }
-            },
-            "additionalProperties": false
-          },
-          "agent_resume_request_body": {
-            "type": "object",
-            "required": [
-              "lifecycle_event"
-            ],
-            "properties": {
-              "lifecycle_event": {
-                "allOf": [
-                  {
-                    "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-                  },
-                  {
-                    "properties": {
-                      "event": {
-                        "properties": {
-                          "kind": {
-                            "const": "ak.self.agent.resume",
-                            "x-arkret-value-ownership": {
-                              "class": "namespaced_symbol",
-                              "authority": "agent-operations.schema.json#/$defs/agent_resume_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                              "owner": "agent-operations.schema.json#/$defs/agent_resume_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                              "values": [
-                                "ak.self.agent.resume"
-                              ]
-                            }
-                          }
-                        },
-                        "required": [
-                          "kind"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "event"
-                    ]
-                  }
-                ],
-                "description": "Closed ak.self.agent.resume Event authored in the Agent PCR and executed/signed by the authenticated controller delegation. Sidecar desired membership is re-derived from the private enrollment accepted at H and current ownership, lifecycle and runtime-key authorization; the request carries no writable Sidecar roster or acknowledgement."
-              }
-            },
-            "additionalProperties": false
-          },
-          "agent_deactivate_request_body": {
-            "type": "object",
-            "required": [
-              "lifecycle_event"
-            ],
-            "properties": {
-              "reason": {
-                "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
-              },
-              "lifecycle_event": {
-                "allOf": [
-                  {
-                    "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-                  },
-                  {
-                    "properties": {
-                      "event": {
-                        "properties": {
-                          "kind": {
-                            "const": "ak.self.agent.deactivate",
-                            "x-arkret-value-ownership": {
-                              "class": "namespaced_symbol",
-                              "authority": "agent-operations.schema.json#/$defs/agent_deactivate_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                              "owner": "agent-operations.schema.json#/$defs/agent_deactivate_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                              "values": [
-                                "ak.self.agent.deactivate"
-                              ]
-                            }
-                          }
-                        },
-                        "required": [
-                          "kind"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "event"
-                    ]
-                  }
-                ],
-                "description": "The single controller-authorized terminal ak.self.agent.deactivate Event. Once accepted, lifecycle is an unavoidable AND gate that makes every subordinate runtime key, session, pairing handle, capability grant, KeyPackage, presence and future submission ineffective. Cleanup Events are not part of this request. Optional payload.reason MUST equal request reason."
               }
             },
             "additionalProperties": false
@@ -24299,7 +24139,8 @@
               },
               "signature": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9_-]+={0,2}$"
+                "pattern": "^[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$",
+                "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 signature (zero trailing pad bits; '=' padding is rejected)."
               }
             },
             "additionalProperties": false
@@ -27572,6 +27413,16 @@
             },
             "additionalProperties": false,
             "description": "Complete non-secret portable identity of one immutable SessionGrant issuer record."
+          },
+          "invite_id": {
+            "type": "string",
+            "pattern": "^ak:invite:[A-Za-z0-9_-]{44}$",
+            "description": "Event-derived Realm invitation identifier (id:invite), carrying the 33-octet suite-tagged digest in canonical unpadded Base64URL."
+          },
+          "recovery_session_id": {
+            "type": "string",
+            "pattern": "^ak:recovery_session:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "description": "Issuer-allocated typed UUIDv7 recovery session identifier (id:recovery_session)."
           }
         }
       }
@@ -58330,10 +58181,7 @@
                 "$ref": "#/$defs/digest"
               },
               "pairing_request_id": {
-                "type": "string",
-                "pattern": "^(?!ak:)",
-                "minLength": 1,
-                "maxLength": 256,
+                "$ref": "./agent-operations.schema.json#/$defs/opaque_local_id",
                 "description": "Optional profile-local, short-lived pairing artifact id. Required by the agent-key pairing acceptance flow and MUST equal the pairing_request_id in the accepted request; it is not a durable protocol object ref."
               },
               "approved_by": {
@@ -62521,8 +62369,7 @@
             }
           },
           "invite_id": {
-            "type": "string",
-            "pattern": "^ak:invite:[A-Za-z0-9_-]{44}$"
+            "$ref": "./common-ids.schema.json#/$defs/invite_id"
           },
           "invite_create_payload": {
             "type": "object",
@@ -72033,8 +71880,7 @@
             "$ref": "./common-ids.schema.json#/$defs/device_id"
           },
           "recovery_session_id": {
-            "type": "string",
-            "pattern": "^ak:recovery_session:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            "$ref": "./common-ids.schema.json#/$defs/recovery_session_id"
           },
           "detached_proof": {
             "$ref": "./event-envelope.schema.json#/$defs/proof",
@@ -75363,8 +75209,8 @@
               },
               "signature": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9_-]+$",
-                "description": "base64url signature over RFC 8785 JCS(unlock proof without signature_proof.signature), including every present closed-branch field."
+                "pattern": "^[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$",
+                "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 signature (zero trailing pad bits)."
               }
             },
             "additionalProperties": false
@@ -75498,8 +75344,7 @@
             "$ref": "./account-operations.schema.json#/$defs/device_id"
           },
           "recovery_session_id": {
-            "type": "string",
-            "pattern": "^ak:recovery_session:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            "$ref": "./common-ids.schema.json#/$defs/recovery_session_id"
           },
           "backup_kind": {
             "$ref": "./key-backup-active-series.schema.json#/$defs/backup_kind"
@@ -77457,8 +77302,7 @@
             "$ref": "./common-ids.schema.json#/$defs/did_core_id"
           },
           "did_url": {
-            "type": "string",
-            "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
+            "$ref": "./common-ids.schema.json#/$defs/did_url",
             "maxLength": 2048
           },
           "digest": {
@@ -77808,9 +77652,7 @@
                 "$ref": "./common-ids.schema.json#/$defs/did_core_id"
               },
               "claim_request_id": {
-                "$ref": "#/$defs/base64url",
-                "minLength": 22,
-                "maxLength": 128
+                "$ref": "#/$defs/claim_request_id"
               },
               "request_digest": {
                 "$ref": "#/$defs/digest"
@@ -78410,9 +78252,7 @@
             ],
             "properties": {
               "claim_request_id": {
-                "$ref": "#/$defs/base64url",
-                "minLength": 22,
-                "maxLength": 128
+                "$ref": "#/$defs/claim_request_id"
               },
               "target_account_id": {
                 "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -78929,9 +78769,7 @@
             ],
             "properties": {
               "claim_request_id": {
-                "$ref": "#/$defs/base64url",
-                "minLength": 22,
-                "maxLength": 128
+                "$ref": "#/$defs/claim_request_id"
               },
               "target_account_id": {
                 "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -79566,9 +79404,7 @@
             ],
             "properties": {
               "claim_request_id": {
-                "$ref": "#/$defs/base64url",
-                "minLength": 22,
-                "maxLength": 128
+                "$ref": "#/$defs/claim_request_id"
               },
               "request_digest": {
                 "$ref": "#/$defs/digest"
@@ -79664,9 +79500,7 @@
                 }
               },
               "claim_request_id": {
-                "$ref": "#/$defs/base64url",
-                "minLength": 22,
-                "maxLength": 128
+                "$ref": "#/$defs/claim_request_id"
               },
               "request_digest": {
                 "$ref": "#/$defs/digest"
@@ -79770,9 +79604,7 @@
             ],
             "properties": {
               "claim_request_id": {
-                "$ref": "#/$defs/base64url",
-                "minLength": 22,
-                "maxLength": 128
+                "$ref": "#/$defs/claim_request_id"
               },
               "claims": {
                 "type": "array",
@@ -79811,9 +79643,7 @@
             ],
             "properties": {
               "claim_request_id": {
-                "$ref": "#/$defs/base64url",
-                "minLength": 22,
-                "maxLength": 128
+                "$ref": "#/$defs/claim_request_id"
               },
               "request_digest": {
                 "$ref": "#/$defs/digest"
@@ -79829,9 +79659,7 @@
             ],
             "properties": {
               "claim_request_id": {
-                "$ref": "#/$defs/base64url",
-                "minLength": 22,
-                "maxLength": 128
+                "$ref": "#/$defs/claim_request_id"
               },
               "state": {
                 "type": "string",
@@ -80463,9 +80291,7 @@
                 }
               },
               "claim_request_id": {
-                "$ref": "#/$defs/base64url",
-                "minLength": 22,
-                "maxLength": 128
+                "$ref": "#/$defs/claim_request_id"
               },
               "keypackage_ref": {
                 "$ref": "#/$defs/non_empty_string"
@@ -80881,7 +80707,7 @@
                     "$ref": "#/$defs/mls_join_reservation"
                   },
                   "claim_request_id": {
-                    "$ref": "#/$defs/keypackages_claim_request_body/properties/claim_request_id",
+                    "$ref": "#/$defs/claim_request_id",
                     "description": "Preallocated requester nonce for this private journal attempt. Its presence allocates no package and attests no membership Commit."
                   }
                 },
@@ -81298,6 +81124,12 @@
               }
             ],
             "x-arkret-signature-domain": "ak.mls_leaf_allocation.v1"
+          },
+          "claim_request_id": {
+            "$ref": "#/$defs/base64url",
+            "minLength": 22,
+            "maxLength": 128,
+            "description": "CSPRNG-minted claim transaction token carrying at least 128 bits of unpredictable entropy (device-lifecycle.md section 9.2.1); never a UUIDv7."
           }
         }
       }
@@ -81307,14 +81139,8 @@
       "contract": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://arkret.org/v1/schemas/keys-operations.schema.json",
-        "description": "Closed request and response DTOs for ak.keys.{upload,query,claim}, the Station-to-Station device directory read and ak.keys.backups.{put,list,delete}. Individual OpenAPI components reference the $defs entries in this bundle.",
+        "description": "Closed request and response DTOs for ak.self.keys.read.lookup.v1, the Station-to-Station device directory read ak.peer.keys.read.lookup.v1, and ak.self.keys.backups.{replace,list,delete,unlock}. Individual OpenAPI components reference the $defs entries in this bundle.",
         "oneOf": [
-          {
-            "$ref": "#/$defs/keys_upload_request_body"
-          },
-          {
-            "$ref": "#/$defs/keys_upload_response_body"
-          },
           {
             "$ref": "#/$defs/keys_query_request_body"
           },
@@ -81326,12 +81152,6 @@
           },
           {
             "$ref": "#/$defs/peer_keys_query_response_body"
-          },
-          {
-            "$ref": "#/$defs/keys_claim_request_body"
-          },
-          {
-            "$ref": "#/$defs/keys_claim_response_body"
           },
           {
             "$ref": "#/$defs/keys_backups_replace_response_body"
@@ -81383,9 +81203,6 @@
           "base64url": {
             "$ref": "./agent-operations.schema.json#/$defs/base64url"
           },
-          "signature": {
-            "$ref": "./keypackage-operations.schema.json#/$defs/signature"
-          },
           "request_id": {
             "$ref": "#/$defs/base64url",
             "minLength": 22,
@@ -81395,55 +81212,6 @@
           "keys_backups_delete_proof": {
             "$ref": "./high-risk-authority-proof.schema.json",
             "description": "High-risk authority proof over the canonical delete-intent transcript of key-management.md section 7.8.1. Exactly one of recovery_unlock, device_quorum or trusted_recovery_service; an ordinary current-device session proof is not accepted for active-series tail deletion."
-          },
-          "algorithm_counts": {
-            "type": "object",
-            "propertyNames": {
-              "$ref": "#/$defs/non_empty_string"
-            },
-            "additionalProperties": {
-              "type": "integer",
-              "minimum": 0
-            }
-          },
-          "algorithm_prekeys": {
-            "type": "object",
-            "propertyNames": {
-              "$ref": "#/$defs/non_empty_string"
-            },
-            "additionalProperties": {
-              "$ref": "#/$defs/signed_prekey"
-            }
-          },
-          "device_prekeys": {
-            "type": "object",
-            "propertyNames": {
-              "$ref": "#/$defs/device_id"
-            },
-            "additionalProperties": {
-              "$ref": "#/$defs/algorithm_prekeys"
-            }
-          },
-          "account_device_key_entries": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-              "type": "object",
-              "required": [
-                "account_id",
-                "device_keys"
-              ],
-              "properties": {
-                "account_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/account_id"
-                },
-                "device_keys": {
-                  "$ref": "#/$defs/device_prekeys"
-                }
-              },
-              "additionalProperties": false
-            },
-            "description": "One entry per exact AccountId. Entries MUST be sorted by unsigned UTF-8 bytes of RFC 8785 JCS(account_id); duplicate AccountIds MUST be rejected even when values differ."
           },
           "did_key": {
             "type": "string",
@@ -81664,10 +81432,9 @@
           },
           "device_key_view": {
             "type": "object",
-            "description": "Per-(account_id, device_id) entry in keys_query_response_body, the client-facing self surface. account_id and device_id are the device_keys entry and map keys, not row fields. The row is the restricted typed result the client's own authenticated Station produces after it verified the origin Station's device_projection_attestation, so it carries the verified projection plus the prekey material and the signer_evidence_ref the client actually uses, and never the origin proof or its verification wrapper. A device whose generation is fenced, or which is revoked, is not degraded into a partial row -- it is omitted from device_keys or reported through the non-enumerating failures shape, so an incomplete row can never be mistaken for a usable one.",
+            "description": "Per-(account_id, device_id) entry in keys_query_response_body, the client-facing self surface. account_id and device_id are the device_keys entry and map keys, not row fields. The row is the restricted typed result the client's own authenticated Station produces after it verified the origin Station's device_projection_attestation, so it carries the verified projection and the signer_evidence_ref the client actually uses, and never the origin proof or its verification wrapper. A device whose generation is fenced, or which is revoked, is not degraded into a partial row -- it is omitted from device_keys or reported through the non-enumerating failures shape, so an incomplete row can never be mistaken for a usable one.",
             "required": [
               "signer_evidence_ref",
-              "algorithms",
               "trust_algorithms",
               "device_projection"
             ],
@@ -81676,15 +81443,12 @@
                 "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref",
                 "description": "Exact account_device signer evidence the origin Station retained with its Station attester closure before the row was returned. It keeps pointing at that complete immutable evidence object: it is neither recomputed from this pruned projection nor an additional device-authority claim."
               },
-              "algorithms": {
-                "$ref": "#/$defs/algorithm_prekeys"
-              },
               "trust_algorithms": {
                 "type": "array",
                 "items": {
                   "$ref": "#/$defs/non_empty_string"
                 },
-                "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms; together with device_signing_key and hpke_key this is the material the section 5.2 ak.device-trust-bind-v1 transcript covers. Distinct from the sibling `algorithms` prekey-bundle map."
+                "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms; together with device_signing_key and hpke_key this is the material the section 5.2 ak.device-trust-bind-v1 transcript covers."
               },
               "device_projection": {
                 "$ref": "#/$defs/verified_device_projection"
@@ -81728,7 +81492,6 @@
             "description": "Per-(account_id, device_id) entry in peer_keys_query_response_body, the Station-to-Station surface. account_id and device_id are the device_keys entry and map keys, not row fields. Every returned row is complete and attested: the origin Station signs the exact projection, so the requesting Station can verify the row without ever seeing PCR material. This is deliberately a different type from the client-facing device_key_view: the signed attestation is the object the requesting Station verifies, and a Station MUST NOT turn an unverified peer row into a client result by dropping its proof. A device whose generation is fenced, or which is revoked, is not degraded into a partial row -- it is omitted from device_keys or reported through the non-enumerating failures shape, so an incomplete row can never be mistaken for a usable one.",
             "required": [
               "signer_evidence_ref",
-              "algorithms",
               "trust_algorithms",
               "device_projection_attestation"
             ],
@@ -81737,15 +81500,12 @@
                 "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref",
                 "description": "Exact account_device signer evidence retained with its Station attester closure before this row is returned. Its embedded attestation equals this row's attestation byte for byte; the ref is not an additional device-authority claim."
               },
-              "algorithms": {
-                "$ref": "#/$defs/algorithm_prekeys"
-              },
               "trust_algorithms": {
                 "type": "array",
                 "items": {
                   "$ref": "#/$defs/non_empty_string"
                 },
-                "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms; together with device_signing_key and hpke_key this is the material the Ã‚Â§5.2 ak.device-trust-bind-v1 transcript covers. Distinct from the sibling `algorithms` prekey-bundle map."
+                "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms; together with device_signing_key and hpke_key this is the material the Ã‚Â§5.2 ak.device-trust-bind-v1 transcript covers."
               },
               "device_projection_attestation": {
                 "$ref": "#/$defs/device_projection_attestation",
@@ -81785,36 +81545,6 @@
             },
             "description": "One device-key result group per exact AccountId on the Station-to-Station surface. Each signed device projection MUST match this account_id and its enclosing device_id key. Entries MUST be sorted by RFC 8785 JCS AccountId bytes with no duplicate account identity."
           },
-          "device_algorithm_map": {
-            "type": "object",
-            "propertyNames": {
-              "$ref": "#/$defs/device_id"
-            },
-            "additionalProperties": {
-              "$ref": "#/$defs/non_empty_string"
-            }
-          },
-          "account_device_algorithm_entries": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-              "type": "object",
-              "required": [
-                "account_id",
-                "device_algorithms"
-              ],
-              "properties": {
-                "account_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/account_id"
-                },
-                "device_algorithms": {
-                  "$ref": "#/$defs/device_algorithm_map"
-                }
-              },
-              "additionalProperties": false
-            },
-            "description": "One claim target group per exact AccountId. Entries MUST be sorted by RFC 8785 JCS AccountId bytes with no duplicate account identity."
-          },
           "query_account_device_selectors": {
             "type": "array",
             "uniqueItems": true,
@@ -81843,75 +81573,6 @@
             "description": "Explicit account/device selectors sorted by unsigned UTF-8 bytes of RFC 8785 JCS(account_id). Neither AccountId component may be inferred from the target service, caller session or another entry. Duplicate AccountIds MUST be rejected; use one entry containing all selected device_ids for that account. At most 16 accounts and 32 devices per account bound the local read and its cross-Station fan-out alike; an over-limit request fails whole and is never truncated.",
             "minItems": 1,
             "maxItems": 16
-          },
-          "signed_prekey": {
-            "type": "object",
-            "required": [
-              "key",
-              "algorithm",
-              "signature"
-            ],
-            "properties": {
-              "key": {
-                "$ref": "#/$defs/base64url"
-              },
-              "algorithm": {
-                "$ref": "#/$defs/non_empty_string"
-              },
-              "signature": {
-                "$ref": "#/$defs/signature"
-              },
-              "key_id": {
-                "allOf": [
-                  {
-                    "$ref": "#/$defs/non_empty_string"
-                  },
-                  {
-                    "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-                  }
-                ],
-                "maxLength": 256
-              },
-              "key_digest": {
-                "$ref": "#/$defs/digest"
-              },
-              "fallback": {
-                "type": "boolean"
-              },
-              "expires_at": {
-                "$ref": "#/$defs/timestamp"
-              },
-              "created_at": {
-                "$ref": "#/$defs/timestamp"
-              }
-            },
-            "additionalProperties": false
-          },
-          "failure": {
-            "type": "object",
-            "required": [
-              "reason_code"
-            ],
-            "properties": {
-              "account_id": {
-                "$ref": "./common-ids.schema.json#/$defs/account_id"
-              },
-              "device_id": {
-                "$ref": "#/$defs/device_id"
-              },
-              "algorithm": {
-                "$ref": "#/$defs/non_empty_string"
-              },
-              "reason_code": {
-                "$ref": "#/$defs/non_empty_string",
-                "pattern": "^[a-z][a-z0-9_]{0,63}$"
-              },
-              "retry_after_ms": {
-                "type": "integer",
-                "minimum": 1
-              }
-            },
-            "additionalProperties": false
           },
           "query_failure": {
             "type": "object",
@@ -82058,44 +81719,6 @@
               }
             },
             "additionalProperties": false
-          },
-          "keys_upload_request_body": {
-            "type": "object",
-            "required": [
-              "device_id",
-              "device_signature"
-            ],
-            "properties": {
-              "device_id": {
-                "$ref": "#/$defs/device_id"
-              },
-              "device_signature": {
-                "$ref": "#/$defs/signature"
-              },
-              "one_time_keys": {
-                "$ref": "#/$defs/algorithm_prekeys"
-              },
-              "fallback_keys": {
-                "$ref": "#/$defs/algorithm_prekeys"
-              }
-            },
-            "additionalProperties": false
-          },
-          "keys_upload_response_body": {
-            "type": "object",
-            "required": [
-              "one_time_key_counts"
-            ],
-            "properties": {
-              "one_time_key_counts": {
-                "$ref": "#/$defs/algorithm_counts"
-              },
-              "fallback_keys": {
-                "$ref": "#/$defs/algorithm_prekeys"
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-name-role": "response_body"
           },
           "keys_query_request_body": {
             "type": "object",
@@ -82584,37 +82207,6 @@
                 }
               }
             }
-          },
-          "keys_claim_request_body": {
-            "type": "object",
-            "required": [
-              "one_time_keys"
-            ],
-            "properties": {
-              "one_time_keys": {
-                "$ref": "#/$defs/account_device_algorithm_entries"
-              }
-            },
-            "additionalProperties": false
-          },
-          "keys_claim_response_body": {
-            "type": "object",
-            "required": [
-              "one_time_keys"
-            ],
-            "properties": {
-              "one_time_keys": {
-                "$ref": "#/$defs/account_device_key_entries"
-              },
-              "failures": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/failure"
-                }
-              }
-            },
-            "additionalProperties": false,
-            "x-arkret-name-role": "response_body"
           },
           "keys_backups_replace_response_body": {
             "oneOf": [
@@ -85749,8 +85341,7 @@
             ],
             "properties": {
               "kid": {
-                "type": "string",
-                "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
+                "$ref": "./common-ids.schema.json#/$defs/did_url",
                 "description": "DID URL of the concrete media-service verification method. Bare DID is not accepted because the response must pin one already accepted service key binding."
               },
               "signature_algorithm": {
@@ -85770,8 +85361,8 @@
               },
               "signature": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9_-]+={0,2}$",
-                "description": "base64url-encoded detached signature over canonical response bytes."
+                "pattern": "^[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$",
+                "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 detached signature over canonical response bytes (zero trailing pad bits; '=' padding is rejected)."
               }
             },
             "additionalProperties": false
@@ -87706,7 +87297,7 @@
           },
           "base64url": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9_-]+={0,2}$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "minLength": 1
           },
           "non_empty_string": {
@@ -88038,13 +87629,16 @@
                 "$ref": "#/$defs/opaque_payload"
               },
               "content_backup_source": {
-                "$ref": "./content-encryption.schema.json#/$defs/backup_source"
+                "$ref": "./content-encryption.schema.json#/$defs/backup_source",
+                "description": "Cross-Station (Provider-ID != G) content-epoch root custody source when and only when the original Event carries registered EpochContentAead slots (content-history.md section 3.1). On the Account Device branch it is frozen before signing producer_device_evidence (whose event_authorization.forward_body_digest covers JCS of this request with producer_device_evidence omitted). On the Personal Agent branch (where producer_agent_evidence carries no request digest member), request-level binding is jointly enforced by the verified origin Account Station RFC 9421 HTTP signature (covering Content-Digest and MIMI-Room-URI), this source's origin-Station attestation signature (binding event_original_digest, producer, effective_scope, destination_service_id, and protections_digest), and the original Event producer_proof. Forbidden when P is empty or when Provider-ID == G."
               },
               "producer_device_evidence": {
-                "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
+                "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
+                "description": "Cross-Station (Provider-ID != G) fresh Account Device signer evidence for sender_endpoint.kind == 'device' under an Account ActorId. Its event_authorization.forward_body_digest covers sha256(JCS(request without producer_device_evidence)), including content_backup_source when present. Forbidden for same-Station submissions, Agent runtimes, and Realm Actors."
               },
               "producer_agent_evidence": {
-                "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
+                "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence",
+                "description": "Cross-Station (Provider-ID != G) portable four-member Personal Agent signer evidence for sender_endpoint.kind == 'agent_runtime'. Contains no MIMI request-digest field; full-request integrity and anti-substitution binding are enforced by the verified origin Account Station RFC 9421 HTTP signature (Provider-ID == Source-Service-ID == sender_actor_id.account_id.station_id, covering Content-Digest and MIMI-Room-URI), content_backup_source.attestation when P is non-empty, and event.producer_proof. Forbidden for same-Station submissions, Account Devices, and Realm Actors."
               }
             },
             "allOf": [
@@ -98791,12 +98385,10 @@
         ],
         "$defs": {
           "request_id": {
-            "type": "string",
-            "pattern": "^ak:request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            "$ref": "./common-ids.schema.json#/$defs/request_id"
           },
           "invite_id": {
-            "type": "string",
-            "pattern": "^ak:invite:[A-Za-z0-9_-]{44}$"
+            "$ref": "./common-ids.schema.json#/$defs/invite_id"
           },
           "join_target": {
             "type": "object",
@@ -101822,8 +101414,8 @@
               },
               "signature": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9_-]+$",
-                "description": "base64url signature over UTF8('ak.identity.recovery_receipt.signature.v1\\n') followed by RFC 8785 JCS of all present top-level receipt members except signature_proof. The closed receipt shape fixes the projection; absent optional members are omitted and every present optional member is authenticated."
+                "pattern": "^[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$",
+                "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 signature."
               }
             },
             "additionalProperties": false
@@ -104092,9 +103684,7 @@
             ],
             "properties": {
               "kid": {
-                "type": "string",
-                "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
-                "maxLength": 2048
+                "$ref": "./common-ids.schema.json#/$defs/did_url"
               },
               "signature_algorithm": {
                 "type": "string",
@@ -104112,9 +103702,8 @@
               },
               "signature": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9_-]+$",
-                "minLength": 43,
-                "maxLength": 8192
+                "pattern": "^[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$",
+                "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 signature."
               }
             }
           },
@@ -117171,7 +116760,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:7cca0e610b09a6f125ef514be0798e6a32b630e1dbb77364825e56b367661b7a"
+      "digest": "sha256:435c800020ca2cb6f2dbdf0ffde3387711287dcf121740784bd81f9e08205d59"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -117187,7 +116776,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:a65c2a17fbfda4ac98fae6841c0f0af3e904372048102e2d3d43bd825debdc03"
+      "digest": "sha256:f6fe759fa7bd2bda7c6bbc08b041ac1abf117f850338c9b3b548f5ad19527e55"
     },
     {
       "file": "event-kind-vector-gap-registry.json",
@@ -117235,7 +116824,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:7bf544c54541af02638cda4d88bdf4be59b14cb46f945f0223cbb7b9d7fc6d81"
+      "digest": "sha256:16e79a1c34236cd49a8e4a1b2fb3467f2ab42a141aa39837a56b0d15c09a71f2"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -117536,9 +117125,6 @@
         "ActorPrivateEventSubmitResponseBody": {
           "$ref": "../schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody"
         },
-        "AgentDeactivateRequestBody": {
-          "$ref": "../schemas/agent-operations.schema.json#/$defs/agent_deactivate_request_body"
-        },
         "AgentHumanApprovalProblemExtensions": {
           "$ref": "../schemas/agent-operations.schema.json#/$defs/agent_human_approval_problem_extensions"
         },
@@ -117547,9 +117133,6 @@
         },
         "AgentKeyPairResponseBody": {
           "$ref": "../schemas/agent-operations.schema.json#/$defs/agent_key_pair_response_body"
-        },
-        "AgentLifecycleState": {
-          "$ref": "../schemas/agent-operations.schema.json#/$defs/operation_status_view"
         },
         "AgentPage": {
           "$ref": "../schemas/agent-operations.schema.json#/$defs/agent_page"
@@ -117566,9 +117149,6 @@
         "AgentParticipationResponseBody": {
           "$ref": "../schemas/agent-operations.schema.json#/$defs/agent_participation_response_body"
         },
-        "AgentPauseRequestBody": {
-          "$ref": "../schemas/agent-operations.schema.json#/$defs/agent_pause_request_body"
-        },
         "AgentProvisionRequestBody": {
           "$ref": "../schemas/agent-operations.schema.json#/$defs/agent_provision_request_body"
         },
@@ -117580,9 +117160,6 @@
         },
         "AgentRenewPairingResponseBody": {
           "$ref": "../schemas/agent-operations.schema.json#/$defs/agent_renew_pairing_response_body"
-        },
-        "AgentResumeRequestBody": {
-          "$ref": "../schemas/agent-operations.schema.json#/$defs/agent_resume_request_body"
         },
         "AgentRuntimeApprovalRequestBody": {
           "$ref": "../schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_request_body"
@@ -117976,23 +117553,11 @@
         "KeysBackupsUnlockResponseBody": {
           "$ref": "../schemas/keys-operations.schema.json#/$defs/keys_backups_unlock_response_body"
         },
-        "KeysClaimRequestBody": {
-          "$ref": "../schemas/keys-operations.schema.json#/$defs/keys_claim_request_body"
-        },
-        "KeysClaimResponseBody": {
-          "$ref": "../schemas/keys-operations.schema.json#/$defs/keys_claim_response_body"
-        },
         "KeysQueryRequestBody": {
           "$ref": "../schemas/keys-operations.schema.json#/$defs/keys_query_request_body"
         },
         "KeysQueryResponseBody": {
           "$ref": "../schemas/keys-operations.schema.json#/$defs/keys_query_response_body"
-        },
-        "KeysUploadRequestBody": {
-          "$ref": "../schemas/keys-operations.schema.json#/$defs/keys_upload_request_body"
-        },
-        "KeysUploadResponseBody": {
-          "$ref": "../schemas/keys-operations.schema.json#/$defs/keys_upload_response_body"
         },
         "MediaIceConfigurationRequestBody": {
           "$ref": "../schemas/media-operations.schema.json#/$defs/media_ice_configuration_request_body"
@@ -124010,59 +123575,6 @@
           }
         }
       },
-      "/_arkret/self/keys/upload": {
-        "post": {
-          "operationId": "ak.self.keys.upload.create",
-          "parameters": [
-            {
-              "name": "Arkret-Operation",
-              "in": "header",
-              "required": true,
-              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
-              "schema": {
-                "type": "string",
-                "const": "ak.self.keys.upload.create.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1upload/post/parameters/0/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1upload/post/parameters/0/schema",
-                  "values": [
-                    "ak.self.keys.upload.create.v1"
-                  ]
-                }
-              }
-            }
-          ],
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Key upload result",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/KeysUploadResponseBody"
-                  }
-                }
-              }
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KeysUploadRequestBody"
-                }
-              }
-            }
-          }
-        }
-      },
       "/_arkret/self/keys/query": {
         "post": {
           "operationId": "ak.self.keys.read.lookup",
@@ -124116,65 +123628,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KeysQueryRequestBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "/_arkret/self/keys/claim": {
-        "post": {
-          "operationId": "ak.self.keys.command.claim",
-          "parameters": [
-            {
-              "name": "Arkret-Operation",
-              "in": "header",
-              "required": true,
-              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
-              "schema": {
-                "type": "string",
-                "const": "ak.self.keys.command.claim.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1claim/post/parameters/0/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1claim/post/parameters/0/schema",
-                  "values": [
-                    "ak.self.keys.command.claim.v1"
-                  ]
-                }
-              }
-            }
-          ],
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            },
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "ContentDigest": []
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "One-time key claim result",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/KeysClaimResponseBody"
-                  }
-                }
-              }
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KeysClaimRequestBody"
                 }
               }
             }
@@ -131078,192 +130531,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AgentRenewPairingRequestBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "/_arkret/self/agents/{agent_id}/pause": {
-        "post": {
-          "operationId": "ak.self.agent.command.pause",
-          "description": "Pause an Agent and reject new agent sessions.",
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            }
-          ],
-          "parameters": [
-            {
-              "name": "Arkret-Operation",
-              "in": "header",
-              "required": true,
-              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
-              "schema": {
-                "type": "string",
-                "const": "ak.self.agent.command.pause.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1pause/post/parameters/0/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1pause/post/parameters/0/schema",
-                  "values": [
-                    "ak.self.agent.command.pause.v1"
-                  ]
-                }
-              }
-            },
-            {
-              "in": "path",
-              "name": "agent_id",
-              "required": true,
-              "schema": {
-                "$ref": "../schemas/common-ids.schema.json#/$defs/did_core_id"
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Agent paused",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/AgentLifecycleState"
-                  }
-                }
-              }
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentPauseRequestBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "/_arkret/self/agents/{agent_id}/resume": {
-        "post": {
-          "operationId": "ak.self.agent.command.resume",
-          "description": "Resume a paused Agent after freshness and sidecar disclosure checks.",
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            }
-          ],
-          "parameters": [
-            {
-              "name": "Arkret-Operation",
-              "in": "header",
-              "required": true,
-              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
-              "schema": {
-                "type": "string",
-                "const": "ak.self.agent.command.resume.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1resume/post/parameters/0/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1resume/post/parameters/0/schema",
-                  "values": [
-                    "ak.self.agent.command.resume.v1"
-                  ]
-                }
-              }
-            },
-            {
-              "in": "path",
-              "name": "agent_id",
-              "required": true,
-              "schema": {
-                "$ref": "../schemas/common-ids.schema.json#/$defs/did_core_id"
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Agent resumed",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/AgentLifecycleState"
-                  }
-                }
-              }
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentResumeRequestBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "/_arkret/self/agents/{agent_id}/deactivate": {
-        "post": {
-          "operationId": "ak.self.agent.command.deactivate",
-          "description": "Terminally deactivate an Agent with one controller-authorized lifecycle Event. Once accepted, the parent lifecycle AND gate makes every subordinate key, session, pairing handle, capability grant, KeyPackage, presence and future submission ineffective; client-authored revoke bundles are forbidden and asynchronous cleanup is not a success prerequisite.",
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            }
-          ],
-          "parameters": [
-            {
-              "name": "Arkret-Operation",
-              "in": "header",
-              "required": true,
-              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
-              "schema": {
-                "type": "string",
-                "const": "ak.self.agent.command.deactivate.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1deactivate/post/parameters/0/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1deactivate/post/parameters/0/schema",
-                  "values": [
-                    "ak.self.agent.command.deactivate.v1"
-                  ]
-                }
-              }
-            },
-            {
-              "in": "path",
-              "name": "agent_id",
-              "required": true,
-              "schema": {
-                "$ref": "../schemas/common-ids.schema.json#/$defs/did_core_id"
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Agent deactivated",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/AgentLifecycleState"
-                  }
-                }
-              }
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentDeactivateRequestBody"
                 }
               }
             }

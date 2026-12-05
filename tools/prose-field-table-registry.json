@@ -9,11 +9,6 @@
     },
     {
       "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "keys-operations.schema.json#/$defs/keys_upload_request_body",
-      "external_field_mentions": []
-    },
-    {
-      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
       "schema_ref": "service-operation-dtos.schema.json#/$defs/DeviceMessagesGetResponseBody",
       "external_field_mentions": []
     },

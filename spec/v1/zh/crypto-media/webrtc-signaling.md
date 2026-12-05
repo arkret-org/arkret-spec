@@ -280,7 +280,7 @@ Content-Type: application/json
   },
   "signature": {
     "kid": "did:webvh:z7ECJ5c1A1o5Xr1AdPqPCBD7L:media.example.com#key-1",
-    "signature": "Yq2wq5mQ3vJ5UcxGsq4Xf0H1qD0S6dbc7Xk3mPZ4Nn2QWQ8o9tQ3vJ5UcxGsq4Xf0H1qD0S6dbc7Xk3mPZ4Nn2Q",
+    "signature": "Yq2wq5mQ3vJ5UcxGsq4Xf0H1qD0S6dbc7Xk3mPZ4Nn2QWQ8o9tQ3vJ5UcxGsq4Xf0H1qD0S6dbc7Xk3mPZ4NnA",
     "signature_algorithm": "Ed25519"
   }
 }
@@ -302,7 +302,7 @@ Content-Type: application/json
 
   `nonce` MUST 对每次签发 fresh，不得由主体元组、bucket 或私有密钥确定性重算；输出随机 tag 至少 128 bit。不得把 nonce 或可关联的内部输入复制到响应的其它字段、TURN 请求或 telemetry。客户端只把签名响应中的完整 username／credential 交给 ICE agent，不生成、选择、镜像或认领 pseudonym。无需建立用于跨签发复用的 pseudonym→leg 身份映射、持久化 nonce 回执或客户端匿名主体。签名覆盖的完整主体仍对 issuer 可见；该最小披露不承诺抵抗 IP、时序或流量关联。
 - ICE config response MUST 由签发该凭据的账号归属 Station 签名；current-v1 的 `signature.signature_algorithm` 固定为 `Ed25519`。未来算法只有在 [`signature-alg-registry.json`](../../artifacts/registry/signature-alg-registry.json) 激活、发布新 schema/profile 并闭合生产 signer/verifier 与 capability negotiation 后才可进入该字段；reserved `ML-DSA-65` 当前必须拒绝。签名 canonical bytes MUST 覆盖 response 去除 `signature` 后的完整权威对象，包括 `realm_id`、`call_id`、`actor_id`、`device_id`、`issued_at`、`ttl_seconds`、`ice_servers[]` 与策略字段；derived bucket 与 expiry 由这些已签输入唯一决定，不进入 wire。TLS + service DID 绑定只能认证通道，不能替代响应对象签名。
-  - **签名 domain label（normative，跨实现互通契约）**：ICE config response `signature.sig` MUST 是 issuer 私钥（对应 `signature.kid`）按 `signature.signature_algorithm` 指定算法对下列字节串产生的签名；current-v1 只允许 `signature.signature_algorithm="Ed25519"`。未来新 schema/profile 激活的其它 detached JWS 算法只改变验签算法和 key type，不得改变本 signing input、domain label 或 payload digest；reserved `ML-DSA-65` 在激活前必须以 `unsupported_signature_alg` 拒绝：
+  - **签名 domain label（normative，跨实现互通契约）**：ICE config response `signature.signature` MUST 是 issuer 私钥（对应 `signature.kid`）按 `signature.signature_algorithm` 指定算法对下列字节串产生的 64 字节 Ed25519 签名（规范无填充 base64url 编码，固定 86 字符且末字符低 2 bit 为 0，严禁 `=` padding）；current-v1 只允许 `signature.signature_algorithm="Ed25519"`。未来新 schema/profile 激活的其它 detached JWS 算法只改变验签算法和 key type，不得改变本 signing input、domain label 或 payload digest；reserved `ML-DSA-65` 在激活前必须以 `unsupported_signature_alg` 拒绝：
 
     ```text
     signing_input =

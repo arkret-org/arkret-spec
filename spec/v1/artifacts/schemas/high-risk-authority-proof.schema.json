@@ -22,8 +22,7 @@
       "$ref": "./common-ids.schema.json#/$defs/device_id"
     },
     "recovery_session_id": {
-      "type": "string",
-      "pattern": "^ak:recovery_session:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      "$ref": "./common-ids.schema.json#/$defs/recovery_session_id"
     },
     "detached_proof": {
       "$ref": "./event-envelope.schema.json#/$defs/proof",

@@ -9865,7 +9865,7 @@
         "file": "schemas/keys-operations.schema.json",
         "fragment": "#/$defs/backup_series_erase_confirmation",
         "status": "active",
-        "description": "Immutable transaction-bound completion artifact proving all planned old secret_storage backup objects were erased after authoritative pointer switch.",
+        "description": "Closed request/response DTO bundle for ak.self.keys.read.lookup.v1, ak.peer.keys.read.lookup.v1, and key backup put/list/delete/unlock operations.",
         "consumer_binding": {
           "kind": "standalone_schema_alias",
           "selector": "schemas/keys-operations.schema.json#/$defs/backup_series_erase_confirmation",
@@ -10405,7 +10405,7 @@
         "schema_id": "ak.schema.keys_operations.v1",
         "file": "schemas/keys-operations.schema.json",
         "status": "active",
-        "description": "Closed request/response DTO bundle for ak.self.keys.upload.create.v1, query, claim, and key backup put/list/delete responses."
+        "description": "Closed request/response DTO bundle for ak.self.keys.read.lookup.v1, ak.peer.keys.read.lookup.v1, and key backup put/list/delete/unlock operations."
       },
       {
         "schema_id": "ak.schema.management_review_operations.v1",
@@ -13046,10 +13046,8 @@
           "ak.self.device_messages.command.send.v1",
           "ak.self.device_messages.read.list.v1",
           "ak.self.device_messages.command.ack.v1",
-          "ak.self.keys.upload.create.v1",
           "ak.self.keys.read.lookup.v1",
           "ak.self.signer_keys.read.resolve.v1",
-          "ak.self.keys.command.claim.v1",
           "ak.self.keys.keypackages.upload.create.v1",
           "ak.self.keys.keypackages.command.claim.v1",
           "ak.self.keys.keypackages.command.consume.v1",
@@ -13203,9 +13201,6 @@
           "ak.self.agent.command.renew_pairing.v1",
           "ak.self.agent.read.list.v1",
           "ak.self.agent.resource.get.v1",
-          "ak.self.agent.command.pause.v1",
-          "ak.self.agent.command.resume.v1",
-          "ak.self.agent.command.deactivate.v1",
           "ak.self.agent.sidecar.command.ensure.v1",
           "ak.self.agent.sidecar.resource.get.v1",
           "ak.self.agent.sidecar.read.list.v1",
@@ -15108,48 +15103,6 @@
         "response_schema_ref": "schemas/actor-profile-operations.schema.json#/$defs/resolve_response_body"
       },
       {
-        "operation_id": "ak.self.agent.command.deactivate.v1",
-        "http": "POST /_arkret/self/agents/{agent_id}/deactivate",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "object_id",
-        "retry_safe": false,
-        "uncertain_outcome": {
-          "strategy": "query_operation",
-          "operation_id": "ak.self.agent.resource.get.v1"
-        },
-        "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_deactivate_request_body",
-        "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/operation_status_view",
-        "durable_effect": {
-          "kind": "event_log",
-          "event_kinds": [
-            "ak.self.agent.deactivate"
-          ]
-        },
-        "notes": ""
-      },
-      {
-        "operation_id": "ak.self.agent.command.pause.v1",
-        "http": "POST /_arkret/self/agents/{agent_id}/pause",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "object_id",
-        "retry_safe": false,
-        "uncertain_outcome": {
-          "strategy": "query_operation",
-          "operation_id": "ak.self.agent.resource.get.v1"
-        },
-        "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_pause_request_body",
-        "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/operation_status_view",
-        "durable_effect": {
-          "kind": "event_log",
-          "event_kinds": [
-            "ak.self.agent.pause"
-          ]
-        },
-        "notes": ""
-      },
-      {
         "operation_id": "ak.self.agent.command.provision.v1",
         "http": "POST /_arkret/self/agents",
         "body_class": "non_streaming_json",
@@ -15182,27 +15135,6 @@
         "durable_effect": {
           "kind": "none",
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-        },
-        "notes": ""
-      },
-      {
-        "operation_id": "ak.self.agent.command.resume.v1",
-        "http": "POST /_arkret/self/agents/{agent_id}/resume",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "object_id",
-        "retry_safe": false,
-        "uncertain_outcome": {
-          "strategy": "query_operation",
-          "operation_id": "ak.self.agent.resource.get.v1"
-        },
-        "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_resume_request_body",
-        "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/operation_status_view",
-        "durable_effect": {
-          "kind": "event_log",
-          "event_kinds": [
-            "ak.self.agent.resume"
-          ]
         },
         "notes": ""
       },
@@ -16175,25 +16107,6 @@
         }
       },
       {
-        "operation_id": "ak.self.keys.command.claim.v1",
-        "http": "POST /_arkret/self/keys/claim",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "none",
-        "retry_safe": false,
-        "uncertain_outcome": {
-          "strategy": "query_operation",
-          "operation_id": "ak.self.keys.read.lookup.v1"
-        },
-        "request_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_claim_request_body",
-        "response_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_claim_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-        },
-        "notes": ""
-      },
-      {
         "operation_id": "ak.self.keys.keypackages.command.claim.v1",
         "http": "POST /_arkret/self/keys/keypackages/claim",
         "notes": "Session-authenticated entry to the canonical KeyPackage claim carrier. The participant supplies the same closed device|agent requester_authorization and stable service_binding with source/destination service DIDs used by peer claim; deployment trust domains are absent from participant-authored bytes and are bound only by the Station's verified resolution plus outer RFC 9421 headers. The local Station verifies the current durable requester authorization and exact current joined-member ActorId routing projection; local source=destination uses the same destination-authority CAS, while remote targets are durably relayed without rewriting the participant-signed body. Uncertain outcomes are queried by the original claim_request_id and request digest before any exact resend. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
@@ -16346,25 +16259,6 @@
         "max_canonical_body_bytes": 65536,
         "max_items": 16,
         "notes": "Authenticated cross-account device directory and published prekey-bundle read. Selectors are bounded at 1..16 accounts and 32 devices each with a 64 KiB canonical request; an over-limit request fails whole. Disclosure requires a current authorization relationship - a Realm the requester still joins, or a current Contact/call/session context, where the Contact case never requires a shared Realm. Targets hosted by another Station are resolved through ak.peer.keys.read.lookup.v1 and verified locally before the row is returned; the client never contacts a foreign Station and its session credential is never forwarded. failures[].reason_code is the closed pair device_result_unavailable and device_directory_unavailable, and an unavailable fetch is never rendered as an empty device set."
-      },
-      {
-        "operation_id": "ak.self.keys.upload.create.v1",
-        "http": "POST /_arkret/self/keys/upload",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "object_id",
-        "retry_safe": false,
-        "uncertain_outcome": {
-          "strategy": "query_operation",
-          "operation_id": "ak.self.keys.read.lookup.v1"
-        },
-        "request_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_upload_request_body",
-        "response_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_upload_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-        },
-        "notes": ""
       },
       {
         "operation_id": "ak.self.management_review.command.decide.v1",
@@ -17571,23 +17465,11 @@
             "binding_kind": "http_json"
           },
           {
-            "operation_id": "ak.self.agent.command.deactivate.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.agent.command.pause.v1",
-            "binding_kind": "http_json"
-          },
-          {
             "operation_id": "ak.self.agent.command.provision.v1",
             "binding_kind": "http_json"
           },
           {
             "operation_id": "ak.self.agent.command.renew_pairing.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.agent.command.resume.v1",
             "binding_kind": "http_json"
           },
           {
@@ -18068,10 +17950,6 @@
             "binding_kind": "http_json"
           },
           {
-            "operation_id": "ak.self.keys.command.claim.v1",
-            "binding_kind": "http_json"
-          },
-          {
             "operation_id": "ak.self.keys.keypackages.command.claim.v1",
             "binding_kind": "http_json"
           },
@@ -18089,10 +17967,6 @@
           },
           {
             "operation_id": "ak.self.keys.read.lookup.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.keys.upload.create.v1",
             "binding_kind": "http_json"
           },
           {
@@ -20184,28 +20058,6 @@
         "event_mapping_kind": "non_event_surface"
       },
       {
-        "action": "ak.self.agent.command.deactivate.v1",
-        "category": "management",
-        "risk_tier": "high",
-        "required_constraints": [],
-        "target_event_kinds": [
-          "ak.self.agent.deactivate"
-        ],
-        "profile": "ak.profile.agent_provisioning.v1",
-        "event_mapping_kind": "operation_verb"
-      },
-      {
-        "action": "ak.self.agent.command.pause.v1",
-        "category": "management",
-        "risk_tier": "medium",
-        "required_constraints": [],
-        "target_event_kinds": [
-          "ak.self.agent.pause"
-        ],
-        "profile": "ak.profile.agent_provisioning.v1",
-        "event_mapping_kind": "operation_verb"
-      },
-      {
         "action": "ak.self.agent.command.provision.v1",
         "category": "management",
         "risk_tier": "high",
@@ -20228,15 +20080,15 @@
         "event_mapping_kind": "non_event_surface"
       },
       {
-        "action": "ak.self.agent.command.resume.v1",
+        "action": "ak.self.agent.deactivate",
         "category": "management",
-        "risk_tier": "medium",
+        "risk_tier": "high",
         "required_constraints": [],
         "target_event_kinds": [
-          "ak.self.agent.resume"
+          "ak.self.agent.deactivate"
         ],
         "profile": "ak.profile.agent_provisioning.v1",
-        "event_mapping_kind": "operation_verb"
+        "event_mapping_kind": "same_name"
       },
       {
         "action": "ak.self.agent.participation.resource.replace.v1",
@@ -20250,6 +20102,28 @@
         "profile": "ak.profile.agent_participation_policy.v1",
         "migration_group": "ak.migration.agent_participation",
         "event_mapping_kind": "aggregate_admin"
+      },
+      {
+        "action": "ak.self.agent.pause",
+        "category": "management",
+        "risk_tier": "medium",
+        "required_constraints": [],
+        "target_event_kinds": [
+          "ak.self.agent.pause"
+        ],
+        "profile": "ak.profile.agent_provisioning.v1",
+        "event_mapping_kind": "same_name"
+      },
+      {
+        "action": "ak.self.agent.resume",
+        "category": "management",
+        "risk_tier": "medium",
+        "required_constraints": [],
+        "target_event_kinds": [
+          "ak.self.agent.resume"
+        ],
+        "profile": "ak.profile.agent_provisioning.v1",
+        "event_mapping_kind": "same_name"
       },
       {
         "action": "ak.self.agent.sidecar.command.ensure.v1",
@@ -20321,6 +20195,50 @@
         "required_constraints": [],
         "target_event_kinds": [],
         "profile": null,
+        "event_mapping_kind": "non_event_surface"
+      },
+      {
+        "action": "ak.self.keys.backups.command.issue_unlock_challenge.v1",
+        "category": "service",
+        "risk_tier": "low",
+        "required_constraints": [],
+        "target_event_kinds": [],
+        "profile": null,
+        "subject_only": true,
+        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
+        "event_mapping_kind": "non_event_surface"
+      },
+      {
+        "action": "ak.self.keys.backups.command.unlock.v1",
+        "category": "service",
+        "risk_tier": "medium",
+        "required_constraints": [],
+        "target_event_kinds": [],
+        "profile": null,
+        "subject_only": true,
+        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
+        "event_mapping_kind": "non_event_surface"
+      },
+      {
+        "action": "ak.self.keys.backups.read.list.v1",
+        "category": "service",
+        "risk_tier": "low",
+        "required_constraints": [],
+        "target_event_kinds": [],
+        "profile": null,
+        "subject_only": true,
+        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
+        "event_mapping_kind": "non_event_surface"
+      },
+      {
+        "action": "ak.self.keys.backups.resource.replace.v1",
+        "category": "service",
+        "risk_tier": "medium",
+        "required_constraints": [],
+        "target_event_kinds": [],
+        "profile": null,
+        "subject_only": true,
+        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
         "event_mapping_kind": "non_event_surface"
       },
       {
@@ -20552,50 +20470,6 @@
         "required_constraints": [],
         "target_event_kinds": [],
         "profile": null,
-        "event_mapping_kind": "non_event_surface"
-      },
-      {
-        "action": "ak.self.keys.backups.resource.replace.v1",
-        "category": "service",
-        "risk_tier": "medium",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "subject_only": true,
-        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
-        "event_mapping_kind": "non_event_surface"
-      },
-      {
-        "action": "ak.self.keys.backups.read.list.v1",
-        "category": "service",
-        "risk_tier": "low",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "subject_only": true,
-        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
-        "event_mapping_kind": "non_event_surface"
-      },
-      {
-        "action": "ak.self.keys.backups.command.issue_unlock_challenge.v1",
-        "category": "service",
-        "risk_tier": "low",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "subject_only": true,
-        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
-        "event_mapping_kind": "non_event_surface"
-      },
-      {
-        "action": "ak.self.keys.backups.command.unlock.v1",
-        "category": "service",
-        "risk_tier": "medium",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "subject_only": true,
-        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
         "event_mapping_kind": "non_event_surface"
       }
     ],

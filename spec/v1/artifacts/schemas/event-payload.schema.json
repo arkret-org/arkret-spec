@@ -595,10 +595,7 @@
           "$ref": "#/$defs/digest"
         },
         "pairing_request_id": {
-          "type": "string",
-          "pattern": "^(?!ak:)",
-          "minLength": 1,
-          "maxLength": 256,
+          "$ref": "./agent-operations.schema.json#/$defs/opaque_local_id",
           "description": "Optional profile-local, short-lived pairing artifact id. Required by the agent-key pairing acceptance flow and MUST equal the pairing_request_id in the accepted request; it is not a durable protocol object ref."
         },
         "approved_by": {
@@ -4788,8 +4785,7 @@
       }
     },
     "invite_id": {
-      "type": "string",
-      "pattern": "^ak:invite:[A-Za-z0-9_-]{44}$"
+      "$ref": "./common-ids.schema.json#/$defs/invite_id"
     },
     "invite_create_payload": {
       "type": "object",

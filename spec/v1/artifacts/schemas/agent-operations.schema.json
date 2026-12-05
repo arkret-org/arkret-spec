@@ -50,18 +50,6 @@
       "$ref": "#/$defs/agent_view"
     },
     {
-      "$ref": "#/$defs/agent_pause_request_body"
-    },
-    {
-      "$ref": "#/$defs/operation_status_view"
-    },
-    {
-      "$ref": "#/$defs/agent_resume_request_body"
-    },
-    {
-      "$ref": "#/$defs/agent_deactivate_request_body"
-    },
-    {
       "$ref": "./principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body"
     },
     {
@@ -683,19 +671,6 @@
     },
     "agent_key_scope": {
       "$ref": "./event-payload.schema.json#/$defs/agent_key_scope"
-    },
-    "operation_status_view": {
-      "type": "object",
-      "required": [
-        "status"
-      ],
-      "properties": {
-        "status": {
-          "$ref": "#/$defs/agent_status"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "status_view"
     },
     "account_device_pair_request_body": {
       "type": "object",
@@ -1570,138 +1545,6 @@
         },
         "key_state": {
           "$ref": "#/$defs/key_state"
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_pause_request_body": {
-      "type": "object",
-      "required": [
-        "lifecycle_event"
-      ],
-      "properties": {
-        "reason": {
-          "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
-        },
-        "lifecycle_event": {
-          "allOf": [
-            {
-              "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-            },
-            {
-              "properties": {
-                "event": {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.self.agent.pause",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "agent-operations.schema.json#/$defs/agent_pause_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                        "owner": "agent-operations.schema.json#/$defs/agent_pause_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                        "values": [
-                          "ak.self.agent.pause"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                }
-              },
-              "required": [
-                "event"
-              ]
-            }
-          ],
-          "description": "Closed ak.self.agent.pause Event authored in the Agent PCR and executed/signed by the authenticated controller delegation. The service submits these exact bytes through authority Event submission and never synthesizes an Agent-authored Event. Its optional payload.reason MUST equal the request reason exactly (both absent or the same string)."
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_resume_request_body": {
-      "type": "object",
-      "required": [
-        "lifecycle_event"
-      ],
-      "properties": {
-        "lifecycle_event": {
-          "allOf": [
-            {
-              "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-            },
-            {
-              "properties": {
-                "event": {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.self.agent.resume",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "agent-operations.schema.json#/$defs/agent_resume_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                        "owner": "agent-operations.schema.json#/$defs/agent_resume_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                        "values": [
-                          "ak.self.agent.resume"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                }
-              },
-              "required": [
-                "event"
-              ]
-            }
-          ],
-          "description": "Closed ak.self.agent.resume Event authored in the Agent PCR and executed/signed by the authenticated controller delegation. Sidecar desired membership is re-derived from the private enrollment accepted at H and current ownership, lifecycle and runtime-key authorization; the request carries no writable Sidecar roster or acknowledgement."
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_deactivate_request_body": {
-      "type": "object",
-      "required": [
-        "lifecycle_event"
-      ],
-      "properties": {
-        "reason": {
-          "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
-        },
-        "lifecycle_event": {
-          "allOf": [
-            {
-              "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-            },
-            {
-              "properties": {
-                "event": {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.self.agent.deactivate",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "agent-operations.schema.json#/$defs/agent_deactivate_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                        "owner": "agent-operations.schema.json#/$defs/agent_deactivate_request_body/properties/lifecycle_event/allOf/1/properties/event/properties/kind",
-                        "values": [
-                          "ak.self.agent.deactivate"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                }
-              },
-              "required": [
-                "event"
-              ]
-            }
-          ],
-          "description": "The single controller-authorized terminal ak.self.agent.deactivate Event. Once accepted, lifecycle is an unavoidable AND gate that makes every subordinate runtime key, session, pairing handle, capability grant, KeyPackage, presence and future submission ineffective. Cleanup Events are not part of this request. Optional payload.reason MUST equal request reason."
         }
       },
       "additionalProperties": false

@@ -73,15 +73,13 @@
       "$ref": "./common-ids.schema.json#/$defs/human_principal_did"
     },
     "did_url": {
-      "type": "string",
-      "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+      "$ref": "./common-ids.schema.json#/$defs/did_url"
     },
     "device_id": {
       "$ref": "./common-ids.schema.json#/$defs/device_id"
     },
     "event_id": {
-      "type": "string",
-      "pattern": "^ak:event:[A-Za-z0-9_-]{44}$"
+      "$ref": "./common-ids.schema.json#/$defs/event_id"
     },
     "session_grant_id": {
       "$ref": "./common-ids.schema.json#/$defs/session_grant_id"
@@ -99,8 +97,7 @@
       "pattern": "^sha256:[0-9a-f]{64}$"
     },
     "request_id": {
-      "type": "string",
-      "pattern": "^ak:request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      "$ref": "./common-ids.schema.json#/$defs/request_id"
     },
     "opaque_registration_id": {
       "type": "string",

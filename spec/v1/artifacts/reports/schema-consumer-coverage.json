@@ -568,11 +568,8 @@
           "ak.open.agent_pairing.command.submit_runtime_key_request.v1",
           "ak.open.agent_pairing.read.resolve.v1",
           "ak.open.agent_pairing.read.runtime_key_request_status.v1",
-          "ak.self.agent.command.deactivate.v1",
-          "ak.self.agent.command.pause.v1",
           "ak.self.agent.command.provision.v1",
           "ak.self.agent.command.renew_pairing.v1",
-          "ak.self.agent.command.resume.v1",
           "ak.self.agent.participation.resource.get.v1",
           "ak.self.agent.participation.resource.replace.v1",
           "ak.self.agent.read.list.v1",
@@ -2779,9 +2776,7 @@
           "ak.self.keys.backups.read.list.v1",
           "ak.self.keys.backups.resource.delete.v1",
           "ak.self.keys.backups.resource.replace.v1",
-          "ak.self.keys.command.claim.v1",
-          "ak.self.keys.read.lookup.v1",
-          "ak.self.keys.upload.create.v1"
+          "ak.self.keys.read.lookup.v1"
         ],
         "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
       }

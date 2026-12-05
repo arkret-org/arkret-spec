@@ -339,14 +339,6 @@
     },
     {
       "name": "key_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "keys-operations.schema.json#/$defs/signed_prekey/properties/key_id",
-      "reason": "Bounded opaque handle used to select a stored record; the record, not the handle, carries authority."
-    },
-    {
-      "name": "key_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)(?:did:[a-z0-9]+:[^\\\\s#]+#[^\\\\s#]+|[a-zA-Z0-9._:-]{1,256})(?![\\\\s\\\\S])\"]]",
       "category": "opaque_correlation",
       "occurrences": 4,
@@ -411,17 +403,9 @@
     },
     {
       "name": "pairing_request_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "event-payload.schema.json#/$defs/agent_key_approval_evidence/properties/pairing_request_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
-    },
-    {
-      "name": "pairing_request_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._:-]{1,128}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 8,
+      "occurrences": 9,
       "example_path": "agent-operations.schema.json#/$defs/key_state/properties/pairing_request_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },

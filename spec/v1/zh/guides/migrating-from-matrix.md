@@ -110,9 +110,8 @@ Matrix 的 Olm / Megolm 生态成熟、部署广泛、客户端实现经验丰�
 
 | Matrix | Arkret | 说明 |
 | --- | --- | --- |
-| `/_matrix/client/v3/keys/upload` Curve25519 OTK | `POST /_arkret/self/keys/upload` 的 `one_time_keys` | 语义一致，用于非 MLS 加密或 MLS 引导。一次性 key 的原子消费规则由 key operation 章节定义。 |
-| Fallback key | `fallback_keys` 字段，`fallback=true` 标记 | Arkret 在会话建立后倾向更快轮换；Matrix 行为类似但描述较弱。 |
-| (Olm OTK 同时承担群组成员引导) | MLS KeyPackage 独立 claim API | Arkret 把 MLS KeyPackage 从 OTK 池里拆出来：`/_arkret/self/keys/keypackages/upload`、`/_arkret/self/keys/keypackages/claim`、`/_arkret/self/keys/keypackages/consume`、`/_arkret/self/keys/keypackages/revoke`，并把 capability 子集校验与反枚举失败形态放在 KeyPackage 规范中。Matrix 无对应概念。 |
+| `/_matrix/client/v3/keys/upload` Curve25519 OTK 与 Fallback key | 已退役（不提供非 MLS Prekey 池） | Arkret v1 不采用 Olm／X3DH 单次或兜底预共享密钥；点对点与备份封装直接使用设备投影 `hpke_key`，异步入群握手唯一使用 MLS KeyPackage。 |
+| (Olm OTK 同时承担群组成员引导) | MLS KeyPackage 独立 claim API | Arkret 使用专用 MLS KeyPackage 接口：`/_arkret/self/keys/keypackages/upload`、`/_arkret/self/keys/keypackages/claim`、`/_arkret/self/keys/keypackages/consume`、`/_arkret/self/keys/keypackages/revoke`，并把 capability 子集校验与反枚举失败形态放在 KeyPackage 规范中。Matrix 无对应概念。 |
 
 #### 4.5.3 群组消息密钥
 

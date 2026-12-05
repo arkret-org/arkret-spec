@@ -209,7 +209,7 @@ R4 的词汇分属不同分类轴，MUST NOT 当作一组可互换、互斥的�
 
 #### 公共角色边界的落点
 
-Agent grant 读取摘要为 `agent_grant_view`，不是完整授权集合快照。`agent_participation_view` 携带 selection、version 与下一次替换输入，不声明治理 ceilings 的完整性。设备 key 读取使用 `device_key_view`／`peer_device_key_view`：前者包含 own-Station 已验证投影，后者保留 peer 原签 attestation；两者不得因同为 View 而合并或丢弃验证义务。算法映射中的 `signed_prekey` 是签名预密钥材料，不是通用 key 记录。
+Agent grant 读取摘要为 `agent_grant_view`，不是完整授权集合快照。`agent_participation_view` 携带 selection、version 与下一次替换输入，不声明治理 ceilings 的完整性。设备 key 读取使用 `device_key_view`／`peer_device_key_view`：前者包含 own-Station 已验证投影，后者保留 peer 原签 attestation；两者不得因同为 View 而合并或丢弃验证义务。
 
 Realm Actor current 材料中，present 项携带 `current_state` 与匹配同一 stream／revision 的 `source_ref`；exact current read 的 present 分支也使用 `current_state`。这两个 envelope 的授权、nonce、freshness 与 selector 范围各自保持原合同，名称相同不使它们成为可互换响应。请求状态读取为 `request_status_view`，原 Event／Commit 材料为 `event_material`。
 

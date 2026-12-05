@@ -2677,7 +2677,7 @@ def check_event_schema_coverage(lint: Lint, known: dict[str, set[str]]) -> None:
     # Mis-routed dispatch detector: each (kind, payload_class) pair must either
     # appear in KIND_PAYLOAD_RENAME_EXEMPTIONS verbatim, or embed the kind's
     # last dot-segment as a case-insensitive substring of the class name.
-    # Catches typo / copy-paste errors like `ak.self.agent.command.pause.v1 -> agent_resume_payload`.
+    # Catches typo / copy-paste errors like `ak.self.agent.pause -> agent_resume_payload`.
     seen_pairs: set[tuple[str, str]] = set()
     for kind, class_name in collect_payload_dispatch_pairs(data):
         if (kind, class_name) in seen_pairs:
@@ -3711,8 +3711,6 @@ def check_account_identity_carrier_closure(lint: Lint) -> None:
         ("keys-operations", "/$defs/query_account_device_selectors", "account_id"),
         ("keys-operations", "/$defs/query_account_device_entries", "account_id"),
         ("keys-operations", "/$defs/account_device_generation_entries", "account_id"),
-        ("keys-operations", "/$defs/account_device_algorithm_entries", "account_id"),
-        ("keys-operations", "/$defs/account_device_key_entries", "account_id"),
         ("account-subscribe-frame", "/$defs/state_at_window_start/properties/actor_profiles", "actor_id"),
     )
     for name, pointer, role in collections:

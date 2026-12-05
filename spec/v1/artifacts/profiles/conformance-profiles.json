@@ -2913,17 +2913,7 @@
       "operation_requirements": [
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.upload.create.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "consume",
           "operation_id": "ak.self.keys.read.lookup.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "consume",
-          "operation_id": "ak.self.keys.command.claim.v1",
           "binding_kind": "http_json"
         },
         {
